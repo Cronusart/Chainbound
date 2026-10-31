@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: immovable_stance
   displayName: Immovable Stance
-  description: Gain Def +2 and forced-swap immunity for 2 turns.
+  description: Melee Def +2 for 2 turns.
   category: 2
   baseType: 3
   rarity: 2

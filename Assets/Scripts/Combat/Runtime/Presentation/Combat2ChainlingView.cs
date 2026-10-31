@@ -23,6 +23,8 @@ namespace Chainbound.Combat
         [SerializeField] private Transform projectileOriginAnchor;
         [SerializeField] private Transform barrierAnchor;
         [SerializeField] private Transform barrierStopAnchor;
+        [Tooltip("Where the targeting arrow sits while this Chainling is aimed at. Falls back to the popup anchor.")]
+        [SerializeField] private Transform targetIndicatorAnchor;
         [SerializeField] private Transform targeter;
         [SerializeField] private CombatSlotGroundCircle groundCircle;
 
@@ -91,6 +93,8 @@ namespace Chainbound.Combat
         public Transform CameraFocus => cameraFocus != null ? cameraFocus : (visualRoot != null ? visualRoot : transform);
         /// <summary>Explicit anchor for floating combat popups. Never falls back to <see cref="CameraFocus"/>.</summary>
         public Transform PopupAnchor => popupAnchor;
+        /// <summary>Targeting arrow anchor; falls back to <see cref="PopupAnchor"/> (may still be null).</summary>
+        public Transform TargetIndicatorAnchor => targetIndicatorAnchor != null ? targetIndicatorAnchor : popupAnchor;
         public Transform MeleeStopAnchor => meleeStopAnchor != null ? meleeStopAnchor : CameraFocus;
         public Transform ImpactAnchor => impactAnchor != null ? impactAnchor : CameraFocus;
         public Transform ProjectileOriginAnchor => projectileOriginAnchor != null ? projectileOriginAnchor : CameraFocus;
@@ -128,6 +132,7 @@ namespace Chainbound.Combat
             {
                 cameraFocus = ResolveAnchor(visualRoot, cameraFocus, "CameraFocus", new Vector3(0f, 1f, 0f));
                 popupAnchor = ResolveOptionalAnchor(visualRoot, popupAnchor, "PopUpAnchor", "PopupAnchor");
+                targetIndicatorAnchor = ResolveOptionalAnchor(visualRoot, targetIndicatorAnchor, "TargetIndicatorAnchor", "TargetIndicatorAnchor");
                 meleeStopAnchor = ResolveAnchor(visualRoot, meleeStopAnchor, "MeleeStopAnchor", new Vector3(0f, 0.9f, 0.65f));
                 impactAnchor = ResolveAnchor(visualRoot, impactAnchor, "ImpactAnchor", new Vector3(0f, 1f, 0f));
                 projectileOriginAnchor = ResolveAnchor(visualRoot, projectileOriginAnchor, "ProjectileOriginAnchor", new Vector3(0f, 1f, 0.25f));

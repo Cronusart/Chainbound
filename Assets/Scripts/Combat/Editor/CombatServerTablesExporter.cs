@@ -182,9 +182,8 @@ namespace Chainbound.Combat.Editor
 
         private static string BuildKnownPools(string header, Dictionary<string, MoveDefinitionSO> moves)
         {
-            VendingConfigSO vending = LoadFirst<VendingConfigSO>();
-            IReadOnlyList<string> authored = vending != null ? vending.knownPoolMoveIds : Array.Empty<string>();
-            var known = ResolveEntries(authored, moves, "Known pool", rejectNoCandy: true);
+            List<MoveDefinitionSO> known = BuildCandyOnlyPool(moves);
+            string poolHash = ComputePoolHash(known);
             var eventIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (ManualEncounterProviderSO provider in LoadAll<ManualEncounterProviderSO>())
             {
@@ -207,6 +206,8 @@ namespace Chainbound.Combat.Editor
             var sb = new StringBuilder(header);
             sb.AppendLine("export interface GeneratedKnownMove { readonly moveId: string; readonly element: number; readonly basePower: number; }");
             sb.AppendLine();
+            sb.AppendLine($"export const KNOWN_POOL_HASH = \"{poolHash}\";");
+            sb.AppendLine();
             sb.AppendLine("export const KNOWN_POOL: readonly GeneratedKnownMove[] = [");
             AppendEntries(sb, known);
             sb.AppendLine("] as const;");
@@ -219,6 +220,41 @@ namespace Chainbound.Combat.Editor
             }
             sb.AppendLine("};");
             return sb.ToString();
+        }
+
+        private static List<MoveDefinitionSO> BuildCandyOnlyPool(Dictionary<string, MoveDefinitionSO> moves)
+        {
+            var speciesMoveIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (SpeciesDefinitionSO species in LoadAll<SpeciesDefinitionSO>())
+            {
+                AddMoveIds(species.learnableMoves, speciesMoveIds);
+                AddMoveIds(species.exclusiveMoves, speciesMoveIds);
+                if (species.flagshipMove != null && !string.IsNullOrWhiteSpace(species.flagshipMove.moveId))
+                    speciesMoveIds.Add(species.flagshipMove.moveId.Trim());
+            }
+
+            return moves.Values
+                .Where(move => MoveAvailability.IsPlayerObtainable(move))
+                .Where(move => !HasTag(move, "NO_CANDY"))
+                .Where(move => !speciesMoveIds.Contains(move.moveId.Trim()))
+                .OrderBy(move => move.moveId.Trim(), StringComparer.Ordinal)
+                .ToList();
+        }
+
+        private static void AddMoveIds(IEnumerable<MoveDefinitionSO> source, HashSet<string> destination)
+        {
+            if (source == null)
+                return;
+            foreach (MoveDefinitionSO move in source)
+                if (move != null && !string.IsNullOrWhiteSpace(move.moveId))
+                    destination.Add(move.moveId.Trim());
+        }
+
+        private static string ComputePoolHash(IEnumerable<MoveDefinitionSO> moves)
+        {
+            string canonical = string.Join("\n", moves.Select(move => move.moveId.Trim()));
+            using (SHA256 sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(canonical))).Replace("-", string.Empty).ToLowerInvariant();
         }
 
         private static List<MoveDefinitionSO> ResolveEntries(

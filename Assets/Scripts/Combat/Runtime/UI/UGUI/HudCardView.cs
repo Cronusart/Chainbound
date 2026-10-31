@@ -28,6 +28,20 @@ namespace Chainbound.Combat
         [SerializeField] private CycleIconPaletteSO cycleIconPalette;
         [SerializeField] private RectTransform statusIconRoot;
         [SerializeField] private TMP_Text blockStatusChipText;
+        [SerializeField] private TMP_Text chemistryPreviewText;
+        [SerializeField] private Image chemistryPreviewBackground;
+        [SerializeField] private TMP_Text effectChipRowText;
+        [SerializeField] private Image effectChipRowBackground;
+        [Tooltip("Buff/debuff arrows under the card (the EffectArrows child). Built at runtime when unassigned.")]
+        [SerializeField] private HudCardEffectArrowsView effectArrows;
+
+        // Effects v2 strips hang under the card, outside the authored art, so they stay
+        // readable at mobile and PSG1 scale: chips first, then the target preview pill.
+        private const float EffectStripTop = -0.03f;
+        private const float EffectStripBottom = -0.33f;
+        private const float PreviewStripTop = -0.36f;
+        private const float PreviewStripBottom = -0.58f;
+        private static readonly Color EffectStripColor = new Color(0.04f, 0.06f, 0.08f, 0.86f);
         [SerializeField] private Image selectionLockOverlay;
         [SerializeField] private TMP_Text selectionLockText;
         [SerializeField] private TMP_Text emptyLabel;
@@ -104,6 +118,7 @@ namespace Chainbound.Combat
         private readonly List<Image> _apPips = new List<Image>(16);
         private readonly List<Image> _starIcons = new List<Image>(5);
         private string _boundInstanceId;
+        private TypeIconPaletteSO _typeIconPalette;
         private int _lastDisplayedAp = -1;
         private readonly List<Tween> _apGrantTweens = new List<Tween>(10);
         private Tween _impactReactionTween;
@@ -302,8 +317,121 @@ namespace Chainbound.Combat
             UpdateStarBar(stars);
             BindAuthoredProgression(stars, instance.rebirthCount, visible: true);
             UpdateVitals(instance.displayHP, instance.EffectiveMaxHP, instance.displayAP, CombatConstants.AP_CAP);
-            SetBlockStatusChip(CombatWallPopupLabelUtility.FormatHolderChip(instance));
+            // Effects v2: shields (walls included), primed riders, keywords, and timed stages show as
+            // type-tinted arrows under the card; the in-card wall chip and the text chip strip are retired.
+            SetBlockStatusChip(string.Empty);
+            SetEffectChipRow(null);
+            HudCardEffectArrowsView arrows = EnsureEffectArrows();
+            if (arrows != null)
+            {
+                arrows.SetHidden(false);
+                arrows.SetEffects(instance.isAlive
+                    ? CombatEffectChipFormatter.BuildChips(instance, CombatEffectChipFormatter.CurrentMode)
+                    : null);
+            }
             SetKO(!instance.isAlive);
+        }
+
+        /// <summary>Type palette for arrow badges and authored tints. Call before <see cref="BindChainling"/>.</summary>
+        public void SetTypeIconPalette(TypeIconPaletteSO palette)
+        {
+            _typeIconPalette = palette;
+        }
+
+        /// <summary>Y from the action menu: list each effect with its wording instead of the compact arrows.</summary>
+        public void SetEffectDetailsVisible(bool visible)
+        {
+            HudCardEffectArrowsView arrows = EnsureEffectArrows();
+            if (arrows != null)
+                arrows.SetDetailsVisible(visible);
+        }
+
+        public bool HasEffects => effectArrows != null && effectArrows.HasEffects;
+
+        private HudCardEffectArrowsView EnsureEffectArrows()
+        {
+            if (RectTransform == null)
+                return null;
+            if (effectArrows == null)
+                effectArrows = EnsureEffectArrowsObject();
+            effectArrows.Configure(RectTransform, nameText != null ? nameText.font : null, _typeIconPalette);
+            return effectArrows;
+        }
+
+        /// <summary>
+        /// The EffectArrows child that holds the arrow row and details panel. Public so the editor can
+        /// author it into CombatBattleCanvas; at runtime it only runs for a card that was never authored.
+        /// </summary>
+        public HudCardEffectArrowsView EnsureEffectArrowsObject()
+        {
+            if (effectArrows != null)
+                return effectArrows;
+
+            Transform existing = transform.Find(HudCardEffectArrowsView.DefaultObjectName);
+            if (existing != null && existing.TryGetComponent(out HudCardEffectArrowsView found))
+            {
+                effectArrows = found;
+                return effectArrows;
+            }
+
+            var go = new GameObject(HudCardEffectArrowsView.DefaultObjectName, typeof(RectTransform));
+            go.layer = gameObject.layer;
+            go.transform.SetParent(transform, false);
+            effectArrows = go.AddComponent<HudCardEffectArrowsView>();
+            effectArrows.BuildDefaultLayout(RectTransform, nameText != null ? nameText.font : null);
+            return effectArrows;
+        }
+
+        private void SetEffectChipRow(string richText)
+        {
+            bool show = !string.IsNullOrWhiteSpace(richText);
+            if (effectChipRowText == null && (!show || !EnsureEffectStrip(
+                    "EffectChipRow", EffectStripTop, EffectStripBottom, 22, 2,
+                    ref effectChipRowBackground, ref effectChipRowText)))
+                return;
+
+            effectChipRowText.text = show ? richText : string.Empty;
+            effectChipRowText.enabled = show;
+            if (effectChipRowBackground != null)
+                effectChipRowBackground.enabled = show;
+        }
+
+        private bool EnsureEffectStrip(string name, float top, float bottom, int fontSize, int maxLines,
+            ref Image background, ref TMP_Text text)
+        {
+            if (RectTransform == null)
+                return false;
+            background = EnsureImage(name, RectTransform, 0.02f, bottom, 0.98f, top, EffectStripColor);
+            background.type = Image.Type.Sliced;
+            text = EnsureText(name + "Text", background.rectTransform, 0.03f, 0.06f, 0.97f, 0.94f,
+                fontSize, TextAlignmentOptions.Left, Color.white);
+            text.richText = true;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = Mathf.Max(10f, fontSize * 0.6f);
+            text.fontSizeMax = fontSize;
+            text.maxVisibleLines = maxLines;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+            return true;
+        }
+
+        /// <summary>
+        /// Target preview pill drawn above the card while a damaging move is hovered or a target is picked.
+        /// Pass null or empty to hide it.
+        /// </summary>
+        public void SetChemistryPreview(string richText)
+        {
+            bool show = !string.IsNullOrWhiteSpace(richText);
+            if (chemistryPreviewText == null && (!show || !EnsureEffectStrip(
+                    "ChemistryPreviewPill", PreviewStripTop, PreviewStripBottom, 22, 1,
+                    ref chemistryPreviewBackground, ref chemistryPreviewText)))
+                return;
+
+            chemistryPreviewText.text = show ? richText : string.Empty;
+            chemistryPreviewText.enabled = show;
+            if (chemistryPreviewBackground != null)
+                chemistryPreviewBackground.enabled = show;
         }
 
         public void SetTypeIcon(Sprite icon)
@@ -450,6 +578,10 @@ namespace Chainbound.Combat
             if (isEmpty)
             {
                 SetBlockStatusChip(string.Empty);
+                SetEffectChipRow(null);
+                if (effectArrows != null)
+                    effectArrows.Clear();
+                SetChemistryPreview(null);
                 SetCaptureLowHpMarker(false, 0, false);
                 RestoreDefaultHudCardVariant();
                 _boundInstanceId = string.Empty;
@@ -875,6 +1007,8 @@ namespace Chainbound.Combat
         {
             if (blockStatusChipText == null)
                 return;
+            blockStatusChipText.richText = true;
+            blockStatusChipText.overflowMode = TextOverflowModes.Ellipsis;
             blockStatusChipText.text = label ?? string.Empty;
             blockStatusChipText.enabled = !string.IsNullOrWhiteSpace(blockStatusChipText.text);
         }

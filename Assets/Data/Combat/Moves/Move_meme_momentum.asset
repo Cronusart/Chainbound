@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: meme_momentum
   displayName: Meme Momentum
-  description: Passive - a landed hit raises both Atk by 2 and grants +2 AP. A miss
-    drops them by 1.
+  description: Passive - a landed hit raises both Atk by 2 and grants +2 AP. A miss drops them by 1.
   category: 4
   baseType: 14
   rarity: 5

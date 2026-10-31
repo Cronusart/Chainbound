@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: shattered_armor
   displayName: Shattered Armor
-  description: Passive - a super-effective hit grants 5% mitigation this turn and
-    +1 AP.
+  description: Passive - a super-effective hit grants 5% mitigation this turn and +1 AP.
   category: 4
   baseType: 13
   rarity: 2

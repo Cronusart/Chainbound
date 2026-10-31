@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: conductive_counter
   displayName: Conductive Counter
-  description: Passive - once a turn counter 15% of contact damage taken and gain
-    +1 AP.
+  description: Passive - once a turn counter 15% of contact damage taken and gain +1 AP.
   category: 4
   baseType: 7
   rarity: 4

@@ -31,7 +31,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8a18f5ce6fbabc14781c7e0ef8cfb36e, type: 2}
   - {fileID: 11400000, guid: 3d4f977429f58244c82535c46c6e712e, type: 2}
   - {fileID: 11400000, guid: f363d2cd51688d847a35195a0c39f0d2, type: 2}
-  learnLevels: 0100000001000000010000000100000001000000
+  learnLevels: 0100000001000000010000000100000001000000i
   exclusiveMoves: []
   flagshipMove: {fileID: 11400000, guid: 0be8d1f145e1b9040b1df038b2891fb3, type: 2}
   initialMoves:

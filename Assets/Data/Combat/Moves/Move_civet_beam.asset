@@ -30,7 +30,7 @@ MonoBehaviour:
   stageChanges:
   - stat: 5
     stages: -1
-    chance: 1
+    chance: 0.75
     targetsSelf: 0
   tags:
   - DMG

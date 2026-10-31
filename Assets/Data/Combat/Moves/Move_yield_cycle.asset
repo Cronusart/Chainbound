@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: yield_cycle
   displayName: Yield Cycle
-  description: Gain +1 AP at end of each turn for 3 turns.
+  description: You gain 1 AP at each of the next 3 end steps.
   category: 2
   baseType: 9
   rarity: 2

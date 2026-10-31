@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: thread_lock
   displayName: Thread Lock
-  description: Apply Thread Lock so target cannot gain AP next turn.
+  description: The foe cannot gain AP next turn.
   category: 2
   baseType: 11
   rarity: 4

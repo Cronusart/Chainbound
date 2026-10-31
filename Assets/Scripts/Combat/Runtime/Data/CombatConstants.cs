@@ -91,6 +91,12 @@ namespace Chainbound.Combat
         public const float SPLINTER_SINGLE_TARGET_DAMAGE_MULTIPLIER = 1.15f;
         public const int RUGGED_TICK_CAP = 15;
 
+        // Signature chemistry (STATUS_REACTIONS_STREAMLINE_PROPOSALS_V3, D11/D12).
+        public const float SIGNATURE_BURN_TIER_ONE_PERCENT = 0.06f;
+        public const float SIGNATURE_BURN_TIER_TWO_PERCENT = 0.12f;
+        public const int SIGNATURE_BURN_MAX_TIER = 2;
+        public const int SIGNATURE_DRAINED_REGEN_CUT = 1;
+
         // â”€â”€ Recoil & Self-Damage (02A Â§7.5) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         public const float OVERLEVERAGED_RECOIL = 0.25f;       // 25% of damage dealt
         public const float OVERCLOCKED_RECOIL_HP = 0.08f;      // 8% MaxHP

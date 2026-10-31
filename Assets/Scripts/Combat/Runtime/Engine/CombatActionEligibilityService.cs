@@ -356,7 +356,19 @@ namespace Chainbound.Combat
             int surcharge = actor != null ? Math.Max(0, actor.nextMoveApSurcharge) : 0;
             int discount = ResolvePassiveApDiscount(actor);
             int adjusted = move.apCost + surcharge - discount;
-            return move.apCost <= 0 ? Math.Max(0, adjusted) : Math.Max(1, adjusted);
+            adjusted = move.apCost <= 0 ? Math.Max(0, adjusted) : Math.Max(1, adjusted);
+
+            // Signature Compressed Discount applies after the passive floor and may reach 0 AP.
+            int nextMoveDiscount = ResolveNextMoveApDiscount(actor, move);
+            return nextMoveDiscount > 0 ? Math.Max(0, adjusted - nextMoveDiscount) : adjusted;
+        }
+
+        /// <summary>The Discount part of <see cref="GetEffectiveApCost"/>; recharge moves never take it.</summary>
+        public static int ResolveNextMoveApDiscount(ChainlingInstance actor, MoveInstance move)
+        {
+            if (actor == null || move == null || move.rechargeTurns > 0 || move.category == MoveCategory.Passive)
+                return 0;
+            return Math.Max(0, actor.nextMoveApDiscount);
         }
 
         private static int ResolvePassiveApDiscount(ChainlingInstance actor)

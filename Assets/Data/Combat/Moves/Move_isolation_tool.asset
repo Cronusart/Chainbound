@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: isolation_tool
   displayName: Isolation Tool
-  description: Force target next move to be single-target.
+  description: The foe's next damaging move must be single-target.
   category: 2
   baseType: 13
   rarity: 0

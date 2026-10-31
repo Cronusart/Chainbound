@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: risk_marker
   displayName: Risk Marker
-  description: The target's next move costs +1 AP.
+  description: Both foes' next moves cost +1 AP. Expires at the end of their next turn if unused.
   category: 2
   baseType: 10
   rarity: 2
-  targeting: 0
+  targeting: 1
   contactType: 2
   power: 0
   apCost: 1

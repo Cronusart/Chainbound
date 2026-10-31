@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speciesId: crackett
   displayName: Crackett
-  description: Crazed Shard madman with a bat. Glass-cannon melee aggressor that
-    trades defense for raw burst.
+  description: Crazed Shard madman with a bat. Glass-cannon melee aggressor that trades defense for raw burst.
   primaryType: 13
   secondaryType: 0
   baseMaxHP: 112
@@ -33,7 +32,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f7a2ecaa331fdc844a10d214e9ec0337, type: 2}
   - {fileID: 11400000, guid: b3aef408d024b3044a13114c16c961d8, type: 2}
   - {fileID: 11400000, guid: 9f5a83586234df345b459991a6dbe390, type: 2}
-  learnLevels: 0100000001000000010000000100000001000000
+  learnLevels: 0100000001000000010000000100000001000000i
   exclusiveMoves: []
   flagshipMove: {fileID: 11400000, guid: 904650a38215c234d97ab899b2428838, type: 2}
   initialMoves:
@@ -88,5 +87,4 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 3
   combatRoleOverride: 1
-  designNotes: Wild catch. Epic. Shard melee striker. Net 416. Still the fastest
-    committed melee burst. Defense floor moved off 28 so the self ratio is 86/46.
+  designNotes: Wild catch. Epic. Shard melee striker. Net 416. Still the fastest committed melee burst. Defense floor moved off 28 so the self ratio is 86/46.

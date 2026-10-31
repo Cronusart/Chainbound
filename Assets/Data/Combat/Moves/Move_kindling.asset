@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: kindling
   displayName: Kindling
-  description: Passive - a damaging hit that leaves a foe alive marks them. They
-    lose 6% MaxHP at end of turn.
+  description: 'Passive - a damaging hit that leaves a foe alive applies Burn: 6% max HP at end of turn.'
   category: 4
   baseType: 5
   rarity: 1

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   statusId: 215
   displayName: Encrypted Seal
-  effectSummary: Debuff immunity
+  effectSummary: Debuff statuses fail; stat drops still land
   statusClass: 0
   origin: 1
   defaultDuration: 1

@@ -139,6 +139,9 @@ namespace Chainbound.Combat
 
                 if (HasEquippedPassive(actor, "kindling"))
                     score += ExpectedKindlingChip(enemyTeam);
+
+                // Chemistry preview for this target (0 unless AIChemistryContext is set).
+                score += sa.score;
             }
 
             // AP efficiency penalty â€” this AI is willing to spend more AP for control

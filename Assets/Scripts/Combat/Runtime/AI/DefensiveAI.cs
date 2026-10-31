@@ -168,7 +168,7 @@ namespace Chainbound.Combat
                 if (estDmg >= weakestEnemy.currentHP)
                 {
                     // Prefer the most AP-efficient lethal option
-                    float score = AIHelpers.DamagePerAP(actor, move);
+                    float score = AIHelpers.DamagePerAP(actor, move) + legalActions[i].score;
                     if (score > bestLethalScore)
                     {
                         bestLethalScore = score;
@@ -239,7 +239,7 @@ namespace Chainbound.Combat
                 if (!AIHelpers.IsDamaging(move)) continue;
 
                 // Prefer AP-efficient moves (conserve resources)
-                float score = AIHelpers.DamagePerAP(actor, move);
+                float score = AIHelpers.DamagePerAP(actor, move) + legalActions[i].score;
                 if (score > bestScore)
                 {
                     bestScore = score;

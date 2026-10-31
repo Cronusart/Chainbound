@@ -58,6 +58,12 @@ namespace Chainbound.Combat
         public int ruggedTickCap = CombatConstants.RUGGED_TICK_CAP;
         [Range(0f, 1f)] public float fomoSelfDotPercent = CombatConstants.FOMO_SELF_DOT_HP;
 
+        [Header("Chemistry Mode")]
+        [Tooltip("Legacy reads the authored matrix outputs. Signature applies one reaction per type (STATUS_REACTIONS_STREAMLINE_PROPOSALS_V3).")]
+        public ChemistryOutputMode chemistryOutputMode = ChemistryOutputMode.Legacy;
+        [Tooltip("Harness-only Prime and Surge prototype (V3 §8). Off everywhere that ships.")]
+        public bool enableChainMarks = false;
+
         [Header("Turn Timer")]
         [Tooltip("Seconds for player action selection. 0 = disabled (no in-battle timer today).")]
         [Min(0f)] public float turnActionTimeLimitSeconds = 0f;
@@ -105,8 +111,12 @@ namespace Chainbound.Combat
             splinterSingleTargetDamageMultiplier = CombatConstants.SPLINTER_SINGLE_TARGET_DAMAGE_MULTIPLIER;
             ruggedTickCap = CombatConstants.RUGGED_TICK_CAP;
             fomoSelfDotPercent = CombatConstants.FOMO_SELF_DOT_HP;
+            chemistryOutputMode = ChemistryOutputMode.Legacy;
+            enableChainMarks = false;
             turnActionTimeLimitSeconds = 0f;
         }
+
+        public bool IsSignatureChemistry => chemistryOutputMode == ChemistryOutputMode.Signature;
 
         private void OnValidate()
         {

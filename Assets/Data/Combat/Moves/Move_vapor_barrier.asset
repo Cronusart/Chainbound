@@ -14,11 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: vapor_barrier
   displayName: Vapor Barrier
-  description: "**Lower Barrier \xB7 1 AP \xB7 [PRIOR] \xB7 Recharge 1.** The next
-    ranged hit on an ally or yourself deals 30% less. Lasts until it blocks 1 hit
-    or until the end of next turn. Blocks 1 hit; a multi-hit breaks it on the first
-    hit. Melee attacks are not blocked. Only one Wall or Barrier can be on a Chainling
-    at a time."
+  description: "**Lower Barrier \xB7 1 AP \xB7 [PRIOR] \xB7 Recharge 1.** The next ranged hit on an ally or yourself deals 30% less. Lasts until it blocks 1 hit or until the end of next turn. Blocks 1 hit; a multi-hit breaks it on the first hit. Melee attacks are not blocked. Only one Wall or Barrier can be on a Chainling at a time."
   category: 3
   baseType: 2
   rarity: 1

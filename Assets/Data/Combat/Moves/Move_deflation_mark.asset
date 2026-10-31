@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: deflation_mark
   displayName: Deflation Mark
-  description: Apply Burned Tokens so enemy DoT heals you; lower Atk -1.
+  description: Apply Burned Tokens for two turns; its owned Atk penalty ends with the status.
   category: 2
   baseType: 5
   rarity: 2
@@ -33,11 +33,7 @@ MonoBehaviour:
     overrideTargeting: 0
     targetOverride: 0
     parameterType: 0
-  stageChanges:
-  - stat: 1
-    stages: -1
-    chance: 1
-    targetsSelf: 0
+  stageChanges: []
   tags:
   - UTIL
   selectionPolicy: 0

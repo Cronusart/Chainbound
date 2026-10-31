@@ -54,6 +54,10 @@ namespace Chainbound.Combat
                             $"{insc.displayName} -> {target.displayName}"));
                     }
                 }
+                else if (AIChemistryContext.Enabled && IsDamaging(insc) && enemyTeam?.activeIndices != null)
+                {
+                    AddChemistryScoredDamageActions(actor, insc, i, myTeam, enemyTeam, teamIndex, eligibility, actions);
+                }
                 else
                 {
                     actions.Add(new ScoredAction(
@@ -90,6 +94,88 @@ namespace Chainbound.Combat
             }
 
             return actions;
+        }
+
+        /// <summary>
+        /// Chemistry-aware targeting: one explicit-target action per live foe for single-target moves
+        /// (and for spread moves that are Anchored or carry Focus), scored by the target preview.
+        /// A plain spread move stays one action scored by the sum over both foes.
+        /// </summary>
+        private static void AddChemistryScoredDamageActions(
+            ChainlingInstance actor,
+            MoveInstance move,
+            int moveIndex,
+            TeamState myTeam,
+            TeamState enemyTeam,
+            int teamIndex,
+            CombatActionEligibilityService eligibility,
+            List<ScoredAction> actions)
+        {
+            int cost = eligibility.GetEffectiveApCost(actor, move);
+            ChainlingInstance ally = FindLivingPartner(myTeam, actor);
+            bool spread = move.targeting == MoveTargeting.AllEnemies || move.targeting == MoveTargeting.Field;
+            bool picksPrimary = HasLiveStatus(actor, StatusId.Anchored) ||
+                                (HasLiveStatus(actor, StatusId.Splinter) && IsSignatureChemistry());
+            if (spread && !picksPrimary)
+            {
+                float total = 0f;
+                for (int slot = 0; slot < enemyTeam.activeIndices.Count; slot++)
+                    total += AIChemistryContext.ScoreTarget(actor, move, enemyTeam.GetActiveInSlot(slot), ally, cost);
+                actions.Add(new ScoredAction(CombatAction.UseMove(teamIndex, moveIndex), total, move.displayName));
+                return;
+            }
+
+            bool added = false;
+            for (int slot = 0; slot < enemyTeam.activeIndices.Count; slot++)
+            {
+                ChainlingInstance target = enemyTeam.GetActiveInSlot(slot);
+                if (target == null || !target.isAlive)
+                    continue;
+                float score = AIChemistryContext.ScoreTarget(actor, move, target, ally, cost);
+                // Focus and finishing blows both want the foe closest to a KO.
+                if (EstimateDamage(actor, move) >= target.currentHP)
+                    score += 10f;
+                actions.Add(new ScoredAction(
+                    CombatAction.UseMove(teamIndex, moveIndex, enemyTeam.teamIndex, slot),
+                    score,
+                    $"{move.displayName} -> {target.displayName}"));
+                added = true;
+            }
+
+            if (!added)
+                actions.Add(new ScoredAction(CombatAction.UseMove(teamIndex, moveIndex), 0f, move.displayName));
+        }
+
+        private static bool IsSignatureChemistry()
+        {
+            ChemistryResolver resolver = AIChemistryContext.Resolver;
+            return resolver != null && resolver.Mode == ChemistryOutputMode.Signature;
+        }
+
+        private static ChainlingInstance FindLivingPartner(TeamState team, ChainlingInstance actor)
+        {
+            if (team?.activeIndices == null)
+                return null;
+            for (int slot = 0; slot < team.activeIndices.Count; slot++)
+            {
+                ChainlingInstance c = team.GetActiveInSlot(slot);
+                if (c != null && c.isAlive && c != actor)
+                    return c;
+            }
+            return null;
+        }
+
+        private static bool HasLiveStatus(ChainlingInstance chainling, StatusId statusId)
+        {
+            if (chainling?.statuses == null)
+                return false;
+            for (int i = 0; i < chainling.statuses.Count; i++)
+            {
+                StatusInstance status = chainling.statuses[i];
+                if (status != null && status.statusId == statusId && !status.IsExpired)
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>Check if a move is a damaging move.</summary>

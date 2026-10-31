@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: mev_extract
   displayName: MEV Extract
-  description: Apply MEV Extracted; drain 1 AP per turn for 2 turns.
+  description: The foe loses 1 AP at each end step for 2 turns. You do not gain it.
   category: 2
   baseType: 11
   rarity: 2

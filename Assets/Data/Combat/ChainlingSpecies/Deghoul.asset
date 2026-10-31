@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speciesId: deghoul
   displayName: Deghoul
-  description: Hollow Gas remnant of fallen chain guardians. Tempo disruptor that
-    spikes Atk for Def in volatile trades.
+  description: Hollow Gas remnant of fallen chain guardians. Tempo disruptor that spikes Atk for Def in volatile trades.
   primaryType: 2
   secondaryType: 0
   baseMaxHP: 106
@@ -32,7 +31,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a2faddcb669b8874db7c0aaf90321786, type: 2}
   - {fileID: 11400000, guid: 699cda4b81b5f6a43a37927cf7d102d5, type: 2}
   - {fileID: 11400000, guid: f4591433121edbb4e9c271381b390c19, type: 2}
-  learnLevels: 0100000001000000010000000100000001000000
+  learnLevels: 0100000001000000010000000100000001000000i
   exclusiveMoves: []
   flagshipMove: {fileID: 11400000, guid: ee35d79191ba66b4aa876459adc15f2f, type: 2}
   initialMoves:

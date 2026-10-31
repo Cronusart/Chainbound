@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: bot_swarm
   displayName: Bot Swarm
-  description: Foes lose Atk and Def for the rest of this turn.
+  description: 'All foes: Melee Atk -1 and Melee Def -1 for 1 turn.'
   category: 2
   baseType: 11
   rarity: 3

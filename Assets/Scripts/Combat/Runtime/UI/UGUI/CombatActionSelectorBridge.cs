@@ -56,6 +56,7 @@ namespace Chainbound.Combat
         private bool _warnedInputAssetMissing;
         private bool _warnedCombatMapMissing;
         private bool _navigateWasActiveLastFrame;
+        private bool _effectDetailsOpen;
 
         public bool VerboseLogs => verboseLogs;
 
@@ -163,7 +164,20 @@ namespace Chainbound.Combat
         private void Update()
         {
             if (!_awaitingSelection)
+            {
+                SetEffectDetailsOpen(false);
                 return;
+            }
+
+            // Effects details (Y on the action menu) own input until Y or Cancel closes them.
+            if (_effectDetailsOpen)
+            {
+                bool close = (_infoAction != null && _infoAction.WasPressedThisFrame()) ||
+                             (_cancelAction != null && _cancelAction.WasPressedThisFrame());
+                if (close || (selectionCoordinator != null && selectionCoordinator.IsSelecting))
+                    SetEffectDetailsOpen(false);
+                return;
+            }
 
             if (_navigateAction != null)
             {
@@ -246,8 +260,30 @@ namespace Chainbound.Combat
                     Debug.Log($"[CombatActionSelectorBridge] Detailed view '{_infoAction.name}' pressed.");
                 if (selectionCoordinator != null && selectionCoordinator.IsSelecting)
                     selectionCoordinator.HandleInfo();
+                else if (captureCoordinator == null || !captureCoordinator.IsPickerOpen)
+                    SetEffectDetailsOpen(true);
             }
         }
+
+        /// <summary>
+        /// Effects details view: the hardware wallet steps aside and every HUD card lists its
+        /// buff/debuff arrows with their wording. Closing brings the wallet back where it was.
+        /// </summary>
+        public void SetEffectDetailsOpen(bool open)
+        {
+            if (_effectDetailsOpen == open)
+                return;
+            _effectDetailsOpen = open;
+            hudController?.SetEffectDetailsVisible(open);
+            if (actionSelector == null)
+                return;
+            if (open)
+                actionSelector.Hide();
+            else if (_awaitingSelection && (selectionCoordinator == null || !selectionCoordinator.IsSelecting))
+                actionSelector.Show();
+        }
+
+        public bool IsEffectDetailsOpen => _effectDetailsOpen;
 
         private void ResolveInputActions()
         {
@@ -879,6 +915,7 @@ namespace Chainbound.Combat
         private void CancelSelectionSession(bool clearQueuedActions)
         {
             _awaitingSelection = false;
+            SetEffectDetailsOpen(false);
             _pendingSlotCursor = -1;
             _pendingSlots.Clear();
             _pendingState = null;

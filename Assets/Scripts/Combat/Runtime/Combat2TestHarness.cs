@@ -31,6 +31,12 @@ namespace Chainbound.Combat
         [SerializeField] private bool deterministicMode = true;
         [SerializeField] private bool chemistryStrictMode = true;
 
+        [Header("Effects v2 (STATUS_REACTIONS_STREAMLINE_PROPOSALS_V3)")]
+        [Tooltip("Harness-only override of the chemistry chart. Shipped battles read the resolver config asset.")]
+        [SerializeField] private ChemistryOutputMode chemistryOutputMode = ChemistryOutputMode.Legacy;
+        [Tooltip("Prime and Surge prototype: an advantage hit primes the foe; a different type spends it for +1 AP.")]
+        [SerializeField] private bool enableChainMarks;
+
         [Header("Auto-Sim")]
         [SerializeField] private int autoSimTurns = 20;
         [SerializeField] private int fastSimBattleCount = 100;
@@ -82,7 +88,9 @@ namespace Chainbound.Combat
         {
             int battleSeed = deterministicMode ? seed : Environment.TickCount;
 
-            _resolver = new CombatResolver(chemistryMatrix, statusCatalog, battleSeed, chemistryStrictMode, modifierCatalog);
+            _resolver = new CombatResolver(chemistryMatrix, statusCatalog, battleSeed, chemistryStrictMode, modifierCatalog,
+                BuildHarnessResolverConfig());
+            ApplyAIChemistryContext(_resolver);
             _ai0 = CreateAI(team0AI);
             _ai1 = CreateAI(team1AI);
 
@@ -203,7 +211,9 @@ namespace Chainbound.Combat
             for (int b = 0; b < fastSimBattleCount; b++)
             {
                 int bSeed = deterministicMode ? seed + b : Environment.TickCount + b;
-                var resolver = new CombatResolver(chemistryMatrix, statusCatalog, bSeed, chemistryStrictMode, modifierCatalog);
+                var resolver = new CombatResolver(chemistryMatrix, statusCatalog, bSeed, chemistryStrictMode, modifierCatalog,
+                    BuildHarnessResolverConfig());
+                ApplyAIChemistryContext(resolver);
                 var t0 = BuildTeam(0, "P", team0Roster);
                 var t1 = BuildTeam(1, "O", team1Roster);
                 var st = resolver.InitializeBattle(t0, t1);
@@ -224,6 +234,41 @@ namespace Chainbound.Combat
             Debug.Log($"[Combat2 FastSim] {fastSimBattleCount} battles " +
                       $"({simAI0.PersonalityName} vs {simAI1.PersonalityName}): " +
                       $"Team0={team0Wins}, Team1={team1Wins}, Draws={draws}");
+        }
+
+        private CombatResolverConfigSO _harnessResolverConfig;
+
+        /// <summary>A runtime copy of the active resolver config with the harness chemistry toggles applied.</summary>
+        private CombatResolverConfigSO BuildHarnessResolverConfig()
+        {
+            CombatResolverConfigSO source = BalanceConfigRuntime.ResolverConfig;
+            if (_harnessResolverConfig == null)
+            {
+                _harnessResolverConfig = source != null ? Instantiate(source) : CombatResolverConfigSO.CreateRuntimeDefault();
+                _harnessResolverConfig.hideFlags = HideFlags.HideAndDontSave;
+            }
+            else if (source != null)
+            {
+                JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(source), _harnessResolverConfig);
+            }
+
+            _harnessResolverConfig.chemistryOutputMode = chemistryOutputMode;
+            _harnessResolverConfig.enableChainMarks = enableChainMarks;
+            return _harnessResolverConfig;
+        }
+
+        private static void ApplyAIChemistryContext(CombatResolver resolver)
+        {
+            if (resolver?.Chemistry != null && resolver.Chemistry.Mode == ChemistryOutputMode.Signature)
+                AIChemistryContext.Set(resolver.Chemistry);
+            else
+                AIChemistryContext.Clear();
+        }
+
+        private void OnDestroy()
+        {
+            if (_harnessResolverConfig != null)
+                DestroyImmediate(_harnessResolverConfig);
         }
 
         public void ResetBattle()

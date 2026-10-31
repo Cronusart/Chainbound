@@ -20,7 +20,7 @@ MonoBehaviour:
   rarity: 0
   targeting: 0
   contactType: 0
-  power: 14
+  power: 12
   apCost: 3
   accuracy: 95
   hitCountMin: 2
@@ -58,7 +58,7 @@ MonoBehaviour:
     contactFilter: 0
   resolveProfile:
     primaryTiming: 1
-    utilityExecutionTiming: 2
+    utilityExecutionTiming: 3
     conditionalEffectPolicy: 0
     resolveConditions: []
     requireAllResolveConditions: 1

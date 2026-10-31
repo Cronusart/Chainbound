@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: refinery
   displayName: Refinery
-  description: Gain Def +1 and +1 AP at turn end for 2 turns.
+  description: Melee Def +1. You gain 1 AP at each of the next 2 end steps.
   category: 2
   baseType: 8
   rarity: 2

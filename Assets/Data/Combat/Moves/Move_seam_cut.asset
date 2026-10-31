@@ -96,7 +96,7 @@ MonoBehaviour:
       overrideDefenseStat: 0
       defenseStatOverride: 2
     conditionalDamage:
-      multiplier: 1.25
+      multiplier: 1.15
       conditions:
       - subject: 0
         conditionType: 10

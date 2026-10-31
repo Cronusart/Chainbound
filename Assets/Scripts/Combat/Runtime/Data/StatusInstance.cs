@@ -33,6 +33,12 @@ namespace Chainbound.Combat
         public string sourceId;
 
         /// <summary>
+        /// Type that caused this status (move type, or attack type for a reaction). Presentation only:
+        /// tints the HUD buff/debuff arrow. None when applied outside a <see cref="CombatEffectSource"/> scope.
+        /// </summary>
+        public ChainlingType sourceType;
+
+        /// <summary>
         /// Exact temporary stage delta owned by this status. This is separate
         /// from chemistry counters and prevents cap-clamped effects from
         /// over-restoring when they expire.
@@ -74,6 +80,7 @@ namespace Chainbound.Combat
             this.isConsumed = false;
             this.parameterType = ChainlingType.None;
             this.sourceId = sourceId;
+            this.sourceType = CombatEffectSource.Current;
             this.rechargingMoveId = "";
             this.hasTemporaryStageDelta = false;
             this.temporaryStageStat = CoreStat.MeleeAtk;
@@ -107,6 +114,13 @@ namespace Chainbound.Combat
             if (statusClass == StatusClass.Duration || statusClass == StatusClass.Consumed)
                 turnsRemaining--;
             return !IsExpired;
+        }
+
+        /// <summary>A refresh re-tags the status with the type that refreshed it.</summary>
+        public void StampSourceType()
+        {
+            if (CombatEffectSource.IsActive)
+                sourceType = CombatEffectSource.Current;
         }
 
         public void HoldThroughGrantTurn(int turn)
@@ -158,7 +172,11 @@ namespace Chainbound.Combat
                 || id == StatusId.Surging
                 || id == StatusId.Splinter
                 || id == StatusId.Amplified
-                || id == StatusId.DamageIntercept;
+                || id == StatusId.DamageIntercept
+                || id == StatusId.Broadcast
+                || id == StatusId.Anchored
+                || id == StatusId.Taxed
+                || id == StatusId.Discount;
         }
 
         /// <summary>Consume the status (for Consumed class). Marks it as used.</summary>

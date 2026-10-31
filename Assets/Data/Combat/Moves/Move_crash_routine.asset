@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: crash_routine
   displayName: Crash Routine
-  description: Lower target Atk by 1.
+  description: Lower target Atk by 1 and inflict Glitched Mind for two turns.
   category: 2
   baseType: 12
   rarity: 4
@@ -26,7 +26,13 @@ MonoBehaviour:
   hitCountMin: 1
   hitCountMax: 1
   rechargeTurns: 0
-  statusEffects: []
+  statusEffects:
+  - statusId: 202
+    duration: 2
+    chance: 1
+    overrideTargeting: 0
+    targetOverride: 0
+    parameterType: 0
   stageChanges:
   - stat: 1
     stages: -1

@@ -20,7 +20,7 @@ MonoBehaviour:
   rarity: 0
   targeting: 0
   contactType: 1
-  power: 12
+  power: 11
   apCost: 2
   accuracy: 95
   hitCountMin: 2
@@ -48,7 +48,7 @@ MonoBehaviour:
     applyStatusEffectsOnMiss: 0
     applyStageChangesOnMiss: 0
     applyHealingOnDamagingMoves: 0
-    moveEffectsOncePerTarget: 0
+    moveEffectsOncePerTarget: 1
     hitCount:
       forceMinimumHits: 0
       forceMaximumHits: 0

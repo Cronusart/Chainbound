@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   statusId: 204
   displayName: HODLed
-  effectSummary: Immune to stat drops; Def ramps +1/turn
+  effectSummary: Def ramps +1 per end step
   statusClass: 0
   origin: 1
   defaultDuration: 3

@@ -91,7 +91,7 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void ShatteredUsesCurrentHpChipMinimumOneAndDoesNotExecute()
+        public void Shattered_DefenseDropEndsAfterTwoTurns()
         {
             CombatResolverConfigSO config = CreateConfig();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Shattered, StatusClass.Instant, 0));
@@ -108,6 +108,14 @@ namespace Chainbound.Combat.Tests
             Assert.AreEqual(4, target.currentHP);
             Assert.AreEqual(-1, target.stageMeleeDef);
             Assert.IsTrue(target.isAlive);
+            Assert.IsTrue(HasStatus(target, StatusId.Shattered));
+
+            StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(13), resolverConfig: config);
+            processor.ProcessEndOfTurn(target, 1);
+            Assert.AreEqual(-1, target.stageMeleeDef);
+            Assert.IsTrue(HasStatus(target, StatusId.Shattered));
+            processor.ProcessEndOfTurn(target, 2);
+            Assert.AreEqual(0, target.stageMeleeDef);
             Assert.IsFalse(HasStatus(target, StatusId.Shattered));
 
             ChainlingInstance oneHpTarget = CreateChainling("one_hp", ChainlingType.Block);

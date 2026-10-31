@@ -14,22 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: script_loop
   displayName: Script Loop
-  description: If target has 2+ debuffs extend all by 1 turn.
-  category: 2
+  description: A ranged attack that hits harder when the target is already hindered.
+  category: 1
   baseType: 11
   rarity: 0
   targeting: 0
-  contactType: 2
-  power: 0
-  apCost: 1
-  accuracy: 0
+  contactType: 1
+  power: 34
+  apCost: 2
+  accuracy: 95
   hitCountMin: 1
   hitCountMax: 1
   rechargeTurns: 0
   statusEffects: []
   stageChanges: []
   tags:
-  - UTIL
+  - DMG
+  - TRIG
   selectionPolicy: 0
   activeConditionType: 0
   activeConditionThresholdPercent: 0
@@ -95,8 +96,14 @@ MonoBehaviour:
       overrideDefenseStat: 0
       defenseStatOverride: 2
     conditionalDamage:
-      multiplier: 1
-      conditions: []
+      multiplier: 1.15
+      conditions:
+      - subject: 1
+        conditionType: 13
+        threshold: 1
+        statusId: 0
+        stat: 3
+        comparisonStat: 3
       requireAllConditions: 1
       useScalingCondition: 0
       scalingCondition:
@@ -107,7 +114,7 @@ MonoBehaviour:
         stat: 0
         comparisonStat: 0
       bonusMultiplierPerCount: 0
-      maxMultiplier: 0
+      maxMultiplier: 1.15
       randomMultipliers: []
   triggerCondition: 0
   hpThresholdPercent: 0

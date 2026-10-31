@@ -126,7 +126,7 @@ namespace Chainbound.Combat
                         break;
 
                     case UtilityEffectType.Cleanse:
-                        ApplyCleanse(source, target, move, effect, turn);
+                        ApplyCleanse(source, target, move, effect, turn, context);
                         break;
 
                     case UtilityEffectType.ApplyChemistryStatus:
@@ -717,7 +717,8 @@ namespace Chainbound.Combat
             ChainlingInstance target,
             MoveInstance move,
             UtilityEffectPayload effect,
-            int turn)
+            int turn,
+            UtilityEffectExecutionContext context)
         {
             if (_statusProcessor == null)
                 return;
@@ -730,7 +731,11 @@ namespace Chainbound.Combat
             if (maxCleanse <= 0)
                 maxCleanse = 1;
 
-            int cleansed = _statusProcessor.Cleanse(cleanseTarget, maxCleanse, turn);
+            bool longestFirst = context?.origin == UtilityEffectExecutionOrigin.Passive &&
+                string.Equals(move.definitionId, "status_resistance", StringComparison.Ordinal);
+            int cleansed = longestFirst
+                ? _statusProcessor.CleanseLongestRemaining(cleanseTarget, maxCleanse, turn)
+                : _statusProcessor.Cleanse(cleanseTarget, maxCleanse, turn);
             if (cleansed > 0)
             {
                 _log?.LogMessage(
@@ -819,7 +824,7 @@ namespace Chainbound.Combat
             if (amount <= 0)
                 return;
 
-            surchargeTarget.nextMoveApSurcharge = Math.Max(surchargeTarget.nextMoveApSurcharge, amount);
+            surchargeTarget.GrantNextMoveApSurcharge(amount, turn);
             _log?.LogMessage(
                 CombatEventType.SystemMessage,
                 $"{surchargeTarget.displayName} next move costs +{amount} AP ({move.displayName}).",

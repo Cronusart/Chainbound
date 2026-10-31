@@ -406,12 +406,12 @@ namespace Chainbound.Combat.Tests
         {
             string moves = File.ReadAllText(DataPath("Moves.csv"));
             string statuses = File.ReadAllText(DataPath("Statuses.csv"));
-            StringAssert.Contains("Apply MEV Extracted; drain 1 AP per turn for 2 turns.", moves);
+            StringAssert.Contains("The foe loses 1 AP at each end step for 2 turns. You do not gain it.", moves);
             StringAssert.Contains("Heal an ally for 20% MaxHP.", moves);
             StringAssert.Contains("Below 50% HP, heal 20% now.", moves);
-            StringAssert.Contains("Lower target Atk by 1.", moves);
+            StringAssert.Contains("Lower target Atk by 1 and inflict Glitched Mind for two turns.", moves);
             StringAssert.Contains("Passive - end turn 60% +1 AP; 40% -1 AP.", moves);
-            StringAssert.Contains("Token. No contact damage.", statuses);
+            StringAssert.Contains("Retired. The cell deals advantage damage and applies nothing.", statuses);
             StringAssert.Contains("Drain 1 AP per turn", statuses);
             string statusIds = File.ReadAllText(Path.Combine(Application.dataPath, "Scripts/Combat/Runtime/Data/StatusId.cs"));
             StringAssert.Contains("Atk/Def/Spd -1", statusIds);
@@ -424,7 +424,8 @@ namespace Chainbound.Combat.Tests
             StringAssert.Contains("Rekt [Deprecated]", statuses);
             StringAssert.Contains("Offline [Deprecated]", statuses);
             StringAssert.Contains("Relay [Deprecated]", statuses);
-            Assert.That(LoadMove("status_resistance").description, Is.EqualTo("Retired. No effect."));
+            Assert.That(LoadMove("status_resistance").description,
+                Is.EqualTo("At the end of each turn the user may cleanse one status effect."));
 
             foreach (string status in new[] { "Rekt", "Offline", "Relay" })
             {
@@ -446,6 +447,29 @@ namespace Chainbound.Combat.Tests
                 StatusId.Reinforced,
             })
                 Assert.That(catalog.Get(removed), Is.Null, removed + " should stay out of the live catalog");
+        }
+
+        [Test]
+        public void CrashRoutine_AppliesGlitchedMind_NotASkip()
+        {
+            MoveDefinitionSO move = LoadMove("crash_routine");
+            AssertStatus(move, StatusId.GlitchedMind, 2, MoveTargeting.SingleEnemy);
+            Assert.That(move.stageChanges.Any(change =>
+                change.stat == CoreStat.MeleeAtk && change.stages == -1), Is.True);
+        }
+
+        [Test]
+        public void MajorityPressure_UsesBlockTypeAndTwoTurnStatus()
+        {
+            MoveDefinitionSO move = LoadMove("majority_pressure");
+            Assert.That(move.baseType, Is.EqualTo(ChainlingType.Block));
+            AssertStatus(move, StatusId.FiftyOnePercentAttacked, 2, MoveTargeting.AllEnemies);
+        }
+
+        [Test]
+        public void SearField_UsesTwoTurnStatus()
+        {
+            AssertStatus(LoadMove("sear_field"), StatusId.SearField, 2, MoveTargeting.AllEnemies);
         }
 
         [Test]
@@ -597,9 +621,9 @@ namespace Chainbound.Combat.Tests
             List<string> balloom = rows.Single(x => x.Count == rows[0].Count && x[columns["SpeciesId"]] == "balloom");
             Assert.That(balloom[columns["LearnableMoves"]].Split('|'), Is.EqualTo(new[]
             {
-                "fuel_surge", "volatile_shot", "gas_bump", "slipstream", "baseline_slam",
+                "gas_cloud", "volatile_shot", "gas_bump", "slipstream", "baseline_slam",
             }));
-            Assert.That(balloom[columns["FlagshipMove"]], Is.EqualTo("fuel_surge"));
+            Assert.That(balloom[columns["FlagshipMove"]], Is.EqualTo("gas_cloud"));
             Assert.That(balloom[columns["InitialMoves"]], Is.EqualTo("gas_bump"));
             Assert.That(balloom[columns["OffTypeMoves"]], Is.EqualTo("recoil_strike"));
             Assert.That(string.Join("|", balloom), Does.Not.Contain("all_in"));

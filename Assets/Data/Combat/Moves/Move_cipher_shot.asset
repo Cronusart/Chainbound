@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: cipher_shot
   displayName: Cipher Shot
-  description: If any hit lands, the target can't gain buffs for 2 turns.
+  description: 'If a hit lands, the target is Locked for 2 turns: no buffs, no stat raises.'
   category: 1
   baseType: 4
   rarity: 1

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speciesId: keyper
   displayName: Keyper
-  description: Lantern-bearing night watcher. Encrypted ranged controller that drains
-    AP to settle on-chain trauma.
+  description: Lantern-bearing night watcher. Encrypted ranged controller that drains AP to settle on-chain trauma.
   primaryType: 4
   secondaryType: 0
   baseMaxHP: 102
@@ -32,7 +31,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8aee03af1753a614baf76c392da14ce4, type: 2}
   - {fileID: 11400000, guid: 1af0eff56c8612c439f97364b1057771, type: 2}
   - {fileID: 11400000, guid: 19a1c2c9f70e76f49b2d95cb75a72779, type: 2}
-  learnLevels: 0100000001000000010000000100000001000000
+  learnLevels: 0100000001000000010000000100000001000000i
   exclusiveMoves: []
   flagshipMove: {fileID: 11400000, guid: 171731845d128d84a8249a0d6320b194, type: 2}
   initialMoves:
@@ -87,5 +86,4 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 0
   combatRoleOverride: 8
-  designNotes: Wild catch. Common. Encrypted ranged AP drainer. Net 360. Distinct
-    from the placeholder ghost species.
+  designNotes: Wild catch. Common. Encrypted ranged AP drainer. Net 360. Distinct from the placeholder ghost species.

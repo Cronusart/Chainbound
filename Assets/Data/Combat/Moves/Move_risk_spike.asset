@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: risk_spike
   displayName: Leverage Up
-  description: Gain Atk +2 and Def -1; your next hit gets +25% power.
+  description: Melee Atk +2 and Melee Def -1. Your next hit deals 25% more.
   category: 2
   baseType: 7
   rarity: 5

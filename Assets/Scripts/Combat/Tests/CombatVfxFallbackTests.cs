@@ -162,7 +162,7 @@ namespace Chainbound.Combat.Tests
         public void Classifier_BucketsMatchCatalog()
         {
             List<MoveDefinitionSO> moves = LoadMoves();
-            Assert.That(moves.Count, Is.EqualTo(211));
+            Assert.That(moves.Count, Is.EqualTo(214));
             Assert.That(moves.Count(m => m.category == MoveCategory.Passive), Is.EqualTo(31));
             Assert.That(moves.Count(m => m.category != MoveCategory.Passive), Is.EqualTo(180));
             Assert.That(moves.Where(m => m.category != MoveCategory.Passive)

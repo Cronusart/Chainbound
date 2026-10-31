@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: majority_pressure
   displayName: Majority Pressure
-  description: Foes lose Speed for the rest of this turn.
+  description: Foes lose Speed and accuracy for two turns.
   category: 2
-  baseType: 8
+  baseType: 3
   rarity: 3
   targeting: 1
   contactType: 2
@@ -28,7 +28,7 @@ MonoBehaviour:
   rechargeTurns: 0
   statusEffects:
   - statusId: 205
-    duration: 1
+    duration: 2
     chance: 1
     overrideTargeting: 0
     targetOverride: 0

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speciesId: gilarime
   displayName: Gilarime
-  description: Its hide stays ice-cold even under fire. Abandoned nests are often
-    found with a Gilarime still standing watch, raygun trained on the dark.
+  description: Its hide stays ice-cold even under fire. Abandoned nests are often found with a Gilarime still standing watch, raygun trained on the dark.
   primaryType: 6
   secondaryType: 0
   baseMaxHP: 161
@@ -31,7 +30,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3a311f8e9864a56488e72be6f9398d03, type: 2}
   - {fileID: 11400000, guid: a69ac457dddf4e846a6f786d6a3dbf3c, type: 2}
   - {fileID: 11400000, guid: cfe63cbbaa8e52943b474b4edce895f4, type: 2}
-  learnLevels: 01000000010000000100000001000000
+  learnLevels: 01000000010000000100000001000000i
   exclusiveMoves:
   - {fileID: 11400000, guid: 9fe98046216cb2e48825d0fcc6f550b1, type: 2}
   flagshipMove: {fileID: 11400000, guid: 9fe98046216cb2e48825d0fcc6f550b1, type: 2}
@@ -87,6 +86,4 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 0
   combatRoleOverride: 4
-  designNotes: 'Starter. One per team in 2v2. Net 460, one step above Legendary.
-    Frozen ranged guard shape kept: melee defense above the ranged shot, speed still
-    the low stat. Exclusive move: Cryo Ray. Spec 06 v1.2.'
+  designNotes: 'Starter. One per team in 2v2. Net 460, one step above Legendary. Frozen ranged guard shape kept: melee defense above the ranged shot, speed still the low stat. Exclusive move: Cryo Ray. Spec 06 v1.2.'

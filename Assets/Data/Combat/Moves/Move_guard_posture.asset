@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: guard_posture
   displayName: Guard Posture
-  description: "**Armor \xB7 1 AP.** Reduce the next hit by 25%; lasts 1 hit or 2
-    turns. Stacks with a Wall or Barrier. *(numbers unchanged; reviewed in the Armor
-    round)*"
+  description: "**Armor \xB7 1 AP.** Reduce the next hit by 25%; lasts 1 hit or 2 turns. Stacks with a Wall or Barrier. *(numbers unchanged; reviewed in the Armor round)*"
   category: 2
   baseType: 0
   rarity: 0

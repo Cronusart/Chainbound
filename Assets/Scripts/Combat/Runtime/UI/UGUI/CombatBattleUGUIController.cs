@@ -64,6 +64,7 @@ namespace Chainbound.Combat
 
         private ICombatStateSource _stateSource;
         private bool _singleCombatLayoutActive;
+        private bool _effectDetailsVisible;
         private readonly Dictionary<ChainlingType, Sprite> _typeIconLookup = new Dictionary<ChainlingType, Sprite>();
         private readonly Dictionary<string, HudCardView> _cardsByInstanceId = new Dictionary<string, HudCardView>();
         private readonly Dictionary<HudCardView, CardLayoutSnapshot> _authoredCardLayouts = new Dictionary<HudCardView, CardLayoutSnapshot>();
@@ -329,6 +330,43 @@ namespace Chainbound.Combat
         public void ClearPreviewTargets()
         {
             ClearTargetHighlights();
+        }
+
+        /// <summary>Shows a chemistry preview pill on each card whose bound Chainling id is a key.</summary>
+        public void SetChemistryPreviews(IReadOnlyDictionary<string, string> pillsByInstanceId)
+        {
+            ApplyChemistryPreview(playerA, pillsByInstanceId);
+            ApplyChemistryPreview(playerB, pillsByInstanceId);
+            ApplyChemistryPreview(enemyA, pillsByInstanceId);
+            ApplyChemistryPreview(enemyB, pillsByInstanceId);
+        }
+
+        public void ClearChemistryPreviews()
+        {
+            SetChemistryPreviews(null);
+        }
+
+        public bool EffectDetailsVisible => _effectDetailsVisible;
+
+        /// <summary>Effects details view (Y from the action menu): every card lists its arrows with wording.</summary>
+        public void SetEffectDetailsVisible(bool visible)
+        {
+            _effectDetailsVisible = visible;
+            playerA?.SetEffectDetailsVisible(visible);
+            playerB?.SetEffectDetailsVisible(visible);
+            enemyA?.SetEffectDetailsVisible(visible);
+            enemyB?.SetEffectDetailsVisible(visible);
+        }
+
+        private static void ApplyChemistryPreview(HudCardView card, IReadOnlyDictionary<string, string> pills)
+        {
+            if (card == null)
+                return;
+            string id = card.BoundInstanceId;
+            string pill = null;
+            if (pills != null && !string.IsNullOrEmpty(id))
+                pills.TryGetValue(id, out pill);
+            card.SetChemistryPreview(pill);
         }
 
         public void SetSelectionLockedTargets(List<CombatBattleController.HudSlotRef> targets)
@@ -654,7 +692,9 @@ namespace Chainbound.Combat
                 return;
             }
 
+            card.SetTypeIconPalette(typeIconPalette);
             card.BindChainling(chainling);
+            card.SetEffectDetailsVisible(_effectDetailsVisible);
             if (chainling.isAlive)
                 card.ApplyHudCardVariant(ResolveHudCardVariant(chainling));
             else

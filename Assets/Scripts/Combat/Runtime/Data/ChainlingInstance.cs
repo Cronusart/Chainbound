@@ -179,6 +179,74 @@ namespace Chainbound.Combat
         /// <summary>Temporary AP surcharge consumed by the next successfully executed non-passive move.</summary>
         public int nextMoveApSurcharge;
 
+        /// <summary>
+        /// Turn the surcharge was granted, for the next-action clock: it survives that turn's end
+        /// step and expires at the end of the following turn if unused. -1 never expires.
+        /// </summary>
+        public int nextMoveApSurchargeGrantedTurn = -1;
+
+        /// <summary>AP discount on the next non-recharge move (Signature Compressed). Can reach 0 AP.</summary>
+        public int nextMoveApDiscount;
+
+        /// <summary>Turn the discount was granted. Same next-action clock as the surcharge.</summary>
+        public int nextMoveApDiscountGrantedTurn = -1;
+
+        /// <summary>Highest surcharge wins (D15). Refreshes the next-action clock.</summary>
+        public void GrantNextMoveApSurcharge(int amount, int turn)
+        {
+            if (amount <= 0)
+                return;
+            nextMoveApSurcharge = Math.Max(nextMoveApSurcharge, amount);
+            nextMoveApSurchargeGrantedTurn = turn;
+        }
+
+        public void GrantNextMoveApDiscount(int amount, int turn)
+        {
+            if (amount <= 0)
+                return;
+            nextMoveApDiscount = Math.Max(nextMoveApDiscount, amount);
+            nextMoveApDiscountGrantedTurn = turn;
+        }
+
+        /// <summary>Harness-only Prime (V3 §8): the type of the last advantage hit on this Chainling.</summary>
+        public ChainlingType chainPrimeType = ChainlingType.None;
+        public string chainPrimeSourceId = string.Empty;
+        public int chainPrimeTurn = -1;
+        /// <summary>Turn this Chainling's prime was last detonated (once per target per turn).</summary>
+        public int chainSurgeTurn = -1;
+
+        public bool HasChainPrime => chainPrimeType != ChainlingType.None;
+
+        public void ClearChainPrime()
+        {
+            chainPrimeType = ChainlingType.None;
+            chainPrimeSourceId = string.Empty;
+            chainPrimeTurn = -1;
+        }
+
+        /// <summary>A prime lasts through the turn after it lands, then fades at that end step.</summary>
+        public void ExpireStaleChainPrime(int turn)
+        {
+            if (HasChainPrime && turn > chainPrimeTurn)
+                ClearChainPrime();
+        }
+
+        /// <summary>End-step expiry for unused next-move AP adjustments granted before this turn.</summary>
+        public void ExpireStaleNextMoveApAdjustments(int turn)
+        {
+            if (nextMoveApSurcharge > 0 && nextMoveApSurchargeGrantedTurn >= 0 && turn > nextMoveApSurchargeGrantedTurn)
+            {
+                nextMoveApSurcharge = 0;
+                nextMoveApSurchargeGrantedTurn = -1;
+            }
+
+            if (nextMoveApDiscount > 0 && nextMoveApDiscountGrantedTurn >= 0 && turn > nextMoveApDiscountGrantedTurn)
+            {
+                nextMoveApDiscount = 0;
+                nextMoveApDiscountGrantedTurn = -1;
+            }
+        }
+
         // â”€â”€ Equipped Moves â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         public List<MoveInstance> moves;
 
@@ -329,6 +397,7 @@ namespace Chainbound.Combat
         {
             CombatResolverConfigSO config = BalanceConfigRuntime.ResolverConfig;
             value = Math.Max(config.stageMin, Math.Min(config.stageMax, value));
+            NoteStageSource(ToStageSourceIndex(stat), GetStage(stat), value);
             switch (stat)
             {
                 case CoreStat.MeleeAtk:  stageMeleeAtk = value; break;
@@ -359,6 +428,7 @@ namespace Chainbound.Combat
         {
             CombatResolverConfigSO config = BalanceConfigRuntime.ResolverConfig;
             value = Math.Max(config.stageMin, Math.Min(config.stageMax, value));
+            NoteStageSource((int)stat, GetCombatStage(stat), value);
             switch (stat)
             {
                 case CombatStageStat.MeleeAtk: stageMeleeAtk = value; break;
@@ -412,6 +482,43 @@ namespace Chainbound.Combat
                 return new[] { primaryType, secondaryType };
 
             return new[] { primaryType };
+        }
+
+        /// <summary>
+        /// Type of the move or reaction that last moved each <see cref="CombatStageStat"/>, indexed by the enum.
+        /// Presentation only: tints the HUD stat arrow. Written inside a <see cref="CombatEffectSource"/> scope.
+        /// </summary>
+        [NonSerialized] public ChainlingType[] stageSourceTypes;
+
+        public ChainlingType GetStageSourceType(CombatStageStat stat)
+        {
+            int index = (int)stat;
+            return stageSourceTypes != null && index >= 0 && index < stageSourceTypes.Length
+                ? stageSourceTypes[index]
+                : ChainlingType.None;
+        }
+
+        private void NoteStageSource(int index, int before, int after)
+        {
+            if (index < 0 || before == after || !CombatEffectSource.IsActive)
+                return;
+            if (stageSourceTypes == null)
+                stageSourceTypes = new ChainlingType[8];
+            if (index < stageSourceTypes.Length)
+                stageSourceTypes[index] = CombatEffectSource.Current;
+        }
+
+        private static int ToStageSourceIndex(CoreStat stat)
+        {
+            switch (stat)
+            {
+                case CoreStat.MeleeAtk: return (int)CombatStageStat.MeleeAtk;
+                case CoreStat.MeleeDef: return (int)CombatStageStat.MeleeDef;
+                case CoreStat.RangedAtk: return (int)CombatStageStat.RangedAtk;
+                case CoreStat.RangedDef: return (int)CombatStageStat.RangedDef;
+                case CoreStat.Speed: return (int)CombatStageStat.Speed;
+                default: return -1;
+            }
         }
 
         /// <summary>Reset all stages to 0.</summary>

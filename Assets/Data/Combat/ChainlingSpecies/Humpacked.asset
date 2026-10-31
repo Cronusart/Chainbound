@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speciesId: humpacked
   displayName: Humpacked
-  description: Compressed soft wall. Bulky on both defenses, slow to commit, with
-    enough speed to take a turn.
+  description: Compressed soft wall. Bulky on both defenses, slow to commit, with enough speed to take a turn.
   primaryType: 10
   secondaryType: 0
   baseMaxHP: 128
@@ -32,7 +31,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a38fdcf34d3968941a08b99d1c607be1, type: 2}
   - {fileID: 11400000, guid: b595b599739107d439d3614cece97cc6, type: 2}
   - {fileID: 11400000, guid: ee2f18cfdea3f214d9d44650c4e5cc59, type: 2}
-  learnLevels: 0100000001000000010000000100000001000000
+  learnLevels: 0100000001000000010000000100000001000000i
   exclusiveMoves: []
   flagshipMove: {fileID: 11400000, guid: e72675c79b76bc1489b761df7cdd438a, type: 2}
   initialMoves:
@@ -87,5 +86,4 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 1
   combatRoleOverride: 2
-  designNotes: Wild catch. Uncommon. Compressed soft wall. Net 376. Bulk stays on
-    both defenses. HP came down so Blockwyrm owns the hard wall.
+  designNotes: Wild catch. Uncommon. Compressed soft wall. Net 376. Bulk stays on both defenses. HP came down so Blockwyrm owns the hard wall.

@@ -21,7 +21,7 @@ MonoBehaviour:
   targeting: 0
   contactType: 1
   power: 80
-  apCost: 4
+  apCost: 3
   accuracy: 95
   hitCountMin: 1
   hitCountMax: 1

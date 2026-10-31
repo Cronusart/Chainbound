@@ -48,8 +48,8 @@ namespace Chainbound.Combat
 
                         if (AIHelpers.IsDamaging(move))
                         {
-                            // Score by damage-per-AP efficiency
-                            score = AIHelpers.DamagePerAP(c, move) * 10f;
+                            // Score by damage-per-AP efficiency, plus the chemistry preview when enabled
+                            score = AIHelpers.DamagePerAP(c, move) * 10f + sa.score;
 
                             // Bonus for moves that can kill the most vulnerable target
                             var target = AIHelpers.PickTarget(enemyTeam, TargetPriority.MostVulnerable);

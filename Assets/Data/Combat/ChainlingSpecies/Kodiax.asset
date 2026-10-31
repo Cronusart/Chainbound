@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speciesId: kodiax
   displayName: Kodiax
-  description: Mined melee bruiser. A slow bear whose hatchet is the chop that cracks
-    a tank.
+  description: Mined melee bruiser. A slow bear whose hatchet is the chop that cracks a tank.
   primaryType: 8
   secondaryType: 0
   baseMaxHP: 124
@@ -33,7 +32,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7bc8b700c4a81fa45a6c26e2ac5630b4, type: 2}
   - {fileID: 11400000, guid: 5d78aaddcd6073a44b557ebc4c76146a, type: 2}
   - {fileID: 11400000, guid: a9b17921b3824a34c8de032c0b83be45, type: 2}
-  learnLevels: 0100000001000000010000000100000001000000
+  learnLevels: 0100000001000000010000000100000001000000i
   exclusiveMoves: []
   flagshipMove: {fileID: 11400000, guid: 0a058e7d9b5d7504a840158e7365cc03, type: 2}
   initialMoves:
@@ -88,6 +87,4 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 1
   combatRoleOverride: 1
-  designNotes: Uncommon Mined melee bruiser. Net 376. Hatchet 70, ranged defense
-    48, speed 46 so it outruns Humpacked and Cinislug. Ranged attack stays 36. Kit
-    is Titan Crash, Pickaxe Flurry, Solid Strike, and Stone Barrage.
+  designNotes: Uncommon Mined melee bruiser. Net 376. Hatchet 70, ranged defense 48, speed 46 so it outruns Humpacked and Cinislug. Ranged attack stays 36. Kit is Titan Crash, Pickaxe Flurry, Solid Strike, and Stone Barrage.

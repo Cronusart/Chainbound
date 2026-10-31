@@ -160,7 +160,9 @@ namespace Chainbound.Combat
 
             for (int s = 0; defender.statuses != null && s < defender.statuses.Count; s++)
             {
-                if (defender.statuses[s].statusId == StatusId.ExploitMark)
+                // Exposed (Signature Glitched) shares Exploit Mark's body: one x1.15, never stacked.
+                StatusId markId = defender.statuses[s].statusId;
+                if ((markId == StatusId.ExploitMark || markId == StatusId.Exposed) && !defender.statuses[s].IsExpired)
                 {
                     float exploitMultiplier = Math.Max(0f, damageTuning.exploitMarkDamageMultiplier);
                     tuningMult *= exploitMultiplier;

@@ -13,12 +13,14 @@ namespace Chainbound.Combat
         private readonly CombatEventLog _log;
         private readonly CombatApService _apService;
         private readonly CombatResolverConfigSO _resolverConfig;
+        private readonly Func<string, ChainlingInstance> _resolveChainling;
 
         public StatusProcessor(
             StatusCatalogSO catalog,
             CombatEventLog log,
             CombatApService apService = null,
-            CombatResolverConfigSO resolverConfig = null)
+            CombatResolverConfigSO resolverConfig = null,
+            Func<string, ChainlingInstance> resolveChainling = null)
         {
             _catalog = catalog;
             _log = log;
@@ -26,6 +28,7 @@ namespace Chainbound.Combat
                 ? resolverConfig
                 : BalanceConfigRuntime.ResolverConfig;
             _apService = apService ?? new CombatApService(log, _resolverConfig);
+            _resolveChainling = resolveChainling;
         }
 
         /// <summary>
@@ -37,7 +40,8 @@ namespace Chainbound.Combat
             float damagePercent,
             int turn,
             List<TurnEndStatusTickEntry> forensicTicks,
-            string verb)
+            string verb,
+            bool healBurnedTokensApplier = false)
         {
             int hpBefore = chainling.currentHP;
             int dot = Math.Max(1, (int)(chainling.EffectiveMaxHP * damagePercent));
@@ -67,6 +71,31 @@ namespace Chainbound.Combat
                 });
             }
 
+            if (healBurnedTokensApplier && _resolveChainling != null)
+            {
+                StatusInstance burnedTokens = chainling.statuses.Find(s =>
+                    s != null && !s.IsExpired && s.statusId == StatusId.BurnedTokens);
+                ChainlingInstance applier = burnedTokens != null ? _resolveChainling(burnedTokens.sourceId) : null;
+                if (applier != null && applier.isAlive && applier.currentHP > 0)
+                {
+                    int beforeHeal = applier.currentHP;
+                    applier.currentHP = Math.Min(applier.EffectiveMaxHP, applier.currentHP + dot);
+                    int healed = applier.currentHP - beforeHeal;
+                    if (healed > 0)
+                    {
+                        _log.Log(new CombatEvent
+                        {
+                            eventType = CombatEventType.HealApplied,
+                            turn = turn,
+                            sourceId = applier.instanceId,
+                            targetId = applier.instanceId,
+                            intValue = healed,
+                            message = $"{applier.displayName} healed {healed} HP from Burned Tokens",
+                        });
+                    }
+                }
+            }
+
             if (chainling.currentHP <= 0)
             {
                 chainling.currentHP = 0;
@@ -90,7 +119,7 @@ namespace Chainbound.Combat
                 StatusInstance kindled = chainling.statuses[i];
                 if (kindled.IsExpired || kindled.statusId != StatusId.Kindled)
                     continue;
-                if (!ApplyEndOfTurnDamage(chainling, kindled, 0.06f, turn, forensicTicks, "Kindled burns"))
+                if (!ApplyEndOfTurnDamage(chainling, kindled, 0.06f, turn, forensicTicks, "Kindled burns", healBurnedTokensApplier: true))
                     return;
             }
 
@@ -103,8 +132,19 @@ namespace Chainbound.Combat
                 var def = _catalog.Get(status.statusId);
                 if (def == null) continue;
 
+                bool signatureBurn = IsSignatureChemistry && status.statusId == StatusId.Rugged;
+                if (signatureBurn)
+                {
+                    float burnPercent = status.counterValue >= CombatConstants.SIGNATURE_BURN_MAX_TIER
+                        ? CombatConstants.SIGNATURE_BURN_TIER_TWO_PERCENT
+                        : CombatConstants.SIGNATURE_BURN_TIER_ONE_PERCENT;
+                    if (!ApplyEndOfTurnDamage(chainling, status, burnPercent, turn, forensicTicks, "Burn scorches", healBurnedTokensApplier: true))
+                        return;
+                }
+
                 // End-of-Turn damage (Rugged, FOMO, etc.). Kindled and Leaked are not this loop.
-                if (status.statusId != StatusId.Kindled &&
+                if (!signatureBurn &&
+                    status.statusId != StatusId.Kindled &&
                     status.statusId != StatusId.Leaked &&
                     def.hasEndOfTurnDamage && def.endOfTurnDamagePercent > 0)
                 {
@@ -192,7 +232,8 @@ namespace Chainbound.Combat
                 }
 
                 // End-of-Turn AP change (Pumped/Yield = +1, Drained = -1, MEV Extracted = steal)
-                if (def.hasEndOfTurnAP && def.endOfTurnAPChange != 0)
+                if (def.hasEndOfTurnAP && def.endOfTurnAPChange != 0 &&
+                    !StatusClock.IsTurnStartRegenCut(status.statusId, ChemistryMode))
                 {
                     int oldAP = chainling.currentAP;
                     if (def.endOfTurnAPChange > 0)
@@ -239,25 +280,6 @@ namespace Chainbound.Combat
                     }
                 }
 
-                // HODLed: an extra Def +1/turn while Def is below +3, on top of its repeating stage.
-                // Both writes are owned and revert together when the status expires.
-                if (status.statusId == StatusId.HODLed)
-                {
-                    int currentDef = chainling.GetStage(CoreStat.MeleeDef);
-                    if (currentDef < 3)
-                    {
-                        int requested = BuffGate.FilterPositiveStage(
-                            chainling, CoreStat.MeleeDef, 1, status.sourceId, turn);
-                        int applied = status.ApplyOwnedStage(chainling, CoreStat.MeleeDef, requested);
-                        if (requested == 0)
-                            LogBuffStageBlocked(chainling, CoreStat.MeleeDef, 1, turn);
-                        if (applied != 0)
-                        {
-                            _log.LogStageChange(turn, chainling.instanceId, CoreStat.MeleeDef,
-                                applied, chainling.GetStage(CoreStat.MeleeDef));
-                        }
-                    }
-                }
             }
 
             // Decrement durations
@@ -296,6 +318,30 @@ namespace Chainbound.Combat
                     chainling.statuses.RemoveAt(i);
                 }
             }
+
+            chainling.ExpireStaleNextMoveApAdjustments(turn);
+            chainling.ExpireStaleChainPrime(turn);
+        }
+
+        private ChemistryOutputMode ChemistryMode => _resolverConfig != null
+            ? _resolverConfig.chemistryOutputMode
+            : ChemistryOutputMode.Legacy;
+
+        private bool IsSignatureChemistry => ChemistryMode == ChemistryOutputMode.Signature;
+
+        /// <summary>Signature Drained or MEV Extracted on this Chainling cuts its turn-start regen by 1 (D4, D13).</summary>
+        public int ResolveTurnStartRegenCut(ChainlingInstance chainling)
+        {
+            if (!IsSignatureChemistry || chainling?.statuses == null)
+                return 0;
+            for (int i = 0; i < chainling.statuses.Count; i++)
+            {
+                StatusInstance status = chainling.statuses[i];
+                if (status != null && !status.IsExpired &&
+                    StatusClock.IsTurnStartRegenCut(status.statusId, ChemistryMode))
+                    return CombatConstants.SIGNATURE_DRAINED_REGEN_CUT;
+            }
+            return 0;
         }
 
         /// <summary>
@@ -454,7 +500,13 @@ namespace Chainbound.Combat
 
             // Baseline AP gain per turn; the AP service enforces Thread Lock.
             // Turn-start passives run after this, so Low AP Surge sees the granted AP.
-            _apService.Gain(chainling, _resolverConfig.apPerTurn, turn, "TurnRegen");
+            int regenCut = ResolveTurnStartRegenCut(chainling);
+            if (regenCut > 0)
+            {
+                _log.LogMessage(CombatEventType.SystemMessage,
+                    $"{chainling.displayName} is Drained: regen +{Math.Max(0, _resolverConfig.apPerTurn - regenCut)} this turn.", turn);
+            }
+            _apService.Gain(chainling, Math.Max(0, _resolverConfig.apPerTurn - regenCut), turn, "TurnRegen");
             chainling.hasActedThisTurn = false;
             chainling.hitsTakenThisTurn = 0;
         }
@@ -580,7 +632,8 @@ namespace Chainbound.Combat
                 {
                     int before = target.statuses[i].turnsRemaining;
                     target.statuses[i].turnsRemaining = Math.Max(target.statuses[i].turnsRemaining, duration);
-                    if (StatusInstance.IsNextActionStatus(statusId))
+                    target.statuses[i].StampSourceType();
+                    if (StatusClock.ShouldHoldThroughGrant(statusId, def, def.statusClass, duration, target, ChemistryMode))
                         target.statuses[i].HoldThroughGrantTurn(turn);
                     _log.LogStatus(turn, CombatEventType.StatusRefreshed,
                         target.instanceId, statusId, target.statuses[i].turnsRemaining, sourceId);
@@ -605,7 +658,7 @@ namespace Chainbound.Combat
 
             // Apply new status
             var instance = new StatusInstance(statusId, def.statusClass, def.origin, duration, sourceId);
-            if (StatusInstance.IsNextActionStatus(statusId))
+            if (StatusClock.ShouldHoldThroughGrant(statusId, def, def.statusClass, duration, target, ChemistryMode))
                 instance.HoldThroughGrantTurn(turn);
             target.statuses.Add(instance);
             _log.LogStatus(turn, CombatEventType.StatusApplied,
@@ -903,6 +956,40 @@ namespace Chainbound.Combat
                     target.statuses.RemoveAt(i);
                     cleansed++;
                 }
+            }
+            return cleansed;
+        }
+
+        public int CleanseLongestRemaining(ChainlingInstance target, int maxCleanse, int turn)
+        {
+            int cleansed = 0;
+            while (cleansed < maxCleanse)
+            {
+                int selectedIndex = -1;
+                int longestDuration = int.MinValue;
+                for (int i = target.statuses.Count - 1; i >= 0; i--)
+                {
+                    StatusInstance status = target.statuses[i];
+                    StatusDefinitionSO def = status != null ? _catalog.Get(status.statusId) : null;
+                    if (status == null || def == null || !def.isDebuff || status.origin != StatusOrigin.General)
+                        continue;
+                    if (status.turnsRemaining > longestDuration)
+                    {
+                        selectedIndex = i;
+                        longestDuration = status.turnsRemaining;
+                    }
+                }
+
+                if (selectedIndex < 0)
+                    break;
+                StatusInstance selected = target.statuses[selectedIndex];
+                StatusDefinitionSO selectedDef = _catalog.Get(selected.statusId);
+                RevertChemistryStageEffects(target, selected, selectedDef, turn);
+                if (selected.statusId == StatusId.ThreadLock)
+                    target.threadLockBlockedUntilTurn = 0;
+                _log.LogStatus(turn, CombatEventType.StatusCleansed, target.instanceId, selected.statusId, 0);
+                target.statuses.RemoveAt(selectedIndex);
+                cleansed++;
             }
             return cleansed;
         }

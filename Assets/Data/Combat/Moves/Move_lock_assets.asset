@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: lock_assets
   displayName: Lock Assets
-  description: Apply Frozen Assets next turn; target cannot swap.
+  description: The foe cannot switch next turn.
   category: 2
   baseType: 6
   rarity: 2

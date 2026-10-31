@@ -49,6 +49,11 @@ namespace Chainbound.Combat
             Append(sb, "ruggedCap", config.ruggedTickCap);
             Append(sb, "fomoDot", config.fomoSelfDotPercent);
             Append(sb, "turnLimit", config.turnActionTimeLimitSeconds);
+            // Appended only when set, so a Legacy config keeps its existing hash.
+            if (config.chemistryOutputMode != ChemistryOutputMode.Legacy)
+                Append(sb, "chemMode", (int)config.chemistryOutputMode);
+            if (config.enableChainMarks)
+                Append(sb, "chainMarks", 1);
             return HashUtf8(sb.ToString());
         }
 

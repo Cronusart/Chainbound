@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: proof_shield
   displayName: Proof Shield
-  description: Give ally Encrypted Seal for debuff immunity this turn.
+  description: 'Ally is Sealed for 1 turn: debuff statuses fail. Stat drops still land.'
   category: 3
   baseType: 4
   rarity: 1

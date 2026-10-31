@@ -48,6 +48,9 @@ namespace Chainbound.Combat
         };
 
         public CombatEventLog Log => _log;
+
+        /// <summary>Read-only chemistry access for the target preview and chemistry-aware AI.</summary>
+        public ChemistryResolver Chemistry => _chemistry;
         public CombatRng Rng => _rng;
         public CombatResolverConfigSO ResolverConfig => _resolverConfig;
         public CombatRulesetSO Ruleset => _ruleset;
@@ -86,7 +89,7 @@ namespace Chainbound.Combat
             _apService = new CombatApService(_log, _resolverConfig);
             _eligibilityService = new CombatActionEligibilityService();
             _chemistry = new ChemistryResolver(chemistryMatrix, statusCatalog, _log, chemistryStrictMode, _resolverConfig);
-            _statusProcessor = new StatusProcessor(statusCatalog, _log, _apService, _resolverConfig);
+            _statusProcessor = new StatusProcessor(statusCatalog, _log, _apService, _resolverConfig, ResolveChainlingById);
             _utilityEffectExecutor = new UtilityEffectExecutor(_log, _apService, _statusProcessor);
         }
 
@@ -138,6 +141,22 @@ namespace Chainbound.Combat
             ProcessBattleStartModifiers(state);
 
             return state;
+        }
+
+        private ChainlingInstance ResolveChainlingById(string instanceId)
+        {
+            if (_currentState == null || string.IsNullOrEmpty(instanceId))
+                return null;
+            foreach (TeamState team in new[] { _currentState.team0, _currentState.team1 })
+            {
+                if (team?.chainlings == null)
+                    continue;
+                ChainlingInstance match = team.chainlings.Find(c =>
+                    c != null && string.Equals(c.instanceId, instanceId, StringComparison.Ordinal));
+                if (match != null)
+                    return match;
+            }
+            return null;
         }
 
         private static void ResetBattleLocalState(TeamState team)
@@ -1557,7 +1576,9 @@ namespace Chainbound.Combat
             switch (action.actionType)
             {
                 case CombatActionType.UseMove:
-                    ResolveMove(state, actingTeam, opposingTeam, action, actor, hasPriority);
+                    // Presentation tag: effects this move writes remember its type (HUD arrow tint).
+                    using (CombatEffectSource.Push(ResolveActionSourceType(actor, action)))
+                        ResolveMove(state, actingTeam, opposingTeam, action, actor, hasPriority);
                     break;
 
                 case CombatActionType.Swap:
@@ -1703,6 +1724,14 @@ namespace Chainbound.Combat
             return null;
         }
 
+        private static ChainlingType ResolveActionSourceType(ChainlingInstance actor, CombatAction action)
+        {
+            int moveIndex = action != null ? action.moveIndex : -1;
+            if (actor == null || actor.moves == null || moveIndex < 0 || moveIndex >= actor.moves.Count || actor.moves[moveIndex] == null)
+                return actor != null ? actor.primaryType : ChainlingType.None;
+            return DamageCalculator.ResolveAttackType(actor, actor.moves[moveIndex]);
+        }
+
         private void ResolveMove(CombatState state, TeamState actingTeam,
             TeamState opposingTeam, CombatAction action, ChainlingInstance actor, bool hasPriority = false)
         {
@@ -1842,6 +1871,7 @@ namespace Chainbound.Combat
             }
 
             int surchargeBeforeSpend = Math.Max(0, actor.nextMoveApSurcharge);
+            int discountBeforeSpend = CombatActionEligibilityService.ResolveNextMoveApDiscount(actor, move);
             if (!_apService.TrySpendCost(actor, effectiveApCost, state.currentTurn, "MoveCost", out int paidCost))
             {
                 LogNoApActionFailed(actor, move, state.currentTurn);
@@ -1853,9 +1883,22 @@ namespace Chainbound.Combat
             if (surchargeBeforeSpend > 0)
             {
                 actor.nextMoveApSurcharge = 0;
+                actor.nextMoveApSurchargeGrantedTurn = -1;
+                ConsumeStatus(actor, StatusId.Taxed);
                 _log.LogMessage(
                     CombatEventType.SystemMessage,
                     $"{actor.displayName}'s AP surcharge was consumed.",
+                    state.currentTurn);
+            }
+
+            if (discountBeforeSpend > 0)
+            {
+                actor.nextMoveApDiscount = 0;
+                actor.nextMoveApDiscountGrantedTurn = -1;
+                ConsumeStatus(actor, StatusId.Discount);
+                _log.LogMessage(
+                    CombatEventType.SystemMessage,
+                    $"{actor.displayName}'s AP discount was used.",
                     state.currentTurn);
             }
 
@@ -2102,7 +2145,10 @@ namespace Chainbound.Combat
             // Check for Broadcast/Bridged â€” hit all foes
             bool anchored = HasStatus(attacker, StatusId.Anchored);
             bool hasSplinter = HasStatus(attacker, StatusId.Splinter);
-            bool hitAllFoes = !anchored && (HasStatus(attacker, StatusId.Broadcast) || hasSplinter);
+            // Signature Splinter is Focus (D10): it rides a spread move instead of creating one.
+            bool signatureChemistry = _resolverConfig.IsSignatureChemistry;
+            bool splinterSpreads = hasSplinter && !signatureChemistry;
+            bool hitAllFoes = !anchored && (HasStatus(attacker, StatusId.Broadcast) || splinterSpreads);
             bool moveHitsAllEnemies = move.targeting == MoveTargeting.AllEnemies || move.targeting == MoveTargeting.Field;
             bool modifierExpandsTargets = modifierContext != null && modifierContext.expandSingleTargetToAllEnemies;
             List<ChainlingInstance> targets;
@@ -2128,7 +2174,8 @@ namespace Chainbound.Combat
                 if (hitAllFoes)
                 {
                     ConsumeStatus(attacker, StatusId.Broadcast);
-                    ConsumeStatus(attacker, StatusId.Splinter);
+                    if (splinterSpreads)
+                        ConsumeStatus(attacker, StatusId.Splinter);
                 }
             }
             else
@@ -2155,7 +2202,19 @@ namespace Chainbound.Combat
                 }
             }
 
-            if (hasSplinter && !anchored && targets.Count > 1)
+            ChainlingInstance focusTarget = null;
+            if (signatureChemistry)
+            {
+                // Focus: the picked foe of a spread move takes +15%; the others take normal spread damage.
+                if (hasSplinter && !anchored && targets.Count > 1)
+                {
+                    focusTarget = defender != null && targets.Contains(defender) ? defender : targets[0];
+                    ConsumeStatus(attacker, StatusId.Splinter);
+                    _log.LogMessage(CombatEventType.SystemMessage,
+                        $"{attacker.displayName} focuses {focusTarget.displayName}.", state.currentTurn);
+                }
+            }
+            else if (hasSplinter && !anchored && targets.Count > 1)
             {
                 if (modifierContext == null)
                     modifierContext = new DamageModifierContext();
@@ -2197,6 +2256,8 @@ namespace Chainbound.Combat
                 DamageModifierContext targetModifierContext = modifierContext != null
                     ? modifierContext.Clone()
                     : new DamageModifierContext();
+                if (focusTarget != null && target == focusTarget)
+                    targetModifierContext.damageMultiplier *= _resolverConfig.splinterSingleTargetDamageMultiplier;
                 ApplyTargetDependentDamageModifiers(
                     targetModifierContext,
                     state,
@@ -2307,7 +2368,8 @@ namespace Chainbound.Combat
                         CombatLogSettings.EnableForensicLogging,
                         out chemistryPayload,
                         allowAttackerReaction: !attackerChemistryReactionApplied,
-                        allowDefenderReaction: !defenderChemistryReactionApplied.Contains(target));
+                        allowDefenderReaction: !defenderChemistryReactionApplied.Contains(target),
+                        attackerAlly: actingTeam != null ? FindAlly(actingTeam, attacker) : null);
                     if (chemResult.attackerReactionApplied)
                         attackerChemistryReactionApplied = true;
                     if (chemResult.defenderReactionApplied)
@@ -2327,6 +2389,9 @@ namespace Chainbound.Combat
                             new List<string> { target.instanceId },
                             state.currentTurn);
                     }
+
+                    if (_resolverConfig.enableChainMarks)
+                        ResolveChainMark(attacker, target, attackType, chemResult.relation, state.currentTurn);
 
                     ApplyChemistryAwareModifierBonuses(targetModifierContext, attacker, target, move, chemResult, state.currentTurn);
                     float critRate = DamageCalculator.ComputeCritRate(attacker, move, targetModifierContext);
@@ -4056,8 +4121,11 @@ namespace Chainbound.Combat
                     else
                     {
                         bool alreadyHadStatus = HasStatus(statusTarget, effect.statusId);
+                        string statusSourceId = effect.statusId == StatusId.BurnedTokens && source != null
+                            ? source.instanceId
+                            : move.instanceId;
                         bool applied = _statusProcessor.ApplyStatus(statusTarget, effect.statusId,
-                            duration, move.instanceId, turn);
+                            duration, statusSourceId, turn);
                         if (applied && !alreadyHadStatus && statusDefinition != null && statusDefinition.isBuff &&
                             statusTarget != source)
                             EnsureTurnActionLedger(_currentState)?.NoteUplinkAlly(source.instanceId, statusTarget.instanceId);
@@ -7076,8 +7144,48 @@ namespace Chainbound.Combat
             ApplyFieldEntryEffects(state, team, newActive, state.currentTurn);
         }
 
+        /// <summary>
+        /// Harness-only Prime and Surge (V3 §8, enableChainMarks). A non-resisted hit from a different
+        /// Chainling of a different type spends the target's prime for +1 AP, once per target per turn.
+        /// An advantage hit then stamps the attacker's type as the new prime.
+        /// </summary>
+        private void ResolveChainMark(ChainlingInstance attacker, ChainlingInstance target,
+            ChainlingType attackType, ChemistryRelation relation, int turn)
+        {
+            if (attacker == null || target == null || !target.isAlive)
+                return;
+
+            if (CanDetonateChainPrime(attacker, target, attackType, relation, turn))
+            {
+                ChainlingType spent = target.chainPrimeType;
+                target.ClearChainPrime();
+                target.chainSurgeTurn = turn;
+                _apService.Gain(attacker, 1, turn, "ChainSurge");
+                _log.LogMessage(CombatEventType.SystemMessage,
+                    $"Surge! {attacker.displayName} spends {target.displayName}'s {spent} prime: +1 AP.", turn);
+            }
+
+            if (relation == ChemistryRelation.Advantage)
+            {
+                target.chainPrimeType = attackType;
+                target.chainPrimeSourceId = attacker.instanceId;
+                target.chainPrimeTurn = turn;
+            }
+        }
+
+        public static bool CanDetonateChainPrime(ChainlingInstance attacker, ChainlingInstance target,
+            ChainlingType attackType, ChemistryRelation relation, int turn)
+        {
+            return attacker != null && target != null && target.HasChainPrime &&
+                   relation != ChemistryRelation.Resisted &&
+                   target.chainPrimeSourceId != attacker.instanceId &&
+                   target.chainPrimeType != attackType &&
+                   target.chainSurgeTurn != turn;
+        }
+
         private void ResetChemistrySwapState(ChainlingInstance outgoing, int turn)
         {
+            outgoing?.ClearChainPrime();
             if (outgoing?.statuses == null)
                 return;
 

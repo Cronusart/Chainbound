@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speciesId: rattlestake
   displayName: Rattlestake
-  description: Majestic serpent guardian. Speedy ranged support that heals allies
-    and drains foes over time.
+  description: Majestic serpent guardian. Speedy ranged support that heals allies and drains foes over time.
   primaryType: 9
   secondaryType: 0
   baseMaxHP: 110
@@ -32,7 +31,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f363d2cd51688d847a35195a0c39f0d2, type: 2}
   - {fileID: 11400000, guid: 9f5a83586234df345b459991a6dbe390, type: 2}
   - {fileID: 11400000, guid: 8401579f4a137094ea89dbc8b8da2874, type: 2}
-  learnLevels: 0100000001000000010000000100000001000000
+  learnLevels: 0100000001000000010000000100000001000000i
   exclusiveMoves: []
   flagshipMove: {fileID: 11400000, guid: 8bebb9f65226c5a41820524f15497550, type: 2}
   initialMoves:

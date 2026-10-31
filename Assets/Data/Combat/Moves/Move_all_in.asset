@@ -20,7 +20,7 @@ MonoBehaviour:
   rarity: 5
   targeting: 0
   contactType: 0
-  power: 98
+  power: 100
   apCost: 4
   accuracy: 95
   hitCountMin: 1

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StatusDef_TypeCoating
   m_EditorClassIdentifier: 
   statusId: 122
-  displayName: '[Type] Coating'
+  displayName: '[Type] Coating [Deprecated]'
   effectSummary: Override to mono-type
   statusClass: 0
   origin: 0

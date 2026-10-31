@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: StatusDef_BacklashType
   m_EditorClassIdentifier: 
   statusId: 118
-  displayName: 'Backlash[Type]'
-  effectSummary: Token. No contact damage.
+  displayName: 'Backlash[Type] [Deprecated]'
+  effectSummary: Retired. The cell deals advantage damage and applies nothing.
   statusClass: 0
   origin: 0
   defaultDuration: 3

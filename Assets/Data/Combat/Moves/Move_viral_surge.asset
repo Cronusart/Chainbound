@@ -14,30 +14,51 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: viral_surge
   displayName: Viral Surge
-  description: Randomly gain +2 AP or lose 1 AP; always gain +1 random stat.
-  category: 2
+  description: A volatile surge that damages all enemies and may disrupt one target.
+  category: 1
   baseType: 14
   rarity: 5
-  targeting: 4
-  contactType: 2
-  power: 0
-  apCost: 1
-  accuracy: 0
+  targeting: 1
+  contactType: 1
+  power: 54
+  apCost: 3
+  accuracy: 95
   hitCountMin: 1
   hitCountMax: 1
   rechargeTurns: 0
   statusEffects: []
   stageChanges: []
   tags:
-  - UTIL
-  - APMAN
+  - DMG
+  - AOE
   selectionPolicy: 0
   activeConditionType: 0
   activeConditionThresholdPercent: 0
-  utilityEffects: []
+  utilityEffects:
+  - effectType: 16
+    magnitude: 0
+    turnBudget: 0
+    hitBudget: 0
+    apGain: 0
+    stackKey: viral_surge
+    statusId: 0
+    statusDuration: 0
+    targetOverride: 0
+    chance: 0.25
+    reflectPercent: 0
+    stageStat: 0
+    stageAmount: -1
+    stageAmountMax: -1
+    stageCap: -6
+    threshold: 0
+    armedTrigger: 0
+    healPercentMaxHP: 0
+    counterDamagePercentMaxHP: 0
+    affectAllAllies: 0
+    contactFilter: 0
   resolveProfile:
     primaryTiming: 1
-    utilityExecutionTiming: 0
+    utilityExecutionTiming: 2
     conditionalEffectPolicy: 0
     resolveConditions: []
     requireAllResolveConditions: 1

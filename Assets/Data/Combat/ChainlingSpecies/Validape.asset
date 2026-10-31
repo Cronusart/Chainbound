@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speciesId: validape
   displayName: Validape
-  description: It lives in noisy troops and never travels far from its kin. A blow
-    from its hammer is said to lift the spirits of every ape nearby.
+  description: It lives in noisy troops and never travels far from its kin. A blow from its hammer is said to lift the spirits of every ape nearby.
   primaryType: 1
   secondaryType: 0
   baseMaxHP: 156
@@ -30,7 +29,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fba942bbe71d8184a8c75e4bf92c2347, type: 2}
   - {fileID: 11400000, guid: f4591433121edbb4e9c271381b390c19, type: 2}
   - {fileID: 11400000, guid: 00cf21f1039cffd4d8e8cb246f0440d5, type: 2}
-  learnLevels: 010000000100000001000000
+  learnLevels: 010000000100000001000000i
   exclusiveMoves:
   - {fileID: 11400000, guid: 3d3ef18886f407040bc30e525abd4ab9, type: 2}
   - {fileID: 11400000, guid: 48bc36ea910de11498e6ee165a662632, type: 2}
@@ -87,7 +86,4 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 0
   combatRoleOverride: 7
-  designNotes: 'Starter. One per team in 2v2. Net 460, one step above Legendary.
-    Node coordinator shape kept: even combat stats, HP still the bulk. Exclusive
-    moves: Validape Slam. Extend Protocol is a shared Node utility, not a Validape
-    exclusive.'
+  designNotes: 'Starter. One per team in 2v2. Net 460, one step above Legendary. Node coordinator shape kept: even combat stats, HP still the bulk. Exclusive moves: Validape Slam. Extend Protocol is a shared Node utility, not a Validape exclusive.'

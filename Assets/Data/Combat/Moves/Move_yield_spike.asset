@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: yield_spike
   displayName: Yield Spike
-  description: Strong contact hit.
+  description: Strong contact hit that grants HODLed for two turns.
   category: 0
   baseType: 9
   rarity: 4
@@ -26,7 +26,13 @@ MonoBehaviour:
   hitCountMin: 1
   hitCountMax: 1
   rechargeTurns: 0
-  statusEffects: []
+  statusEffects:
+  - statusId: 204
+    duration: 2
+    chance: 1
+    overrideTargeting: 1
+    targetOverride: 4
+    parameterType: 0
   stageChanges: []
   tags:
   - DMG

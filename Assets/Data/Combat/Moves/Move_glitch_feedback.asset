@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: glitch_feedback
   displayName: Glitch Feedback
-  description: Remove 1 target debuff; their next move costs +1 AP.
+  description: Remove 1 target debuff; their next move costs +1 AP (Taxed).
   category: 2
   baseType: 12
   rarity: 3

@@ -500,7 +500,12 @@ namespace Chainbound.Combat
                 }
             }
 
-            // Create AIs
+            // Create AIs. Signature chemistry is a new chart, so the CPU reads the same target
+            // preview the player does; Legacy keeps today's chemistry-blind scoring.
+            if (_resolver.Chemistry != null && _resolver.Chemistry.Mode == ChemistryOutputMode.Signature)
+                AIChemistryContext.Set(_resolver.Chemistry);
+            else
+                AIChemistryContext.Clear();
             _playerAI = CreateAI(playerAI);
 
             // Encounter may override AI personality
@@ -1061,6 +1066,7 @@ namespace Chainbound.Combat
             _battleStarted = false;
             _state = null;
             _resolver = null;
+            AIChemistryContext.Clear();
             _playerAI = null;
             _cpuAI = null;
             _turnCount = 0;

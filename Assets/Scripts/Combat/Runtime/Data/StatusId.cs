@@ -40,18 +40,21 @@ namespace Chainbound.Combat
         Slowed              = 127,  // Speed -2
         Shattered           = 128,  // 8% current HP chip + Def -1
         Drip                = 129,  // Heal 6% MaxHP at End of Turn
-        Splinter            = 130,  // Next damaging move spreads at 65%, or +15% vs one foe
+        Splinter            = 130,  // Legacy: next damaging move spreads at 65%, or +15% vs one foe. Signature: Focus (+15% to the picked foe on the next spread move)
+        Exposed             = 131,  // Signature chemistry (Glitched): +15% damage taken from any attacker; shares Exploit Mark's body, never stacks with it
+        Taxed               = 132,  // Signature chemistry (Gas): next move costs +1 AP (nextMoveApSurcharge, highest wins)
+        Discount            = 133,  // Signature chemistry (Compressed): next move costs 1 AP less, floor 0, not on recharge moves
 
         // â”€â”€ General Statuses (Section 6.2) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         Rekt                = 200,  // 25% lose action
         Offline             = 201,  // Sleep; wakes on damage
         GlitchedMind        = 202,  // 50% mis-act
         FUD                 = 203,  // Atk/Def/Spd -1
-        HODLed              = 204,  // Immune stat drops; Def ramps +1/turn
+        HODLed              = 204,  // Def ramps +1 per end step
         FiftyOnePercentAttacked = 205,  // Team slow & acc down
-        MEVExtracted        = 206,  // Steal 1 AP per turn
+        MEVExtracted        = 206,  // Drain 1 AP per turn (the attacker gains none)
         DustStorm           = 207,  // Field eva down
-        Overleveraged       = 208,  // Next heavy hit causes recoil (Consumed)
+        Overleveraged       = 208,  // Deprecated; no producer
         BridgedOut          = 209,  // Swap with ally (Instant)
         ForkedChain         = 210,  // Copy self-debuffs to ally
         CompressedData      = 211,  // Eva +2, Spd -1
@@ -59,7 +62,7 @@ namespace Chainbound.Combat
         MemeSurge           = 213,  // Random stat +1
         ShardPartition      = 214,  // Team speed +1
         EncryptedSeal       = 215,  // Debuff immunity
-        BurnedTokens        = 216,  // Enemy DoT heals user
+        BurnedTokens        = 216,  // Atk -1; Kindled tick heals the applier
         FrozenAssets        = 217,  // Prevent switches
         NodeRelay           = 218,  // Redirect healing (Instant)
         GasSpike            = 219,  // Atk +2, Def -2
@@ -72,7 +75,7 @@ namespace Chainbound.Combat
         Immovable           = 304,  // Immune to forced swap
         Staggered           = 305,  // Next move -10% power (Consumed)
         Surging             = 306,  // Next move +25% power (Consumed)
-        Unsealed            = 307,  // 50% chance to bypass single-hit barriers per hit
+        Unsealed            = 307,  // Deprecated; no producer
         Relay               = 308,  // Full barrier bypass for next hit (Consumed)
         DamageIntercept     = 309,  // Redirect next single-target attack to interceptor (Consumed)
         SearField           = 310,  // Atk -1 for the rest of the granting turn; stage reverts on expiry

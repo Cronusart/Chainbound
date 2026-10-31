@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: status_resistance
   displayName: Status Resistance
-  description: Retired. No effect.
+  description: At the end of each turn the user may cleanse one status effect.
   category: 4
   baseType: 0
   rarity: 2
@@ -30,10 +30,32 @@ MonoBehaviour:
   stageChanges: []
   tags:
   - PAS
+  - TRIG
   selectionPolicy: 0
   activeConditionType: 0
   activeConditionThresholdPercent: 0
-  utilityEffects: []
+  utilityEffects:
+  - effectType: 12
+    magnitude: 1
+    turnBudget: 0
+    hitBudget: 0
+    apGain: 1
+    stackKey: status_resistance
+    statusId: 0
+    statusDuration: 0
+    targetOverride: 4
+    chance: 0.5
+    reflectPercent: 0
+    stageStat: 0
+    stageAmount: 0
+    stageAmountMax: 0
+    stageCap: 0
+    threshold: 0
+    armedTrigger: 0
+    healPercentMaxHP: 0
+    counterDamagePercentMaxHP: 0
+    affectAllAllies: 0
+    contactFilter: 0
   resolveProfile:
     primaryTiming: 1
     utilityExecutionTiming: 0
@@ -109,7 +131,7 @@ MonoBehaviour:
       bonusMultiplierPerCount: 0
       maxMultiplier: 0
       randomMultipliers: []
-  triggerCondition: 0
+  triggerCondition: 6
   hpThresholdPercent: 0
   triggerOncePerBattle: 0
   healPercentMaxHP: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: verification_lock
   displayName: Verification Lock
-  description: Apply FUD; target next move costs +1 AP.
+  description: For 2 turns the foe has Melee Atk -1, Melee Def -1, and Speed -1. Its next move costs +1 AP (Taxed).
   category: 2
   baseType: 4
   rarity: 3
