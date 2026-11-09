@@ -34,6 +34,8 @@ namespace Chainbound.Combat
         public static AccountSessionService Instance => instance;
 
         public PlayerAccountSession CurrentSession { get; private set; } = PlayerAccountSession.Empty();
+        private const string SiwsProofFormat = "siws";
+
         public WalletConnectResult LastWalletConnection { get; private set; } = WalletConnectResult.Failed("Wallet not connected.");
 
         public bool HasLinkedWallet => CurrentSession != null && CurrentSession.HasLinkedWallet;
@@ -397,64 +399,43 @@ namespace Chainbound.Combat
                 ? CurrentSession.WalletPublicKey
                 : "";
 
-            WalletConnectResult wallet = await ConnectWalletAsync();
-            if (wallet == null || !wallet.success)
-                return FailedWalletLinkAttempt(wallet != null ? wallet.errorMessage : "Wallet connection failed.");
-
-            if (mode == WalletConnectMode.Link &&
-                !string.IsNullOrWhiteSpace(linkedWallet) &&
-                !string.Equals(linkedWallet, wallet.walletPublicKey, StringComparison.Ordinal))
-            {
-                await ClearCandidateAuthorizationAsync();
-                return FailedWalletLinkAttempt("wallet_mismatch_for_profile: Connect the wallet already linked to this profile.");
-            }
-
             string installId = GetOrCreateInstallId();
             BuildPlatform platform = PlatformContext.ResolveActiveBuildPlatform();
             string currentProfileId = CurrentSession != null ? CurrentSession.PlayerProfileId : "";
 
-            WalletAuthChallengeResult challenge = await gateway.RequestWalletAuthChallengeAsync(new AccountWalletAuthChallengeRequest
-            {
-                playerProfileId = currentProfileId,
-                walletProviderType = wallet.providerType,
-                walletPublicKey = wallet.walletPublicKey,
-                activePlatformBuild = platform,
-                clientVersion = clientVersion ?? "",
-                deviceId = installId,
-            });
+            WalletOwnershipProof proof = await ProveWalletOwnershipAsync(
+                gateway,
+                provider,
+                currentProfileId,
+                clientVersion,
+                installId,
+                platform,
+                reuseConnection: null,
+                validateWallet: async candidate =>
+                {
+                    if (mode != WalletConnectMode.Link ||
+                        string.IsNullOrWhiteSpace(linkedWallet) ||
+                        string.Equals(linkedWallet, candidate.walletPublicKey, StringComparison.Ordinal))
+                    {
+                        return null;
+                    }
 
-            if (challenge == null || !challenge.success)
-                return FailedWalletLinkAttempt(challenge != null ? challenge.errorMessage : "Wallet auth challenge failed.");
+                    await ClearCandidateAuthorizationAsync();
+                    return "wallet_mismatch_for_profile: Connect the wallet already linked to this profile.";
+                });
+            if (!proof.success)
+                return FailedWalletLinkAttempt(proof.errorMessage);
 
-            if (!string.IsNullOrWhiteSpace(challenge.walletPublicKey) &&
-                !string.Equals(challenge.walletPublicKey, wallet.walletPublicKey, StringComparison.Ordinal))
-            {
-                return FailedWalletLinkAttempt("Wallet auth challenge returned a different wallet.");
-            }
-
-            string signature;
-            try
-            {
-                byte[] signedBytes = await provider.SignMessageAsync(Encoding.UTF8.GetBytes(challenge.message));
-                if (signedBytes == null || signedBytes.Length != 64)
-                    return FailedWalletLinkAttempt("Wallet returned an invalid message signature.");
-
-                signature = Convert.ToBase64String(signedBytes);
-            }
-            catch (Exception ex)
-            {
-                return FailedWalletLinkAttempt($"Wallet signature failed: {ex.Message}");
-            }
-
+            WalletConnectResult wallet = proof.wallet;
             PlayerAccountSession session = await gateway.ConnectVerifiedWalletAsync(new AccountWalletVerifiedConnectRequest
             {
                 mode = mode,
                 playerProfileId = currentProfileId,
                 walletProviderType = wallet.providerType,
                 walletPublicKey = wallet.walletPublicKey,
-                nonceId = challenge.nonceId,
-                signedMessage = challenge.message,
-                signature = signature,
+                nonceId = proof.nonceId,
+                signedMessage = proof.signedMessage,
+                signature = proof.signatureBase64,
                 activePlatformBuild = platform,
                 clientVersion = clientVersion ?? "",
                 deviceId = installId,
@@ -502,40 +483,36 @@ namespace Chainbound.Combat
             if (gateway == null || provider == null || !provider.IsAvailable)
                 return FailedWalletLinkAttempt("Wallet recovery is unavailable.");
 
-            WalletConnectResult wallet = LastWalletConnection;
-            if (wallet == null || !wallet.success)
-                wallet = await ConnectWalletAsync();
-            if (wallet == null || !wallet.success)
-                return FailedWalletLinkAttempt(wallet != null ? wallet.errorMessage : "Wallet connection failed.");
-
+            // A wallet already connected for the conflict prompt only needs to sign;
+            // otherwise one Sign-In With Solana approval connects and proves it.
+            WalletConnectResult connected = LastWalletConnection != null && LastWalletConnection.success
+                ? LastWalletConnection
+                : null;
             string installId = GetOrCreateInstallId();
             BuildPlatform platform = PlatformContext.ResolveActiveBuildPlatform();
-            WalletAuthChallengeResult challenge = await gateway.RequestWalletAuthChallengeAsync(new AccountWalletAuthChallengeRequest
-            {
-                playerProfileId = CurrentSession != null ? CurrentSession.PlayerProfileId : "",
-                walletProviderType = wallet.providerType,
-                walletPublicKey = wallet.walletPublicKey,
-                activePlatformBuild = platform,
-                clientVersion = clientVersion ?? "",
-                deviceId = installId,
-            });
-            if (challenge == null || !challenge.success)
-                return FailedWalletLinkAttempt(challenge != null ? challenge.errorMessage : "Wallet recovery challenge failed.");
+            string currentProfileId = CurrentSession != null ? CurrentSession.PlayerProfileId : "";
+            WalletOwnershipProof proof = await ProveWalletOwnershipAsync(
+                gateway,
+                provider,
+                currentProfileId,
+                clientVersion,
+                installId,
+                platform,
+                connected,
+                validateWallet: null);
+            if (!proof.success)
+                return FailedWalletLinkAttempt(proof.errorMessage);
 
             try
             {
-                byte[] signatureBytes = await provider.SignMessageAsync(Encoding.UTF8.GetBytes(challenge.message));
-                if (signatureBytes == null || signatureBytes.Length == 0)
-                    return FailedWalletLinkAttempt("Wallet signature was rejected or empty.");
-
                 PlayerAccountSession session = await gateway.RestoreWalletProfileAsync(new AccountWalletVerifiedConnectRequest
                 {
-                    playerProfileId = CurrentSession != null ? CurrentSession.PlayerProfileId : "",
-                    walletProviderType = wallet.providerType,
-                    walletPublicKey = wallet.walletPublicKey,
-                    nonceId = challenge.nonceId,
-                    signedMessage = challenge.message,
-                    signature = Convert.ToBase64String(signatureBytes),
+                    playerProfileId = currentProfileId,
+                    walletProviderType = proof.wallet.providerType,
+                    walletPublicKey = proof.wallet.walletPublicKey,
+                    nonceId = proof.nonceId,
+                    signedMessage = proof.signedMessage,
+                    signature = proof.signatureBase64,
                     activePlatformBuild = platform,
                     clientVersion = clientVersion ?? "",
                     deviceId = installId,
@@ -546,17 +523,9 @@ namespace Chainbound.Combat
                 SetSession(session);
                 return CurrentSession;
             }
-            catch (WalletUserCancelledException exception)
-            {
-                return FailedWalletLinkAttempt(exception.Message);
-            }
-            catch (TimeoutException exception)
-            {
-                return FailedWalletLinkAttempt(exception.Message);
-            }
             catch (Exception exception)
             {
-                return FailedWalletLinkAttempt($"Wallet recovery signature failed: {exception.Message}");
+                return FailedWalletLinkAttempt($"Wallet profile recovery failed: {exception.Message}");
             }
         }
 
@@ -586,6 +555,7 @@ namespace Chainbound.Combat
                 activePlatformBuild = platform,
                 clientVersion = Application.version,
                 deviceId = GetOrCreateInstallId(),
+                domain = ResolveSignInDomain(provider),
             });
             if (challenge == null || !challenge.success)
             {
@@ -768,6 +738,188 @@ namespace Chainbound.Combat
 
             return string.Equals(session.walletResolutionStatus, "profile_found", StringComparison.Ordinal) &&
                    !string.IsNullOrWhiteSpace(session.PlayerProfileId);
+        }
+
+        private sealed class WalletOwnershipProof
+        {
+            public bool success;
+            public string errorMessage = "";
+            public WalletConnectResult wallet;
+            public string nonceId = "";
+            public string signedMessage = "";
+            public string signatureBase64 = "";
+
+            public static WalletOwnershipProof Failed(string message)
+            {
+                return new WalletOwnershipProof { success = false, errorMessage = message ?? "Wallet proof failed." };
+            }
+        }
+
+        /// <summary>
+        /// Proves wallet ownership against a single-use server challenge. Wallets that
+        /// support Sign-In With Solana connect and sign in one approval; others (or an
+        /// older server without SIWS input) fall back to connect, then sign message.
+        /// validateWallet runs as soon as the wallet is known and returns an error to stop.
+        /// </summary>
+        private async Task<WalletOwnershipProof> ProveWalletOwnershipAsync(
+            IPlayerProfileGateway gateway,
+            IWalletProvider provider,
+            string profileId,
+            string clientVersion,
+            string installId,
+            BuildPlatform platform,
+            WalletConnectResult reuseConnection,
+            Func<WalletConnectResult, Task<string>> validateWallet)
+        {
+            string domain = ResolveSignInDomain(provider);
+            WalletConnectResult wallet = reuseConnection;
+
+            if (wallet == null && provider is IWalletSignInProvider signInProvider && signInProvider.SupportsSignIn)
+            {
+                WalletAuthChallengeResult signInChallenge = await gateway.RequestWalletAuthChallengeAsync(new AccountWalletAuthChallengeRequest
+                {
+                    playerProfileId = profileId,
+                    walletProviderType = provider.ProviderType,
+                    activePlatformBuild = platform,
+                    clientVersion = clientVersion ?? "",
+                    deviceId = installId,
+                    proofFormat = SiwsProofFormat,
+                    domain = domain,
+                });
+
+                if (signInChallenge != null && signInChallenge.success && signInChallenge.signIn != null)
+                {
+                    WalletSignInResult signIn;
+                    try
+                    {
+                        signIn = await signInProvider.SignInAsync(signInChallenge.signIn);
+                    }
+                    catch (WalletUserCancelledException ex)
+                    {
+                        signIn = new WalletSignInResult { userCancelled = true, errorMessage = ex.Message };
+                    }
+                    catch (TimeoutException ex)
+                    {
+                        signIn = new WalletSignInResult { userCancelled = true, errorMessage = ex.Message };
+                    }
+                    catch (Exception ex)
+                    {
+                        signIn = WalletSignInResult.Failed(ex.Message);
+                    }
+
+                    signIn ??= WalletSignInResult.Failed("Wallet returned no sign-in result.");
+                    if (signIn.success)
+                    {
+                        WalletConnectResult signedInWallet = RecordWalletConnection(signIn.walletPublicKey, signIn.providerType, provider);
+                        string signInRejection = validateWallet != null ? await validateWallet(signedInWallet) : null;
+                        if (!string.IsNullOrEmpty(signInRejection))
+                            return WalletOwnershipProof.Failed(signInRejection);
+                        if (signIn.signature == null || signIn.signature.Length != 64)
+                            return WalletOwnershipProof.Failed("Wallet returned an invalid message signature.");
+                        if (string.IsNullOrEmpty(signIn.signedMessage))
+                            return WalletOwnershipProof.Failed("Wallet returned an empty sign-in message.");
+
+                        return new WalletOwnershipProof
+                        {
+                            success = true,
+                            wallet = signedInWallet,
+                            nonceId = signInChallenge.nonceId,
+                            signedMessage = signIn.signedMessage,
+                            signatureBase64 = Convert.ToBase64String(signIn.signature),
+                        };
+                    }
+
+                    if (!signIn.signInUnsupported)
+                    {
+                        LastWalletConnection = new WalletConnectResult
+                        {
+                            success = false,
+                            userCancelled = signIn.userCancelled,
+                            errorMessage = signIn.errorMessage,
+                        };
+                        return WalletOwnershipProof.Failed(signIn.errorMessage);
+                    }
+
+                    // The wallet connected but cannot sign in: keep that connection and
+                    // ask only for the message signature below.
+                    if (!string.IsNullOrWhiteSpace(signIn.walletPublicKey))
+                        wallet = RecordWalletConnection(signIn.walletPublicKey, signIn.providerType, provider);
+                }
+                else if (enableDebugLogs)
+                {
+                    Debug.Log("[AccountSessionService] SIWS challenge unavailable; using connect + sign.");
+                }
+            }
+
+            if (wallet == null)
+            {
+                wallet = await ConnectWalletAsync();
+                if (wallet == null || !wallet.success)
+                    return WalletOwnershipProof.Failed(wallet != null ? wallet.errorMessage : "Wallet connection failed.");
+            }
+
+            string rejection = validateWallet != null ? await validateWallet(wallet) : null;
+            if (!string.IsNullOrEmpty(rejection))
+                return WalletOwnershipProof.Failed(rejection);
+
+            WalletAuthChallengeResult challenge = await gateway.RequestWalletAuthChallengeAsync(new AccountWalletAuthChallengeRequest
+            {
+                playerProfileId = profileId,
+                walletProviderType = wallet.providerType,
+                walletPublicKey = wallet.walletPublicKey,
+                activePlatformBuild = platform,
+                clientVersion = clientVersion ?? "",
+                deviceId = installId,
+                domain = domain,
+            });
+            if (challenge == null || !challenge.success)
+                return WalletOwnershipProof.Failed(challenge != null ? challenge.errorMessage : "Wallet auth challenge failed.");
+
+            if (!string.IsNullOrWhiteSpace(challenge.walletPublicKey) &&
+                !string.Equals(challenge.walletPublicKey, wallet.walletPublicKey, StringComparison.Ordinal))
+            {
+                return WalletOwnershipProof.Failed("Wallet auth challenge returned a different wallet.");
+            }
+
+            try
+            {
+                byte[] signedBytes = await provider.SignMessageAsync(Encoding.UTF8.GetBytes(challenge.message));
+                if (signedBytes == null || signedBytes.Length != 64)
+                    return WalletOwnershipProof.Failed("Wallet returned an invalid message signature.");
+
+                return new WalletOwnershipProof
+                {
+                    success = true,
+                    wallet = wallet,
+                    nonceId = challenge.nonceId,
+                    signedMessage = challenge.message,
+                    signatureBase64 = Convert.ToBase64String(signedBytes),
+                };
+            }
+            catch (Exception ex)
+            {
+                return WalletOwnershipProof.Failed($"Wallet signature failed: {ex.Message}");
+            }
+        }
+
+        private WalletConnectResult RecordWalletConnection(
+            string walletPublicKey,
+            WalletProviderType providerType,
+            IWalletProvider provider)
+        {
+            LastWalletConnection = new WalletConnectResult
+            {
+                success = true,
+                providerType = providerType != WalletProviderType.None ? providerType : provider.ProviderType,
+                walletPublicKey = (walletPublicKey ?? "").Trim(),
+            };
+            OnWalletConnected?.Invoke(LastWalletConnection);
+            return LastWalletConnection;
+        }
+
+        private static string ResolveSignInDomain(IWalletProvider provider)
+        {
+            return provider is IWalletSignInProvider signInProvider ? signInProvider.SignInDomain ?? "" : "";
         }
 
         private async Task ClearCandidateAuthorizationAsync()

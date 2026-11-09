@@ -47,13 +47,29 @@ The official MWA result sender requires an AndroidX `ComponentActivity`. The plu
 
 ## Main-menu account proof
 
-The main-menu Connect Wallet action is not a connect-only operation. The required path is:
+The main-menu Connect Wallet action is not a connect-only operation. Every challenge is a
+Sign-In With Solana (SIWS) message (domain, address, nonce, issued-at, expiry, chain
+`solana:devnet`), and the server parses the signed text and checks each field against the issued,
+single-use challenge (`Supabase/functions/_shared/siws.ts`, `_shared/wallet_proof.ts`).
 
-1. authorize the selected account through MWA;
-2. request a one-time challenge from `wallet_auth_challenge`;
-3. sign the exact challenge message through MWA;
-4. submit the proof to `wallet_connect_verified`;
-5. accept the result only when it contains an active wallet identity matching the connected public key.
+One approval, when the wallet supports SIWS (`AccountSessionService.ProveWalletOwnershipAsync`):
+
+1. request a challenge from `wallet_auth_challenge` with `proof_format: "siws"` and the SIWS
+   `domain` (no wallet yet). The domain must be in `CHAINBOUND_SIWS_ALLOWED_DOMAINS` (default: the
+   `mwaIdentityUri` host); `localhost:<port>` is accepted only when `ALLOW_EDITOR_MOCK_WALLET_LINKS=true`;
+2. one wallet approval connects and signs: MWA 2.0 `authorize` with `sign_in_payload` on Android,
+   the browser wallet's `signIn` in the Editor bridge;
+3. submit the wallet-built message and signature to `wallet_connect_verified`, which records the
+   proven wallet on the challenge row as it consumes it.
+
+Two approvals, as a fallback: when the wallet has no `signIn` (Editor bridge), the server offers no
+SIWS input, or the provider lacks `IWalletSignInProvider`, the client connects, requests a challenge
+for that wallet, and signs the server-rendered SIWS text with `signMessage`. On Android,
+clientlib-ktx already falls back to `signMessagesDetached` inside the same MWA session for wallets
+that ignore `sign_in_payload`.
+
+In both paths the client accepts the result only when it contains an active wallet identity matching
+the proven public key, and the `beta_allowlist` check runs after signature verification.
 
 `WalletConnectionPromptService` enters this path through
 `MainMenuFlowOrchestrator.ConnectWalletToCurrentProfileAsync()`. Do not route the fresh-connect

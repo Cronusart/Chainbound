@@ -16,6 +16,16 @@ namespace Chainbound.Combat
     /// connection (Phantom, Solflare, etc.). Uses HttpListener (same pattern as
     /// a local devnet connector with HTTP polling — no WebSocket required.
     /// </summary>
+    /// <summary>Result of a browser Sign-In With Solana request.</summary>
+    public sealed class DesktopWalletSignIn
+    {
+        public string PublicKey;
+        public byte[] SignedMessage;
+        public byte[] Signature;
+        /// <summary>False when the chosen wallet only connected (no signIn).</summary>
+        public bool SignedIn;
+    }
+
     public sealed class DesktopWalletBridge : IDisposable
     {
         private static DesktopWalletBridge _instance;
@@ -33,12 +43,27 @@ namespace Chainbound.Combat
         private string _walletName;
 
         private TaskCompletionSource<string> _connectTcs;
+        private TaskCompletionSource<DesktopWalletSignIn> _signInTcs;
+        private string _signInInputJson;
         private readonly ConcurrentDictionary<string, TaskCompletionSource<string>> _pending = new();
         private readonly ConcurrentQueue<string> _pendingRequests = new();
 
         public bool IsConnected => _walletPublicKey != null;
         public string PublicKey => _walletPublicKey;
         public string WalletName => _walletName;
+
+        /// <summary>
+        /// The origin the browser wallet sees for this page, used as the SIWS domain.
+        /// Starts the local server so the port is known before the challenge is issued.
+        /// </summary>
+        public string SignInDomain
+        {
+            get
+            {
+                if (!_running) StartServer();
+                return _running ? $"localhost:{_port}" : "";
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -71,6 +96,41 @@ namespace Chainbound.Combat
             }
 
             return await _connectTcs.Task.ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Opens the bridge page with a pending Sign-In With Solana input. A wallet with
+        /// signIn connects and signs in one approval; one without it only connects, and
+        /// the result has SignedIn = false so the caller asks for a message signature.
+        /// </summary>
+        public async Task<DesktopWalletSignIn> SignInAsync(string signInInputJson, int timeoutMs = 300_000)
+        {
+            if (IsConnected)
+                return new DesktopWalletSignIn { PublicKey = _walletPublicKey, SignedIn = false };
+            if (!_running) StartServer();
+            if (!_running) return null;
+
+            _signInInputJson = signInInputJson;
+            _signInTcs = new TaskCompletionSource<DesktopWalletSignIn>();
+            _connectTcs = new TaskCompletionSource<string>();
+
+            string url = $"http://localhost:{_port}/";
+            Debug.Log($"[DesktopWalletBridge] Opening wallet bridge for sign-in at {url}");
+            Application.OpenURL(url);
+
+            try
+            {
+                var completed = await Task.WhenAny(_signInTcs.Task, Task.Delay(timeoutMs)).ConfigureAwait(false);
+                if (completed != _signInTcs.Task)
+                    throw new TimeoutException("Wallet sign-in timed out.");
+                return await _signInTcs.Task.ConfigureAwait(false);
+            }
+            finally
+            {
+                _signInInputJson = null;
+                _signInTcs = null;
+                _connectTcs = null;
+            }
         }
 
         public async Task<byte[]> SignTransactionAsync(byte[] txBytes)
@@ -157,6 +217,7 @@ namespace Chainbound.Combat
         {
             StopServer();
             _connectTcs?.TrySetCanceled();
+            _signInTcs?.TrySetCanceled();
             foreach (var kv in _pending) kv.Value.TrySetCanceled();
             _pending.Clear();
             while (_pendingRequests.TryDequeue(out _)) { }
@@ -251,6 +312,14 @@ namespace Chainbound.Combat
             {
                 ApiConnect(req, resp);
             }
+            else if (path == "/api/sign-in-input" && req.HttpMethod == "GET")
+            {
+                SendJson(resp, 200, _signInTcs != null && !string.IsNullOrEmpty(_signInInputJson) ? _signInInputJson : "{}");
+            }
+            else if (path == "/api/sign-in" && req.HttpMethod == "POST")
+            {
+                ApiSignIn(req, resp);
+            }
             else if (path == "/api/use-test-wallet" && req.HttpMethod == "POST")
             {
                 ApiUseTestWallet(resp);
@@ -293,14 +362,50 @@ namespace Chainbound.Combat
 
             Debug.Log($"[DesktopWalletBridge] Wallet connected: {_walletName} ({_walletPublicKey})");
             _connectTcs?.TrySetResult(_walletPublicKey);
+            _signInTcs?.TrySetResult(new DesktopWalletSignIn { PublicKey = _walletPublicKey, SignedIn = false });
 
             SendJson(resp, 200, "{\"ok\":true}");
+        }
+
+        private void ApiSignIn(HttpListenerRequest req, HttpListenerResponse resp)
+        {
+            string body = ReadBody(req);
+            string error = ExtractJsonString(body, "error");
+            if (!string.IsNullOrEmpty(error))
+            {
+                _signInTcs?.TrySetException(new WalletUserCancelledException(error));
+                SendJson(resp, 200, "{\"ok\":true}");
+                return;
+            }
+
+            try
+            {
+                var result = new DesktopWalletSignIn
+                {
+                    PublicKey = ExtractJsonString(body, "publicKey"),
+                    SignedMessage = Convert.FromBase64String(ExtractJsonString(body, "signedMessage") ?? ""),
+                    Signature = Convert.FromBase64String(ExtractJsonString(body, "signature") ?? ""),
+                    SignedIn = true,
+                };
+                _walletPublicKey = result.PublicKey;
+                _walletName = ExtractJsonString(body, "walletName") ?? "Browser Wallet";
+                Debug.Log($"[DesktopWalletBridge] Wallet signed in: {_walletName} ({_walletPublicKey})");
+                _signInTcs?.TrySetResult(result);
+                SendJson(resp, 200, "{\"ok\":true}");
+            }
+            catch (FormatException)
+            {
+                _signInTcs?.TrySetException(new InvalidOperationException("Browser wallet returned malformed sign-in data."));
+                SendJson(resp, 400, "{\"error\":\"malformed sign-in\"}");
+            }
         }
 
         private void ApiUseTestWallet(HttpListenerResponse resp)
         {
             Debug.Log("[DesktopWalletBridge] User chose test keypair.");
             _connectTcs?.TrySetResult(UseInGameSentinel);
+            _signInTcs?.TrySetException(new InvalidOperationException(
+                "Local keypair wallets have been removed. Connect a browser wallet instead."));
             SendJson(resp, 200, "{\"ok\":true}");
         }
 

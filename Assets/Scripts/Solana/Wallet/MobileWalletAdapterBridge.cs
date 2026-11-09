@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -23,6 +24,14 @@ namespace Chainbound.Combat
         public string AuthToken;
     }
 
+    internal sealed class MobileWalletSignIn
+    {
+        public string PublicKey;
+        public byte[] SignedMessage;
+        public byte[] Signature;
+        public string AuthToken;
+    }
+
     internal sealed class MobileWalletTransactionSubmission
     {
         public string Signature;
@@ -37,6 +46,7 @@ namespace Chainbound.Combat
         Task DisconnectAsync(string cluster, string identityUri, string iconUri, string identityName, string authToken);
         Task<MobileWalletMessageSignature> SignMessageAsync(string cluster, string identityUri, string iconUri, string identityName, string authToken, byte[] message);
         Task<MobileWalletTransactionSubmission> SignAndSendTransactionAsync(string cluster, string identityUri, string iconUri, string identityName, string authToken, byte[] transaction);
+        Task<MobileWalletSignIn> SignInAsync(string cluster, string identityUri, string iconUri, string identityName, string authToken, WalletSignInRequest request);
     }
 
     /// <summary>
@@ -189,6 +199,46 @@ namespace Chainbound.Combat
             };
         }
 
+        /// <summary>
+        /// MWA 2.0 authorize with a Sign-In With Solana payload: one approval connects the
+        /// wallet and signs the SIWS message the wallet builds from this input.
+        /// </summary>
+        public async Task<MobileWalletSignIn> SignInAsync(
+            string cluster,
+            string identityUri,
+            string iconUri,
+            string identityName,
+            string authToken,
+            WalletSignInRequest request)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.domain) || string.IsNullOrWhiteSpace(request.nonce))
+                throw new ArgumentException("Sign-in input with a domain and nonce is required.", nameof(request));
+
+            NativePayload payload = await InvokeAsync(
+                "signIn",
+                cluster,
+                identityUri,
+                iconUri,
+                identityName,
+                authToken ?? string.Empty,
+                Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonUtility.ToJson(request))));
+
+            byte[] publicKeyBytes = DecodeRequired(payload.publicKeyBase64, "wallet public key");
+            if (publicKeyBytes.Length != 32)
+                throw new InvalidOperationException("MWA returned a public key with an invalid length.");
+            byte[] signature = DecodeRequired(payload.signatureBase64, "sign-in signature");
+            if (signature.Length != 64)
+                throw new InvalidOperationException("MWA returned a sign-in signature with an invalid length.");
+
+            return new MobileWalletSignIn
+            {
+                PublicKey = Base58.Encode(publicKeyBytes),
+                SignedMessage = DecodeRequired(payload.signedMessageBase64, "sign-in message"),
+                Signature = signature,
+                AuthToken = payload.authToken ?? string.Empty,
+            };
+        }
+
         private async Task<NativePayload> InvokeAsync(
             string method,
             string cluster,
@@ -268,6 +318,7 @@ namespace Chainbound.Combat
             public string publicKeyBase64;
             public string authToken;
             public string signatureBase64;
+            public string signedMessageBase64;
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR

@@ -266,13 +266,59 @@
         }
 
         /* ── Connect Wallet ────────────────────────────────────────── */
+        function bytesToBase64(bytes) {
+            var raw = '';
+            var view = new Uint8Array(bytes);
+            for (var i = 0; i < view.length; i++) raw += String.fromCharCode(view[i]);
+            return btoa(raw);
+        }
+
+        /* Sign-In With Solana: one approval connects and proves ownership.
+           Returns the public key, or null when the game did not ask for sign-in
+           or this wallet has no signIn (the game then asks for a signature). */
+        async function trySignIn(wallet) {
+            var input;
+            try { input = await apiGet('/api/sign-in-input'); } catch (e) { return null; }
+            if (!input || !input.domain || !input.nonce) return null;
+            if (typeof wallet.provider.signIn !== 'function') {
+                log(wallet.name + ' has no Sign-In With Solana; using connect + sign.', 'warn');
+                return null;
+            }
+
+            setStatus('Approve sign-in in ' + wallet.name + '...', 'signing');
+            log('Requesting Sign-In With Solana from ' + wallet.name + '...');
+            var output;
+            try {
+                output = await wallet.provider.signIn(input);
+            } catch (err) {
+                // Tell the game so it stops waiting; it reports the cancel to the player.
+                try { await apiPost('/api/sign-in', { error: err.message || 'Sign-in rejected' }); } catch (e) {}
+                throw err;
+            }
+            var account = output.account || {};
+            var address = output.address || account.address || account.publicKey || wallet.provider.publicKey;
+            var publicKey = address ? address.toString() : '';
+            if (!publicKey) throw new Error('Wallet returned no sign-in address');
+
+            await apiPost('/api/sign-in', {
+                publicKey: publicKey,
+                walletName: wallet.name,
+                signedMessage: bytesToBase64(output.signedMessage),
+                signature: bytesToBase64(output.signature)
+            });
+            return publicKey;
+        }
+
         async function connectWallet(wallet) {
             try {
                 setStatus('Connecting to ' + wallet.name + '...', 'connecting');
-                log('Requesting connection to ' + wallet.name + '...');
-
-                var resp = await wallet.provider.connect();
-                var publicKey = resp.publicKey.toString();
+                var publicKey = await trySignIn(wallet);
+                var signedIn = !!publicKey;
+                if (!signedIn) {
+                    log('Requesting connection to ' + wallet.name + '...');
+                    var resp = await wallet.provider.connect();
+                    publicKey = resp.publicKey.toString();
+                }
 
                 connectedWallet = wallet;
                 connectedProvider = wallet.provider;
@@ -285,8 +331,8 @@
                 document.getElementById('wallet-name').textContent = wallet.name;
                 document.getElementById('connected-pubkey').textContent = publicKey;
 
-                await apiPost('/api/connect', { publicKey: publicKey, walletName: wallet.name });
-                log('Game notified.', 'success');
+                if (!signedIn) await apiPost('/api/connect', { publicKey: publicKey, walletName: wallet.name });
+                log(signedIn ? 'Signed in; game notified.' : 'Game notified.', 'success');
 
                 startPolling();
             } catch (err) {

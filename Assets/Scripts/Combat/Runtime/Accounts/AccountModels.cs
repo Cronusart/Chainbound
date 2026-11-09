@@ -217,6 +217,57 @@ namespace Chainbound.Combat
         }
     }
 
+    /// <summary>
+    /// Sign-In With Solana input issued by wallet_auth_challenge. The wallet adds
+    /// its own address and signs the resulting message in one approval.
+    /// </summary>
+    [Serializable]
+    public class WalletSignInRequest
+    {
+        public string domain = "";
+        public string statement = "";
+        public string uri = "";
+        public string version = "";
+        public string chainId = "";
+        public string nonce = "";
+        public string issuedAt = "";
+        public string expirationTime = "";
+    }
+
+    [Serializable]
+    public class WalletSignInResult
+    {
+        public bool success;
+        public bool userCancelled;
+        /// <summary>
+        /// The wallet connected but cannot sign in. walletPublicKey is set when it
+        /// did connect, so the caller can go straight to a message signature.
+        /// </summary>
+        public bool signInUnsupported;
+        public WalletProviderType providerType = WalletProviderType.None;
+        public string walletPublicKey = "";
+        public string signedMessage = "";
+        public byte[] signature;
+        public string errorMessage = "";
+
+        public static WalletSignInResult Failed(string message)
+        {
+            return new WalletSignInResult { success = false, errorMessage = message ?? "Wallet sign-in failed." };
+        }
+
+        public static WalletSignInResult Unsupported(string walletPublicKey, WalletProviderType providerType)
+        {
+            return new WalletSignInResult
+            {
+                success = false,
+                signInUnsupported = true,
+                walletPublicKey = walletPublicKey ?? "",
+                providerType = providerType,
+                errorMessage = "Wallet does not support Sign-In With Solana.",
+            };
+        }
+    }
+
     [Serializable]
     public class AccountStartGuestRequest
     {
@@ -297,6 +348,10 @@ namespace Chainbound.Combat
         public string clientVersion = "";
         public string deviceId = "";
         public string cluster = "";
+        /// <summary>"siws" asks for a one-approval challenge with no wallet yet.</summary>
+        public string proofFormat = "";
+        /// <summary>SIWS domain; must match the origin the wallet sees.</summary>
+        public string domain = "";
     }
 
     [Serializable]
@@ -311,6 +366,9 @@ namespace Chainbound.Combat
         public string message = "";
         public string issuedAt = "";
         public string expiresAt = "";
+        public string proofFormat = "";
+        /// <summary>SIWS input for a one-approval sign-in; null for older servers.</summary>
+        public WalletSignInRequest signIn;
 
         public static WalletAuthChallengeResult Failed(string message)
         {

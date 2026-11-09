@@ -12,6 +12,7 @@ import com.solana.mobilewalletadapter.clientlib.ConnectionIdentity
 import com.solana.mobilewalletadapter.clientlib.MobileWalletAdapter
 import com.solana.mobilewalletadapter.clientlib.RpcCluster
 import com.solana.mobilewalletadapter.clientlib.TransactionResult
+import com.solana.mobilewalletadapter.common.signin.SignInWithSolana
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -54,12 +55,14 @@ object SignalJamMwaBridge {
     private const val MAX_AUTH_TOKEN_LENGTH = 16_384
     private const val MAX_MESSAGE_BYTES = 8_192
     private const val MAX_TRANSACTION_BYTES = 1_232
+    private const val MAX_SIGN_IN_PAYLOAD_BYTES = 4_096
 
     private enum class Operation {
         CONNECT,
         DISCONNECT,
         SIGN_MESSAGE,
         SIGN_AND_SEND_TRANSACTION,
+        SIGN_IN,
     }
 
     private class PendingRequest(
@@ -219,6 +222,38 @@ object SignalJamMwaBridge {
         )
     }
 
+    /**
+     * MWA 2.0 authorize with a Sign-In With Solana payload: connect and prove ownership in
+     * one wallet approval. For wallets that ignore sign_in_payload, clientlib-ktx signs the
+     * same SIWS message with signMessagesDetached inside the same session.
+     */
+    @JvmStatic
+    fun signIn(
+        activity: Activity,
+        cluster: String,
+        identityUri: String,
+        iconUri: String,
+        identityName: String,
+        authToken: String,
+        signInPayloadBase64: String,
+        callback: SignalJamMwaCallback,
+    ) {
+        val payload = decodePayload(signInPayloadBase64, MAX_SIGN_IN_PAYLOAD_BYTES, "sign-in", callback) ?: return
+        enqueue(
+            activity,
+            PendingRequest(
+                Operation.SIGN_IN,
+                cluster,
+                identityUri,
+                iconUri,
+                identityName,
+                authToken,
+                payload,
+                callback,
+            ),
+        )
+    }
+
     internal fun runPending(
         activity: SignalJamMwaActivity,
         sender: ActivityResultSender,
@@ -301,6 +336,7 @@ object SignalJamMwaBridge {
             Operation.DISCONNECT -> disconnect(adapter, sender, request)
             Operation.SIGN_MESSAGE -> signMessage(adapter, sender, request)
             Operation.SIGN_AND_SEND_TRANSACTION -> signAndSend(adapter, sender, request)
+            Operation.SIGN_IN -> signIn(adapter, sender, request)
         }
     }
 
@@ -387,6 +423,43 @@ object SignalJamMwaBridge {
             }
             is TransactionResult.NoWalletFound -> request.error("NO_WALLET_FOUND", result.message)
             is TransactionResult.Failure -> request.error("SIGN_AND_SEND_FAILED", failureMessage(result))
+        }
+    }
+
+    private suspend fun signIn(
+        adapter: MobileWalletAdapter,
+        sender: ActivityResultSender,
+        request: PendingRequest,
+    ) {
+        val input = JSONObject(String(requireNotNull(request.payload), Charsets.UTF_8))
+        val signInPayload = SignInWithSolana.Payload(
+            input.getString("domain"),
+            null as ByteArray?,
+            input.optString("statement").ifBlank { null },
+            input.optString("uri").ifBlank { null }?.let { Uri.parse(it) },
+            input.optString("version").ifBlank { null },
+            input.optString("chainId").ifBlank { null },
+            input.optString("nonce").ifBlank { null },
+            input.optString("issuedAt").ifBlank { null },
+            input.optString("expirationTime").ifBlank { null },
+            null,
+            null,
+            null,
+        )
+        when (val result = adapter.signIn(sender, signInPayload)) {
+            is TransactionResult.Success -> {
+                val signIn = result.payload
+                request.success(
+                    JSONObject()
+                        .put("publicKeyBase64", encode(signIn.publicKey))
+                        .put("signedMessageBase64", encode(signIn.signedMessage))
+                        .put("signatureBase64", encode(signIn.signature))
+                        .put("authToken", adapter.authToken ?: "")
+                        .toString(),
+                )
+            }
+            is TransactionResult.NoWalletFound -> request.error("NO_WALLET_FOUND", result.message)
+            is TransactionResult.Failure -> request.error("SIGN_IN_FAILED", failureMessage(result))
         }
     }
 

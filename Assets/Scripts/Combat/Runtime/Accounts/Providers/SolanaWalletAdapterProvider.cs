@@ -9,7 +9,7 @@ namespace Chainbound.Combat
     /// On mobile builds the underlying Solana service should use wallet-adapter signing,
     /// while editor/test flows can use explicit mock providers instead.
     /// </summary>
-    public class SolanaWalletAdapterProvider : MonoBehaviour, IWalletProvider
+    public class SolanaWalletAdapterProvider : MonoBehaviour, IWalletProvider, IWalletSignInProvider
     {
         [SerializeField] private WalletProviderType providerType = WalletProviderType.Other;
         [SerializeField] private bool enableDebugLogs = true;
@@ -32,6 +32,8 @@ namespace Chainbound.Combat
         public bool IsAvailable => ResolveWallet() != null;
         public bool IsConnected => ResolveWallet()?.IsConnected == true;
         public string PublicKey => ResolveWallet()?.PublicKey ?? "";
+        public bool SupportsSignIn => ResolveWallet() is IWalletSignInProvider signIn && signIn.SupportsSignIn;
+        public string SignInDomain => ResolveWallet() is IWalletSignInProvider signIn ? signIn.SignInDomain ?? "" : "";
 
         public event Action<WalletConnectResult> OnWalletConnected;
         public event Action OnWalletDisconnected;
@@ -85,6 +87,36 @@ namespace Chainbound.Combat
             // two connection events for the native MWA path.
             if (!connectEventRaised)
                 OnWalletConnected?.Invoke(result);
+            return result;
+        }
+
+        public async Task<WalletSignInResult> SignInAsync(WalletSignInRequest request)
+        {
+            if (!(ResolveWallet() is IWalletSignInProvider wallet) || !wallet.SupportsSignIn)
+                return WalletSignInResult.Unsupported("", ProviderType);
+
+            WalletSignInResult result;
+            try
+            {
+                result = await wallet.SignInAsync(request);
+            }
+            catch (WalletUserCancelledException ex)
+            {
+                return new WalletSignInResult { userCancelled = true, errorMessage = ex.Message };
+            }
+            catch (TimeoutException ex)
+            {
+                return new WalletSignInResult { userCancelled = true, errorMessage = ex.Message };
+            }
+            catch (Exception ex)
+            {
+                return WalletSignInResult.Failed(ex.Message);
+            }
+
+            if (result == null)
+                return WalletSignInResult.Failed("Wallet returned no sign-in result.");
+            if (result.providerType == WalletProviderType.None)
+                result.providerType = ProviderType;
             return result;
         }
 
