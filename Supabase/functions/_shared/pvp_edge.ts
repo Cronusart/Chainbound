@@ -6,12 +6,32 @@ import {
   requireAuthenticatedUser,
   requirePost,
   resolveAuthenticatedProfile,
+  SERVICE_ROLE_KEY,
   str,
   supabaseAdmin,
 } from "./account_helpers.ts";
 import { hashMatchmakingConfig, MATCHMAKING_CONFIG, rejectEnqueue } from "./matchmaking_config.ts";
-import { loadLockedParty, prepareLockedParty, profileHasActiveWallet, PvpPartyWire } from "./pvp_party.ts";
-import { partyLockError, TurnAction, validateTurnActions } from "./pvp_rules.ts";
+import { evaluateTeam } from "./pvp_eligibility.ts";
+import {
+  DEFAULT_MODE_ID,
+  eligibilityCatalog,
+  findMode,
+  modeQueueError,
+  nowUnixSeconds,
+  parseTeamIds,
+  PvpModeDefinition,
+  rosterBounds,
+} from "./pvp_modes.ts";
+import { eligibilityTeam, loadTeamParty, prepareLockedParty, profileHasActiveWallet, PvpPartyWire } from "./pvp_party.ts";
+import {
+  isServiceRoleRequest,
+  partyLockError,
+  rejectionLogAllowed,
+  TurnAction,
+  turnRejectionRecord,
+  TurnRejectionRow,
+  validateTurnActions,
+} from "./pvp_rules.ts";
 
 type PvpOperation = "enqueue" | "cancel" | "matchmaker" | "lock" | "get" | "turn" | "result";
 
@@ -23,6 +43,19 @@ export async function handlePvp(req: Request, operation: PvpOperation): Promise<
   if (!body) return jsonResponse({ success: false, error: "invalid_json" }, 400);
 
   const supabase = supabaseAdmin();
+  // The global sweep is an ops fallback for pg_cron. Players reach their own match through get.
+  if (operation === "matchmaker") {
+    if (!isServiceRoleRequest(req, SERVICE_ROLE_KEY)) {
+      return jsonResponse({ success: false, error: "forbidden" }, 403);
+    }
+    try {
+      return jsonResponse(await callRpc(supabase, "pvp_matchmaker_service", {}));
+    } catch (error) {
+      console.error("[PvPMatch] matchmaker", error);
+      return jsonResponse({ success: false, error: "pvp_failed" }, 500);
+    }
+  }
+
   try {
     const profile = await resolveAuthenticatedProfile(req, supabase, body);
     if (!profile) return jsonResponse({ success: false, error: "profile_not_found" }, 404);
@@ -35,8 +68,6 @@ export async function handlePvp(req: Request, operation: PvpOperation): Promise<
       }
       case "cancel":
         return await rpcSnapshot(supabase, "pvp_cancel_queue_service", { p_profile_id: profile.player_profile_id });
-      case "matchmaker":
-        return await sweepCreatedMatches(supabase, profile.player_profile_id);
       case "lock":
         return await lockMatch(supabase, profile.player_profile_id, str(body.match_id));
       case "get":
@@ -63,6 +94,8 @@ async function enqueue(
   const cfg = MATCHMAKING_CONFIG;
   const serverHash = await hashMatchmakingConfig(cfg);
   const walletLinked = cfg.requireWalletForCasual ? await profileHasActiveWallet(supabase, profileId) : false;
+  // Older builds send no mode and queue Casual with their overworld party.
+  const mode = findMode(str(body.mode_id) || DEFAULT_MODE_ID);
   const rejection = rejectEnqueue(cfg, serverHash, {
     queueType: str(body.queue_type) || "casual",
     rulesetId: str(body.ruleset_id),
@@ -72,18 +105,27 @@ async function enqueue(
     rulesetHash: str(body.ruleset_hash),
     buildStamp: str(body.build_stamp),
     walletLinked,
+    expectedRulesetId: mode?.rulesetId,
   });
   if (rejection) return jsonResponse({ success: false, error: rejection, phase: "idle" });
+  const modeProblem = modeQueueError(mode, str(body.ruleset_id), nowUnixSeconds());
+  if (modeProblem || !mode) return jsonResponse({ success: false, error: modeProblem ?? "mode_unknown", phase: "idle" });
 
-  const ownParty = await loadLockedParty(supabase, profileId);
-  if (!ownParty) return jsonResponse({ success: false, error: "empty_party", phase: "idle" });
-  const partyProblem = partyLockError(ownParty.chainlings.map((chainling) => ({ currentHp: chainling.currentHp })));
+  const teamIds = parseTeamIds(body.chainling_ids);
+  if (teamIds === null) return jsonResponse({ success: false, error: "team_invalid", phase: "idle" });
+  const team = await loadTeamParty(supabase, profileId, teamIds);
+  if (team.error || !team.party) return jsonResponse({ success: false, error: team.error ?? "empty_party", phase: "idle" });
+  const partyProblem = partyLockError(team.party.chainlings.map((chainling) => ({ currentHp: chainling.currentHp })));
   if (partyProblem) return jsonResponse({ success: false, error: partyProblem, phase: "idle" });
+  const ineligible = teamEligibilityError(mode, team.party);
+  if (ineligible) return jsonResponse({ success: false, phase: "idle", ...ineligible });
 
   const queued = await callRpc(supabase, "pvp_enqueue_service", {
     p_profile_id: profileId,
     p_queue_type: "casual",
-    p_ruleset_id: cfg.defaultCasualRulesetId,
+    p_ruleset_id: mode.rulesetId,
+    p_mode_id: mode.modeId,
+    p_team_ids: teamIds,
     p_config_hash: serverHash,
     p_app_version: str(body.app_version),
     p_resolver_hash: str(body.resolver_hash),
@@ -128,10 +170,19 @@ async function lockMatch(supabase: SupabaseClient, profileId: string, matchId: s
 
   const playerA = str(snapshot.player_a);
   const playerB = str(snapshot.player_b);
-  const partyA = await loadLockedParty(supabase, playerA);
-  const partyB = await loadLockedParty(supabase, playerB);
-  const preparedA = partyA ? prepareLockedParty(partyA) : { party: emptyParty(), error: "empty_party" };
-  const preparedB = partyB ? prepareLockedParty(partyB) : { party: emptyParty(), error: "empty_party" };
+  const { data: matchRow, error: matchError } = await supabase
+    .from("pvp_matches")
+    .select("mode_id, team_a, team_b")
+    .eq("match_id", matchId)
+    .maybeSingle();
+  if (matchError) throw matchError;
+  // The queue snapshot names each team; loadouts are re-read now and re-checked against the mode.
+  // The open window is not re-checked, so a match paired just before a cup closes still plays.
+  const mode = findMode(str(matchRow?.mode_id) || DEFAULT_MODE_ID);
+  const teamA = await loadTeamParty(supabase, playerA, uuidList(matchRow?.team_a));
+  const teamB = await loadTeamParty(supabase, playerB, uuidList(matchRow?.team_b));
+  const preparedA = lockSide(mode, teamA);
+  const preparedB = lockSide(mode, teamB);
   if (preparedA.error || preparedB.error) {
     await callRpc(supabase, "pvp_lock_parties_service", {
       p_match_id: matchId,
@@ -147,15 +198,6 @@ async function lockMatch(supabase: SupabaseClient, profileId: string, matchId: s
     p_party_a: preparedA.party,
     p_party_b: preparedB.party,
   });
-}
-
-async function sweepCreatedMatches(supabase: SupabaseClient, profileId: string): Promise<Response> {
-  const swept = await callRpc(supabase, "pvp_matchmaker_service", {});
-  const created = await callRpc(supabase, "pvp_snapshot_service", { p_profile_id: profileId });
-  if (str(created.state) === "created" && str(created.match_id)) {
-    return await lockMatch(supabase, profileId, str(created.match_id));
-  }
-  return jsonResponse({ ...created, swept: swept.paired ?? 0 });
 }
 
 async function submitTurn(supabase: SupabaseClient, profileId: string, body: JsonMap): Promise<Response> {
@@ -178,9 +220,11 @@ async function submitTurn(supabase: SupabaseClient, profileId: string, body: Jso
     moveApCosts: chainling.moveApCosts ?? [],
     fainted: chainling.fainted === true,
   }));
-  const prior = priorActionsForSeat(str(snapshot.turns_json), seat, turnIndex);
-  const rejection = validateTurnActions(seat, chainlings, actions, prior);
-  if (rejection) return jsonResponse({ ...snapshot, success: false, error: rejection });
+  const rejection = validateTurnActions(seat, chainlings, actions);
+  if (rejection) {
+    await recordTurnRejection(supabase, { matchId, profileId, seat, turnIndex, reason: rejection, actions });
+    return jsonResponse({ ...snapshot, success: false, error: rejection });
+  }
 
   return await callRpcResponse(supabase, "pvp_submit_turn_service", {
     p_match_id: matchId,
@@ -232,21 +276,27 @@ function whitelistAction(value: unknown): TurnAction {
   return action;
 }
 
-function priorActionsForSeat(turnsJson: string, seat: string, turnIndex: number): TurnAction[][] {
-  if (!turnsJson) return [];
+/**
+ * Best effort: a rejected turn is logged server-side so a stale server rule shows up in
+ * the data, not just in one client's log. A failed insert never changes the response.
+ */
+async function recordTurnRejection(supabase: SupabaseClient, row: TurnRejectionRow): Promise<void> {
+  console.warn(`[PvPTurn] rejected match=${row.matchId} seat=${row.seat} turn=${row.turnIndex} reason=${row.reason}`);
   try {
-    const parsed = JSON.parse(turnsJson) as {
-      turns?: Array<{ turn_index?: number; seat?: string; actions?: unknown[] }>;
-    };
-    const turns = Array.isArray(parsed?.turns) ? parsed.turns : [];
-    return turns
-      .filter((turn) =>
-        turn && turn.seat === seat && typeof turn.turn_index === "number" && turn.turn_index < turnIndex
-      )
-      .sort((left, right) => (left.turn_index ?? 0) - (right.turn_index ?? 0))
-      .map((turn) => (Array.isArray(turn.actions) ? turn.actions.map(whitelistAction) : []));
-  } catch {
-    return [];
+    const { count, error: countError } = await supabase
+      .from("pvp_turn_rejections")
+      .select("rejection_id", { count: "exact", head: true })
+      .eq("match_id", row.matchId)
+      .eq("profile_id", row.profileId);
+    if (countError) {
+      console.error("[PvPTurn] rejection count failed", countError.message);
+      return;
+    }
+    if (!rejectionLogAllowed(count ?? 0)) return;
+    const { error } = await supabase.from("pvp_turn_rejections").insert(turnRejectionRecord(row));
+    if (error) console.error("[PvPTurn] rejection insert failed", error.message);
+  } catch (error) {
+    console.error("[PvPTurn] rejection insert failed", error);
   }
 }
 
@@ -261,6 +311,34 @@ function parseParty(text: string): PvpPartyWire | null {
 
 function emptyParty(): PvpPartyWire {
   return { teamName: "", chainlings: [] };
+}
+
+/** team_ineligible with the evaluator's reason and position, or null when the team may enter. */
+function teamEligibilityError(mode: PvpModeDefinition, party: PvpPartyWire): Record<string, unknown> | null {
+  const bounds = rosterBounds(mode);
+  const result = evaluateTeam(mode.eligibility, eligibilityTeam(party), eligibilityCatalog(), bounds.min, bounds.max);
+  if (result.eligible) return null;
+  return {
+    error: "team_ineligible",
+    reason: result.reason,
+    chainling_index: result.chainlingIndex,
+    rule_index: result.ruleIndex,
+  };
+}
+
+function lockSide(
+  mode: PvpModeDefinition | null,
+  team: { party: PvpPartyWire | null; error: string | null },
+): { party: PvpPartyWire; error: string | null } {
+  if (!mode) return { party: emptyParty(), error: "mode_unknown" };
+  if (team.error || !team.party) return { party: emptyParty(), error: team.error ?? "empty_party" };
+  const ineligible = teamEligibilityError(mode, team.party);
+  if (ineligible) return { party: emptyParty(), error: "team_ineligible" };
+  return prepareLockedParty(team.party);
+}
+
+function uuidList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && id.length > 0) : [];
 }
 
 function numberValue(value: unknown): number {

@@ -1,0 +1,275 @@
+{
+  "note": "Shared by pvp_eligibility_test.ts and PvpEligibilityParityTests.cs. Change both evaluators together.",
+  "species": [
+    { "speciesId": "validape", "primaryType": "Gas", "secondaryType": "None", "baseStatTotal": 420 },
+    { "speciesId": "gilarime", "primaryType": "Node", "secondaryType": "Gas", "baseStatTotal": 360 },
+    { "speciesId": "blockwyrm", "primaryType": "Block", "secondaryType": "None", "baseStatTotal": 500 }
+  ],
+  "moves": [
+    { "moveId": "jab", "category": "DamagingMelee", "rarity": "Common" },
+    { "moveId": "gas_leak", "category": "StatusUtility", "rarity": "Uncommon" },
+    { "moveId": "block_wall", "category": "Support", "rarity": "Rare" },
+    { "moveId": "hodl_aura", "category": "Passive", "rarity": "Epic" },
+    { "moveId": "rug_pull", "category": "DamagingRanged", "rarity": "Mythic" }
+  ],
+  "cases": [
+    {
+      "name": "no rules lets any team in",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [],
+      "team": [
+        { "speciesId": "validape", "stars": 5, "rebirthCount": 2, "evolutionStage": 3, "moveIds": ["rug_pull"] },
+        { "speciesId": "gilarime", "stars": 0, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "unknown_species", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": ["unknown_move"] }
+      ],
+      "expect": { "eligible": true, "reason": "", "chainlingIndex": -1, "ruleIndex": -1 }
+    },
+    {
+      "name": "team larger than the mode allows",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 1,
+      "rules": [],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "gilarime", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "team_size", "chainlingIndex": -1, "ruleIndex": -1 }
+    },
+    {
+      "name": "team smaller than the mode needs",
+      "evaluate": "team", "rosterMin": 2, "rosterMax": 2,
+      "rules": [],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "team_size", "chainlingIndex": -1, "ruleIndex": -1 }
+    },
+    {
+      "name": "species allow list",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "species", "op": "in", "values": ["Validape"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "gilarime", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "species_not_allowed", "chainlingIndex": 1, "ruleIndex": 0 }
+    },
+    {
+      "name": "species ban list",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "species", "op": "not_in", "values": ["blockwyrm"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "blockwyrm", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "species_not_allowed", "chainlingIndex": 1, "ruleIndex": 0 }
+    },
+    {
+      "name": "type allow list matches a secondary type, case-insensitive",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "type", "op": "in", "values": ["GAS"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "gilarime", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": true, "reason": "", "chainlingIndex": -1, "ruleIndex": -1 }
+    },
+    {
+      "name": "type allow list rejects a chainling with neither type",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "type", "op": "in", "values": ["Gas", "Forked"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "blockwyrm", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "type_not_allowed", "chainlingIndex": 1, "ruleIndex": 0 }
+    },
+    {
+      "name": "type ban list hits a secondary type",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "type", "op": "not_in", "values": ["Gas"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "blockwyrm", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "gilarime", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "type_not_allowed", "chainlingIndex": 1, "ruleIndex": 0 }
+    },
+    {
+      "name": "a type rule fails closed on an unknown species",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "type", "op": "not_in", "values": ["Gas"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "unknown_species", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "species_unknown", "chainlingIndex": 0, "ruleIndex": 0 }
+    },
+    {
+      "name": "star cap",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "stars", "op": "range", "values": [], "min": -1, "max": 3 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 3, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "gilarime", "stars": 4, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "stars_out_of_range", "chainlingIndex": 1, "ruleIndex": 0 }
+    },
+    {
+      "name": "rebirth cap of zero",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "rebirth", "op": "range", "values": [], "min": -1, "max": 0 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 1, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "rebirth_out_of_range", "chainlingIndex": 0, "ruleIndex": 0 }
+    },
+    {
+      "name": "evolution stage floor",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "evolution_stage", "op": "range", "values": [], "min": 2, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 2, "moveIds": [] },
+        { "speciesId": "gilarime", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "evolution_stage_out_of_range", "chainlingIndex": 1, "ruleIndex": 0 }
+    },
+    {
+      "name": "base stat total cap",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "base_stat_total", "op": "range", "values": [], "min": -1, "max": 420 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "blockwyrm", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "base_stat_total_out_of_range", "chainlingIndex": 1, "ruleIndex": 0 }
+    },
+    {
+      "name": "banned move",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "move", "op": "has_none", "values": ["rug_pull"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": ["jab", "rug_pull"] }
+      ],
+      "expect": { "eligible": false, "reason": "move_banned", "chainlingIndex": 0, "ruleIndex": 0 }
+    },
+    {
+      "name": "required move",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "move", "op": "has_any", "values": ["gas_leak", "block_wall"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": ["gas_leak"] },
+        { "speciesId": "gilarime", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": ["jab"] }
+      ],
+      "expect": { "eligible": false, "reason": "move_required", "chainlingIndex": 1, "ruleIndex": 0 }
+    },
+    {
+      "name": "move rarity cap",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "move_rarity", "op": "max", "values": ["Uncommon"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": ["jab", "gas_leak"] },
+        { "speciesId": "gilarime", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": ["block_wall"] }
+      ],
+      "expect": { "eligible": false, "reason": "move_rarity_too_high", "chainlingIndex": 1, "ruleIndex": 0 }
+    },
+    {
+      "name": "a move rule fails closed on an unknown move",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "move_rarity", "op": "max", "values": ["Mythic"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": ["unknown_move"] }
+      ],
+      "expect": { "eligible": false, "reason": "move_unknown", "chainlingIndex": 0, "ruleIndex": 0 }
+    },
+    {
+      "name": "no passives",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "move_category", "op": "has_none", "values": ["Passive"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": ["jab", "hodl_aura"] }
+      ],
+      "expect": { "eligible": false, "reason": "move_category_banned", "chainlingIndex": 0, "ruleIndex": 0 }
+    },
+    {
+      "name": "species clause",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [
+        { "scope": "chainling", "field": "stars", "op": "range", "values": [], "min": -1, "max": 5 },
+        { "scope": "team", "field": "unique_species", "op": "is_true", "values": [], "min": -1, "max": -1 }
+      ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "Validape", "stars": 2, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "duplicate_species", "chainlingIndex": -1, "ruleIndex": 1 }
+    },
+    {
+      "name": "rules are checked in order across the whole team",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [
+        { "scope": "chainling", "field": "stars", "op": "range", "values": [], "min": -1, "max": 3 },
+        { "scope": "chainling", "field": "species", "op": "in", "values": ["gilarime"], "min": -1, "max": -1 }
+      ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] },
+        { "speciesId": "gilarime", "stars": 5, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "stars_out_of_range", "chainlingIndex": 1, "ruleIndex": 0 }
+    },
+    {
+      "name": "an unbounded range passes",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "stars", "op": "range", "values": [], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 5, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": true, "reason": "", "chainlingIndex": -1, "ruleIndex": -1 }
+    },
+    {
+      "name": "an unknown field fails closed",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "point_budget", "op": "max", "values": [], "min": -1, "max": 10 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "rule_unsupported", "chainlingIndex": 0, "ruleIndex": 0 }
+    },
+    {
+      "name": "an unknown op fails closed",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "species", "op": "matches", "values": ["validape"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "rule_unsupported", "chainlingIndex": 0, "ruleIndex": 0 }
+    },
+    {
+      "name": "an unknown scope fails closed",
+      "evaluate": "team", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "season", "field": "species", "op": "in", "values": ["validape"], "min": -1, "max": -1 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "rule_unsupported", "chainlingIndex": -1, "ruleIndex": 0 }
+    },
+    {
+      "name": "chainling preview skips team rules",
+      "evaluate": "chainling", "rosterMin": 1, "rosterMax": 3,
+      "rules": [
+        { "scope": "team", "field": "unique_species", "op": "is_true", "values": [], "min": -1, "max": -1 },
+        { "scope": "chainling", "field": "type", "op": "in", "values": ["Block"], "min": -1, "max": -1 }
+      ],
+      "team": [
+        { "speciesId": "validape", "stars": 1, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": false, "reason": "type_not_allowed", "chainlingIndex": 0, "ruleIndex": 1 }
+    },
+    {
+      "name": "chainling preview passes an eligible chainling",
+      "evaluate": "chainling", "rosterMin": 1, "rosterMax": 3,
+      "rules": [ { "scope": "chainling", "field": "stars", "op": "range", "values": [], "min": 1, "max": 3 } ],
+      "team": [
+        { "speciesId": "validape", "stars": 2, "rebirthCount": 0, "evolutionStage": 1, "moveIds": [] }
+      ],
+      "expect": { "eligible": true, "reason": "", "chainlingIndex": -1, "ruleIndex": -1 }
+    }
+  ]
+}

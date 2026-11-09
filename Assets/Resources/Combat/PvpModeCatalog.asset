@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 994ba0d6bab14cbbbc45710d90dc2816, type: 3}
+  m_Name: PvpModeCatalog
+  m_EditorClassIdentifier: Chainbound.Combat.Runtime::Chainbound.Combat.PvpModeCatalogSO
+  modes:
+  - {fileID: 11400000, guid: a625a744811f8824aae2b7db7906eec1, type: 2}
+  rulesets:
+  - {fileID: 11400000, guid: e7b21c94a0d64f5bb3e8c1a7d6094f52, type: 2}
+  speciesDatabase: {fileID: 11400000, guid: 30d36b2ab437f37498a64868dc46ed1c, type: 2}
+  moveDatabase: {fileID: 11400000, guid: d112e1ae5104c074285be2f6993c1978, type: 2}

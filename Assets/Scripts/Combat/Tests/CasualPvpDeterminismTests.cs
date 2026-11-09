@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -55,7 +56,40 @@ namespace Chainbound.Combat.Tests
             Assert.IsFalse(leftHash.Contains(left.Resolver.Log.BattleId));
         }
 
-        private SimulatedSeat Prepare(int seed)
+        [Test]
+        public void PveResolverLogsNoTurnDigestSoItsHashIgnoresTheDigest()
+        {
+            const int seed = 4242;
+            SimulatedSeat pve = Prepare(seed, emitDigest: false);
+            SimulatedSeat pvp = Prepare(seed, emitDigest: true);
+            RunMirrorTurn(pve);
+            RunMirrorTurn(pvp);
+
+            Assert.IsFalse(pve.Resolver.EmitTurnStateDigest);
+            Assert.IsFalse(HasTurnDigest(pve.Resolver.Log.Events, 1));
+            Assert.IsTrue(HasTurnDigest(pvp.Resolver.Log.Events, 1));
+            Assert.AreEqual(
+                ContentWithoutDigest(pvp.Resolver.Log.Events),
+                ContentWithoutDigest(pve.Resolver.Log.Events),
+                "The digest is the only difference, so PvE logs match the pre-digest resolver.");
+            Assert.AreNotEqual(
+                BattleStatsAggregator.ComputeLegacyEventHash(pve.Resolver.Log.Events, seed),
+                BattleStatsAggregator.ComputeLegacyEventHash(pvp.Resolver.Log.Events, seed));
+        }
+
+        [Test]
+        public void TurnDigestCarriesScaledIntsNotFloatText()
+        {
+            SimulatedSeat seat = Prepare(4242);
+            RunMirrorTurn(seat);
+            string digest = FindTurnDigest(seat.Resolver.Log.Events, 1);
+            Assert.IsNotNull(digest);
+            StringAssert.IsMatch(@" m=-?\d+ x=-?\d+ fx=", digest);
+            Assert.IsFalse(Regex.IsMatch(digest, @" [mx]=-?\d+\.\d"), digest);
+            StringAssert.Contains(" x=10000 ", digest);
+        }
+
+        private SimulatedSeat Prepare(int seed, bool emitDigest = true)
         {
             SpeciesDatabaseSO speciesDb = Track(ScriptableObject.CreateInstance<SpeciesDatabaseSO>());
             MoveDatabaseSO moveDb = Track(ScriptableObject.CreateInstance<MoveDatabaseSO>());
@@ -97,6 +131,7 @@ namespace Chainbound.Combat.Tests
             StatusCatalogSO catalog = Track(ScriptableObject.CreateInstance<StatusCatalogSO>());
             catalog.BuildLookup();
             var resolver = new CombatResolver(matrix, catalog, seed, chemistryStrictMode: true);
+            resolver.EmitTurnStateDigest = emitDigest;
             CombatState state = resolver.InitializeBattle(team0, team1);
             return new SimulatedSeat(resolver, state, team0, team1);
         }
@@ -158,14 +193,48 @@ namespace Chainbound.Combat.Tests
 
         private static bool HasTurnDigest(IReadOnlyList<CombatEvent> events, int turn)
         {
+            return FindTurnDigest(events, turn) != null;
+        }
+
+        private static string FindTurnDigest(IReadOnlyList<CombatEvent> events, int turn)
+        {
             string marker = "turn=" + turn + "|";
             for (int i = 0; i < events.Count; i++)
             {
-                if (!string.IsNullOrEmpty(events[i].metadataJson) && events[i].metadataJson.StartsWith(marker))
-                    return true;
+                if (IsDigest(events[i]) && events[i].metadataJson.StartsWith(marker))
+                    return events[i].metadataJson;
             }
 
-            return false;
+            return null;
+        }
+
+        private static bool IsDigest(CombatEvent evt)
+        {
+            return evt.eventType == CombatEventType.TurnEnd &&
+                   !string.IsNullOrEmpty(evt.metadataJson) &&
+                   evt.metadataJson.StartsWith("turn=");
+        }
+
+        // Event content without timestamps, which are list indexes and shift by one per digest.
+        private static string ContentWithoutDigest(IReadOnlyList<CombatEvent> events)
+        {
+            var builder = new StringBuilder();
+            for (int i = 0; i < events.Count; i++)
+            {
+                CombatEvent evt = events[i];
+                if (IsDigest(evt))
+                    continue;
+                builder.Append(evt.turn).Append(':')
+                    .Append(evt.eventType).Append(':')
+                    .Append(evt.sourceId).Append(':')
+                    .Append(evt.targetId).Append(':')
+                    .Append(evt.moveId).Append(':')
+                    .Append(evt.intValue).Append(':')
+                    .Append(evt.intValue2).Append(':')
+                    .Append(evt.metadataJson).Append('|');
+            }
+
+            return builder.ToString();
         }
 
         private T Track<T>(T asset) where T : Object

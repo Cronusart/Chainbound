@@ -18,7 +18,7 @@ MonoBehaviour:
   requireWalletForCasual: 0
   requireWalletForRanked: 1
   queueTimeoutSeconds: 120
-  turnForfeitMissedTurns: 2
+  turnForfeitMissedTurns: 3
   turnActionTimeLimitSeconds: 60
   maxAppVersionSkew: 0
   defaultCasualRulesetId: pvp_casual

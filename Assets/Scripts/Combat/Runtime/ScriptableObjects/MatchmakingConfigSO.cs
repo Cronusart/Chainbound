@@ -20,7 +20,8 @@ namespace Chainbound.Combat
 
         [Header("Queue and turns")]
         [Min(1)] public int queueTimeoutSeconds = 120;
-        [Min(1)] public int turnForfeitMissedTurns = 2;
+        [Tooltip("Timed-out turns in a row before the seat forfeits. Each timed-out turn rests.")]
+        [Min(1)] public int turnForfeitMissedTurns = 3;
         [Tooltip("Seconds a seat has to submit each casual turn. Owned here, not on CombatResolverConfigSO.")]
         [Min(1)] public int turnActionTimeLimitSeconds = 60;
         [Tooltip("0 requires an exact Application.version match between paired clients.")]
@@ -56,7 +57,7 @@ namespace Chainbound.Combat
             requireWalletForCasual = false;
             requireWalletForRanked = true;
             queueTimeoutSeconds = 120;
-            turnForfeitMissedTurns = 2;
+            turnForfeitMissedTurns = 3;
             turnActionTimeLimitSeconds = 60;
             maxAppVersionSkew = 0;
             defaultCasualRulesetId = "pvp_casual";
