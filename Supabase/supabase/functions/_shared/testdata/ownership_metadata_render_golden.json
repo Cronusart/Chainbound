@@ -1,0 +1,137 @@
+{
+  "note": "sha256 of master/market PNGs from the embedded-layer renderer (catalog sha256 400009f0...c6b6), before layers moved to Storage.",
+  "renders": [
+    {
+      "input": {
+        "assetAddress": "Asset1111",
+        "walletAddress": "W",
+        "knownId": "k",
+        "onchainInstanceId": "1",
+        "moveId": "accuracy_disrupt",
+        "basePower": 10,
+        "modifierIds": [
+          "2.1-a"
+        ],
+        "modifierEffectValues": [
+          0
+        ],
+        "rarity": 0,
+        "generatorVersion": 1,
+        "poolHash": "h",
+        "acquisition": "candy_roll"
+      },
+      "master": "a18c2f9c01133157ddd4a67216b4d90cfac6ee0e32317efd8633be8a380f32b5",
+      "market": "1857089559b1d5c07aa4c201d12aa67fa7b1823176686a8c6cc391b8677687ec"
+    },
+    {
+      "input": {
+        "assetAddress": "Asset1111",
+        "walletAddress": "W",
+        "knownId": "k",
+        "onchainInstanceId": "1",
+        "moveId": "accuracy_disrupt",
+        "basePower": 10,
+        "modifierIds": [
+          "2.1-a"
+        ],
+        "modifierEffectValues": [
+          0
+        ],
+        "rarity": 0,
+        "generatorVersion": 1,
+        "poolHash": "h",
+        "acquisition": "progression_learn"
+      },
+      "master": "4198f6b320f14b585011b02247bfcb8c22109c2a4ec42386d2a00b02a90a1ef8",
+      "market": "0cd9316138768462b31241fd1c08a05e0323991a9d52a18d658fa1615942be32"
+    },
+    {
+      "input": {
+        "assetAddress": "Asset1111",
+        "walletAddress": "W",
+        "knownId": "k",
+        "onchainInstanceId": "1",
+        "moveId": "ember_shower",
+        "basePower": 10,
+        "modifierIds": [
+          "6.4-c"
+        ],
+        "modifierEffectValues": [
+          3
+        ],
+        "rarity": 3,
+        "generatorVersion": 1,
+        "poolHash": "h",
+        "acquisition": "candy_roll"
+      },
+      "master": "6663a59fea8066b27b46e9d8eebb7608c30493444f7ce7d5cfd2e2539af86dc2",
+      "market": "b1f06fab80af50fa955e2c4ddaa67ead0ae95b792adc12618d12d1279b1227e1"
+    },
+    {
+      "input": {
+        "assetAddress": "Asset1111",
+        "walletAddress": "W",
+        "knownId": "k",
+        "onchainInstanceId": "1",
+        "moveId": "ember_shower",
+        "basePower": 10,
+        "modifierIds": [
+          "6.4-c"
+        ],
+        "modifierEffectValues": [
+          3
+        ],
+        "rarity": 3,
+        "generatorVersion": 1,
+        "poolHash": "h",
+        "acquisition": "progression_learn"
+      },
+      "master": "4fec0ef4bfa2ccec72104b98bbb9c51488055611e41dfbc3f67511e94d09244e",
+      "market": "45f59cb41ccdfee64dfd9a571a75bebcdb0fdc3437584cf8eb2e2e7859e61826"
+    },
+    {
+      "input": {
+        "assetAddress": "Asset1111",
+        "walletAddress": "W",
+        "knownId": "k",
+        "onchainInstanceId": "1",
+        "moveId": "power_surge",
+        "basePower": 10,
+        "modifierIds": [
+          "6.7-b"
+        ],
+        "modifierEffectValues": [
+          6
+        ],
+        "rarity": 0,
+        "generatorVersion": 1,
+        "poolHash": "h",
+        "acquisition": "candy_roll"
+      },
+      "master": "4b8d4298c76570cb075c023c97bda63a1522ab37adbfbc4d2bf387faf5c7e3ce",
+      "market": "dc851c89bd660582499c5cca22a46bd7f504189310cf4960b61b619d881665d0"
+    },
+    {
+      "input": {
+        "assetAddress": "Asset1111",
+        "walletAddress": "W",
+        "knownId": "k",
+        "onchainInstanceId": "1",
+        "moveId": "power_surge",
+        "basePower": 10,
+        "modifierIds": [
+          "6.7-b"
+        ],
+        "modifierEffectValues": [
+          6
+        ],
+        "rarity": 0,
+        "generatorVersion": 1,
+        "poolHash": "h",
+        "acquisition": "progression_learn"
+      },
+      "master": "e9671b47f7be82deb563c1fc56552ba62b1a92e7c967fbdcdfebe53c54d94f4d",
+      "market": "1961fa0ae6d1fc7697e4bcbb856a1d7510cdf8275e7da021fd4942596d07d3ef"
+    }
+  ]
+}
