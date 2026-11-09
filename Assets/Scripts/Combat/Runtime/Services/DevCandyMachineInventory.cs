@@ -287,8 +287,8 @@ namespace Chainbound.Combat
                 return "Odds unavailable.";
 
             return
-                $"Common {weights[0]:0.#}% | Uncommon {weights[1]:0.#}% | Rare {weights[2]:0.#}% | " +
-                $"Epic {weights[3]:0.#}% | Legendary {weights[4]:0.#}% | Mythic {weights[5]:0.#}%";
+                $"Common {weights[0]:0.##}% | Uncommon {weights[1]:0.##}% | Rare {weights[2]:0.##}% | " +
+                $"Epic {weights[3]:0.##}% | Legendary {weights[4]:0.##}% | Mythic {weights[5]:0.##}%";
         }
 
         public CatalogMove ResolveMove(string moveId)

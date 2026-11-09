@@ -194,3 +194,4 @@ Hard guardrails:
 - Mastery XP and rebirth curves.
 - Bind RAM cost and salvage returns.
 
+The daily gift credits 10 RAM outside the 100 RAM UTC-day earn cap. Battle and quest earnings share that cap.

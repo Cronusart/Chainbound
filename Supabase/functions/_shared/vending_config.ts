@@ -8,7 +8,7 @@ export const VENDING_CONFIG = {
   configVersion: 1,
   generatorVersion: 2,
   /** Percent weights: Common, Uncommon, Rare, Epic, Legendary, Mythic (ECONOMY_01). */
-  rarityTierWeightsPercent: [45, 30, 17.5, 5, 2, 0.5] as number[],
+  rarityTierWeightsPercent: [64, 25, 9, 1.7, 0.28, 0.02] as number[],
   /** Atomic Known-to-Stamped Core creation cost. */
   stampRamCost: 75,
   /** Profile archive bind cost. */

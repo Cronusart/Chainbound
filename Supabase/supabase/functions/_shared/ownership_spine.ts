@@ -1055,15 +1055,15 @@ export async function deriveStampResult(
     modifierIds.push(secondPool[readU32(digest, 4) % secondPool.length]);
   }
   const rarityRoll = readU32(digest, 8) % 10000;
-  const rarity = rarityRoll < 4500
+  const rarity = rarityRoll < 6400
     ? 0
-    : rarityRoll < 7500
+    : rarityRoll < 8900
     ? 1
-    : rarityRoll < 9200
+    : rarityRoll < 9800
     ? 2
-    : rarityRoll < 9700
+    : rarityRoll < 9970
     ? 3
-    : rarityRoll < 9900
+    : rarityRoll < 9998
     ? 4
     : 5;
   return {

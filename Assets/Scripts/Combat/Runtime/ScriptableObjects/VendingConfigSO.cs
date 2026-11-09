@@ -25,10 +25,10 @@ namespace Chainbound.Combat
     {
         public const int RollBasisPoints = 10000;
 
-        // ECONOMY_01 defaults (percent): 45 / 30 / 17.5 / 5 / 2 / 0.5
+        // Rarity V2 defaults (percent): 64 / 25 / 9 / 1.7 / 0.28 / 0.02
         private static readonly float[] DefaultTierWeightsPercent =
         {
-            45f, 30f, 17.5f, 5f, 2f, 0.5f
+            64f, 25f, 9f, 1.7f, 0.28f, 0.02f
         };
 
         private static readonly string[] DefaultKnownPoolMoveIds =
@@ -44,7 +44,7 @@ namespace Chainbound.Combat
 
         [Header("Rarity Tier Weights (percent, ECONOMY_01)")]
         [Tooltip("Order: Common, Uncommon, Rare, Epic, Legendary, Mythic. Normalized to basis points at roll time.")]
-        public float[] rarityTierWeightsPercent = { 45f, 30f, 17.5f, 5f, 2f, 0.5f };
+        public float[] rarityTierWeightsPercent = { 64f, 25f, 9f, 1.7f, 0.28f, 0.02f };
 
         [Header("Costs / Caps")]
         public int ramCostGetKnown = CombatConstants.RAM_COST_GET_KNOWN;

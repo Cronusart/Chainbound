@@ -167,7 +167,7 @@ Stamp uses the same mechanism with kind 2 and its own `RollOdds` row. The callba
 
 Rollout step 2 is done on Devnet, and the first round trip of step 5 passed for Known.
 
-- **Program upgrade:** extended by 102,400 bytes, then deployed in tx `34CeTC1D…rsJrvnb`. The on-chain bytecode sha256 is `ef089a72f45debcd…`, the same as the tested build. The upgrade authority is still `DkFmzzzF…`.
+- **Program upgrade:** rebuilt at 7:50 PM CT on 2026-10-27 from program commits `423417a0` / `fdf9f88d`, then deployed to Devnet at 7:59 PM CT. The deployed program matched that local build; the upgrade authority is still `DkFmzzzF…`.
 - **Odds set** with `roll.cjs set-odds` (signed by the program authority), both at `odds_version` 1, Ultra, with the draft pool hash `35714e64…` (`sha256("chainbound:roll-pools:draft-devnet-test")`):
   - Known: `CVCKchtR…`, tx `3XwFat9c…`
   - Stamp: `BowUB7Uo…`, tx `4r95ETJV…`
