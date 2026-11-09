@@ -142,7 +142,7 @@ namespace SignalJam.UI.MenuNavigation
 
         public void BuildDefaultLayoutForEditor()
         {
-            EnsureHierarchy();
+            EnsureHierarchy(createMissingOverlay: true);
             if (!respectAuthoredPresentation)
                 ApplyPresentation();
         }
@@ -205,7 +205,7 @@ namespace SignalJam.UI.MenuNavigation
             }
         }
 
-        private void EnsureHierarchy()
+        private void EnsureHierarchy(bool createMissingOverlay = false)
         {
             if (transform is RectTransform rootRect)
                 PlayerMenuUiFactory.Stretch(rootRect, 0f, 0f, 0f, 0f);
@@ -226,7 +226,8 @@ namespace SignalJam.UI.MenuNavigation
             if (scanlineOverlay == null)
                 scanlineOverlay = transform.Find("ScanlineOverlay")?.GetComponent<RawImage>();
 
-            if (scanlineOverlay == null)
+            // Authored panels with scanlines off stay without one: a blank overlay draws solid white.
+            if (scanlineOverlay == null && (createMissingOverlay || scanlinesEnabled || !respectAuthoredPresentation))
             {
                 GameObject scanlines = new GameObject(
                     "ScanlineOverlay",

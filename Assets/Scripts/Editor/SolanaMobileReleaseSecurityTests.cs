@@ -289,18 +289,16 @@ public sealed class SolanaMobileReleaseSecurityTests
         Assert.NotNull(authoredPanel.Find("WalletPromptRestoreButton"));
 
         Transform theme = authoredPanel.Find("PanelThemeBackground");
-        Assert.NotNull(theme, "Wallet prompt should reuse the authored panel tint/scanline language.");
+        Assert.NotNull(theme, "Wallet prompt should reuse the authored panel tint.");
         SignalJam.UI.MenuNavigation.PlayerMenuBackgroundController themeController =
             theme.GetComponent<SignalJam.UI.MenuNavigation.PlayerMenuBackgroundController>();
         Assert.NotNull(themeController);
         Assert.IsTrue(themeController.RespectAuthoredPresentation);
-        Assert.IsTrue(themeController.ScanlinesEnabled);
+        Assert.IsFalse(themeController.ScanlinesEnabled);
         Image themeTint = theme.Find("BaseTint")?.GetComponent<Image>();
-        RawImage themeScanlines = theme.Find("ScanlineOverlay")?.GetComponent<RawImage>();
         Assert.NotNull(themeTint);
-        Assert.NotNull(themeScanlines);
         Assert.IsFalse(themeTint.raycastTarget);
-        Assert.IsFalse(themeScanlines.raycastTarget);
+        Assert.IsNull(theme.Find("ScanlineOverlay"), "Wallet prompt intentionally has no scanline overlay.");
         Canvas promptCanvas = promptPrefab.GetComponent<Canvas>();
         Assert.NotNull(promptCanvas);
         Assert.IsTrue(promptCanvas.overrideSorting);

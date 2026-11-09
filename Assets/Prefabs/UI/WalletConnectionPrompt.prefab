@@ -1147,7 +1147,7 @@ MonoBehaviour:
   baseTintPixelsPerUnitMultiplier: 1
   baseTintColor: {r: 0, g: 0, b: 0, a: 0.3529412}
   baseTintBlocksRaycasts: 0
-  scanlinesEnabled: 1
+  scanlinesEnabled: 0
   scanlineOverlay: {fileID: 0}
   scanlineTexture: {fileID: 2800000, guid: d39e0916f0f90ef41a3c512c4026a631, type: 3}
   scanlineColor: {r: 1, g: 1, b: 1, a: 0.647}
