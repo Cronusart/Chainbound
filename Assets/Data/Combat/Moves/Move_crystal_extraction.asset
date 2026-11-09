@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: crystal_extraction
   displayName: Crystal Extraction
-  description: Heal 5% MaxHP per target debuff; then remove them.
+  description: Heal 5% of Core HP per target debuff; then remove them.
   category: 2
   baseType: 8
   rarity: 0

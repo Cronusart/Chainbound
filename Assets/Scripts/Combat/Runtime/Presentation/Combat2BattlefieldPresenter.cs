@@ -243,6 +243,7 @@ namespace Chainbound.Combat
         {
             Default,
             SelectionActor,
+            SelectionTarget,
             ActionSource,
             RangedLead,
             ImpactTarget,
@@ -482,14 +483,25 @@ namespace Chainbound.Combat
             _previewActorId = actorInstanceId;
             _previewTargetId = targetInstanceId;
             ApplySelectionPreview();
+
+            Combat2ChainlingView actorView = GetView(actorInstanceId);
+            Combat2ChainlingView targetView = GetView(targetInstanceId);
+            if (targetView != null && targetInstanceId != actorInstanceId)
+                FocusSelectionTarget(targetView);
+            else
+                FocusSelectionActor(actorView);
         }
 
         public void ClearSelectionPreview()
         {
+            // Selection is cleared before the committed action is dispatched. Restore the
+            // caster now so its wind-up and cast visuals begin with camera emphasis.
+            Combat2ChainlingView actorView = GetView(_previewActorId);
             _previewActorId = null;
             _previewTargetId = null;
             ClearAllTargeters();
             ClearAllGroundCircles();
+            FocusSelectionActor(actorView);
         }
 
         public void SetSelectingActorSlot(int teamIndex, int slotIndex)
@@ -3512,6 +3524,17 @@ namespace Chainbound.Combat
                 attackerId);
         }
 
+        private System.Action<float, System.Action> _phaseSpawnDelayScheduler;
+
+        /// <summary>
+        /// Replaces the coroutine that waits out a phase's spawnDelay. EditMode tests pass a manual
+        /// clock, because MonoBehaviour coroutines never tick outside Play Mode. Null restores the coroutine.
+        /// </summary>
+        public void SetPhaseSpawnDelayScheduler(System.Action<float, System.Action> scheduler)
+        {
+            _phaseSpawnDelayScheduler = scheduler;
+        }
+
         private void SpawnPhaseVfx(CombatVFXLibrary.VFXPhase phase, CombatVFXLibrary.VFXEntry entry, Combat2ChainlingView targetView, bool targetWall)
         {
             SpawnPhaseVfx(phase, entry, null, targetView, targetWall);
@@ -3536,6 +3559,13 @@ namespace Chainbound.Combat
 
             if (config.spawnDelay > 0f)
             {
+                if (_phaseSpawnDelayScheduler != null)
+                {
+                    _phaseSpawnDelayScheduler(config.spawnDelay, () => SpawnPhaseVfxNow(
+                        phase, config, sourceView, targetView, targetWall, phaseAudioVolumeScale));
+                    return;
+                }
+
                 StartCoroutine(SpawnPhaseVfxDelayed(
                     phase, config, sourceView, targetView, targetWall, phaseAudioVolumeScale));
                 return;
@@ -4362,6 +4392,15 @@ namespace Chainbound.Combat
 
             Transform anchor = actorView != null ? actorView.CameraFocus : defaultCameraTarget;
             SetFocusState(CombatCameraFocusMode.SelectionActor, anchor, selectionFocusWeight, selectionFocusSmoothTime);
+        }
+
+        private void FocusSelectionTarget(Combat2ChainlingView targetView)
+        {
+            if (!trackActingChainling)
+                return;
+
+            Transform anchor = targetView != null ? targetView.CameraFocus : defaultCameraTarget;
+            SetFocusState(CombatCameraFocusMode.SelectionTarget, anchor, selectionFocusWeight, selectionFocusSmoothTime);
         }
 
         private void FocusActionSource(Combat2ChainlingView sourceView)

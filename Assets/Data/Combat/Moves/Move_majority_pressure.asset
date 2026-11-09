@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: majority_pressure
   displayName: Majority Pressure
-  description: Foes lose Speed and accuracy for two turns.
+  description: Foes get Speed -1 for two turns.
   category: 2
   baseType: 3
   rarity: 3

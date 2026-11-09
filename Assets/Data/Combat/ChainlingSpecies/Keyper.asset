@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Lantern-bearing night watcher. Encrypted ranged controller that drains AP to settle on-chain trauma.
   primaryType: 4
   secondaryType: 0
-  baseMaxHP: 102
+  rawBaseMaxHP: 102
+  baseMaxHP: 120
   baseMeleeAtk: 32
   baseMeleeDef: 40
   baseRangedAtk: 70

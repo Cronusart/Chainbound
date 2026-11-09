@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Mined ranged striker. A rifle that ramps into tanks, with one contact follow-up.
   primaryType: 8
   secondaryType: 0
-  baseMaxHP: 124
+  rawBaseMaxHP: 124
+  baseMaxHP: 145
   baseMeleeAtk: 48
   baseMeleeDef: 52
   baseRangedAtk: 74

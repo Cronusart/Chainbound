@@ -67,6 +67,9 @@ namespace Chainbound.Combat
         public int captureMutationRarityRank;
 
         // â”€â”€ Base Stats (from species + IVs) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        /// <summary>Raw pre-taper species MaxHP used by Cycle HP growth and DUR. Zero falls back to baseMaxHP.</summary>
+        public int rawBaseMaxHP;
+        /// <summary>Tapered species MaxHP used as the combat body's base.</summary>
         public int baseMaxHP;
         public int baseMeleeAtk;
         public int baseMeleeDef;
@@ -266,6 +269,12 @@ namespace Chainbound.Combat
         /// <summary>Connecting hits taken this turn. Immutable Ledger uses only the first.</summary>
         public int hitsTakenThisTurn;
 
+        /// <summary>Foe actions this turn that resolved with this Chainling as a target. Read by OnTargeted passives.</summary>
+        public int targetedCountThisTurn;
+
+        /// <summary>Turn that <see cref="targetedCountThisTurn"/> belongs to.</summary>
+        public int targetedCountTurn = -1;
+
         /// <summary>Once-per-turn passive keys. Cleared when the stamped turn changes.</summary>
         public int oncePerTurnStamp = -1;
         public List<string> oncePerTurnPassiveIds;
@@ -318,6 +327,26 @@ namespace Chainbound.Combat
         public int ProgressionTieBreakScore => ChainlingProgressionUtility.GetProgressionTieBreakScore(stars, rebirthCount);
 
         /// <summary>Effective MaxHP after Cycle flats.</summary>
+        public int ProgressionBaseMaxHP => rawBaseMaxHP > 0 ? rawBaseMaxHP : baseMaxHP;
+
+        /// <summary>
+        /// Sustain anchor: tapered base + HP IV + Cycle-auto HP. Excludes Cycle picks and DUR.
+        /// PvP stat mutators apply to Core and Max identically.
+        /// </summary>
+        public int CoreMaxHP
+        {
+            get
+            {
+                int core = Math.Max(1,
+                    baseMaxHP + ivMaxHP +
+                    ChainlingProgressionUtility.GetCycleAutoFlat(
+                        CoreStat.MaxHP, rebirthCount, ProgressionBaseMaxHP));
+                if (battleRuleset != null)
+                    core = battleRuleset.ApplyStatMutator(CoreStat.MaxHP, core);
+                return core;
+            }
+        }
+
         public int EffectiveMaxHP => ComputeEffectiveStat(CoreStat.MaxHP);
 
         /// <summary>Effective stat after base + IV + Cycle flats (before stages).</summary>
@@ -332,10 +361,10 @@ namespace Chainbound.Combat
             int baseValue = GetBaseValue(stat);
             int ivValue = GetIvValue(stat);
             int basePlusIv = baseValue + ivValue;
-            int cycleAuto = ChainlingProgressionUtility.GetCycleAutoFlat(stat, rebirthCount, baseValue);
-            int cyclePick = ChainlingProgressionUtility.GetCyclePickFlat(stat, rebirthIvBonuses, baseValue);
-            int preStage = ChainlingProgressionUtility.ComputeProgressedStat(
-                baseValue, ivValue, stat, rebirthCount, rebirthIvBonuses);
+            int progressionBase = stat == CoreStat.MaxHP ? ProgressionBaseMaxHP : baseValue;
+            int cycleAuto = ChainlingProgressionUtility.GetCycleAutoFlat(stat, rebirthCount, progressionBase);
+            int cyclePick = ChainlingProgressionUtility.GetCyclePickFlat(stat, rebirthIvBonuses, progressionBase);
+            int preStage = Math.Max(1, baseValue + ivValue + cycleAuto + cyclePick);
             int passiveMaxHp = stat == CoreStat.MaxHP ? Math.Max(0, passiveMaxHpBonus) : 0;
             int stageValue = stat == CoreStat.MaxHP ? 0 : GetStage(stat);
             float stageMult = stat == CoreStat.MaxHP ? 1f : StageMultiplier(stageValue);
@@ -780,6 +809,24 @@ namespace Chainbound.Combat
             barriers?.Clear();
         }
 
+        /// <summary>Who raised each wall or barrier on this Chainling, keyed by source tag. Narration only.</summary>
+        [NonSerialized] private Dictionary<string, string> _wallCasterIds;
+
+        public void RecordWallCaster(string sourceTag, string casterInstanceId)
+        {
+            if (string.IsNullOrEmpty(sourceTag) || string.IsNullOrEmpty(casterInstanceId))
+                return;
+            _wallCasterIds ??= new Dictionary<string, string>();
+            _wallCasterIds[sourceTag] = casterInstanceId;
+        }
+
+        public string ResolveWallCaster(string sourceTag)
+        {
+            if (string.IsNullOrEmpty(sourceTag) || _wallCasterIds == null)
+                return string.Empty;
+            return _wallCasterIds.TryGetValue(sourceTag, out string caster) ? caster : string.Empty;
+        }
+
         private static BlockTier ResolveBlockTier(float mitigation)
         {
             float percent = mitigation <= 1f ? mitigation * 100f : mitigation;
@@ -1209,12 +1256,12 @@ namespace Chainbound.Combat
         /// <summary>Compute effective base stat with IVs, Cycle flats, and passive MaxHP bonus.</summary>
         private int ComputeEffectiveStat(CoreStat stat)
         {
-            int progressed = ChainlingProgressionUtility.ComputeProgressedStat(
-                GetBaseValue(stat),
-                GetIvValue(stat),
-                stat,
-                rebirthCount,
-                rebirthIvBonuses);
+            int baseValue = GetBaseValue(stat);
+            int progressionBase = stat == CoreStat.MaxHP ? ProgressionBaseMaxHP : baseValue;
+            int progressed = Math.Max(1,
+                baseValue + GetIvValue(stat) +
+                ChainlingProgressionUtility.GetCycleAutoFlat(stat, rebirthCount, progressionBase) +
+                ChainlingProgressionUtility.GetCyclePickFlat(stat, rebirthIvBonuses, progressionBase));
             if (stat == CoreStat.MaxHP)
                 progressed = Math.Max(1, progressed + Math.Max(0, passiveMaxHpBonus));
             if (battleRuleset != null)

@@ -9,18 +9,7 @@ namespace Chainbound.Combat
     {
         public static int ComputeFlatBonus(ChainlingInstance chainling, ModifierCatalogSO catalog)
         {
-            return ComputeFlatBonus(
-                chainling,
-                catalog,
-                BalanceConfigRuntime.ResolverConfig.maxPassiveMaxHpBonusPercent);
-        }
-
-        public static int ComputeFlatBonus(
-            ChainlingInstance chainling,
-            ModifierCatalogSO catalog,
-            float maxBonusPercent)
-        {
-            if (chainling == null || catalog == null || chainling.baseMaxHP <= 0)
+            if (chainling == null || catalog == null || chainling.ProgressionBaseMaxHP <= 0)
                 return 0;
 
             float totalPercent = 0f;
@@ -37,8 +26,7 @@ namespace Chainbound.Combat
                 totalPercent += ResolveSectionPercent(move, catalog, move.modifier2SectionId);
             }
 
-            float clamped = Math.Min(Math.Max(0f, totalPercent), Math.Max(0f, maxBonusPercent));
-            return (int)Math.Round(chainling.baseMaxHP * clamped);
+            return (int)Math.Round(chainling.ProgressionBaseMaxHP * Math.Max(0f, totalPercent));
         }
 
         public static void ApplyToInstance(ChainlingInstance chainling, ModifierCatalogSO catalog)
@@ -70,7 +58,7 @@ namespace Chainbound.Combat
 
             ModifierInstance runtime = FindRuntimeModifier(move, sectionId);
             float mid = runtime != null && runtime.effectValueLocked
-                ? runtime.effectValue
+                ? DurabilityEffectValueUtility.RemapLegacyLockedValue(sectionId, runtime.effectValue)
                 : def.effectMin;
             if ((runtime == null || !runtime.effectValueLocked) && def.effectMax > def.effectMin)
                 mid = (def.effectMin + def.effectMax) * 0.5f;

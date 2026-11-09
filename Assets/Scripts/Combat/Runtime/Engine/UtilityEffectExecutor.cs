@@ -28,12 +28,18 @@ namespace Chainbound.Combat
         private readonly CombatEventLog _log;
         private readonly CombatApService _apService;
         private readonly StatusProcessor _statusProcessor;
+        private readonly CombatResolverConfigSO _resolverConfig;
 
-        public UtilityEffectExecutor(CombatEventLog log, CombatApService apService = null, StatusProcessor statusProcessor = null)
+        public UtilityEffectExecutor(
+            CombatEventLog log,
+            CombatApService apService = null,
+            StatusProcessor statusProcessor = null,
+            CombatResolverConfigSO resolverConfig = null)
         {
             _log = log;
             _apService = apService;
             _statusProcessor = statusProcessor;
+            _resolverConfig = resolverConfig != null ? resolverConfig : BalanceConfigRuntime.ResolverConfig;
         }
 
         public void Execute(
@@ -98,19 +104,33 @@ namespace Chainbound.Combat
                         break;
 
                     case UtilityEffectType.GainAP:
-                        _apService?.Gain(ResolveUtilityTarget(source, target, effect), ResolveApAmount(effect), turn, move.definitionId);
+                        _apService?.Gain(
+                            ResolveUtilityTarget(source, target, effect, rng, context),
+                            ResolveApAmount(effect),
+                            turn,
+                            move.definitionId);
                         break;
 
                     case UtilityEffectType.DrainAP:
-                        DrainApEffect(source, target, move, effect, turn, context);
+                        DrainApEffect(source, target, move, effect, turn, rng, context);
                         break;
 
                     case UtilityEffectType.StealAP:
-                        _apService?.Steal(source, ResolveUtilityTarget(source, target, effect), ResolveApAmount(effect), turn, move.definitionId);
+                        _apService?.Steal(
+                            source,
+                            ResolveUtilityTarget(source, target, effect, rng, context),
+                            ResolveApAmount(effect),
+                            turn,
+                            move.definitionId);
                         break;
 
                     case UtilityEffectType.TransferAP:
-                        _apService?.TransferPaidCost(source, ResolveUtilityTarget(source, target, effect), ResolveApAmount(effect), turn, move.definitionId);
+                        _apService?.TransferPaidCost(
+                            source,
+                            ResolveUtilityTarget(source, target, effect, rng, context),
+                            ResolveApAmount(effect),
+                            turn,
+                            move.definitionId);
                         break;
 
                     case UtilityEffectType.RefundAP:
@@ -265,7 +285,7 @@ namespace Chainbound.Combat
                 {
                     _log?.LogMessage(
                         CombatEventType.BuffBlocked,
-                        $"Cipher Lock blocked {ally.displayName}'s {chosen} +1.",
+                        $"Cipher Lock blocked {ally.displayName}'s {CombatNarrationText.SplitWords(chosen.ToString())} +1.",
                         turn);
                 }
                 if (actual == 0)
@@ -364,7 +384,7 @@ namespace Chainbound.Combat
             {
                 _log?.LogMessage(
                     CombatEventType.BuffBlocked,
-                    $"Cipher Lock blocked {stageTarget.displayName}'s {effect.stageStat} +{effect.stageAmount}.",
+                    $"Cipher Lock blocked {stageTarget.displayName}'s {CombatNarrationText.SplitWords(effect.stageStat.ToString())} +{effect.stageAmount}.",
                     turn);
                 return;
             }
@@ -455,7 +475,7 @@ namespace Chainbound.Combat
             if (banked <= 0)
                 return;
 
-            _apService?.Drain(source, banked, turn, move.definitionId);
+            _apService?.Drain(source, banked, turn, move.definitionId, CombatApMutationSource.Bank);
             if (source.armedUtilityWindows == null)
                 source.armedUtilityWindows = new System.Collections.Generic.List<ArmedUtilityWindow>();
             var window = new ArmedUtilityWindow
@@ -563,7 +583,8 @@ namespace Chainbound.Combat
             float pct = effect.healPercentMaxHP > 0f ? effect.healPercentMaxHP : effect.magnitude;
             if (pct <= 1f)
                 pct *= 100f;
-            int requested = Math.Max(1, (int)Math.Floor(healTarget.EffectiveMaxHP * pct / 100f));
+            int requested = Math.Max(1, (int)Math.Floor(
+                SustainHpUtility.ResolveAnchor(healTarget, _resolverConfig) * pct / 100f));
             Heal(source, healTarget, move, requested, turn, "stage threshold");
         }
 
@@ -617,10 +638,21 @@ namespace Chainbound.Combat
                     : window.counterDamagePercentMaxHP;
                 int damage = Math.Max(1, (int)Math.Floor(eventSource.EffectiveMaxHP * fraction));
                 eventSource.currentHP = Math.Max(0, eventSource.currentHP - damage);
+                _log?.Log(new CombatEvent
+                {
+                    eventType = CombatEventType.PassiveDamageDealt,
+                    turn = turn,
+                    sourceId = owner.instanceId,
+                    targetId = eventSource.instanceId,
+                    moveId = window.sourceTag ?? string.Empty,
+                    intValue = damage,
+                    message = $"{owner.displayName} countered {eventSource.displayName} for {damage} damage.",
+                });
                 if (eventSource.currentHP <= 0)
+                {
                     eventSource.isAlive = false;
-                _log?.LogMessage(CombatEventType.PassiveDamageDealt,
-                    $"{owner.displayName} countered {eventSource.displayName} for {damage} damage.", turn);
+                    _log?.LogKO(turn, eventSource.instanceId, owner.instanceId, window.sourceTag ?? string.Empty);
+                }
                 applied = true;
             }
             return applied;
@@ -631,7 +663,8 @@ namespace Chainbound.Combat
             if (target == null || !target.isAlive)
                 return false;
             float normalized = percent > 1f ? percent / 100f : percent;
-            int requested = Math.Max(1, (int)Math.Floor(target.EffectiveMaxHP * normalized));
+            int requested = Math.Max(1, (int)Math.Floor(
+                SustainHpUtility.ResolveAnchor(target, _resolverConfig) * normalized));
             var pseudoMove = new MoveInstance { definitionId = sourceTag, displayName = sourceTag };
             return Heal(source, target, pseudoMove, requested, turn, sourceTag);
         }
@@ -766,7 +799,8 @@ namespace Chainbound.Combat
             if (healTarget == null || !healTarget.isAlive)
                 return;
 
-            int healAmount = Math.Max(1, (int)(healTarget.EffectiveMaxHP * bonusPercent));
+            int healAmount = Math.Max(1, (int)(
+                SustainHpUtility.ResolveAnchor(healTarget, _resolverConfig) * bonusPercent));
             int before = healTarget.currentHP;
             healTarget.currentHP = Math.Min(healTarget.EffectiveMaxHP, healTarget.currentHP + healAmount);
             int actual = healTarget.currentHP - before;
@@ -967,6 +1001,7 @@ namespace Chainbound.Combat
 
             if (!added)
                 return;
+            target.RecordWallCaster(move.definitionId ?? move.displayName, source?.instanceId);
 
             _log?.LogMessage(
                 CombatEventType.SystemMessage,
@@ -998,6 +1033,7 @@ namespace Chainbound.Combat
                 sourceTag: sourceTag,
                 reflectPercent: 0f,
                 attackerApDrainOnHit: apDrain);
+            target.RecordWallCaster(sourceTag, source?.instanceId);
 
             string replaceNote = replaced ? " (replaced prior wall/shield)" : string.Empty;
             _log?.LogMessage(
@@ -1034,6 +1070,7 @@ namespace Chainbound.Combat
                 sourceTag: sourceTag,
                 reflectPercent: reflectPercent,
                 attackerApDrainOnHit: apDrain);
+            target.RecordWallCaster(sourceTag, source?.instanceId);
 
             string replaceNote = replaced ? " (replaced prior wall/shield)" : string.Empty;
             _log?.LogMessage(
@@ -1061,6 +1098,7 @@ namespace Chainbound.Combat
             MoveInstance move,
             UtilityEffectPayload effect,
             int turn,
+            CombatRng rng,
             UtilityEffectExecutionContext context)
         {
             int amount = ResolveApAmount(effect);
@@ -1109,7 +1147,7 @@ namespace Chainbound.Combat
                 return;
             }
 
-            ChainlingInstance resolvedTarget = ResolveUtilityTarget(source, target, effect);
+            ChainlingInstance resolvedTarget = ResolveUtilityTarget(source, target, effect, rng, context);
             int resolvedDrain = _apService.Drain(resolvedTarget, amount, turn, move.definitionId);
             LogDrain(source, resolvedTarget, move, resolvedDrain, turn);
         }

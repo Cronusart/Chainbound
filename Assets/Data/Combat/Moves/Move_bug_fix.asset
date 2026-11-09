@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: bug_fix
   displayName: Bug Fix
-  description: Heal 10%, cleanse 1 debuff, and your next move deals 10% less.
+  description: Heal 10% of Core HP, cleanse 1 debuff, and your next move deals 10% less.
   category: 2
   baseType: 12
   rarity: 0

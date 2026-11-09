@@ -121,20 +121,20 @@ SectionId,DisplayName,Category,Scope,MinRarity,EffectMin,EffectMax,AllowedCatego
 # 6.7 Post-Cast Barrier
 6.7-a,Afterguard,TRG,Active,Uncommon,1,1,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,OnHit,1.0,After hit: grant a 1-hit barrier for 2 turns,0,0,,Barrier,
 6.7-b,Double Guard,TRG,Active,Rare,2,2,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,OnHit,1.0,After hit: grant a 2-hit barrier for 3 turns,0,0,,Barrier,
-6.7-c,Threshold Guard,TRG,Active,Epic,15,25,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,OnHit,1.0,After hit: grant a damage-threshold barrier (15-25% MaxHP) for 2 turns,0,0,,Barrier,
+6.7-c,Threshold Guard,TRG,Active,Epic,15,25,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,OnHit,1.0,After hit: grant a damage-threshold barrier (15-25% of Core HP) for 2 turns,0,0,,Barrier,
 # Section 8 ? Durability (DUR)
 # 8.1 Passive MaxHP%
-8.1-a,Spare Heart,DUR,Passive,Common,5,8,Passive,,0,false,false,MeleeAtk,None,0,+5-8% MaxHP while equipped,0,0,,Durability,
-8.1-b,Stout Frame,DUR,Passive,Uncommon,8,12,Passive,,0,false,false,MeleeAtk,None,0,+8-12% MaxHP while equipped,0,0,,Durability,
-8.1-c,Iron Hide,DUR,Passive,Rare,12,18,Passive,,0,false,false,MeleeAtk,None,0,+12-18% MaxHP while equipped,0,0,,Durability,
-8.1-d,Oak Frame,DUR,Passive,Epic,18,25,Passive,,0,false,false,MeleeAtk,None,0,+18-25% MaxHP while equipped,0,0,,Durability,
-8.1-e,Titan Heart,DUR,Passive,Legendary,25,33,Passive,,0,false,false,MeleeAtk,None,0,+25-33% MaxHP while equipped,0,0,,Durability,
+8.1-a,Spare Heart,DUR,Passive,Common,3,4,Passive,,0,false,false,MeleeAtk,None,0,+3-4% of Core HP to Max HP while equipped,0,0,,Durability,
+8.1-b,Stout Frame,DUR,Passive,Uncommon,4,6,Passive,,0,false,false,MeleeAtk,None,0,+4-6% of Core HP to Max HP while equipped,0,0,,Durability,
+8.1-c,Iron Hide,DUR,Passive,Rare,6,9,Passive,,0,false,false,MeleeAtk,None,0,+6-9% of Core HP to Max HP while equipped,0,0,,Durability,
+8.1-d,Oak Frame,DUR,Passive,Epic,9,12,Passive,,0,false,false,MeleeAtk,None,0,+9-12% of Core HP to Max HP while equipped,0,0,,Durability,
+8.1-e,Titan Heart,DUR,Passive,Legendary,12,16,Passive,,0,false,false,MeleeAtk,None,0,+12-16% of Core HP to Max HP while equipped,0,0,,Durability,
 # Pass A — Util/Sup/Pas gated initiative, triggers, sparse bench, barriers, synergy
 1.3-a,First Dibs,INIT,Active,Uncommon,5,12,StatusUtility|Support|Passive,1.1-a|1.2-a|1.3-b|4.3-a|4.3-b,0,false,false,MeleeAtk,None,0,{n}% chance to act first within speed tier,0,0,PRIOR,INIT,1
 1.3-b,Quiet Priority,INIT,Active,Common,5,8,StatusUtility,1.1-a|1.2-a|1.3-a|4.3-a|4.3-b,0,false,false,MeleeAtk,None,0,{n}% priority chance (utility-only),0,0,PRIOR,INIT,1
 2.7-a,Sparse Focus,POT,Active,Common,3,8,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,None,0,+{n}% accuracy per empty bench slot,0,0,,None,1
 4.8-a,Ignore Walls,AUG,Active,Epic,0,0,DamagingMelee|DamagingRanged,4.3-b|4.6-a,0,false,false,MeleeAtk,None,0,First hit ignores barriers,0,0,,None,1
-6.8-a,Patch Kit,TRG,Active,Uncommon,5,12,StatusUtility|Support,,0,false,false,MeleeAtk,None,1.0,On use: heal {n}% Max HP,0,0,,None,1
+6.8-a,Patch Kit,TRG,Active,Uncommon,5,12,StatusUtility|Support,,0,false,false,MeleeAtk,None,1.0,On use: heal {n}% of Core HP,0,0,,None,1
 6.8-b,Pre-Emptive,TRG,Active,Rare,5,12,StatusUtility|Support|Passive,6.8-c,0,false,false,MeleeAtk,OnBattleStart,0,{n}% chance to cast this move at battle start,0,0,,None,1
 6.8-c,Riposte,TRG,Active,Rare,5,12,StatusUtility|Support|Passive,6.8-b,0,false,false,MeleeAtk,OnIncomingHit,0,{n}% chance to cast this move when hit,0,0,,None,1
 6.8-d,Sticky Mirror,TRG,Passive,Uncommon,5,15,Passive,,0,false,false,MeleeAtk,None,0,{n}% boost to reflect / status-mirror chance,0,0,,None,1

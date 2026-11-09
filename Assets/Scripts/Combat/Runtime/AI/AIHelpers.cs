@@ -115,7 +115,7 @@ namespace Chainbound.Combat
             ChainlingInstance ally = FindLivingPartner(myTeam, actor);
             bool spread = move.targeting == MoveTargeting.AllEnemies || move.targeting == MoveTargeting.Field;
             bool picksPrimary = HasLiveStatus(actor, StatusId.Anchored) ||
-                                (HasLiveStatus(actor, StatusId.Splinter) && IsSignatureChemistry());
+                                HasLiveStatus(actor, StatusId.Splinter);
             if (spread && !picksPrimary)
             {
                 float total = 0f;
@@ -133,7 +133,7 @@ namespace Chainbound.Combat
                     continue;
                 float score = AIChemistryContext.ScoreTarget(actor, move, target, ally, cost);
                 // Focus and finishing blows both want the foe closest to a KO.
-                if (EstimateDamage(actor, move) >= target.currentHP)
+                if (EstimateDamage(actor, target, move) >= target.currentHP)
                     score += 10f;
                 actions.Add(new ScoredAction(
                     CombatAction.UseMove(teamIndex, moveIndex, enemyTeam.teamIndex, slot),
@@ -144,12 +144,6 @@ namespace Chainbound.Combat
 
             if (!added)
                 actions.Add(new ScoredAction(CombatAction.UseMove(teamIndex, moveIndex), 0f, move.displayName));
-        }
-
-        private static bool IsSignatureChemistry()
-        {
-            ChemistryResolver resolver = AIChemistryContext.Resolver;
-            return resolver != null && resolver.Mode == ChemistryOutputMode.Signature;
         }
 
         private static ChainlingInstance FindLivingPartner(TeamState team, ChainlingInstance actor)
@@ -229,22 +223,34 @@ namespace Chainbound.Combat
         }
 
         /// <summary>
-        /// Estimate raw damage a move would deal (rough, no chemistry).
+        /// Estimate raw damage a move would deal (rough, no chemistry or random roll).
         /// Used for AI scoring, not resolution.
         /// </summary>
         public static float EstimateDamage(ChainlingInstance attacker, MoveInstance insc)
         {
+            return EstimateDamage(attacker, null, insc);
+        }
+
+        /// <summary>
+        /// Target-aware estimate using the move's authored attack/defense stat pair.
+        /// A null target preserves the legacy neutral-defense estimate.
+        /// </summary>
+        public static float EstimateDamage(
+            ChainlingInstance attacker,
+            ChainlingInstance target,
+            MoveInstance insc)
+        {
             if (!IsDamaging(insc) || insc.basePower <= 0) return 0f;
 
-            bool isMelee = insc.category == MoveCategory.DamagingMelee;
-            CoreStat atkStat = isMelee ? CoreStat.MeleeAtk : CoreStat.RangedAtk;
+            DamageCalculator.ResolveDamageStats(insc, out CoreStat atkStat, out CoreStat defStat);
             float atk = attacker.GetEffectiveStat(atkStat);
+            float def = target != null ? Math.Max(1f, target.GetEffectiveStat(defStat)) : 100f;
             float avgHits = (insc.hitCount + insc.hitCountMax) / 2f;
             if (avgHits < 1) avgHits = 1;
 
-            // Simplified estimate: Power * (Atk/100) * avgHits * accuracy
+            // Simplified estimate: Power * (Atk/Def) * average hits * accuracy.
             float accFactor = insc.baseAccuracy > 0 ? insc.baseAccuracy / 100f : 1f;
-            return insc.basePower * (atk / 100f) * avgHits * accFactor;
+            return insc.basePower * (atk / def) * avgHits * accFactor;
         }
 
         /// <summary>Damage-per-AP efficiency estimate.</summary>
@@ -252,6 +258,15 @@ namespace Chainbound.Combat
         {
             if (insc.apCost <= 0) return 0f;
             return EstimateDamage(attacker, insc) / insc.apCost;
+        }
+
+        public static float DamagePerAP(
+            ChainlingInstance attacker,
+            ChainlingInstance target,
+            MoveInstance insc)
+        {
+            if (insc.apCost <= 0) return 0f;
+            return EstimateDamage(attacker, target, insc) / insc.apCost;
         }
 
         public static float ScoreBlockValue(
@@ -279,7 +294,7 @@ namespace Chainbound.Combat
                         ? attack.category == MoveCategory.DamagingMelee
                         : attack.category == MoveCategory.DamagingRanged;
                     if (matching)
-                        largestThreat = Math.Max(largestThreat, EstimateDamage(enemy, attack));
+                        largestThreat = Math.Max(largestThreat, EstimateDamage(enemy, target, attack));
                 }
             }
 

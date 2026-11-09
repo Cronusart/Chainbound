@@ -200,10 +200,10 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void FeeCollector_DrainsOnlyTheFirstOpposingActorWhenAhead()
+        public void FeeCollector_DrainsOnlyTheHighestApFoeWhenAhead()
         {
             RunFeeCollector(holderStartAp: 1, firstStartAp: 3, secondStartAp: 3, firstSpeed: 40, secondSpeed: 10, out int firstAp, out int secondAp);
-            Assert.AreEqual(4, firstAp);
+            Assert.AreEqual(4, firstAp); // D-04: a 5 AP tie above the holder goes to the faster foe.
             Assert.AreEqual(5, secondAp);
 
             RunFeeCollector(holderStartAp: 3, firstStartAp: 3, secondStartAp: 3, firstSpeed: 40, secondSpeed: 10, out firstAp, out secondAp);
@@ -236,9 +236,9 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void FeeCollector_PriorityAndSwapsCountAsTheFirstActor()
+        public void FeeCollector_IgnoresPriorityAndSwaps_DrainsHighestApFoe()
         {
-            CombatResolver resolver = CreateResolver();
+            CombatResolver resolver = CreateResolver(); // Turn start (WP1), AP then Speed (D-04): priority and swaps do not pick.
             ChainlingInstance holder = Chainling("holder", 20);
             holder.currentAP = 1;
             holder.moves.Add(Move("fee_collector", MoveCategory.Passive, MoveTargeting.Self, 0, 0));
@@ -261,8 +261,8 @@ namespace Chainbound.Combat.Tests
                 new List<CombatAction> { CombatAction.Pass(0), CombatAction.Pass(0) },
                 new List<CombatAction> { CombatAction.UseMove(1, 0), CombatAction.Pass(1) });
 
-            Assert.AreEqual(4, priorityFoe.currentAP);
-            Assert.AreEqual(5, fastFoe.currentAP);
+            Assert.AreEqual(5, priorityFoe.currentAP);
+            Assert.AreEqual(4, fastFoe.currentAP);
 
             CombatResolver swapResolver = CreateResolver();
             ChainlingInstance swapHolder = Chainling("holder", 20);
@@ -281,8 +281,8 @@ namespace Chainbound.Combat.Tests
                 new List<CombatAction> { CombatAction.Pass(0), CombatAction.Pass(0) },
                 new List<CombatAction> { CombatAction.Swap(1, 2), CombatAction.Pass(1) });
 
-            Assert.AreEqual(4, swapper.currentAP);
-            Assert.AreEqual(5, quick.currentAP);
+            Assert.AreEqual(5, swapper.currentAP);
+            Assert.AreEqual(4, quick.currentAP);
         }
 
         [Test]
@@ -455,10 +455,10 @@ namespace Chainbound.Combat.Tests
                 rarityCounts[rarity] = count + 1;
             }
 
-            Assert.AreEqual(211, csvRarity.Count);
-            Assert.AreEqual(62, rarityCounts["Common"]);
-            Assert.AreEqual(43, rarityCounts["Uncommon"]);
-            Assert.AreEqual(43, rarityCounts["Rare"]);
+            Assert.AreEqual(214, csvRarity.Count);
+            Assert.AreEqual(63, rarityCounts["Common"]);
+            Assert.AreEqual(44, rarityCounts["Uncommon"]);
+            Assert.AreEqual(44, rarityCounts["Rare"]);
             Assert.AreEqual(30, rarityCounts["Epic"]);
             Assert.AreEqual(21, rarityCounts["Legendary"]);
             Assert.AreEqual(11, rarityCounts["Mythic"]);
@@ -467,6 +467,9 @@ namespace Chainbound.Combat.Tests
             Assert.AreEqual("Legendary", csvRarity["cryo_ray"]);
             Assert.AreEqual("Legendary", csvRarity["hammer_sync"]);
             Assert.AreEqual("Legendary", csvRarity["fork_split"]);
+            Assert.AreEqual("Common", csvRarity["fork_spray"]);
+            Assert.AreEqual("Uncommon", csvRarity["split_volley"]);
+            Assert.AreEqual("Rare", csvRarity["chain_arc"]);
             Assert.AreEqual("Legendary", csvRarity["shard_scatter"]);
             Assert.AreEqual("Uncommon", csvRarity["recoil_strike"]);
             Assert.AreEqual("Uncommon", csvRarity["ember_shower"]);
@@ -491,8 +494,8 @@ namespace Chainbound.Combat.Tests
                 { "automation_burst", "4" },
                 { "volatile_shot", "4" },
                 { "deep_dig", "4" },
-                { "hammer_sync", "4" },
-                { "cryo_ray", "4" },
+                { "hammer_sync", "3" },
+                { "cryo_ray", "3" },
                 { "baseline_slam", "2" },
                 { "baseline_multi_strike", "2" },
                 { "baseline_snipe", "2" },
@@ -516,7 +519,7 @@ namespace Chainbound.Combat.Tests
             string[] learnable = kitColumns[1].Split('|');
             string[] exclusive = kitColumns[2].Split('|');
             CollectionAssert.AreEquivalent(
-                new[] { "multi_thread_shot", "packet_skim", "debuff_script" },
+                new[] { "multi_thread_shot", "script_loop", "refined_striker" },
                 learnable);
             CollectionAssert.AreEquivalent(new[] { "fox_feint", "blade_flurry" }, exclusive);
             StringAssert.DoesNotContain("automated_pressure", kitsauto);
@@ -550,24 +553,28 @@ namespace Chainbound.Combat.Tests
                 Assert.AreEqual(int.Parse(csvCost[row.Key]), assetCost[row.Key], row.Key);
             }
 
-            Assert.AreEqual(62, assetCounts[(int)RarityTier.Common]);
-            Assert.AreEqual(43, assetCounts[(int)RarityTier.Uncommon]);
-            Assert.AreEqual(43, assetCounts[(int)RarityTier.Rare]);
-            Assert.AreEqual(31, assetCounts[(int)RarityTier.Epic]);
+            Assert.AreEqual(63, assetCounts[(int)RarityTier.Common]);
+            Assert.AreEqual(44, assetCounts[(int)RarityTier.Uncommon]);
+            Assert.AreEqual(44, assetCounts[(int)RarityTier.Rare]);
+            Assert.AreEqual(30, assetCounts[(int)RarityTier.Epic]);
             Assert.AreEqual(21, assetCounts[(int)RarityTier.Legendary]);
-            Assert.AreEqual(10, assetCounts[(int)RarityTier.Mythic]);
+            Assert.AreEqual(11, assetCounts[(int)RarityTier.Mythic]);
 
             string allIn = File.ReadAllText(Path.Combine(movesFolder, "Move_all_in.asset"));
             StringAssert.Contains("SpendRemainingAp", allIn);
             Assert.AreEqual("2", FirstYaml(allIn, "rechargeTurns"));
             StringAssert.DoesNotContain("recoil", allIn);
 
-            string skimGuid = GuidOf(Path.Combine(movesFolder, "Move_packet_skim.asset"));
+            string scriptGuid = GuidOf(Path.Combine(movesFolder, "Move_script_loop.asset"));
             string shotGuid = GuidOf(Path.Combine(movesFolder, "Move_multi_thread_shot.asset"));
+            string strikerGuid = GuidOf(Path.Combine(movesFolder, "Move_refined_striker.asset"));
+            string debuffScriptGuid = GuidOf(Path.Combine(movesFolder, "Move_debuff_script.asset"));
             string pressureGuid = GuidOf(Path.Combine(movesFolder, "Move_automated_pressure.asset"));
             string kitsautoAsset = File.ReadAllText(Path.Combine(Application.dataPath, "Data/Combat/ChainlingSpecies/Kitsauto.asset"));
-            StringAssert.Contains(skimGuid, kitsautoAsset);
+            StringAssert.Contains(scriptGuid, kitsautoAsset);
             StringAssert.Contains(shotGuid, kitsautoAsset);
+            StringAssert.Contains(strikerGuid, kitsautoAsset);
+            StringAssert.DoesNotContain(debuffScriptGuid, kitsautoAsset);
             StringAssert.DoesNotContain(pressureGuid, kitsautoAsset);
         }
 
@@ -1001,6 +1008,30 @@ namespace Chainbound.Combat.Tests
             for (int i = 0; i < lines.Length; i++)
                 rows.Add(SplitCsv(lines[i]));
             return rows;
+        }
+
+        [Test]
+        public void NoLearnPoolContainsThreadLock()
+        {
+            string path = Path.Combine(Application.dataPath, "../Docs/Specs/Combat/Data/SpeciesMovePools.csv");
+            foreach (string line in File.ReadAllLines(path).Skip(1))
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+                string[] columns = SplitCsv(line).ToArray();
+                Assert.That(columns.ElementAtOrDefault(1)?.Split('|') ?? Array.Empty<string>(), Does.Not.Contain("thread_lock"), columns[0]);
+                Assert.That(columns.ElementAtOrDefault(2)?.Split('|') ?? Array.Empty<string>(), Does.Not.Contain("thread_lock"), columns[0]);
+            }
+        }
+
+        [Test]
+        public void Kreechank_UsesBugPayoffSignatureAndBaselineInitialMove()
+        {
+            string movesFolder = Path.Combine(Application.dataPath, "Data/Combat/Moves");
+            string speciesAsset = File.ReadAllText(Path.Combine(Application.dataPath, "Data/Combat/ChainlingSpecies/Kreechank.asset"));
+            StringAssert.Contains(GuidOf(Path.Combine(movesFolder, "Move_bug_payoff.asset")), speciesAsset);
+            StringAssert.Contains(GuidOf(Path.Combine(movesFolder, "Move_baseline_striker.asset")), speciesAsset);
+            StringAssert.DoesNotContain(GuidOf(Path.Combine(movesFolder, "Move_chaos_strike.asset")), speciesAsset);
         }
 
         private static List<string> SplitCsv(string line)

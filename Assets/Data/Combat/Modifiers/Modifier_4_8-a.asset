@@ -21,7 +21,7 @@ MonoBehaviour:
   effectMin: 0
   effectMax: 0
   weight: 1
-  allowedCategories: 0000000001000000
+  allowedCategories: 0000000001000000i
   forbiddenCombinations:
   - 4.3-b
   - 4.6-a

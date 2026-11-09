@@ -163,6 +163,16 @@ namespace Chainbound.Combat
 
         private void Update()
         {
+            // LOG tab: the touch way into the details view, which also shows the battle log.
+            bool logTabAvailable = _awaitingSelection &&
+                                   (selectionCoordinator == null || !selectionCoordinator.IsSelecting);
+            hudController?.SetBattleLogTabAvailable(logTabAvailable);
+            if (hudController != null && hudController.ConsumeBattleLogTabRequest() && logTabAvailable)
+            {
+                SetEffectDetailsOpen(!_effectDetailsOpen);
+                return;
+            }
+
             if (!_awaitingSelection)
             {
                 SetEffectDetailsOpen(false);
@@ -172,6 +182,8 @@ namespace Chainbound.Combat
             // Effects details (Y on the action menu) own input until Y or Cancel closes them.
             if (_effectDetailsOpen)
             {
+                if (_navigateAction != null)
+                    hudController?.ScrollBattleLog(_navigateAction.ReadValue<Vector2>().y);
                 bool close = (_infoAction != null && _infoAction.WasPressedThisFrame()) ||
                              (_cancelAction != null && _cancelAction.WasPressedThisFrame());
                 if (close || (selectionCoordinator != null && selectionCoordinator.IsSelecting))
@@ -367,6 +379,7 @@ namespace Chainbound.Combat
 
             battleController.OnPlayerTurnWaiting += HandlePlayerTurnWaiting;
             battleController.OnBattleEnded += HandleBattleEnded;
+            battleController.OnCasualTurnTimedOut += HandleCasualTurnTimedOut;
             _battleEventsSubscribed = true;
             if (verboseLogs)
                 Debug.Log($"[CombatActionSelectorBridge] Subscribed to battle events on '{battleController.name}'.");
@@ -379,6 +392,7 @@ namespace Chainbound.Combat
 
             battleController.OnPlayerTurnWaiting -= HandlePlayerTurnWaiting;
             battleController.OnBattleEnded -= HandleBattleEnded;
+            battleController.OnCasualTurnTimedOut -= HandleCasualTurnTimedOut;
             _battleEventsSubscribed = false;
             if (verboseLogs)
                 Debug.Log("[CombatActionSelectorBridge] Unsubscribed from battle events.");
@@ -494,6 +508,13 @@ namespace Chainbound.Combat
 
         private void HandleBattleEnded(BattleResult result)
         {
+            CancelSelectionSession(clearQueuedActions: true);
+        }
+
+        private void HandleCasualTurnTimedOut(int turnIndex)
+        {
+            if (verboseLogs)
+                Debug.Log($"[CombatActionSelectorBridge] Turn {turnIndex} timed out. Closing selection.");
             CancelSelectionSession(clearQueuedActions: true);
         }
 

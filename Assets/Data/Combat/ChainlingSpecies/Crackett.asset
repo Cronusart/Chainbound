@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Crazed Shard madman with a bat. Glass-cannon melee aggressor that trades defense for raw burst.
   primaryType: 13
   secondaryType: 0
-  baseMaxHP: 112
+  rawBaseMaxHP: 112
+  baseMaxHP: 131
   baseMeleeAtk: 86
   baseMeleeDef: 46
   baseRangedAtk: 38

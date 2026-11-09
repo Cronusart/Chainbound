@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: rapid_strike
   displayName: Rapid Strike
-  description: Priority contact hit for finishing before normal moves.
-  category: 0
+  description: Priority forked shot that chips both foes before they act.
+  category: 1
   baseType: 7
-  rarity: 2
-  targeting: 0
-  contactType: 0
-  power: 24
+  rarity: 1
+  targeting: 1
+  contactType: 1
+  power: 10
   apCost: 1
   accuracy: 95
   hitCountMin: 1
@@ -30,6 +30,7 @@ MonoBehaviour:
   stageChanges: []
   tags:
   - DMG
+  - AOE
   - PRIO
   - PRIOR
   selectionPolicy: 0

@@ -58,12 +58,16 @@ namespace Chainbound.Combat
         public ChainlingType secondaryType;  // None if mono-type
 
         [Header("Base Stats")]
+        [Tooltip("Raw pre-taper MaxHP used by Cycle HP growth and DUR rolls. Zero falls back to baseMaxHP for legacy/test definitions.")]
+        public int rawBaseMaxHP;
         public int baseMaxHP;
         public int baseMeleeAtk;
         public int baseMeleeDef;
         public int baseRangedAtk;
         public int baseRangedDef;
         public int baseSpeed;
+
+        public int ProgressionBaseMaxHP => rawBaseMaxHP > 0 ? rawBaseMaxHP : baseMaxHP;
 
         /// <summary>
         /// Sum of combat base stats excluding MaxHP (MATK+MDEF+RATK+RDEF+SPD).

@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Jungle civet tank that sips beans to stay upright, then sprays a slow chip beam. Story boss; not catchable.
   primaryType: 9
   secondaryType: 0
+  rawBaseMaxHP: 168
   baseMaxHP: 168
   baseMeleeAtk: 18
   baseMeleeDef: 84

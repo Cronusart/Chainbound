@@ -1,0 +1,249 @@
+PLAYABLE n=17
+BAND_SPEED
+SPEEDS early balloom=52 blockwyrm=24 cinislug=28 crackett=92 deghoul=72 forkrook=88 gilarime=49 hopoch=58 humpacked=44 keyper=68 kitsauto=82 kodiax=46 kreechank=52 marrowhead=64 minefolk=48 rattlestake=57 validape=60
+SPEEDS mid balloom=54 blockwyrm=26 cinislug=30 crackett=94 deghoul=74 forkrook=90 gilarime=51 hopoch=60 humpacked=46 keyper=70 kitsauto=84 kodiax=48 kreechank=54 marrowhead=66 minefolk=50 rattlestake=59 validape=62
+SPEEDS late balloom=62 blockwyrm=34 cinislug=38 crackett=102 deghoul=82 forkrook=98 gilarime=59 hopoch=68 humpacked=54 keyper=78 kitsauto=92 kodiax=56 kreechank=62 marrowhead=74 minefolk=58 rattlestake=67 validape=70
+NCLK
+NCLK 1v1 early n=272 by2_n=104 by2=0.3824 mean=2.912 med=3.00 published=0.382 gap=0.0004 ok
+NCLK 1v1 mid n=272 by2_n=90 by2=0.3309 mean=3.147 med=3.00 published=0.331 gap=0.0001 ok
+NCLK 1v1 late n=272 by2_n=52 by2=0.1912 mean=3.647 med=3.00 published=0.191 gap=0.0002 ok
+NCLK 2v2 early n=272 by2_n=240 by2=0.8824 mean=1.794 med=2.00 published=0.882 gap=0.0004 ok
+NCLK 2v2 mid n=272 by2_n=232 by2=0.8529 mean=1.860 med=2.00 published=0.853 gap=0.0001 ok
+NCLK 2v2 late n=272 by2_n=202 by2=0.7426 mean=2.118 med=2.00 published=0.743 gap=0.0004 ok
+NCLK_MATCH yes
+ARM order 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.390 med=3.00 dBy2=+0 dMean=+0.000 nBy2=104 published=0.382 m6=pass same_engine=pass gated=0
+ARM order 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.596 med=3.00 dBy2=+0 dMean=+0.000 nBy2=90 published=0.331 m6=pass same_engine=pass gated=1
+ARM order 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.169 med=4.00 dBy2=+0 dMean=+0.000 nBy2=52 published=0.191 m6=pass same_engine=pass gated=1
+ARM order 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 med=2.00 dBy2=+0 dMean=+0.000 nBy2=240 published=0.882 m6=pass same_engine=pass gated=0
+ARM order 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 med=2.00 dBy2=+0 dMean=+0.000 nBy2=232 published=0.853 m6=pass same_engine=pass gated=1
+ARM order 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 med=2.00 dBy2=+0 dMean=+0.000 nBy2=202 published=0.743 m6=pass same_engine=pass gated=1
+ORDER_USE 1v1 early prior_casts=40 finisher_casts=0
+BIN 1v1 early delta=tie n=2 speed_leader_win=0.0000 first_actor_win=0.5000 first_was_prior=0.0000 mean=2.000 by2=1.0000
+BIN 1v1 early delta=1-4 n=34 speed_leader_win=0.4706 first_actor_win=0.4706 first_was_prior=0.0588 mean=2.941 by2=0.3529
+BIN 1v1 early delta=5-9 n=38 speed_leader_win=0.4211 first_actor_win=0.4211 first_was_prior=0.0000 mean=3.053 by2=0.1579
+BIN 1v1 early delta=10-19 n=58 speed_leader_win=0.5862 first_actor_win=0.6552 first_was_prior=0.0690 mean=3.483 by2=0.3103
+BIN 1v1 early delta=20+ n=140 speed_leader_win=0.4429 first_actor_win=0.3714 first_was_prior=0.1857 mean=3.571 by2=0.2429
+EDGE 1v1 early n=270 speed_leader_win=0.4741 first_actor_win=0.4519
+ORDER_USE 2v2 early prior_casts=68 finisher_casts=0
+BIN 2v2 early delta=tie n=2 speed_leader_win=0.0000 first_actor_win=0.5000 first_was_prior=0.0000 mean=1.000 by2=1.0000
+BIN 2v2 early delta=1-4 n=34 speed_leader_win=0.5294 first_actor_win=0.5294 first_was_prior=0.0588 mean=1.706 by2=0.8824
+BIN 2v2 early delta=5-9 n=38 speed_leader_win=0.4211 first_actor_win=0.4211 first_was_prior=0.0000 mean=1.947 by2=0.8421
+BIN 2v2 early delta=10-19 n=58 speed_leader_win=0.6552 first_actor_win=0.6552 first_was_prior=0.0690 mean=2.103 by2=0.7586
+BIN 2v2 early delta=20+ n=140 speed_leader_win=0.5429 first_actor_win=0.4143 first_was_prior=0.1857 mean=2.129 by2=0.7000
+EDGE 2v2 early n=270 speed_leader_win=0.5481 first_actor_win=0.4815
+ORDER_USE 1v1 mid prior_casts=42 finisher_casts=0
+BIN 1v1 mid delta=tie n=2 speed_leader_win=0.0000 first_actor_win=0.5000 first_was_prior=0.0000 mean=2.000 by2=1.0000
+BIN 1v1 mid delta=1-4 n=34 speed_leader_win=0.4706 first_actor_win=0.4706 first_was_prior=0.0588 mean=3.176 by2=0.2941
+BIN 1v1 mid delta=5-9 n=38 speed_leader_win=0.4211 first_actor_win=0.4211 first_was_prior=0.0000 mean=3.368 by2=0.1579
+BIN 1v1 mid delta=10-19 n=58 speed_leader_win=0.5862 first_actor_win=0.6552 first_was_prior=0.0690 mean=3.621 by2=0.2414
+BIN 1v1 mid delta=20+ n=140 speed_leader_win=0.4571 first_actor_win=0.3571 first_was_prior=0.1857 mean=3.771 by2=0.2143
+EDGE 1v1 mid n=270 speed_leader_win=0.4815 first_actor_win=0.4444
+ORDER_USE 2v2 mid prior_casts=68 finisher_casts=0
+BIN 2v2 mid delta=tie n=2 speed_leader_win=0.0000 first_actor_win=0.5000 first_was_prior=0.0000 mean=1.000 by2=1.0000
+BIN 2v2 mid delta=1-4 n=34 speed_leader_win=0.5294 first_actor_win=0.5294 first_was_prior=0.0588 mean=1.824 by2=0.8235
+BIN 2v2 mid delta=5-9 n=38 speed_leader_win=0.3684 first_actor_win=0.3684 first_was_prior=0.0000 mean=2.000 by2=0.8421
+BIN 2v2 mid delta=10-19 n=58 speed_leader_win=0.6552 first_actor_win=0.6552 first_was_prior=0.0690 mean=2.103 by2=0.7586
+BIN 2v2 mid delta=20+ n=140 speed_leader_win=0.5000 first_actor_win=0.3714 first_was_prior=0.1857 mean=2.243 by2=0.6429
+EDGE 2v2 mid n=270 speed_leader_win=0.5185 first_actor_win=0.4519
+ORDER_USE 1v1 late prior_casts=44 finisher_casts=0
+BIN 1v1 late delta=tie n=2 speed_leader_win=0.0000 first_actor_win=0.5000 first_was_prior=0.0000 mean=3.000 by2=0.0000
+BIN 1v1 late delta=1-4 n=34 speed_leader_win=0.4706 first_actor_win=0.4706 first_was_prior=0.0588 mean=3.647 by2=0.1765
+BIN 1v1 late delta=5-9 n=38 speed_leader_win=0.4211 first_actor_win=0.4211 first_was_prior=0.0000 mean=3.789 by2=0.1053
+BIN 1v1 late delta=10-19 n=58 speed_leader_win=0.6207 first_actor_win=0.6897 first_was_prior=0.0690 mean=4.207 by2=0.0690
+BIN 1v1 late delta=20+ n=140 speed_leader_win=0.4143 first_actor_win=0.4000 first_was_prior=0.1857 mean=4.400 by2=0.1286
+EDGE 1v1 late n=270 speed_leader_win=0.4667 first_actor_win=0.4741
+ORDER_USE 2v2 late prior_casts=68 finisher_casts=0
+BIN 2v2 late delta=tie n=2 speed_leader_win=0.0000 first_actor_win=0.5000 first_was_prior=0.0000 mean=2.000 by2=1.0000
+BIN 2v2 late delta=1-4 n=34 speed_leader_win=0.4706 first_actor_win=0.4706 first_was_prior=0.0588 mean=2.235 by2=0.7059
+BIN 2v2 late delta=5-9 n=38 speed_leader_win=0.3158 first_actor_win=0.3158 first_was_prior=0.0000 mean=2.158 by2=0.7368
+BIN 2v2 late delta=10-19 n=58 speed_leader_win=0.6897 first_actor_win=0.6897 first_was_prior=0.0690 mean=2.517 by2=0.5862
+BIN 2v2 late delta=20+ n=140 speed_leader_win=0.4857 first_actor_win=0.3857 first_was_prior=0.1857 mean=2.529 by2=0.5286
+EDGE 2v2 late n=270 speed_leader_win=0.5037 first_actor_win=0.4519
+ARM engine_tie 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.390 med=3.00 dBy2=+0 dMean=+0.000 nBy2=104 published=0.382 m6=pass same_engine=pass gated=0
+ARM engine_tie 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.596 med=3.00 dBy2=+0 dMean=+0.000 nBy2=90 published=0.331 m6=pass same_engine=pass gated=1
+ARM engine_tie 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.169 med=4.00 dBy2=+0 dMean=+0.000 nBy2=52 published=0.191 m6=pass same_engine=pass gated=1
+ARM engine_tie 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 med=2.00 dBy2=+0 dMean=+0.000 nBy2=240 published=0.882 m6=pass same_engine=pass gated=0
+ARM engine_tie 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 med=2.00 dBy2=+0 dMean=+0.000 nBy2=232 published=0.853 m6=pass same_engine=pass gated=1
+ARM engine_tie 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 med=2.00 dBy2=+0 dMean=+0.000 nBy2=202 published=0.743 m6=pass same_engine=pass gated=1
+ENGINE ORDER_USE 1v1 early prior_casts=40 finisher_casts=0
+ENGINE EDGE 1v1 early n=270 speed_leader_win=0.4741 first_actor_win=0.4519
+ENGINE ORDER_USE 2v2 early prior_casts=68 finisher_casts=0
+ENGINE EDGE 2v2 early n=270 speed_leader_win=0.5481 first_actor_win=0.4815
+ENGINE ORDER_USE 1v1 mid prior_casts=42 finisher_casts=0
+ENGINE EDGE 1v1 mid n=270 speed_leader_win=0.4815 first_actor_win=0.4444
+ENGINE ORDER_USE 2v2 mid prior_casts=68 finisher_casts=0
+ENGINE EDGE 2v2 mid n=270 speed_leader_win=0.5185 first_actor_win=0.4519
+ENGINE ORDER_USE 1v1 late prior_casts=44 finisher_casts=0
+ENGINE EDGE 1v1 late n=270 speed_leader_win=0.4667 first_actor_win=0.4741
+ENGINE ORDER_USE 2v2 late prior_casts=68 finisher_casts=0
+ENGINE EDGE 2v2 late n=270 speed_leader_win=0.5037 first_actor_win=0.4519
+ARM demote_hit_priority 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.390 med=3.00 dBy2=+0 dMean=+0.000 nBy2=104 published=0.382 m6=pass same_engine=pass gated=0
+ARM demote_hit_priority 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.596 med=3.00 dBy2=+0 dMean=+0.000 nBy2=90 published=0.331 m6=pass same_engine=pass gated=1
+ARM demote_hit_priority 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.169 med=4.00 dBy2=+0 dMean=+0.000 nBy2=52 published=0.191 m6=pass same_engine=pass gated=1
+ARM demote_hit_priority 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 med=2.00 dBy2=+0 dMean=+0.000 nBy2=240 published=0.882 m6=pass same_engine=pass gated=0
+ARM demote_hit_priority 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 med=2.00 dBy2=+0 dMean=+0.000 nBy2=232 published=0.853 m6=pass same_engine=pass gated=1
+ARM demote_hit_priority 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 med=2.00 dBy2=+0 dMean=+0.000 nBy2=202 published=0.743 m6=pass same_engine=pass gated=1
+ARM finisher 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.382 med=3.00 dBy2=+0 dMean=-0.007 nBy2=104 published=0.382 m6=pass same_engine=pass gated=0
+ARM finisher 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.596 med=3.00 dBy2=+0 dMean=+0.000 nBy2=90 published=0.331 m6=pass same_engine=pass gated=1
+ARM finisher 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.169 med=4.00 dBy2=+0 dMean=+0.000 nBy2=52 published=0.191 m6=pass same_engine=pass gated=1
+ARM finisher 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.029 med=2.00 dBy2=+0 dMean=-0.007 nBy2=240 published=0.882 m6=pass same_engine=pass gated=0
+ARM finisher 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 med=2.00 dBy2=+0 dMean=+0.000 nBy2=232 published=0.853 m6=pass same_engine=pass gated=1
+ARM finisher 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 med=2.00 dBy2=+0 dMean=+0.000 nBy2=202 published=0.743 m6=pass same_engine=pass gated=1
+FIN ORDER_USE 1v1 early prior_casts=44 finisher_casts=4
+FIN ORDER_USE 2v2 early prior_casts=72 finisher_casts=4
+FIN ORDER_USE 1v1 mid prior_casts=44 finisher_casts=2
+FIN ORDER_USE 2v2 mid prior_casts=68 finisher_casts=0
+FIN ORDER_USE 1v1 late prior_casts=46 finisher_casts=2
+FIN ORDER_USE 2v2 late prior_casts=68 finisher_casts=0
+SPARK_ADDED balloom,blockwyrm,cinislug,deghoul,forkrook,gilarime,hopoch,humpacked,keyper,kodiax,kreechank,marrowhead,minefolk,validape
+ARM tempo_tap 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.368 med=3.00 dBy2=+0 dMean=-0.022 nBy2=104 published=0.382 m6=pass same_engine=FAIL gated=0
+ARM tempo_tap 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.603 med=3.00 dBy2=+0 dMean=+0.007 nBy2=90 published=0.331 m6=pass same_engine=pass gated=1
+ARM tempo_tap 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.162 med=4.00 dBy2=+0 dMean=-0.007 nBy2=52 published=0.191 m6=pass same_engine=pass gated=1
+ARM tempo_tap 2v2 early n=272 by2_n=208 by2=0.7647 mean=2.000 med=2.00 dBy2=+2 dMean=-0.037 nBy2=240 published=0.882 m6=pass same_engine=FAIL gated=0
+ARM tempo_tap 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.110 med=2.00 dBy2=+0 dMean=-0.007 nBy2=232 published=0.853 m6=pass same_engine=pass gated=1
+ARM tempo_tap 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.404 med=2.00 dBy2=+0 dMean=-0.029 nBy2=202 published=0.743 m6=pass same_engine=FAIL gated=1
+TAP ORDER_USE 1v1 early prior_casts=136 finisher_casts=66
+TAP ORDER_USE 2v2 early prior_casts=104 finisher_casts=30
+TAP ORDER_USE 1v1 mid prior_casts=118 finisher_casts=38
+TAP ORDER_USE 2v2 mid prior_casts=96 finisher_casts=16
+TAP ORDER_USE 1v1 late prior_casts=126 finisher_casts=38
+TAP ORDER_USE 2v2 late prior_casts=102 finisher_casts=18
+ARM tempo_tap_wait1 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.360 med=3.00 dBy2=+0 dMean=-0.029 nBy2=104 published=0.382 m6=pass same_engine=FAIL gated=0
+ARM tempo_tap_wait1 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.581 med=3.00 dBy2=+0 dMean=-0.015 nBy2=90 published=0.331 m6=pass same_engine=pass gated=1
+ARM tempo_tap_wait1 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.154 med=4.00 dBy2=+0 dMean=-0.015 nBy2=52 published=0.191 m6=pass same_engine=pass gated=1
+ARM tempo_tap_wait1 2v2 early n=272 by2_n=208 by2=0.7647 mean=2.000 med=2.00 dBy2=+2 dMean=-0.037 nBy2=240 published=0.882 m6=pass same_engine=FAIL gated=0
+ARM tempo_tap_wait1 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.110 med=2.00 dBy2=+0 dMean=-0.007 nBy2=232 published=0.853 m6=pass same_engine=pass gated=1
+ARM tempo_tap_wait1 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.404 med=2.00 dBy2=+0 dMean=-0.029 nBy2=202 published=0.743 m6=pass same_engine=FAIL gated=1
+ARM queue_rebuild 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.390 med=3.00 dBy2=+0 dMean=+0.000 nBy2=104 published=0.382 m6=pass same_engine=pass gated=0
+ARM queue_rebuild 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.596 med=3.00 dBy2=+0 dMean=+0.000 nBy2=90 published=0.331 m6=pass same_engine=pass gated=1
+ARM queue_rebuild 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.169 med=4.00 dBy2=+0 dMean=+0.000 nBy2=52 published=0.191 m6=pass same_engine=pass gated=1
+ARM queue_rebuild 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 med=2.00 dBy2=+0 dMean=+0.000 nBy2=240 published=0.882 m6=pass same_engine=pass gated=0
+ARM queue_rebuild 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 med=2.00 dBy2=+0 dMean=+0.000 nBy2=232 published=0.853 m6=pass same_engine=pass gated=1
+ARM queue_rebuild 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 med=2.00 dBy2=+0 dMean=+0.000 nBy2=202 published=0.743 m6=pass same_engine=pass gated=1
+JITTER order_jitter seed=20261104 1v1 mid by2_n=63 mean=3.592 dBy2=+1 dMean=-0.004 m6=pass
+JITTER order_jitter seed=20261104 1v1 late by2_n=34 mean=4.162 dBy2=+2 dMean=-0.007 m6=pass
+JITTER order_jitter seed=20261104 2v2 mid by2_n=196 mean=2.118 dBy2=+0 dMean=+0.000 m6=pass
+JITTER order_jitter seed=20261104 2v2 late by2_n=162 mean=2.449 dBy2=+0 dMean=+0.015 m6=pass
+JITTER order_jitter seed=20261105 1v1 mid by2_n=64 mean=3.588 dBy2=+2 dMean=-0.007 m6=pass
+JITTER order_jitter seed=20261105 1v1 late by2_n=30 mean=4.199 dBy2=-2 dMean=+0.029 m6=pass
+JITTER order_jitter seed=20261105 2v2 mid by2_n=198 mean=2.110 dBy2=+2 dMean=-0.007 m6=pass
+JITTER order_jitter seed=20261105 2v2 late by2_n=162 mean=2.441 dBy2=+0 dMean=+0.007 m6=pass
+JITTER order_jitter seed=20261106 1v1 mid by2_n=62 mean=3.588 dBy2=+0 dMean=-0.007 m6=pass
+JITTER order_jitter seed=20261106 1v1 late by2_n=30 mean=4.213 dBy2=-2 dMean=+0.044 m6=pass
+JITTER order_jitter seed=20261106 2v2 mid by2_n=196 mean=2.125 dBy2=+0 dMean=+0.007 m6=pass
+JITTER order_jitter seed=20261106 2v2 late by2_n=160 mean=2.441 dBy2=-2 dMean=+0.007 m6=pass
+JITTER order_jitter seed=20261107 1v1 mid by2_n=64 mean=3.574 dBy2=+2 dMean=-0.022 m6=pass
+JITTER order_jitter seed=20261107 1v1 late by2_n=32 mean=4.154 dBy2=+0 dMean=-0.015 m6=pass
+JITTER order_jitter seed=20261107 2v2 mid by2_n=196 mean=2.125 dBy2=+0 dMean=+0.007 m6=pass
+JITTER order_jitter seed=20261107 2v2 late by2_n=162 mean=2.441 dBy2=+0 dMean=+0.007 m6=pass
+JITTER finisher_jitter seed=20261104 1v1 mid by2_n=63 mean=3.592 dBy2=+1 dMean=-0.004 m6=pass
+JITTER finisher_jitter seed=20261104 1v1 late by2_n=34 mean=4.162 dBy2=+2 dMean=-0.007 m6=pass
+JITTER finisher_jitter seed=20261104 2v2 mid by2_n=196 mean=2.118 dBy2=+0 dMean=+0.000 m6=pass
+JITTER finisher_jitter seed=20261104 2v2 late by2_n=162 mean=2.449 dBy2=+0 dMean=+0.015 m6=pass
+JITTER finisher_jitter seed=20261105 1v1 mid by2_n=64 mean=3.588 dBy2=+2 dMean=-0.007 m6=pass
+JITTER finisher_jitter seed=20261105 1v1 late by2_n=30 mean=4.199 dBy2=-2 dMean=+0.029 m6=pass
+JITTER finisher_jitter seed=20261105 2v2 mid by2_n=198 mean=2.110 dBy2=+2 dMean=-0.007 m6=pass
+JITTER finisher_jitter seed=20261105 2v2 late by2_n=162 mean=2.441 dBy2=+0 dMean=+0.007 m6=pass
+JITTER finisher_jitter seed=20261106 1v1 mid by2_n=62 mean=3.588 dBy2=+0 dMean=-0.007 m6=pass
+JITTER finisher_jitter seed=20261106 1v1 late by2_n=30 mean=4.213 dBy2=-2 dMean=+0.044 m6=pass
+JITTER finisher_jitter seed=20261106 2v2 mid by2_n=196 mean=2.125 dBy2=+0 dMean=+0.007 m6=pass
+JITTER finisher_jitter seed=20261106 2v2 late by2_n=160 mean=2.441 dBy2=-2 dMean=+0.007 m6=pass
+JITTER finisher_jitter seed=20261107 1v1 mid by2_n=64 mean=3.574 dBy2=+2 dMean=-0.022 m6=pass
+JITTER finisher_jitter seed=20261107 1v1 late by2_n=32 mean=4.154 dBy2=+0 dMean=-0.015 m6=pass
+JITTER finisher_jitter seed=20261107 2v2 mid by2_n=196 mean=2.125 dBy2=+0 dMean=+0.007 m6=pass
+JITTER finisher_jitter seed=20261107 2v2 late by2_n=162 mean=2.441 dBy2=+0 dMean=+0.007 m6=pass
+JITTER tempo_tap_jitter seed=20261104 1v1 mid by2_n=61 mean=3.599 dBy2=-1 dMean=+0.004 m6=pass
+JITTER tempo_tap_jitter seed=20261104 1v1 late by2_n=34 mean=4.169 dBy2=+2 dMean=+0.000 m6=pass
+JITTER tempo_tap_jitter seed=20261104 2v2 mid by2_n=196 mean=2.110 dBy2=+0 dMean=-0.007 m6=pass
+JITTER tempo_tap_jitter seed=20261104 2v2 late by2_n=162 mean=2.426 dBy2=+0 dMean=-0.007 m6=pass
+JITTER tempo_tap_jitter seed=20261105 1v1 mid by2_n=64 mean=3.603 dBy2=+2 dMean=+0.007 m6=pass
+JITTER tempo_tap_jitter seed=20261105 1v1 late by2_n=30 mean=4.191 dBy2=-2 dMean=+0.022 m6=pass
+JITTER tempo_tap_jitter seed=20261105 2v2 mid by2_n=198 mean=2.103 dBy2=+2 dMean=-0.015 m6=pass
+JITTER tempo_tap_jitter seed=20261105 2v2 late by2_n=162 mean=2.412 dBy2=+0 dMean=-0.022 m6=pass
+JITTER tempo_tap_jitter seed=20261106 1v1 mid by2_n=62 mean=3.588 dBy2=+0 dMean=-0.007 m6=pass
+JITTER tempo_tap_jitter seed=20261106 1v1 late by2_n=30 mean=4.191 dBy2=-2 dMean=+0.022 m6=pass
+JITTER tempo_tap_jitter seed=20261106 2v2 mid by2_n=196 mean=2.118 dBy2=+0 dMean=+0.000 m6=pass
+JITTER tempo_tap_jitter seed=20261106 2v2 late by2_n=160 mean=2.419 dBy2=-2 dMean=-0.015 m6=pass
+JITTER tempo_tap_jitter seed=20261107 1v1 mid by2_n=62 mean=3.588 dBy2=+0 dMean=-0.007 m6=pass
+JITTER tempo_tap_jitter seed=20261107 1v1 late by2_n=32 mean=4.162 dBy2=+0 dMean=-0.007 m6=pass
+JITTER tempo_tap_jitter seed=20261107 2v2 mid by2_n=196 mean=2.118 dBy2=+0 dMean=+0.000 m6=pass
+JITTER tempo_tap_jitter seed=20261107 2v2 late by2_n=162 mean=2.419 dBy2=+0 dMean=-0.015 m6=pass
+MIRROR_GRID
+MIRROR 1v1 early delta=0 prior=none n=17 team0_win=0.4118 mean=5.000 by2_n=3 by2=0.1765
+MIRROR 1v1 early delta=1 prior=none n=17 team0_win=0.8824 mean=5.000 by2_n=3 by2=0.1765
+MIRROR 1v1 early delta=2 prior=none n=17 team0_win=0.8824 mean=5.000 by2_n=3 by2=0.1765
+MIRROR 1v1 early delta=5 prior=none n=17 team0_win=0.8824 mean=5.000 by2_n=3 by2=0.1765
+MIRROR 1v1 early delta=10 prior=none n=17 team0_win=0.8824 mean=5.000 by2_n=3 by2=0.1765
+MIRROR 1v1 early delta=20 prior=none n=17 team0_win=0.8824 mean=5.000 by2_n=3 by2=0.1765
+MIRROR 1v1 early delta=0 prior=fast n=17 team0_win=0.8824 mean=5.000 by2_n=3 by2=0.1765
+MIRROR 1v1 early delta=0 prior=slow n=17 team0_win=0.0588 mean=5.000 by2_n=3 by2=0.1765
+MIRROR 1v1 early delta=1 prior=slow n=17 team0_win=0.0588 mean=5.000 by2_n=3 by2=0.1765
+MIRROR 1v1 mid delta=0 prior=none n=17 team0_win=0.5294 mean=5.294 by2_n=2 by2=0.1176
+MIRROR 1v1 mid delta=1 prior=none n=17 team0_win=0.8235 mean=5.294 by2_n=2 by2=0.1176
+MIRROR 1v1 mid delta=2 prior=none n=17 team0_win=0.8235 mean=5.294 by2_n=2 by2=0.1176
+MIRROR 1v1 mid delta=5 prior=none n=17 team0_win=0.8235 mean=5.294 by2_n=2 by2=0.1176
+MIRROR 1v1 mid delta=10 prior=none n=17 team0_win=0.8235 mean=5.294 by2_n=2 by2=0.1176
+MIRROR 1v1 mid delta=20 prior=none n=17 team0_win=0.8235 mean=5.294 by2_n=2 by2=0.1176
+MIRROR 1v1 mid delta=0 prior=fast n=17 team0_win=0.8235 mean=5.294 by2_n=2 by2=0.1176
+MIRROR 1v1 mid delta=0 prior=slow n=17 team0_win=0.0588 mean=5.294 by2_n=2 by2=0.1176
+MIRROR 1v1 mid delta=1 prior=slow n=17 team0_win=0.0588 mean=5.294 by2_n=2 by2=0.1176
+MIRROR 1v1 late delta=0 prior=none n=17 team0_win=0.3529 mean=6.176 by2_n=0 by2=0.0000
+MIRROR 1v1 late delta=1 prior=none n=17 team0_win=0.8824 mean=6.176 by2_n=0 by2=0.0000
+MIRROR 1v1 late delta=2 prior=none n=17 team0_win=0.8824 mean=6.176 by2_n=0 by2=0.0000
+MIRROR 1v1 late delta=5 prior=none n=17 team0_win=0.8824 mean=6.176 by2_n=0 by2=0.0000
+MIRROR 1v1 late delta=10 prior=none n=17 team0_win=0.8824 mean=6.176 by2_n=0 by2=0.0000
+MIRROR 1v1 late delta=20 prior=none n=17 team0_win=0.8824 mean=6.176 by2_n=0 by2=0.0000
+MIRROR 1v1 late delta=0 prior=fast n=17 team0_win=0.8824 mean=6.176 by2_n=0 by2=0.0000
+MIRROR 1v1 late delta=0 prior=slow n=17 team0_win=0.0588 mean=6.176 by2_n=0 by2=0.0000
+MIRROR 1v1 late delta=1 prior=slow n=17 team0_win=0.0588 mean=6.176 by2_n=0 by2=0.0000
+MIRROR 2v2 early delta=0 prior=none n=17 team0_win=0.4118 mean=3.118 by2_n=8 by2=0.4706
+MIRROR 2v2 early delta=1 prior=none n=17 team0_win=0.8824 mean=3.118 by2_n=8 by2=0.4706
+MIRROR 2v2 early delta=2 prior=none n=17 team0_win=0.8824 mean=3.118 by2_n=8 by2=0.4706
+MIRROR 2v2 early delta=5 prior=none n=17 team0_win=0.8824 mean=3.118 by2_n=8 by2=0.4706
+MIRROR 2v2 early delta=10 prior=none n=17 team0_win=0.8824 mean=3.118 by2_n=8 by2=0.4706
+MIRROR 2v2 early delta=20 prior=none n=17 team0_win=0.8824 mean=3.118 by2_n=8 by2=0.4706
+MIRROR 2v2 early delta=0 prior=fast n=17 team0_win=0.8824 mean=3.118 by2_n=8 by2=0.4706
+MIRROR 2v2 early delta=0 prior=slow n=17 team0_win=0.0000 mean=3.118 by2_n=8 by2=0.4706
+MIRROR 2v2 early delta=1 prior=slow n=17 team0_win=0.0000 mean=3.118 by2_n=8 by2=0.4706
+MIRROR 2v2 mid delta=0 prior=none n=17 team0_win=0.3529 mean=3.353 by2_n=8 by2=0.4706
+MIRROR 2v2 mid delta=1 prior=none n=17 team0_win=0.8235 mean=3.294 by2_n=8 by2=0.4706
+MIRROR 2v2 mid delta=2 prior=none n=17 team0_win=0.8824 mean=3.294 by2_n=8 by2=0.4706
+MIRROR 2v2 mid delta=5 prior=none n=17 team0_win=0.8824 mean=3.294 by2_n=8 by2=0.4706
+MIRROR 2v2 mid delta=10 prior=none n=17 team0_win=0.8824 mean=3.294 by2_n=8 by2=0.4706
+MIRROR 2v2 mid delta=20 prior=none n=17 team0_win=0.8824 mean=3.294 by2_n=8 by2=0.4706
+MIRROR 2v2 mid delta=0 prior=fast n=17 team0_win=0.8824 mean=3.294 by2_n=8 by2=0.4706
+MIRROR 2v2 mid delta=0 prior=slow n=17 team0_win=0.0588 mean=3.294 by2_n=8 by2=0.4706
+MIRROR 2v2 mid delta=1 prior=slow n=17 team0_win=0.0588 mean=3.294 by2_n=8 by2=0.4706
+MIRROR 2v2 late delta=0 prior=none n=17 team0_win=0.4706 mean=3.765 by2_n=7 by2=0.4118
+MIRROR 2v2 late delta=1 prior=none n=17 team0_win=0.8824 mean=3.765 by2_n=7 by2=0.4118
+MIRROR 2v2 late delta=2 prior=none n=17 team0_win=0.9412 mean=3.765 by2_n=7 by2=0.4118
+MIRROR 2v2 late delta=5 prior=none n=17 team0_win=0.9412 mean=3.765 by2_n=7 by2=0.4118
+MIRROR 2v2 late delta=10 prior=none n=17 team0_win=0.9412 mean=3.765 by2_n=7 by2=0.4118
+MIRROR 2v2 late delta=20 prior=none n=17 team0_win=0.9412 mean=3.765 by2_n=7 by2=0.4118
+MIRROR 2v2 late delta=0 prior=fast n=17 team0_win=0.9412 mean=3.765 by2_n=7 by2=0.4118
+MIRROR 2v2 late delta=0 prior=slow n=17 team0_win=0.0000 mean=3.765 by2_n=7 by2=0.4118
+MIRROR 2v2 late delta=1 prior=slow n=17 team0_win=0.0000 mean=3.765 by2_n=7 by2=0.4118
+SLOW_HOLD
+SLOW 1v1 mid queues=1 n=17 team0_win=0.8235 mean=5.294 by2_n=2 by2=0.1176
+SLOW 1v1 mid queues=2 n=17 team0_win=0.8235 mean=5.294 by2_n=2 by2=0.1176
+SLOW 2v2 mid queues=1 n=17 team0_win=0.8824 mean=3.294 by2_n=8 by2=0.4706
+SLOW 2v2 mid queues=2 n=17 team0_win=0.8824 mean=3.294 by2_n=8 by2=0.4706
+SLOW_BUFFER
+BUFFER balloom mid=54 stage-1=36 beats=2 stage-2=27 beats=1 stage+1=81 stage+2=108
+BUFFER blockwyrm mid=26 stage-1=17 beats=0 stage-2=13 beats=0 stage+1=39 stage+2=52
+BUFFER cinislug mid=30 stage-1=20 beats=0 stage-2=15 beats=0 stage+1=45 stage+2=60
+BUFFER crackett mid=94 stage-1=62 beats=10 stage-2=47 beats=3 stage+1=141 stage+2=188
+BUFFER deghoul mid=74 stage-1=49 beats=4 stage-2=37 beats=2 stage+1=111 stage+2=148
+BUFFER forkrook mid=90 stage-1=60 beats=9 stage-2=45 beats=2 stage+1=135 stage+2=180
+BUFFER gilarime mid=51 stage-1=34 beats=2 stage-2=25 beats=0 stage+1=76 stage+2=102
+BUFFER hopoch mid=60 stage-1=40 beats=2 stage-2=30 beats=1 stage+1=90 stage+2=120
+BUFFER humpacked mid=46 stage-1=30 beats=1 stage-2=23 beats=0 stage+1=69 stage+2=92
+BUFFER keyper mid=70 stage-1=46 beats=2 stage-2=35 beats=2 stage+1=105 stage+2=140
+BUFFER kitsauto mid=84 stage-1=56 beats=8 stage-2=42 beats=2 stage+1=126 stage+2=168
+BUFFER kodiax mid=48 stage-1=32 beats=2 stage-2=24 beats=0 stage+1=72 stage+2=96
+BUFFER kreechank mid=54 stage-1=36 beats=2 stage-2=27 beats=1 stage+1=81 stage+2=108
+BUFFER marrowhead mid=66 stage-1=44 beats=2 stage-2=33 beats=2 stage+1=99 stage+2=132
+BUFFER minefolk mid=50 stage-1=33 beats=2 stage-2=25 beats=0 stage+1=75 stage+2=100
+BUFFER rattlestake mid=59 stage-1=39 beats=2 stage-2=29 beats=1 stage+1=88 stage+2=118
+BUFFER validape mid=62 stage-1=41 beats=2 stage-2=31 beats=2 stage+1=93 stage+2=124
+SIM_DONE

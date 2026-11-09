@@ -40,7 +40,7 @@ namespace Chainbound.Combat
 
             ChainlingType attackType = DamageCalculator.ResolveAttackType(actor, move);
             ChemistryPreviewResult preview = Resolver.PreviewReaction(attackType, actor, target, ally);
-            float perAp = AIHelpers.EstimateDamage(actor, move) / Math.Max(1, effectiveCost);
+            float perAp = AIHelpers.EstimateDamage(actor, target, move) / Math.Max(1, effectiveCost);
             float score = (preview.damageMultiplier - 1f) * perAp * 2f;
             if (!preview.WouldApply)
                 return score;
@@ -58,9 +58,6 @@ namespace Chainbound.Combat
                     break;
             }
 
-            if (preview.exception == ChemistryRuleException.ForkedAnchor ||
-                preview.exception == ChemistryRuleException.WallBreaker)
-                score += 2f;
             return score;
         }
     }

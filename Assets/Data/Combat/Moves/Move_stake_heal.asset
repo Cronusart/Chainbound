@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: stake_heal
   displayName: Stake Heal
-  description: Heal a target ally for 25% MaxHP.
+  description: Heal a target ally for 25% of Core HP.
   category: 3
   baseType: 9
   rarity: 1

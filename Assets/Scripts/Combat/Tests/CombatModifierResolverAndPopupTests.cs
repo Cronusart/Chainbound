@@ -555,9 +555,14 @@ namespace Chainbound.Combat.Tests
         [Test]
         public void PatchKit_HealsSelfOnUse()
         {
-            var catalog = CreateModifierCatalog(Modifier("6.8-a", ModifierCategory.TRG, "On use: heal {n}% Max HP", 10f, 10f));
+            var catalog = CreateModifierCatalog(Modifier("6.8-a", ModifierCategory.TRG, "On use: heal {n}% of Core HP", 10f, 10f));
             var resolver = CreateResolver(catalog);
             var actor = CreateChainling("medic", 2, 10);
+            actor.rawBaseMaxHP = 100;
+            actor.baseMaxHP = 120;
+            actor.rebirthCount = 5;
+            actor.rebirthIvBonuses = new[] { 5, 0, 0, 0, 0, 0 };
+            actor.passiveMaxHpBonus = 32;
             actor.currentHP = 50;
             var foe = CreateChainling("foe", 0, 5);
             var move = CreateMove("patch", MoveCategory.StatusUtility, MoveTargeting.Self, 1, 0, 0);
@@ -567,8 +572,40 @@ namespace Chainbound.Combat.Tests
             var state = resolver.InitializeBattle(CreateTeam(0, actor), CreateTeam(1, foe));
             resolver.ExecuteTurn(state, CombatAction.UseMove(0, 0), CombatAction.Pass(1));
 
-            Assert.AreEqual(60, actor.currentHP);
-            Assert.IsTrue(resolver.Log.Events.Any(e => e.eventType == CombatEventType.HealApplied && e.intValue == 10));
+            Assert.AreEqual(64, actor.currentHP);
+            Assert.IsTrue(resolver.Log.Events.Any(e => e.eventType == CombatEventType.HealApplied && e.intValue == 14));
+        }
+
+        [Test]
+        public void ThresholdBarrier_UsesCoreHpAnchor()
+        {
+            var definition = Modifier(
+                "6.7-c",
+                ModifierCategory.TRG,
+                "After hit: gain a barrier equal to {n}% of Core HP",
+                15f,
+                15f,
+                ModifierTriggerCondition.OnHit);
+            definition.slotType = ModifierSlotType.Barrier;
+            var catalog = CreateModifierCatalog(definition);
+            var resolver = CreateResolver(catalog);
+            var actor = CreateChainling("wall", 2, 10);
+            actor.rawBaseMaxHP = 168;
+            actor.baseMaxHP = 192;
+            actor.ivMaxHP = 5;
+            actor.rebirthCount = 5;
+            actor.rebirthIvBonuses = new[] { 5, 0, 0, 0, 0, 0 };
+            actor.passiveMaxHpBonus = 54;
+            var foe = CreateChainling("foe", 0, 5);
+            var move = CreateMove("threshold_wall", MoveCategory.DamagingMelee, MoveTargeting.SingleEnemy, 1, 10, 100);
+            AddModifier(move, "6.7-c", ModifierCategory.TRG, 15f, 15f, ModifierTriggerCondition.OnHit);
+            actor.moves.Add(move);
+
+            var state = resolver.InitializeBattle(CreateTeam(0, actor), CreateTeam(1, foe));
+            resolver.ExecuteTurn(state, CombatAction.UseMove(0, 0), CombatAction.Pass(1));
+
+            Assert.AreEqual(1, actor.barriers.Count);
+            Assert.AreEqual(35, actor.barriers[0].damageThreshold);
         }
 
         [Test]

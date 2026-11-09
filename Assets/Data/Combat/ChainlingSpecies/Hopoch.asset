@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Staked melee striker. A naginata duelist that stays on one target and leeches.
   primaryType: 9
   secondaryType: 0
-  baseMaxHP: 120
+  rawBaseMaxHP: 120
+  baseMaxHP: 140
   baseMeleeAtk: 72
   baseMeleeDef: 58
   baseRangedAtk: 36

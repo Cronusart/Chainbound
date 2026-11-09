@@ -161,7 +161,7 @@ namespace Chainbound.Combat
 
         private const string RestActionLabel = "Rest";
         private const string RestActionDescription =
-            "Skip this turn to recover AP for a future move, unless an AP-drain effect interferes.";
+            "Skip your move. Clears Taxed and removes your most recent debuff.";
 
         private readonly List<CombatMoveRowItemUGUI> _rows = new List<CombatMoveRowItemUGUI>(12);
         private readonly List<CombatModifierOverviewRowUGUI> _modifierRows = new List<CombatModifierOverviewRowUGUI>(4);

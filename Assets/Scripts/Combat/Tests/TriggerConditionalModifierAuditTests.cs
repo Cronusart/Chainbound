@@ -55,7 +55,9 @@ namespace Chainbound.Combat.Tests
             AddModifier(strike, "6.1-a", ModifierCategory.TRG, 10f, 10f, ModifierTriggerCondition.OnHit);
             battle.User.moves.Add(strike);
             battle.Foe.moves.Add(DamageMove("wait", MoveCategory.DamagingMelee, MoveTargeting.SingleEnemy, 1));
-            battle.Resolver.ExecuteTurn(battle.State, CombatAction.UseMove(0, 0), CombatAction.Pass(1));
+            // The foe takes a no-op move rather than Rest, since Rest would cleanse the fresh Staggered.
+            battle.Foe.moves.Add(DamageMove("idle", MoveCategory.Support, MoveTargeting.Self, 0));
+            battle.Resolver.ExecuteTurn(battle.State, CombatAction.UseMove(0, 0), CombatAction.UseMove(1, 1));
 
             Assert.AreEqual(40, battle.User.currentHP, "A fully blocked hit currently skips on-hit leech.");
             Assert.AreEqual(0, AppliedCount(battle, "6.1-a"));

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: hibernate
   displayName: Hibernate
-  description: Skip action to heal 25% MaxHP and gain Def +2.
+  description: Skip action to heal 25% of Core HP and gain Def +2.
   category: 2
   baseType: 6
   rarity: 0

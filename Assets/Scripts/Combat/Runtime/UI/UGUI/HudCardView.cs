@@ -326,8 +326,8 @@ namespace Chainbound.Combat
             {
                 arrows.SetHidden(false);
                 arrows.SetEffects(instance.isAlive
-                    ? CombatEffectChipFormatter.BuildChips(instance, CombatEffectChipFormatter.CurrentMode)
-                    : null);
+                    ? CombatEffectChipFormatter.BuildChips(instance)
+                    : null, instance.instanceId);
             }
             SetKO(!instance.isAlive);
         }

@@ -83,12 +83,19 @@ namespace Chainbound.Combat
                 return ModifierValidationResult.Invalid("Modifier catalog is required for loadout validation.");
 
             var chainlingDefs = new List<ModifierDefinitionSO>(16);
+            int passiveMoves = 0;
 
             for (int i = 0; i < loadout.equipped.Count; i++)
             {
                 var move = loadout.equipped[i];
                 if (move == null)
                     continue;
+
+                if (move.category == MoveCategory.Passive && ++passiveMoves > MoveLoadoutSlotRules.MaxPassiveMoves)
+                {
+                    return ModifierValidationResult.Invalid(
+                        $"Only {MoveLoadoutSlotRules.MaxPassiveMoves} passive moves are allowed per Chainling loadout.");
+                }
 
                 var moveSectionIds = CollectModifierSectionIds(move);
                 var moveAssigned = new List<string>(moveSectionIds.Count);

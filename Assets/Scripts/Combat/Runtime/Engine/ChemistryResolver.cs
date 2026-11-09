@@ -47,6 +47,9 @@ namespace Chainbound.Combat
         {
             // Presentation tag: statuses this reaction builds remember the attack type (HUD arrow tint).
             using CombatEffectSource.Scope sourceScope = CombatEffectSource.Push(attackType);
+            // Narration tag: everything this reaction logs names the attacker's type as its cause.
+            using CombatEventLog.CauseScope chemistryCause = _log.PushCause(
+                CombatCauseKind.Chemistry, attackType.ToString(), attacker != null ? attacker.instanceId : string.Empty);
             var result = new ChemistryResult
             {
                 advantageFactor = _resolverConfig.chemistryAdvantageFactor,
@@ -147,10 +150,6 @@ namespace Chainbound.Combat
             return result;
         }
 
-        public ChemistryOutputMode Mode => _resolverConfig != null
-            ? _resolverConfig.chemistryOutputMode
-            : ChemistryOutputMode.Legacy;
-
         /// <summary>
         /// Shared by <see cref="Resolve"/> and <see cref="PreviewReaction"/> so the preview cannot drift.
         /// The primary defender type is evaluated first and owns the reaction when both types are weak.
@@ -168,13 +167,12 @@ namespace Chainbound.Combat
             selectedOutput = default;
             selectedDefenderType = ChainlingType.None;
             selectedException = ChemistryRuleException.None;
-            ChemistryOutputMode mode = Mode;
 
             for (int t = 0; defenderTypes != null && t < defenderTypes.Length; t++)
             {
                 ChainlingType defenderType = defenderTypes[t];
                 if (_matrix != null && _matrix.TryGetReaction(
-                        attackType, defenderType, mode, out ChemistryOutput forwardOutput, out ChemistryRuleException exception))
+                        attackType, defenderType, out ChemistryOutput forwardOutput, out ChemistryRuleException exception))
                 {
                     relationScore++;
                     if (!hasSelectedReaction)
@@ -231,7 +229,6 @@ namespace Chainbound.Combat
             {
                 relation = ChemistryRelation.Neutral,
                 damageMultiplier = 1f,
-                mode = Mode,
             };
             if (defender == null)
                 return preview;
@@ -410,7 +407,6 @@ namespace Chainbound.Combat
 
             // Every matrix cell applies exactly one reaction.
             int duration = ResolveOutputDuration(output, statusDef);
-            bool signature = Mode == ChemistryOutputMode.Signature;
             if (output.statusId == StatusId.TypeCoating || output.statusId == StatusId.HypedTypeCoating)
             {
                 ApplyCoating(recipient, output.parameterType, duration, turn, attackerId);
@@ -438,13 +434,10 @@ namespace Chainbound.Combat
                 if (rugged != null)
                 {
                     int beforeCounter = Math.Max(1, rugged.counterValue);
-                    rugged.turnsRemaining = signature
-                        ? duration
-                        : Math.Max(rugged.turnsRemaining, duration);
+                    rugged.turnsRemaining = duration;
                     rugged.StampSourceType();
-                    // Signature Burn: a re-hit refreshes both ticks and steps to tier II, capped (D12).
-                    if (signature)
-                        rugged.counterValue = Math.Min(CombatConstants.SIGNATURE_BURN_MAX_TIER, beforeCounter + 1);
+                    // Burn: a re-hit refreshes both ticks and steps to tier II, capped (D12).
+                    rugged.counterValue = Math.Min(CombatConstants.SIGNATURE_BURN_MAX_TIER, beforeCounter + 1);
                     if (decision != null)
                     {
                         decision.counterBefore = beforeCounter;
@@ -483,7 +476,7 @@ namespace Chainbound.Combat
                 parameterType = output.parameterType,
             };
             bool holdThroughGrant = StatusClock.ShouldHoldThroughGrant(
-                output.statusId, statusDef, statusDef.statusClass, duration, recipient, Mode);
+                output.statusId, statusDef, statusDef.statusClass, duration, recipient);
             if (holdThroughGrant)
                 instance.HoldThroughGrantTurn(turn);
 
@@ -620,8 +613,15 @@ namespace Chainbound.Combat
                 parameterType = coatType
             });
 
-            _log.LogMessage(CombatEventType.CoatingApplied,
-                $"{defender.instanceId} coated to {coatType}", turn);
+            _log.Log(new CombatEvent
+            {
+                eventType = CombatEventType.CoatingApplied,
+                turn = turn,
+                sourceId = sourceId ?? string.Empty,
+                targetId = defender.instanceId,
+                chainlingType = coatType,
+                message = $"{defender.displayName} was coated {coatType}.",
+            });
         }
 
         private void ApplyInstantChemistry(StatusId id, ChainlingInstance defender,
@@ -633,41 +633,38 @@ namespace Chainbound.Combat
                     int requestedHpLoss = Math.Max(1, (int)(defender.currentHP * _resolverConfig.shatteredCurrentHpDamage));
                     int hpLoss = Math.Min(Math.Max(0, defender.currentHP - 1), requestedHpLoss);
                     defender.currentHP -= hpLoss;
-                    _log.LogMessage(CombatEventType.HPDotDamage,
-                        $"Shattered: {defender.instanceId} lost {hpLoss} HP", turn);
-                    if (Mode == ChemistryOutputMode.Signature)
+                    _log.Log(new CombatEvent
                     {
-                        // R05 fix: the Def drop refreshes for 1 turn and never stacks.
-                        int signatureTurns = Math.Max(1, duration);
-                        StatusInstance existingStage = FindActiveStatus(defender, StatusId.Shattered);
-                        if (existingStage != null)
-                        {
-                            existingStage.turnsRemaining = signatureTurns;
-                            existingStage.StampSourceType();
-                            existingStage.HoldThroughGrantTurn(turn);
-                            _log.LogStatus(turn, CombatEventType.StatusRefreshed,
-                                defender.instanceId, StatusId.Shattered, signatureTurns, sourceId);
-                            break;
-                        }
+                        eventType = CombatEventType.HPDotDamage,
+                        turn = turn,
+                        sourceId = sourceId ?? string.Empty,
+                        targetId = defender.instanceId,
+                        statusId = StatusId.Shattered,
+                        intValue = hpLoss,
+                        message = $"Shattered: {defender.displayName} lost {hpLoss} HP",
+                    });
 
-                        var signatureStage = new StatusInstance(
-                            StatusId.Shattered, StatusClass.Duration, StatusOrigin.ChemistryOnly, signatureTurns, sourceId);
-                        signatureStage.HoldThroughGrantTurn(turn);
-                        defender.statuses.Add(signatureStage);
-                        int oldSignatureDef = defender.GetStage(CoreStat.MeleeDef);
-                        signatureStage.ApplyOwnedStage(defender, CoreStat.MeleeDef, _resolverConfig.shatteredDefenseStages);
-                        _log.LogStageChange(turn, defender.instanceId, CoreStat.MeleeDef,
-                            defender.GetStage(CoreStat.MeleeDef) - oldSignatureDef, defender.GetStage(CoreStat.MeleeDef));
+                    // R05 fix: the Def drop refreshes for 1 turn and never stacks.
+                    int shatteredTurns = Math.Max(1, duration);
+                    StatusInstance existingStage = FindActiveStatus(defender, StatusId.Shattered);
+                    if (existingStage != null)
+                    {
+                        existingStage.turnsRemaining = shatteredTurns;
+                        existingStage.StampSourceType();
+                        existingStage.HoldThroughGrantTurn(turn);
+                        _log.LogStatus(turn, CombatEventType.StatusRefreshed,
+                            defender.instanceId, StatusId.Shattered, shatteredTurns, sourceId);
                         break;
                     }
 
                     var shatteredStage = new StatusInstance(
-                        StatusId.Shattered, StatusClass.Duration, StatusOrigin.ChemistryOnly, 2, sourceId);
+                        StatusId.Shattered, StatusClass.Duration, StatusOrigin.ChemistryOnly, shatteredTurns, sourceId);
+                    shatteredStage.HoldThroughGrantTurn(turn);
                     defender.statuses.Add(shatteredStage);
                     int oldDef = defender.GetStage(CoreStat.MeleeDef);
                     shatteredStage.ApplyOwnedStage(defender, CoreStat.MeleeDef, _resolverConfig.shatteredDefenseStages);
                     _log.LogStageChange(turn, defender.instanceId, CoreStat.MeleeDef,
-                        defender.GetStage(CoreStat.MeleeDef) - oldDef, defender.GetStage(CoreStat.MeleeDef));
+                        defender.GetStage(CoreStat.MeleeDef) - oldDef, defender.GetStage(CoreStat.MeleeDef), sourceId);
                     break;
 
                 case StatusId.Defueled:
@@ -704,7 +701,7 @@ namespace Chainbound.Combat
 
                 default:
                     _log.LogMessage(CombatEventType.SystemMessage,
-                        $"Instant chemistry status {id} applied to {defender.instanceId}", turn);
+                        $"Instant chemistry status {id} applied to {defender.displayName}", turn);
                     break;
             }
         }
@@ -731,12 +728,20 @@ namespace Chainbound.Combat
                         {
                             int damage = Math.Max(1, (int)(defender.EffectiveMaxHP * _resolverConfig.cascadeFailureMaxHpDamage));
                             defender.currentHP = Math.Max(0, defender.currentHP - damage);
-                            _log.LogMessage(CombatEventType.HPDotDamage,
-                                $"Cascade Failure: {defender.instanceId} lost {damage} HP", turn);
+                            _log.Log(new CombatEvent
+                            {
+                                eventType = CombatEventType.HPDotDamage,
+                                turn = turn,
+                                sourceId = sourceId ?? string.Empty,
+                                targetId = defender.instanceId,
+                                statusId = StatusId.CascadeFailure,
+                                intValue = damage,
+                                message = $"Cascade Failure: {defender.displayName} lost {damage} HP",
+                            });
                             if (defender.currentHP <= 0)
                             {
                                 defender.isAlive = false;
-                                _log.LogKO(turn, defender.instanceId);
+                                _log.LogKO(turn, defender.instanceId, sourceId ?? string.Empty);
                             }
                         }
                         defender.statuses.RemoveAt(i);
@@ -790,7 +795,6 @@ namespace Chainbound.Combat
     /// <summary>Side-effect-free answer to "what does this hit do to that target".</summary>
     public struct ChemistryPreviewResult
     {
-        public ChemistryOutputMode mode;
         public ChemistryRelation relation;
         public float damageMultiplier;
         public bool hasReaction;

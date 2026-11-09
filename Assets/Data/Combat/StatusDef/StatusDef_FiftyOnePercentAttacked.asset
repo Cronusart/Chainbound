@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   statusId: 205
   displayName: 51% Attacked
-  effectSummary: Speed and accuracy down for two turns
+  effectSummary: Speed -1 for two turns
   statusClass: 0
   origin: 1
   defaultDuration: 2

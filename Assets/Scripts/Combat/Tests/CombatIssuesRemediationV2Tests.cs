@@ -263,7 +263,9 @@ namespace Chainbound.Combat.Tests
             shots.hitCount = 2;
             shots.hitCountMax = 2;
             attacker.moves.Add(shots);
-            ChainlingInstance foe = Chainling("foe", 132, 10);
+            // The foe outspeeds the attacker so its Rest (Pass) resolves before Kindled lands;
+            // a later Rest would cleanse the fresh Kindled before the end-of-turn burn.
+            ChainlingInstance foe = Chainling("foe", 132, 40);
             CombatState state = resolver.InitializeBattle(Team(0, attacker), Team(1, foe));
             resolver.ExecuteTurn(state, CombatAction.UseMove(0, 1), CombatAction.Pass(1));
 
@@ -286,7 +288,7 @@ namespace Chainbound.Combat.Tests
             int burnAt = ticks.IndexOf($"Kindled burns burned for {expectedBurn}", StringComparison.Ordinal);
             if (burnAt < 0)
                 Assert.Fail($"expected {expectedBurn} in:\n{ticks}");
-            int ruggedAt = ticks.IndexOf("Rugged scorches burned for", StringComparison.Ordinal);
+            int ruggedAt = ticks.IndexOf("Burn scorches burned for", StringComparison.Ordinal);
             int dripAt = ticks.IndexOf("healed", StringComparison.Ordinal);
             Assert.GreaterOrEqual(burnAt, 0);
             Assert.Greater(ruggedAt, burnAt);
@@ -327,8 +329,10 @@ namespace Chainbound.Combat.Tests
             ChainlingInstance foe = Chainling("foe", 100, 10);
             actor.statuses.Add(new StatusInstance(StatusId.Leaked, StatusClass.Duration, StatusOrigin.ChemistryOnly, 3, "chem"));
             bench.statuses.Add(new StatusInstance(StatusId.Leaked, StatusClass.Duration, StatusOrigin.ChemistryOnly, 3, "chem"));
+            // The actor takes a no-op move rather than Rest, since Rest would cleanse its Leaked.
+            actor.moves.Add(Move("idle", MoveCategory.Support, MoveTargeting.Self, 0, 0));
             CombatState state = resolver.InitializeBattle(Team(0, actor, partner, bench), Team(1, foe));
-            resolver.ExecuteTurn(state, CombatAction.Pass(0), CombatAction.Pass(1));
+            resolver.ExecuteTurn(state, CombatAction.UseMove(0, 0), CombatAction.Pass(1));
 
             Assert.AreEqual(90, actor.currentHP);
             Assert.AreEqual(90, partner.currentHP);
@@ -345,7 +349,7 @@ namespace Chainbound.Combat.Tests
             StringAssert.Contains("ChangeStage:Accuracy:2:100%:Self:6:false:accuracy_focus", moves);
             StringAssert.Contains("ChangeStage:Evasion:2:100%:Self:6:false:evasion_maneuver", moves);
             StringAssert.Contains("DrainAP:1:100%:SingleEnemy:ap_drain|GainAP:1:25%:Self:ap_drain_steal", moves);
-            StringAssert.Contains("StealAP:1:100%:SingleEnemy:transaction_tax", moves);
+            StringAssert.Contains("DrainAP:1:100%:SingleEnemy:transaction_tax", moves);
             StringAssert.Contains("ExtendBuff:extend_protocol", moves);
             StringAssert.Contains("RaiseLowestStage:network_sync", moves);
             StringAssert.Contains("uplink,Uplink,Passive,Node,Uncommon", moves);
@@ -353,7 +357,7 @@ namespace Chainbound.Combat.Tests
             Assert.AreEqual("44", CsvField(moves, "crystal_bash", "Power"));
             Assert.AreEqual("true", CsvField(moves, "crystal_bash", "DamageOverrideAttackStat"));
             Assert.AreEqual("MeleeDef", CsvField(moves, "crystal_bash", "DamageAttackStat"));
-            Assert.AreEqual("MitigationWindow:25%:2:-1:blockade", CsvField(moves, "blockade", "UtilityEffects"));
+            Assert.AreEqual("BlockWindow:60%:Melee:2:wall_blockade", CsvField(moves, "blockade", "UtilityEffects"));
             Assert.AreEqual("", CsvField(moves, "precision_strike", "UtilityEffects"));
             Assert.AreEqual("", CsvField(moves, "shard_scatter", "UtilityEffects"));
 

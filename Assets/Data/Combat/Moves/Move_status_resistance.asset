@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: status_resistance
   displayName: Status Resistance
-  description: At the end of each turn the user may cleanse one status effect.
+  description: Passive - 50% chance at end of turn to cleanse your longest-lasting debuff.
   category: 4
   baseType: 0
   rarity: 2

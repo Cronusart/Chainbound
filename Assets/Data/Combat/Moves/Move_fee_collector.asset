@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: fee_collector
   displayName: Fee Collector
-  description: Passive - the foe who acts first loses 1 AP if they have more AP than you.
+  description: 'Passive - at turn start, the foe with the most AP loses 1 AP if it has more AP than you (ties: the faster foe).'
   category: 4
   baseType: 2
   rarity: 2

@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Shard ranged striker. One aimed shot, then the follow-up.
   primaryType: 13
   secondaryType: 0
-  baseMaxHP: 108
+  rawBaseMaxHP: 108
+  baseMaxHP: 127
   baseMeleeAtk: 40
   baseMeleeDef: 42
   baseRangedAtk: 78

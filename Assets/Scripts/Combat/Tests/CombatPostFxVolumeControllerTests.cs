@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -37,6 +38,8 @@ namespace Chainbound.Combat.Tests
 
             var controllerGo = CreateGo("CombatPostFx");
             var controller = controllerGo.AddComponent<CombatPostFxVolumeController>();
+            // EditMode never calls Awake, which is what puts the owned Volume into its idle state.
+            InvokeLifecycle(controller, "Awake");
             Volume owned = controller.OwnedVolume;
 
             Assert.AreNotSame(baseline, owned);
@@ -168,6 +171,15 @@ namespace Chainbound.Combat.Tests
             var go = new GameObject(name);
             _created.Add(go);
             return go;
+        }
+
+        private static void InvokeLifecycle(CombatPostFxVolumeController controller, string methodName)
+        {
+            MethodInfo method = typeof(CombatPostFxVolumeController).GetMethod(
+                methodName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(method, $"CombatPostFxVolumeController.{methodName} was not found.");
+            method.Invoke(controller, null);
         }
     }
 }

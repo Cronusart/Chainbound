@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: compound_returns
   displayName: Compound Returns
-  description: If unharmed last turn gain Atk +2 and heal 10% MaxHP.
+  description: If unharmed last turn gain Atk +2 and heal 10% of Core HP.
   category: 2
   baseType: 9
   rarity: 3

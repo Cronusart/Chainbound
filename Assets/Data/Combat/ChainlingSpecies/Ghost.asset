@@ -17,6 +17,7 @@ MonoBehaviour:
   description: '   '
   primaryType: 14
   secondaryType: 0
+  rawBaseMaxHP: 0
   baseMaxHP: 0
   baseMeleeAtk: 0
   baseMeleeDef: 0
@@ -24,6 +25,7 @@ MonoBehaviour:
   baseRangedDef: 0
   baseSpeed: 0
   maxEvolutionStages: 1
+  offTypeMoveExceptions: []
   learnableMoves: []
   learnLevels: 
   exclusiveMoves: []
@@ -32,5 +34,6 @@ MonoBehaviour:
   progressionMovePool: []
   isStarter: 0
   defaultCaptureProfile: 1
+  rarity: 0
   combatRoleOverride: 0
   designNotes: ghost party for no visibility

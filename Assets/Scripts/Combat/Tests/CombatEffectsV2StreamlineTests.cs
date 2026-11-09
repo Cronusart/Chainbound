@@ -26,46 +26,51 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void SignatureChart_MatchesV3CellDiff()
+        public void SignatureChart_OneOutputPerType()
         {
             TypeChemistryMatrixSO matrix = AssetDatabase.LoadAssetAtPath<TypeChemistryMatrixSO>(MatrixPath);
             Assert.That(matrix, Is.Not.Null);
             Assert.That(matrix.reactions.Count, Is.EqualTo(57));
 
-            int sameId = 0, changedId = 0, forked = 0, wallBreakers = 0, allyFeeds = 0, legacyRetired = 0;
+            int retired = 0;
             foreach (ChemistryReaction cell in matrix.reactions)
             {
-                Assert.IsTrue(matrix.TryGetReaction(cell.attackerType, cell.defenderType, ChemistryOutputMode.Legacy,
-                    out ChemistryOutput legacy, out ChemistryRuleException legacyException));
-                if (legacyException == ChemistryRuleException.Retired)
-                    legacyRetired++;
+                string pair = $"{cell.attackerType}->{cell.defenderType}";
+                Assert.IsTrue(matrix.TryGetReaction(cell.attackerType, cell.defenderType,
+                    out ChemistryOutput output, out ChemistryRuleException exception), pair);
+                if (exception == ChemistryRuleException.Retired)
+                {
+                    retired++;
+                    Assert.That(cell.output.statusId, Is.EqualTo(StatusId.BacklashType), pair);
+                    Assert.That(output.statusId, Is.EqualTo(StatusId.None), pair + " applies nothing");
+                    continue;
+                }
 
-                Assert.IsTrue(matrix.TryGetReaction(cell.attackerType, cell.defenderType, ChemistryOutputMode.Signature,
-                    out ChemistryOutput signature, out ChemistryRuleException exception));
-                Assert.That(exception, Is.Not.EqualTo(ChemistryRuleException.Retired));
-                Assert.IsTrue(ChemistryStatusRules.IsRecipientValid(signature.statusId, signature.recipient),
-                    $"{cell.attackerType}->{cell.defenderType} {signature.statusId} to {signature.recipient}");
-
-                if (exception == ChemistryRuleException.ForkedAnchor) forked++;
-                if (exception == ChemistryRuleException.WallBreaker) wallBreakers++;
-                if (signature.recipient == ChemistryRecipient.AttackerAlly) allyFeeds++;
-                if (signature.statusId == legacy.statusId) sameId++;
-                else changedId++;
+                Assert.That(exception, Is.EqualTo(ChemistryRuleException.None), pair);
+                Assert.IsTrue(SignatureChemistryRules.TryGetSignature(cell.attackerType, out ChemistryOutput signature), pair);
+                Assert.That(output.statusId, Is.EqualTo(signature.statusId), pair);
+                Assert.That(output.recipient, Is.EqualTo(signature.recipient), pair);
+                Assert.IsTrue(ChemistryStatusRules.IsRecipientValid(output.statusId, output.recipient),
+                    $"{pair} {output.statusId} to {output.recipient}");
             }
 
-            // V3 §4.4: 30 changed (one of them only by recipient), 14 kept, 13 same id with a new body.
-            Assert.That(sameId, Is.EqualTo(28));
-            Assert.That(changedId, Is.EqualTo(29));
-            Assert.That(forked, Is.EqualTo(4));
-            Assert.That(wallBreakers, Is.EqualTo(4));
-            Assert.That(allyFeeds, Is.EqualTo(3));
-            Assert.That(legacyRetired, Is.EqualTo(2));
+            Assert.That(retired, Is.EqualTo(2));
+            AssertRetired(matrix, ChainlingType.Burned, ChainlingType.Bot);
+            AssertRetired(matrix, ChainlingType.Bot, ChainlingType.Mined);
+
+            // The four former pair overrides now read the attacker's signature.
+            AssertCell(matrix, ChainlingType.Node, ChainlingType.Forked, StatusId.Pumped, ChemistryRecipient.AttackerAlly);
+            AssertCell(matrix, ChainlingType.Gas, ChainlingType.Staked, StatusId.Taxed, ChemistryRecipient.Defender);
+            AssertCell(matrix, ChainlingType.Burned, ChainlingType.Staked, StatusId.Rugged, ChemistryRecipient.Defender);
+            AssertCell(matrix, ChainlingType.Mined, ChainlingType.Block, StatusId.Pumped, ChemistryRecipient.Attacker);
+            AssertCell(matrix, ChainlingType.Glitched, ChainlingType.Block, StatusId.Exposed, ChemistryRecipient.Defender);
+            AssertCell(matrix, ChainlingType.Block, ChainlingType.Forked, StatusId.Anchored, ChemistryRecipient.Defender);
         }
 
         [Test]
         public void Signature_NodeFeedsTheAttackersAlly()
         {
-            CombatResolverConfigSO config = SignatureConfig();
+            CombatResolverConfigSO config = Config();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Pumped, StatusClass.Duration, 3, eotAp: 1));
             ChemistryResolver chemistry = Resolver(Cell(ChainlingType.Node, ChainlingType.Mined, StatusId.Pumped), catalog, config);
             ChainlingInstance node = Chainling("node", ChainlingType.Node);
@@ -88,7 +93,7 @@ namespace Chainbound.Combat.Tests
         [Test]
         public void Signature_GasTaxesOnceAndTheTaxExpiresAfterTheNextTurn()
         {
-            CombatResolverConfigSO config = SignatureConfig();
+            CombatResolverConfigSO config = Config();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Taxed, StatusClass.Consumed, 1));
             ChemistryResolver chemistry = Resolver(Cell(ChainlingType.Gas, ChainlingType.Node, StatusId.Jammed), catalog, config);
             ChainlingInstance gas = Chainling("gas", ChainlingType.Gas);
@@ -113,7 +118,7 @@ namespace Chainbound.Combat.Tests
         [Test]
         public void Signature_DrainedCutsOnlyTheNextTurnStartRegen()
         {
-            CombatResolverConfigSO config = SignatureConfig();
+            CombatResolverConfigSO config = Config();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Drained, StatusClass.Duration, 3, eotAp: -1));
             ChemistryResolver chemistry = Resolver(Cell(ChainlingType.Bot, ChainlingType.Node, StatusId.Drained), catalog, config);
             StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(3), resolverConfig: config);
@@ -138,7 +143,7 @@ namespace Chainbound.Combat.Tests
         [Test]
         public void Signature_BurnTicksTwiceAndARehitStepsToTierTwo()
         {
-            CombatResolverConfigSO config = SignatureConfig();
+            CombatResolverConfigSO config = Config();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Rugged, StatusClass.Duration, 3, eotDamage: 0.0625f));
             ChemistryResolver chemistry = Resolver(Cell(ChainlingType.Burned, ChainlingType.Gas, StatusId.Rugged), catalog, config);
             StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(4), resolverConfig: config);
@@ -167,7 +172,7 @@ namespace Chainbound.Combat.Tests
         [Test]
         public void Signature_ShatteredRefreshesAndNeverStacks()
         {
-            CombatResolverConfigSO config = SignatureConfig();
+            CombatResolverConfigSO config = Config();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Shattered, StatusClass.Instant, 0));
             ChemistryResolver chemistry = Resolver(Cell(ChainlingType.Shard, ChainlingType.Encrypted, StatusId.Shattered), catalog, config);
             StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(5), resolverConfig: config);
@@ -185,24 +190,30 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void Signature_AnyWeaknessHitOnForkedAnchorsIt()
+        public void NodeIntoForked_ChargesTheAlly()
         {
-            CombatResolverConfigSO config = SignatureConfig();
-            StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Anchored, StatusClass.Consumed, 3));
+            CombatResolverConfigSO config = Config();
+            StatusCatalogSO catalog = CreateCatalog(
+                Status(StatusId.Pumped, StatusClass.Duration, 3, eotAp: 1),
+                Status(StatusId.Anchored, StatusClass.Consumed, 3));
+            // The authored cell output is historical data: only the advantage is read.
             ChemistryResolver chemistry = Resolver(Cell(ChainlingType.Node, ChainlingType.Forked, StatusId.Anchored), catalog, config);
             ChainlingInstance node = Chainling("node", ChainlingType.Node);
+            ChainlingInstance ally = Chainling("ally", ChainlingType.Bot);
             ChainlingInstance forked = Chainling("forked", ChainlingType.Forked);
 
-            ChemistryPreviewResult preview = chemistry.PreviewReaction(ChainlingType.Node, node, forked);
-            Assert.That(preview.exception, Is.EqualTo(ChemistryRuleException.ForkedAnchor));
-            Assert.That(preview.statusId, Is.EqualTo(StatusId.Anchored));
+            ChemistryPreviewResult preview = chemistry.PreviewReaction(ChainlingType.Node, node, forked, ally);
+            Assert.That(preview.exception, Is.EqualTo(ChemistryRuleException.None));
+            Assert.That(preview.statusId, Is.EqualTo(StatusId.Pumped));
 
-            chemistry.Resolve(ChainlingType.Node, node, forked, 1, new CombatRng(6), false, out _);
-            Assert.IsTrue(Has(forked, StatusId.Anchored));
+            chemistry.Resolve(ChainlingType.Node, node, forked, 1, new CombatRng(6), false, out _, attackerAlly: ally);
+            Assert.IsTrue(Has(ally, StatusId.Pumped));
+            Assert.IsFalse(Has(forked, StatusId.Anchored));
+            Assert.That(forked.statuses, Is.Empty);
         }
 
         [Test]
-        public void Legacy_BacklashCellsKeepAdvantageAndApplyNothing()
+        public void Backlash_AdvantageAndNoStatus()
         {
             CombatResolverConfigSO config = Config();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.BacklashType, StatusClass.Duration, 3));
@@ -259,7 +270,7 @@ namespace Chainbound.Combat.Tests
         [Test]
         public void Preview_MatchesResolveAndChangesNothing()
         {
-            CombatResolverConfigSO config = SignatureConfig();
+            CombatResolverConfigSO config = Config();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Drained, StatusClass.Duration, 3, eotAp: -1));
             ChemistryResolver chemistry = Resolver(Cell(ChainlingType.Bot, ChainlingType.Node, StatusId.Drained), catalog, config);
             ChainlingInstance bot = Chainling("bot", ChainlingType.Bot);
@@ -321,13 +332,29 @@ namespace Chainbound.Combat.Tests
             target.GrantNextMoveApSurcharge(1, 1);
             target.statuses.Add(new StatusInstance(StatusId.EncryptedSeal, StatusClass.Duration, StatusOrigin.General, 1));
 
-            string row = CombatEffectChipFormatter.FormatPlainRow(target, ChemistryOutputMode.Legacy);
+            string row = CombatEffectChipFormatter.FormatPlainRow(target);
 
             StringAssert.Contains("M.ATK -1 · 2T", row);
             StringAssert.Contains("TAXED +1 AP", row);
             StringAssert.Contains("SEALED", row);
             StringAssert.DoesNotContain("SEAR", row);
             StringAssert.Contains("SPD -2", ChemistryStatusPresentation.FormatCombatLabel(null, StatusId.Slowed));
+        }
+
+        [Test]
+        public void ChainMarks_DefaultOff()
+        {
+            CombatResolverConfigSO config = CombatResolverConfigSO.CreateRuntimeDefault();
+            _createdAssets.Add(config);
+            Assert.IsFalse(config.enableChainMarks);
+        }
+
+        [Test]
+        public void ResolverConfig_HasNoChemistryMode()
+        {
+            const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            Assert.IsNull(typeof(CombatResolverConfigSO).GetField("chemistryOutputMode", all));
         }
 
         [Test]
@@ -356,7 +383,7 @@ namespace Chainbound.Combat.Tests
         [Test]
         public void ChemistryAwareAI_TargetsTheWeakFoeWithAnExplicitTarget()
         {
-            CombatResolverConfigSO config = SignatureConfig();
+            CombatResolverConfigSO config = Config();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Drained, StatusClass.Duration, 3, eotAp: -1));
             ChemistryResolver chemistry = Resolver(Cell(ChainlingType.Bot, ChainlingType.Node, StatusId.Drained), catalog, config);
             ChainlingInstance bot = Chainling("bot", ChainlingType.Bot);
@@ -407,7 +434,7 @@ namespace Chainbound.Combat.Tests
             }
             Assert.IsFalse(CombatEffectSource.IsActive, "Scopes unwind fully.");
 
-            List<CombatEffectChip> chips = CombatEffectChipFormatter.BuildChips(target, ChemistryOutputMode.Legacy);
+            List<CombatEffectChip> chips = CombatEffectChipFormatter.BuildChips(target);
             CombatEffectChip attack = chips.Single(c => c.kind == CombatEffectChipKind.Stat && c.text.StartsWith("M.ATK"));
             CombatEffectChip speed = chips.Single(c => c.kind == CombatEffectChipKind.Stat && c.text.StartsWith("SPD"));
             CombatEffectChip burn = chips.Single(c => c.text == "BURN 6%");
@@ -424,7 +451,7 @@ namespace Chainbound.Combat.Tests
         [Test]
         public void EffectArrows_ChemistryTagsTheAttackTypeAndBoonsPointUp()
         {
-            CombatResolverConfigSO config = SignatureConfig();
+            CombatResolverConfigSO config = Config();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Pumped, StatusClass.Duration, 3, eotAp: 1));
             ChemistryResolver chemistry = Resolver(Cell(ChainlingType.Node, ChainlingType.Mined, StatusId.Pumped), catalog, config);
             ChainlingInstance node = Chainling("node", ChainlingType.Node);
@@ -436,7 +463,7 @@ namespace Chainbound.Combat.Tests
 
             Assert.That(ally.statuses.Single().sourceType, Is.EqualTo(ChainlingType.Node),
                 "A reaction is tagged with the attack type, not the outer move scope.");
-            CombatEffectChip charged = CombatEffectChipFormatter.BuildChips(ally, ChemistryOutputMode.Signature).Single();
+            CombatEffectChip charged = CombatEffectChipFormatter.BuildChips(ally).Single();
             Assert.IsTrue(charged.positive);
             Assert.That(charged.sourceType, Is.EqualTo(ChainlingType.Node));
         }
@@ -471,11 +498,18 @@ namespace Chainbound.Combat.Tests
             return config;
         }
 
-        private CombatResolverConfigSO SignatureConfig()
+        private static void AssertRetired(TypeChemistryMatrixSO matrix, ChainlingType attacker, ChainlingType defender)
         {
-            CombatResolverConfigSO config = Config();
-            config.chemistryOutputMode = ChemistryOutputMode.Signature;
-            return config;
+            Assert.IsTrue(matrix.TryGetReaction(attacker, defender, out _, out ChemistryRuleException exception));
+            Assert.That(exception, Is.EqualTo(ChemistryRuleException.Retired), $"{attacker}->{defender}");
+        }
+
+        private static void AssertCell(TypeChemistryMatrixSO matrix, ChainlingType attacker, ChainlingType defender,
+            StatusId status, ChemistryRecipient recipient)
+        {
+            Assert.IsTrue(matrix.TryGetReaction(attacker, defender, out ChemistryOutput output, out _), $"{attacker}->{defender}");
+            Assert.That(output.statusId, Is.EqualTo(status), $"{attacker}->{defender}");
+            Assert.That(output.recipient, Is.EqualTo(recipient), $"{attacker}->{defender}");
         }
 
         private ChemistryResolver Resolver(TypeChemistryMatrixSO matrix, StatusCatalogSO catalog, CombatResolverConfigSO config)

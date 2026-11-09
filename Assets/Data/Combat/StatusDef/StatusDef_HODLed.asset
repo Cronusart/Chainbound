@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   statusId: 204
   displayName: HODLed
-  effectSummary: Def ramps +1 per end step
+  effectSummary: Melee Def +1 at each end step (max +2)
   statusClass: 0
   origin: 1
   defaultDuration: 3

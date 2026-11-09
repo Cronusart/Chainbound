@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Hollow Gas remnant of fallen chain guardians. Tempo disruptor that spikes Atk for Def in volatile trades.
   primaryType: 2
   secondaryType: 0
-  baseMaxHP: 106
+  rawBaseMaxHP: 106
+  baseMaxHP: 125
   baseMeleeAtk: 72
   baseMeleeDef: 36
   baseRangedAtk: 40

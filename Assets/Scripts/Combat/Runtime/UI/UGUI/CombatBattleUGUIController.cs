@@ -65,6 +65,7 @@ namespace Chainbound.Combat
         private ICombatStateSource _stateSource;
         private bool _singleCombatLayoutActive;
         private bool _effectDetailsVisible;
+        private CombatBattleLogPanelUGUI _battleLogPanel;
         private readonly Dictionary<ChainlingType, Sprite> _typeIconLookup = new Dictionary<ChainlingType, Sprite>();
         private readonly Dictionary<string, HudCardView> _cardsByInstanceId = new Dictionary<string, HudCardView>();
         private readonly Dictionary<HudCardView, CardLayoutSnapshot> _authoredCardLayouts = new Dictionary<HudCardView, CardLayoutSnapshot>();
@@ -135,6 +136,7 @@ namespace Chainbound.Combat
             ResolveStateSource();
             UnsubscribeEvents();
             SubscribeEvents();
+            ResolveTurnTimerView();
             RefreshAllHud();
         }
 
@@ -356,6 +358,42 @@ namespace Chainbound.Combat
             playerB?.SetEffectDetailsVisible(visible);
             enemyA?.SetEffectDetailsVisible(visible);
             enemyB?.SetEffectDetailsVisible(visible);
+            ResolveBattleLogPanel()?.SetVisible(visible);
+        }
+
+        /// <summary>Shows the LOG tab (touch entry to the details view) while the player is choosing.</summary>
+        public void SetBattleLogTabAvailable(bool available)
+        {
+            CombatBattleLogPanelUGUI panel = available ? ResolveBattleLogPanel() : _battleLogPanel;
+            panel?.SetToggleAvailable(available);
+        }
+
+        public bool ConsumeBattleLogTabRequest()
+        {
+            return _battleLogPanel != null && _battleLogPanel.ConsumeToggleRequest();
+        }
+
+        public void ScrollBattleLog(float delta)
+        {
+            _battleLogPanel?.Scroll(delta);
+        }
+
+        private CombatBattleLogPanelUGUI ResolveBattleLogPanel()
+        {
+            if (_battleLogPanel != null)
+                return _battleLogPanel;
+            Canvas canvas = GetComponentInParent<Canvas>();
+            RectTransform root = canvas != null ? canvas.rootCanvas.transform as RectTransform : null;
+            _battleLogPanel = CombatBattleLogPanelUGUI.FindOrCreate(root, battleController);
+            return _battleLogPanel;
+        }
+
+        // The casual PvP turn countdown. It stays hidden unless the controller reports a timed turn.
+        private void ResolveTurnTimerView()
+        {
+            Canvas canvas = GetComponentInParent<Canvas>();
+            RectTransform root = canvas != null ? canvas.rootCanvas.transform as RectTransform : null;
+            CombatTurnTimerViewUGUI.FindOrCreate(root, battleController);
         }
 
         private static void ApplyChemistryPreview(HudCardView card, IReadOnlyDictionary<string, string> pills)

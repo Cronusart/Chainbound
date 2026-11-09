@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: emergency_recovery
   displayName: Emergency Recovery
-  description: Passive - below 25% HP heal 15% MaxHP once per battle.
+  description: Passive - below 25% HP heal 15% of Core HP once per battle.
   category: 4
   baseType: 0
   rarity: 2

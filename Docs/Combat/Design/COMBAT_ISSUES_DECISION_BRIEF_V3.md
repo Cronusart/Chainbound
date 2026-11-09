@@ -291,7 +291,7 @@ Already decided, so they are not questions: wall category split, 1 hit, 2 turns,
 | Q27 | Uplink stays the Node passive, card text only, no new 2 AP buff? | Yes. It is already granted [P-uplink] | Card text |
 | Q28 | Demote Defensive Reflex to Rare and Sustain Regen to Common? | Yes. No pool change | Rarity ladder only |
 | Q29 | Cipher Lock covers passive stage writes and Meme stages? | Yes | Backlog 15 |
-| Q30 | Narration says the passive's name? | Yes | A template string |
+| Q30 | Narration says the passive's name? | Yes | A template string. Implemented 2026-11-05: passive lines name the passive (`passiveTemplate`, cause-aware narration in `Combat_Narration_And_Battle_Report.md`) |
 | Q31 | Streamlined drops Def once, not on every action down to −6? | Yes | Backlog 10 |
 | Q32 | Drop Gas War's +1 surcharge, keep 4 AP and ranged? | Yes. Do not also make it melee | The "next" list |
 | Q33 | Bulwark Blow to 2 AP, power 50? | Yes | The "next" list. Turn-1 Def hit |

@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Compressed soft wall. Bulky on both defenses, slow to commit, with enough speed to take a turn.
   primaryType: 10
   secondaryType: 0
-  baseMaxHP: 128
+  rawBaseMaxHP: 128
+  baseMaxHP: 149
   baseMeleeAtk: 36
   baseMeleeDef: 70
   baseRangedAtk: 36

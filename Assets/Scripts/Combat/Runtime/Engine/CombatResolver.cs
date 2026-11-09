@@ -58,6 +58,12 @@ namespace Chainbound.Combat
         public string RulesetId => _configStamp != null ? _configStamp.rulesetId : null;
         public string ConfigHash => _configStamp != null ? _configStamp.configHash : null;
 
+        /// <summary>
+        /// Casual PvP only: log a per-turn state digest into the event log, and so into the forensic hash.
+        /// Off by default, so PvE logs and hashes carry no digest events.
+        /// </summary>
+        public bool EmitTurnStateDigest { get; set; }
+
         public struct CombatActionStep
         {
             public ChainlingInstance actor;
@@ -90,7 +96,7 @@ namespace Chainbound.Combat
             _eligibilityService = new CombatActionEligibilityService();
             _chemistry = new ChemistryResolver(chemistryMatrix, statusCatalog, _log, chemistryStrictMode, _resolverConfig);
             _statusProcessor = new StatusProcessor(statusCatalog, _log, _apService, _resolverConfig, ResolveChainlingById);
-            _utilityEffectExecutor = new UtilityEffectExecutor(_log, _apService, _statusProcessor);
+            _utilityEffectExecutor = new UtilityEffectExecutor(_log, _apService, _statusProcessor, _resolverConfig);
         }
 
         // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
@@ -257,7 +263,10 @@ namespace Chainbound.Combat
                 var c = team.chainlings[i];
                 _log.RegisterName(c.instanceId, CombatNarrationNaming.FormatChainlingName(team, c));
                 for (int j = 0; j < c.moves.Count; j++)
+                {
                     _log.RegisterName(c.moves[j].instanceId, c.moves[j].displayName);
+                    _log.RegisterNameIfMissing(c.moves[j].definitionId, c.moves[j].displayName);
+                }
             }
         }
 
@@ -334,12 +343,7 @@ namespace Chainbound.Combat
             _log.SyncEntityRefs(state);
             _log.LogMessage(CombatEventType.TurnStart, $"=== Turn {state.currentTurn} ===", state.currentTurn);
 
-            // AP gain first
-            ProcessStartOfTurnForTeam(state.team0, state.currentTurn);
-            ProcessStartOfTurnForTeam(state.team1, state.currentTurn);
-            ProcessStartOfTurnTriggersForTeam(state.team0, state.currentTurn);
-            ProcessStartOfTurnTriggersForTeam(state.team1, state.currentTurn);
-            CaptureBlockEligibilitySnapshot(state);
+            ProcessPreSelectionTurnStart(state);
 
             // NOW generate actions (AI sees correct AP)
             state.currentPhase = TurnPhase.ActionSelection;
@@ -376,11 +380,7 @@ namespace Chainbound.Combat
                 _log.LogMessage(CombatEventType.TurnStart, $"=== Turn {state.currentTurn} ===", state.currentTurn);
 
                 // â”€â”€ Start of Turn â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-                ProcessStartOfTurnForTeam(state.team0, state.currentTurn);
-                ProcessStartOfTurnForTeam(state.team1, state.currentTurn);
-                ProcessStartOfTurnTriggersForTeam(state.team0, state.currentTurn);
-                ProcessStartOfTurnTriggersForTeam(state.team1, state.currentTurn);
-                CaptureBlockEligibilitySnapshot(state);
+                ProcessPreSelectionTurnStart(state);
             }
 
             // â”€â”€ Action Resolution â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -489,6 +489,16 @@ namespace Chainbound.Combat
                 ProcessArmedWindows(c, team, null, ArmedWindowTrigger.OwnerTurnStart, turn);
                 CheckPassiveTriggers(c, turn, PassiveTriggerPoint.TurnStart);
             }
+        }
+
+        private void ProcessPreSelectionTurnStart(CombatState state)
+        {
+            ProcessStartOfTurnForTeam(state.team0, state.currentTurn);
+            ProcessStartOfTurnForTeam(state.team1, state.currentTurn);
+            ProcessStartOfTurnTriggersForTeam(state.team0, state.currentTurn);
+            ProcessStartOfTurnTriggersForTeam(state.team1, state.currentTurn);
+            ApplyFeeCollectorDrains(state);
+            CaptureBlockEligibilitySnapshot(state);
         }
 
         private void ApplyPendingTurnStartStatusesForTeam(TeamState team, int turn)
@@ -630,7 +640,7 @@ namespace Chainbound.Combat
 
         private void LogTurnStateDigest(CombatState state)
         {
-            if (state == null || _log == null)
+            if (!EmitTurnStateDigest || state == null || _log == null)
                 return;
 
             string digest = BuildTurnStateDigest(state);
@@ -698,11 +708,20 @@ namespace Chainbound.Combat
                     .Append(chainling.stageAccuracy).Append(',')
                     .Append(chainling.stageEvasion).Append(',')
                     .Append(chainling.stageCritRate);
-                builder.Append(" m=").Append(chainling.GetTotalMitigation().ToString("0.0000", CultureInfo.InvariantCulture));
-                builder.Append(" x=").Append(chainling.GetAccuracySourceMultiplier().ToString("0.0000", CultureInfo.InvariantCulture));
+                builder.Append(" m=").Append(QuantizeDigestValue(chainling.GetTotalMitigation()));
+                builder.Append(" x=").Append(QuantizeDigestValue(chainling.GetAccuracySourceMultiplier()));
                 builder.Append(" fx=");
                 AppendStatusDigest(builder, chainling.statuses);
             }
+        }
+
+        /// <summary>
+        /// Scaled int in 1e-4 steps. The digest is hashed, so it never carries float text.
+        /// </summary>
+        private static string QuantizeDigestValue(float value)
+        {
+            int scaled = (int)Math.Round((double)value * 10000d, MidpointRounding.AwayFromZero);
+            return scaled.ToString(CultureInfo.InvariantCulture);
         }
 
         private static void AppendStatusDigest(StringBuilder builder, List<StatusInstance> statuses)
@@ -1060,8 +1079,6 @@ namespace Chainbound.Combat
             executionOrder.AddRange(priorityBlock);
             executionOrder.AddRange(combatPhase);
             executionOrder.AddRange(capturePhase);
-            ApplyFeeCollectorDrains(state, executionOrder);
-
             if (CombatLogSettings.EnableForensicLogging)
             {
                 var forensicOrder = new TurnOrderComputedPayload
@@ -1282,11 +1299,7 @@ namespace Chainbound.Combat
             _log.SyncEntityRefs(state);
             _log.LogMessage(CombatEventType.TurnStart, $"=== Turn {state.currentTurn} ===", state.currentTurn);
 
-            ProcessStartOfTurnForTeam(state.team0, state.currentTurn);
-            ProcessStartOfTurnForTeam(state.team1, state.currentTurn);
-            ProcessStartOfTurnTriggersForTeam(state.team0, state.currentTurn);
-            ProcessStartOfTurnTriggersForTeam(state.team1, state.currentTurn);
-            CaptureBlockEligibilitySnapshot(state);
+            ProcessPreSelectionTurnStart(state);
 
             state.currentPhase = TurnPhase.ActionSelection;
         }
@@ -1606,6 +1619,9 @@ namespace Chainbound.Combat
 
                 case CombatActionType.Pass:
                     WasteIncomingSetupFeed(state, actingTeam, actor);
+                    actor.nextMoveApSurcharge = 0;
+                    actor.nextMoveApSurchargeGrantedTurn = -1;
+                    _statusProcessor.CleanseMostRecentDebuffForRest(actor, state.currentTurn);
                     _log.LogForensic(
                         CombatForensicEventType.ActionChosen,
                         new ActionChosenPayload
@@ -1885,10 +1901,8 @@ namespace Chainbound.Combat
                 actor.nextMoveApSurcharge = 0;
                 actor.nextMoveApSurchargeGrantedTurn = -1;
                 ConsumeStatus(actor, StatusId.Taxed);
-                _log.LogMessage(
-                    CombatEventType.SystemMessage,
-                    $"{actor.displayName}'s AP surcharge was consumed.",
-                    state.currentTurn);
+                LogApAdjustmentUsed(actor, move, StatusId.Taxed, surchargeBeforeSpend, state.currentTurn,
+                    $"{actor.displayName}'s AP surcharge was consumed.");
             }
 
             if (discountBeforeSpend > 0)
@@ -1896,10 +1910,8 @@ namespace Chainbound.Combat
                 actor.nextMoveApDiscount = 0;
                 actor.nextMoveApDiscountGrantedTurn = -1;
                 ConsumeStatus(actor, StatusId.Discount);
-                _log.LogMessage(
-                    CombatEventType.SystemMessage,
-                    $"{actor.displayName}'s AP discount was used.",
-                    state.currentTurn);
+                LogApAdjustmentUsed(actor, move, StatusId.Discount, discountBeforeSpend, state.currentTurn,
+                    $"{actor.displayName}'s AP discount was used.");
             }
 
             if (HasSpendRemainingAp(move) && actor.currentAP > 0)
@@ -2145,10 +2157,8 @@ namespace Chainbound.Combat
             // Check for Broadcast/Bridged â€” hit all foes
             bool anchored = HasStatus(attacker, StatusId.Anchored);
             bool hasSplinter = HasStatus(attacker, StatusId.Splinter);
-            // Signature Splinter is Focus (D10): it rides a spread move instead of creating one.
-            bool signatureChemistry = _resolverConfig.IsSignatureChemistry;
-            bool splinterSpreads = hasSplinter && !signatureChemistry;
-            bool hitAllFoes = !anchored && (HasStatus(attacker, StatusId.Broadcast) || splinterSpreads);
+            // Splinter is Focus (D10): it rides a spread move instead of creating one.
+            bool hitAllFoes = !anchored && HasStatus(attacker, StatusId.Broadcast);
             bool moveHitsAllEnemies = move.targeting == MoveTargeting.AllEnemies || move.targeting == MoveTargeting.Field;
             bool modifierExpandsTargets = modifierContext != null && modifierContext.expandSingleTargetToAllEnemies;
             List<ChainlingInstance> targets;
@@ -2172,11 +2182,7 @@ namespace Chainbound.Combat
             {
                 targets = opposingTeam.GetActiveChainlings();
                 if (hitAllFoes)
-                {
                     ConsumeStatus(attacker, StatusId.Broadcast);
-                    if (splinterSpreads)
-                        ConsumeStatus(attacker, StatusId.Splinter);
-                }
             }
             else
             {
@@ -2190,8 +2196,15 @@ namespace Chainbound.Combat
                     defender.redirectInterceptor != defender)
                 {
                     var interceptor = defender.redirectInterceptor;
-                    _log.LogMessage(CombatEventType.SystemMessage,
-                        $"{defender.displayName}'s damage intercepted by {interceptor.displayName}!", state.currentTurn);
+                    _log.Log(new CombatEvent
+                    {
+                        eventType = CombatEventType.DamageRedirected,
+                        turn = state.currentTurn,
+                        sourceId = interceptor.instanceId,
+                        targetId = defender.instanceId,
+                        moveId = move.instanceId,
+                        message = $"{defender.displayName}'s damage intercepted by {interceptor.displayName}!",
+                    });
                     ConsumeStatus(defender, StatusId.DamageIntercept);
                     defender.redirectInterceptor = null;
                     targets = new List<ChainlingInstance> { interceptor };
@@ -2202,29 +2215,15 @@ namespace Chainbound.Combat
                 }
             }
 
+            // Focus: the picked foe of a spread move takes +15%; the others take normal spread damage.
+            // A one-target move gets nothing and keeps Splinter for a later spread move.
             ChainlingInstance focusTarget = null;
-            if (signatureChemistry)
+            if (hasSplinter && !anchored && targets.Count > 1)
             {
-                // Focus: the picked foe of a spread move takes +15%; the others take normal spread damage.
-                if (hasSplinter && !anchored && targets.Count > 1)
-                {
-                    focusTarget = defender != null && targets.Contains(defender) ? defender : targets[0];
-                    ConsumeStatus(attacker, StatusId.Splinter);
-                    _log.LogMessage(CombatEventType.SystemMessage,
-                        $"{attacker.displayName} focuses {focusTarget.displayName}.", state.currentTurn);
-                }
-            }
-            else if (hasSplinter && !anchored && targets.Count > 1)
-            {
-                if (modifierContext == null)
-                    modifierContext = new DamageModifierContext();
-                modifierContext.damageMultiplier *= _resolverConfig.splinterDamageMultiplier;
-            }
-            else if (hasSplinter && !anchored && targets.Count == 1)
-            {
-                if (modifierContext == null)
-                    modifierContext = new DamageModifierContext();
-                modifierContext.damageMultiplier *= _resolverConfig.splinterSingleTargetDamageMultiplier;
+                focusTarget = defender != null && targets.Contains(defender) ? defender : targets[0];
+                ConsumeStatus(attacker, StatusId.Splinter);
+                _log.LogMessage(CombatEventType.SystemMessage,
+                    $"{attacker.displayName} focuses {focusTarget.displayName}.", state.currentTurn);
             }
 
             if (modifierContext != null
@@ -2236,6 +2235,8 @@ namespace Chainbound.Combat
                 if (bounceTarget != null)
                     targets.Add(bounceTarget);
             }
+
+            DispatchOnTargeted(state, opposingTeam, attacker, move, targets);
 
             bool attackerChemistryReactionApplied = false;
             var defenderChemistryReactionApplied = new HashSet<ChainlingInstance>();
@@ -2343,8 +2344,8 @@ namespace Chainbound.Combat
                             if (!resolveProfile.moveEffectsOncePerTarget && resolveProfile.applyStageChangesOnMiss)
                                 ApplyMoveStageChanges(attacker, target, move, state.currentTurn);
                         }
-                        CheckPassiveTriggers(attacker, state.currentTurn, PassiveTriggerPoint.OnMiss, target, 0, move);
-                        CheckPassiveTriggers(target, state.currentTurn, PassiveTriggerPoint.OnMiss, attacker, 0, move);
+                        CheckPassiveTriggers(attacker, state.currentTurn, PassiveTriggerPoint.OnAttackMissed, target, 0, move);
+                        CheckPassiveTriggers(target, state.currentTurn, PassiveTriggerPoint.OnDodge, attacker, 0, move);
                         ProcessArmedWindowsForTeam(
                             opposingTeam,
                             attacker,
@@ -2499,6 +2500,7 @@ namespace Chainbound.Combat
                             attackerApDrained,
                             wallReflectPercent,
                             trace.preMitigationDamage);
+                        blockedPayload.wallCasterId = target.ResolveWallCaster(payloadWallSourceTag);
                         _log.LogBarrierBlocked(state.currentTurn, attacker.instanceId, target.instanceId, move.instanceId, blockedPayload.ToJson());
                         int attackerHpBeforeReflect = attacker.currentHP;
                         bool attackerKoByReflect = false;
@@ -2588,6 +2590,7 @@ namespace Chainbound.Combat
                         attackerApDrained,
                         wallReflectPercent,
                         trace.preMitigationDamage);
+                    wallPayload.wallCasterId = target.ResolveWallCaster(payloadWallSourceTag);
 
                     int reactiveApGain = 0;
                     if (target.currentHP > 0)
@@ -2958,6 +2961,8 @@ namespace Chainbound.Combat
                     AddUniqueTarget(resolvedTargets, selectedTarget ?? GetFirstAliveActive(opposingTeam));
                     break;
             }
+
+            DispatchOnTargeted(state, opposingTeam, actor, move, resolvedTargets);
 
             if (move.hpCostPercent > 0 && move.tags != null && move.tags.Contains("FULL_ABSORB_WALL") && actor != null && actor.isAlive)
             {
@@ -3370,7 +3375,7 @@ namespace Chainbound.Combat
             bool isDamaging = move.category == MoveCategory.DamagingMelee ||
                               move.category == MoveCategory.DamagingRanged;
             bool hitAllFoes = isDamaging && !HasStatus(actor, StatusId.Anchored) &&
-                              (HasStatus(actor, StatusId.Broadcast) || HasStatus(actor, StatusId.Splinter) ||
+                              (HasStatus(actor, StatusId.Broadcast) ||
                                              HasMoveModifier(move, "4.2-a") || HasMoveModifier(move, "4.4-a"));
 
             if (move.targeting == MoveTargeting.AllAllies)
@@ -3535,10 +3540,7 @@ namespace Chainbound.Combat
 
             if (IsAllySupportBlockedByIsolation(source, target, move))
             {
-                _log.LogStatus(turn, CombatEventType.StatusImmune,
-                    target.instanceId, StatusId.Isolated, 0, move.instanceId);
-                _log.LogMessage(CombatEventType.SystemMessage,
-                    $"{target.displayName} is Isolated and cannot receive ally support.", turn);
+                LogIsolationBlocked(source, target, move, turn);
                 return;
             }
 
@@ -3966,7 +3968,7 @@ namespace Chainbound.Combat
 
             if (move.healPercentMaxHP > 0)
             {
-                int healAmount = (int)(target.EffectiveMaxHP * move.healPercentMaxHP / 100f);
+                int healAmount = (int)(SustainHpUtility.ResolveAnchor(target, _resolverConfig) * move.healPercentMaxHP / 100f);
                 healAmount = Math.Max(1, healAmount);
                 target.currentHP = Math.Min(target.EffectiveMaxHP, target.currentHP + healAmount);
                 LogHealApplied(turn, source, target, move, healAmount, move.displayName);
@@ -4404,7 +4406,7 @@ namespace Chainbound.Combat
                     {
                         _log.LogMessage(
                             CombatEventType.BuffBlocked,
-                            $"Cipher Lock blocked {stageTarget.displayName}'s {change.stat} +{change.stages}.",
+                            $"Cipher Lock blocked {stageTarget.displayName}'s {CombatNarrationText.SplitWords(change.stat.ToString())} +{change.stages}.",
                             turn);
                         continue;
                     }
@@ -4440,6 +4442,37 @@ namespace Chainbound.Combat
                 if (chainling == null || chainling == exclude)
                     continue;
                 CheckPassiveTriggers(chainling, turn, triggerPoint, other, 0, sourceMove);
+            }
+        }
+
+        /// <summary>
+        /// OnTargeted: once per foe action for each holder among its resolved targets, in
+        /// target order. Runs after the actor paid and before accuracy, damage and the move's
+        /// own effects, so it fires on a miss or a blocked hit and cannot fizzle the move.
+        /// Once-per-turn rules belong to the consumer (see TargetedThisTurnAtMost).
+        /// </summary>
+        private void DispatchOnTargeted(
+            CombatState state,
+            TeamState opposingTeam,
+            ChainlingInstance actor,
+            MoveInstance move,
+            List<ChainlingInstance> targets)
+        {
+            if (state == null || actor == null || move == null || targets == null)
+                return;
+
+            for (int i = 0; i < targets.Count; i++)
+            {
+                ChainlingInstance holder = targets[i];
+                if (holder == null || !holder.isAlive || holder == actor || !IsChainlingOnTeam(opposingTeam, holder))
+                    continue;
+                if (holder.targetedCountTurn != state.currentTurn)
+                {
+                    holder.targetedCountTurn = state.currentTurn;
+                    holder.targetedCountThisTurn = 0;
+                }
+                holder.targetedCountThisTurn++;
+                CheckPassiveTriggers(holder, state.currentTurn, PassiveTriggerPoint.OnTargeted, actor, 0, move);
             }
         }
 
@@ -4486,7 +4519,11 @@ namespace Chainbound.Combat
                         break;
 
                     case PassiveTriggerCondition.OnMiss:
-                        shouldTrigger = triggerPoint == PassiveTriggerPoint.OnMiss;
+                        shouldTrigger = triggerPoint == PassiveTriggerPoint.OnAttackMissed;
+                        break;
+
+                    case PassiveTriggerCondition.OnDodge:
+                        shouldTrigger = triggerPoint == PassiveTriggerPoint.OnDodge;
                         break;
 
                     case PassiveTriggerCondition.EndOfTurn:
@@ -4515,6 +4552,10 @@ namespace Chainbound.Combat
 
                     case PassiveTriggerCondition.OnAction:
                         shouldTrigger = triggerPoint == PassiveTriggerPoint.OnAction;
+                        break;
+
+                    case PassiveTriggerCondition.OnTargeted:
+                        shouldTrigger = triggerPoint == PassiveTriggerPoint.OnTargeted;
                         break;
 
                     case PassiveTriggerCondition.OnKO:
@@ -4578,15 +4619,25 @@ namespace Chainbound.Combat
             if (string.Equals(move.definitionId, "shattered_armor", StringComparison.Ordinal) && !superEffective)
                 return false;
 
+            int firstEffectIndex = _log.EventCount;
+            bool appliedAny;
+            using (_log.PushCause(CombatCauseKind.Passive, move.definitionId, chainling.instanceId))
+                appliedAny = ApplyPassiveMoveEffects(chainling, move, turn, triggerPoint, other, damage, sourceMove, superEffective);
+            LogPassiveTriggered(chainling, move, turn, firstEffectIndex, other);
+            return appliedAny;
+        }
+
+        private bool ApplyPassiveMoveEffects(
+            ChainlingInstance chainling,
+            MoveInstance move,
+            int turn,
+            PassiveTriggerPoint triggerPoint,
+            ChainlingInstance other,
+            int damage,
+            MoveInstance sourceMove,
+            bool superEffective)
+        {
             bool appliedAny = false;
-            _log.Log(new CombatEvent
-            {
-                eventType = CombatEventType.PassiveTriggered,
-                turn = turn,
-                sourceId = chainling.instanceId,
-                moveId = move.instanceId,
-                message = $"{chainling.displayName}'s {move.displayName} triggered!",
-            });
 
             // Apply stage changes (targets self for passive Stamped moves)
             for (int i = 0; i < move.stageChanges.Count; i++)
@@ -4613,10 +4664,20 @@ namespace Chainbound.Combat
                     int clampedChange = change.stages;
                     if (clampedChange < 0)
                         clampedChange = Math.Max(clampedChange, -_resolverConfig.stageActiveChangeCap);
+                    clampedChange = BuffGate.FilterPositiveStage(
+                        chainling, change.stat, clampedChange, move.instanceId, turn);
+                    if (change.stages > 0 && clampedChange == 0)
+                    {
+                        _log.LogMessage(
+                            CombatEventType.BuffBlocked,
+                            $"{chainling.displayName}'s {move.displayName} stage raise was blocked by Cipher Lock.",
+                            turn);
+                        continue;
+                    }
 
                     chainling.SetStage(change.stat, oldStage + clampedChange);
                     _log.LogStageChange(turn, chainling.instanceId, change.stat,
-                        clampedChange, chainling.GetStage(change.stat));
+                        clampedChange, chainling.GetStage(change.stat), chainling.instanceId);
                     appliedAny = true;
                 }
             }
@@ -4651,7 +4712,7 @@ namespace Chainbound.Combat
 
             if (move.healPercentMaxHP > 0 && chainling.currentHP > 0)
             {
-                int heal = Math.Max(1, (int)(chainling.EffectiveMaxHP * move.healPercentMaxHP / 100f));
+                int heal = Math.Max(1, (int)(SustainHpUtility.ResolveAnchor(chainling, _resolverConfig) * move.healPercentMaxHP / 100f));
                 int before = chainling.currentHP;
                 chainling.currentHP = Math.Min(chainling.EffectiveMaxHP, chainling.currentHP + heal);
                 int actual = chainling.currentHP - before;
@@ -4726,22 +4787,9 @@ namespace Chainbound.Combat
                 if (defId == "on_crit_bonus")
                     appliedAny |= _apService.Gain(chainling, 1, turn, defId) > 0;
             }
-            else if (triggerPoint == PassiveTriggerPoint.OnMiss)
+            else if (triggerPoint == PassiveTriggerPoint.OnDodge)
             {
-                if (defId == "precision_focus")
-                {
-                    float roll;
-                    bool triggered = _rng.Check(0.75f, out roll);
-                    _log.LogForensic(
-                        CombatForensicEventType.ProcRoll,
-                        new ProcRollPayload { procId = $"Passive.{defId}", chance = 0.75f, roll = roll, triggered = triggered },
-                        chainling.instanceId,
-                        new List<string> { chainling.instanceId },
-                        turn);
-                    if (triggered)
-                        appliedAny |= _apService.Refund(chainling, 1, turn, defId) > 0;
-                }
-                else if (defId == "reactive_ping" && other != null && other.isAlive)
+                if (defId == "reactive_ping" && other != null && other.isAlive)
                 {
                     int ping = Math.Max(1, (int)Math.Floor(other.EffectiveMaxHP * 0.05f));
                     appliedAny = ApplyPassiveStrike(chainling, other, move, ping, turn, "ping");
@@ -4787,6 +4835,68 @@ namespace Chainbound.Combat
             }
 
             return appliedAny;
+        }
+
+        /// <summary>
+        /// Logs the passive's trigger line ahead of its effects, but only when one of them landed, so a
+        /// passive that changed nothing never announces itself.
+        /// </summary>
+        private void LogPassiveTriggered(
+            ChainlingInstance holder,
+            MoveInstance passive,
+            int turn,
+            int firstEffectIndex,
+            ChainlingInstance other = null,
+            int amount = 0,
+            string message = null)
+        {
+            if (holder == null || passive == null || !HasVisibleEffectSince(firstEffectIndex))
+                return;
+            _log.InsertEvent(firstEffectIndex, new CombatEvent
+            {
+                eventType = CombatEventType.PassiveTriggered,
+                turn = turn,
+                sourceId = holder.instanceId,
+                targetId = other != null && other != holder ? other.instanceId : string.Empty,
+                moveId = passive.instanceId,
+                intValue = amount,
+                message = message ?? $"{holder.displayName}'s {passive.displayName} triggered!",
+                causeKind = CombatCauseKind.Passive,
+                causeId = passive.definitionId ?? string.Empty,
+                causeOwnerId = holder.instanceId,
+            });
+        }
+
+        private bool HasVisibleEffectSince(int index)
+        {
+            IReadOnlyList<CombatEvent> events = _log.Events;
+            for (int i = Math.Max(0, index); i < events.Count; i++)
+            {
+                switch (events[i].eventType)
+                {
+                    case CombatEventType.SystemMessage:
+                    case CombatEventType.ValidationError:
+                    case CombatEventType.HitCheck:
+                        continue;
+                    default:
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        private static MoveInstance FindEquippedPassive(ChainlingInstance chainling, string definitionId)
+        {
+            if (chainling?.moves == null)
+                return null;
+            for (int i = 0; i < chainling.moves.Count; i++)
+            {
+                MoveInstance move = chainling.moves[i];
+                if (move != null && move.category == MoveCategory.Passive &&
+                    string.Equals(move.definitionId, definitionId, StringComparison.OrdinalIgnoreCase))
+                    return move;
+            }
+            return null;
         }
 
         private static bool ShouldTriggerImplicitPassive(
@@ -4837,13 +4947,15 @@ namespace Chainbound.Combat
             AfterDamage,
             OnHit,
             OnCrit,
-            OnMiss,
+            OnAttackMissed,
+            OnDodge,
             OnKO,
             AllyKO,
             EndOfTurn,
             OnAllyHit,
             OnBuffExpired,
             OnAction,
+            OnTargeted,
         }
 
         private DamageModifierContext BuildDamageModifierContext(
@@ -5291,7 +5403,7 @@ namespace Chainbound.Combat
             if (chainling.currentHP <= 0)
                 return false;
 
-            int heal = Math.Max(1, (int)(chainling.EffectiveMaxHP * 0.05f));
+            int heal = Math.Max(1, (int)(SustainHpUtility.ResolveAnchor(chainling, _resolverConfig) * 0.05f));
             int before = chainling.currentHP;
             chainling.currentHP = Math.Min(chainling.EffectiveMaxHP, chainling.currentHP + heal);
             int actual = chainling.currentHP - before;
@@ -5359,7 +5471,12 @@ namespace Chainbound.Combat
                     turn = turn,
                     sourceId = defender.instanceId,
                     moveId = passive.instanceId,
+                    intValue = (int)Math.Round(mitigation * 100f),
+                    boolValue = true,
                     message = $"{defender.displayName}'s {passive.displayName} triggered!",
+                    causeKind = CombatCauseKind.Passive,
+                    causeId = defId,
+                    causeOwnerId = defender.instanceId,
                 });
             }
         }
@@ -5727,7 +5844,11 @@ namespace Chainbound.Combat
         {
             if (!HasEquippedPassive(attacker, "kindling") || target == null || HasStatus(target, StatusId.Kindled))
                 return;
-            _statusProcessor.ApplyStatus(target, StatusId.Kindled, 1, attacker.instanceId, turn);
+            MoveInstance passive = FindEquippedPassive(attacker, "kindling");
+            int firstEffectIndex = _log.EventCount;
+            using (_log.PushCause(CombatCauseKind.Passive, "kindling", attacker.instanceId))
+                _statusProcessor.ApplyStatus(target, StatusId.Kindled, 1, attacker.instanceId, turn);
+            LogPassiveTriggered(attacker, passive, turn, firstEffectIndex, target);
         }
 
         private void SettleUplink(CombatState state, ChainlingInstance source, int turn)
@@ -5763,7 +5884,12 @@ namespace Chainbound.Combat
                         }
                     }
                 }
-                int gained = ally != null ? _apService.Gain(ally, 1, turn, "uplink") : 0;
+                int firstEffectIndex = _log.EventCount;
+                int gained;
+                using (_log.PushCause(CombatCauseKind.Passive, "uplink", source.instanceId))
+                    gained = ally != null ? _apService.Gain(ally, 1, turn, "uplink") : 0;
+                if (gained > 0)
+                    LogPassiveTriggered(source, FindEquippedPassive(source, "uplink"), turn, firstEffectIndex, ally, gained);
                 _log.LogMessage(
                     CombatEventType.SystemMessage,
                     gained > 0
@@ -6247,7 +6373,7 @@ namespace Chainbound.Combat
             int turn)
         {
             float pct = RollModifierPercent(mod, 0.08f);
-            int healAmount = Math.Max(1, (int)(source.EffectiveMaxHP * pct));
+            int healAmount = Math.Max(1, (int)(SustainHpUtility.ResolveAnchor(source, _resolverConfig) * pct));
             int before = source.currentHP;
             source.currentHP = Math.Min(source.EffectiveMaxHP, source.currentHP + healAmount);
             int actual = source.currentHP - before;
@@ -6584,7 +6710,7 @@ namespace Chainbound.Combat
             if (section.Equals("6.7-c", StringComparison.OrdinalIgnoreCase))
             {
                 float pct = RollModifierPercent(mod, 0.15f);
-                pool = Math.Max(1, (int)Math.Round(attacker.EffectiveMaxHP * pct));
+                pool = Math.Max(1, (int)(SustainHpUtility.ResolveAnchor(attacker, _resolverConfig) * pct));
                 barrierType = BarrierType.DamageThreshold;
                 turns = 2;
                 if (!ShouldReplaceWithPostCastBarrier(attacker, barrierType, hits, pool, turns))
@@ -7231,19 +7357,19 @@ namespace Chainbound.Combat
         // Helpers
         // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
-        private void ApplyFeeCollectorDrains(CombatState state, List<ActionQueueEntry> executionOrder)
+        private void ApplyFeeCollectorDrains(CombatState state)
         {
-            if (state == null || executionOrder == null)
+            if (state == null)
                 return;
             if (state.feeCollectorAppliedTurn == state.currentTurn)
                 return;
 
             state.feeCollectorAppliedTurn = state.currentTurn;
-            DrainFeeCollectorHolders(state, state.team0, executionOrder);
-            DrainFeeCollectorHolders(state, state.team1, executionOrder);
+            DrainFeeCollectorHolders(state, state.team0, state.team1);
+            DrainFeeCollectorHolders(state, state.team1, state.team0);
         }
 
-        private void DrainFeeCollectorHolders(CombatState state, TeamState team, List<ActionQueueEntry> executionOrder)
+        private void DrainFeeCollectorHolders(CombatState state, TeamState team, TeamState opposingTeam)
         {
             if (team?.activeIndices == null)
                 return;
@@ -7254,34 +7380,49 @@ namespace Chainbound.Combat
                 if (holder == null || !holder.isAlive || !HasFeeCollector(holder))
                     continue;
 
-                ChainlingInstance firstFoe = FirstLivingOpposingActor(executionOrder, team.teamIndex);
-                if (firstFoe == null || firstFoe.currentAP <= holder.currentAP)
+                ChainlingInstance foe = HighestApLivingActive(opposingTeam);
+                if (foe == null || foe.currentAP <= holder.currentAP)
                     continue;
 
-                int drained = _apService.Drain(firstFoe, 1, state.currentTurn, "fee_collector");
+                int firstEffectIndex = _log.EventCount;
+                int drained;
+                using (_log.PushCause(CombatCauseKind.Passive, "fee_collector", holder.instanceId))
+                    drained = _apService.Drain(foe, 1, state.currentTurn, "fee_collector");
                 if (drained > 0)
                 {
-                    firstFoe.lastApDrainSourceName = holder.displayName;
-                    firstFoe.lastApDrainTurn = state.currentTurn;
-                    _log.LogMessage(
-                        CombatEventType.PassiveTriggered,
-                        $"{holder.displayName}'s Fee Collector drained {drained} AP from {firstFoe.displayName}.",
-                        state.currentTurn);
+                    foe.lastApDrainSourceName = holder.displayName;
+                    foe.lastApDrainTurn = state.currentTurn;
+                    LogPassiveTriggered(
+                        holder, FindEquippedPassive(holder, "fee_collector"), state.currentTurn, firstEffectIndex, foe, drained,
+                        $"{holder.displayName}'s Fee Collector drained {drained} AP from {foe.displayName}.");
                 }
             }
         }
 
-        private static ChainlingInstance FirstLivingOpposingActor(List<ActionQueueEntry> executionOrder, int holderTeamIndex)
+        // D-04: the foe with the most current AP; ties go to the higher Speed, then slot order.
+        private static ChainlingInstance HighestApLivingActive(TeamState team)
         {
-            for (int i = 0; i < executionOrder.Count; i++)
+            if (team?.activeIndices == null)
+                return null;
+
+            ChainlingInstance best = null;
+            int bestSpeed = 0;
+            for (int i = 0; i < team.activeIndices.Count; i++)
             {
-                ActionQueueEntry entry = executionOrder[i];
-                if (entry.teamIndex == holderTeamIndex || entry.actor == null || !entry.actor.isAlive)
+                ChainlingInstance candidate = team.GetActiveInSlot(i);
+                if (candidate == null || !candidate.isAlive)
                     continue;
-                return entry.actor;
+                int speed = candidate.GetStatBreakdown(CoreStat.Speed).finalInt;
+                if (best == null ||
+                    candidate.currentAP > best.currentAP ||
+                    (candidate.currentAP == best.currentAP && speed > bestSpeed))
+                {
+                    best = candidate;
+                    bestSpeed = speed;
+                }
             }
 
-            return null;
+            return best;
         }
 
         private static bool HasFeeCollector(ChainlingInstance chainling)
@@ -7319,6 +7460,41 @@ namespace Chainbound.Combat
             return move.instanceId != null && move.instanceId.Contains(defId);
         }
 
+        /// <summary>Isolated blocks ally support. Logged as a block, not as resisting a status.</summary>
+        private void LogIsolationBlocked(ChainlingInstance source, ChainlingInstance target, MoveInstance move, int turn)
+        {
+            _log.Log(new CombatEvent
+            {
+                eventType = CombatEventType.BuffBlocked,
+                turn = turn,
+                sourceId = source != null ? source.instanceId : string.Empty,
+                targetId = target.instanceId,
+                moveId = move != null ? move.instanceId : string.Empty,
+                statusId = StatusId.Isolated,
+                message = $"{target.displayName} is Isolated and cannot receive ally support.",
+                causeKind = CombatCauseKind.Status,
+                causeId = StatusId.Isolated.ToString(),
+            });
+        }
+
+        /// <summary>Taxed or Discount changed what this move cost. intValue is the AP added or removed.</summary>
+        private void LogApAdjustmentUsed(
+            ChainlingInstance actor, MoveInstance move, StatusId statusId, int amount, int turn, string message)
+        {
+            _log.Log(new CombatEvent
+            {
+                eventType = CombatEventType.StatusConsumed,
+                turn = turn,
+                targetId = actor.instanceId,
+                moveId = move != null ? move.instanceId : string.Empty,
+                statusId = statusId,
+                intValue = amount,
+                message = message,
+                causeKind = CombatCauseKind.Status,
+                causeId = statusId.ToString(),
+            });
+        }
+
         // ── AP Transfer ────────────────────────────────────────────────────────
 
         private void ResolveAPTransfer(CombatState state, TeamState actingTeam,
@@ -7334,14 +7510,11 @@ namespace Chainbound.Combat
 
             if (HasStatus(target, StatusId.Isolated))
             {
-                _log.LogStatus(state.currentTurn, CombatEventType.StatusImmune,
-                    target.instanceId, StatusId.Isolated, 0, move.instanceId);
-                _log.LogMessage(CombatEventType.SystemMessage,
-                    $"{target.displayName} is Isolated and cannot receive ally support.", state.currentTurn);
+                LogIsolationBlocked(actor, target, move, state.currentTurn);
                 return;
             }
 
-            int transferAmount = Math.Max(0, paidCost);
+            int transferAmount = CombatActionEligibilityService.ResolveGiftAmount(move, paidCost);
 
             if (IsDefinition(move, "ap_donation"))
             {
@@ -7383,8 +7556,15 @@ namespace Chainbound.Combat
 
             target.redirectInterceptor = actor;
             _statusProcessor.ApplyStatus(target, StatusId.DamageIntercept, 1, move.instanceId, state.currentTurn);
-            _log.LogMessage(CombatEventType.ActionSelected,
-                $"{actor.displayName} will intercept the next single-target attack on {target.displayName}", state.currentTurn);
+            _log.Log(new CombatEvent
+            {
+                eventType = CombatEventType.InterceptArmed,
+                turn = state.currentTurn,
+                sourceId = actor.instanceId,
+                targetId = target.instanceId,
+                moveId = move.instanceId,
+                message = $"{actor.displayName} will intercept the next single-target attack on {target.displayName}",
+            });
 
             ApplyMoveStatuses(actor, target, move, state.currentTurn);
             ApplyMoveStageChanges(actor, target, move, state.currentTurn);
@@ -7829,6 +8009,7 @@ namespace Chainbound.Combat
                 wallExpiredThisStep: true,
                 partialPenetration: false,
                 wallSourceTag: wallSourceTag);
+            payload.wallCasterId = chainling.ResolveWallCaster(wallSourceTag);
             _log.LogWallExpired(turn, chainling.instanceId, wallSourceTag, payload.ToJson());
         }
 

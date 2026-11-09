@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: overflow_reboot
   displayName: Overflow Reboot
-  description: If a foe faints this turn gain +1 AP and heal allies 10%.
+  description: If a foe faints this turn gain +1 AP and heal allies for 10% of Core HP.
   category: 2
   baseType: 1
   rarity: 4

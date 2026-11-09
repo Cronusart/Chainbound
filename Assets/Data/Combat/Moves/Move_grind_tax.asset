@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: grind_tax
   displayName: Grind Tax
-  description: Boss only. Hits all foes 3 times; each foe hit gets Speed -1 once.
+  description: Boss only. Hits all foes 3 times; each foe hit gets Speed -1 once. 1-turn recharge.
   category: 1
   baseType: 9
   rarity: 4

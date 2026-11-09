@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: cryo_ray
   displayName: Cryo Ray
-  description: Heavy ranged hit with 25% chance to lower Speed by 2.
+  description: Heavy ranged hit that lowers Speed by 2.
   category: 1
   baseType: 6
   rarity: 4
@@ -30,7 +30,7 @@ MonoBehaviour:
   stageChanges:
   - stat: 5
     stages: -2
-    chance: 0.25
+    chance: 1
     targetsSelf: 0
   tags:
   - DMG

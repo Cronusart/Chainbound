@@ -1,0 +1,95 @@
+TALLY 93 PASS / 0 FAIL / 93 checked
+SNAP /tmp/cb_snapshot
+PASS C01 Aggressive damage-per-AP * 10 and strict > Assets/Scripts/Combat/Runtime/AI/AggressiveAI.cs:53
+PASS C02 non-damage 0.1 at Assets/Scripts/Combat/Runtime/AI/AggressiveAI.cs:66; swap 0.05 at Assets/Scripts/Combat/Runtime/AI/AggressiveAI.cs:71
+PASS C03 AggressiveAI never calls ShouldBankForGreaterBlock; Pass is only the empty-list fallback
+PASS C04 lethal and damage term use PickTarget MostVulnerable Assets/Scripts/Combat/Runtime/AI/AggressiveAI.cs:52, not the action slot
+PASS C05 DamagePerAP returns 0 at printed cost 0 Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:259 and divides by printed apCost Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:269
+PASS C06 EstimateDamage returns 0 when power is 0 Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:243; the estimate body has no wall or reflex multiplier
+PASS C07 target defense Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:247 via ResolveDamageStats Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:245
+PASS C08 Pass is added only when the legal list is empty Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:91
+PASS C09 D-30 payload path Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:89 replaces the category bonus; flat +30 remains on the else branch Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:107
+PASS C10 HasApPayload opcodes at Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:226; ArmUtilityWindow is not one of them
+PASS C11 Bank comment Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:258; TryScoreApPayload's switch has no BankAPUntilNextTurn case so the value stays 0
+PASS C12 damage term is estimate/effectiveCost or 0 Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:142, target is least-debuffed Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:120 not the action slot
+PASS C13 boss +60 Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:168; swap 1 Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:73; Pass 0 Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:76
+PASS C14 DenyValue actsFirst is raw speed > only Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:412; UtilityStatusAI does not read PRIOR
+PASS C15 self GainAP adds BossMoveLookaheadValue Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:319
+PASS C16 TransferAP unlock uses the ally's current AP Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:329 with no speed / already-acted test
+PASS C17 self GainAP UnlockValue spends the gained AP on the post-pay bar this turn Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:316
+PASS C18 Defensive non-lethal attack uses the no-target DamagePerAP Assets/Scripts/Combat/Runtime/AI/DefensiveAI.cs:242
+PASS C19 Defensive and Utility call ShouldBankForGreaterBlock; Aggressive does not (C03)
+PASS C20 Taxed is added before the 0-cost floor Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:376 then Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:379; no 0-AP start flag in eligibility
+PASS C21 Streamlined-style discount is MoveAPDiscountWhileHPAbove Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:410
+PASS C22 Fee Collector is called only from ProcessPreSelectionTurnStart Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:491; highest AP Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7277; gate Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7278; call sites [491]
+PASS C23 OnTargeted dispatch Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2218; bench recharge tick Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:583
+PASS C24 StatusProcessor.TickRechargeWhileBenched Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:320
+PASS C25 CreateAI switches personality only Assets/Scripts/Combat/Runtime/Presentation/CombatBattleController.cs:2720; EncounterDifficulty is not in that switch
+PASS C26 authoritative encounters set Aggressive 26
+PASS C27 CofiLootwak_Encounter aiPersonality 3 (Utility=3) difficulty 2
+PASS C28 intro aiPersonality 1 (Aggressive); manual provider aiPersonality 4 (Random)
+PASS C29 Combat2TestHarness.CreateAI mirrors the five personalities Assets/Scripts/Combat/Runtime/Combat2TestHarness.cs:305
+PASS C30 typeless inherits primaryType Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:548; typed uses baseType Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:545
+PASS C31 chemistry score uses ResolveAttackType Assets/Scripts/Combat/Runtime/AI/AIChemistryContext.cs:41 and has no Meme special case
+PASS C32 Meme = 14 Assets/Scripts/Combat/Runtime/Data/ChainlingType.cs:24; Ghost primaryType 14
+PASS C33 TypeChemistryMatrix Meme attacker or defender cells=0
+PASS C34 secondaryType non-zero assets=[]
+PASS C35 Moves.csv rows=214 unique=214
+PASS C36 memory_leak Docs/Specs/Combat/Data/Moves.csv:95 recharge=2 utility=ArmUtilityWindow:OwnerTurnStart:1:1:-2:0%:MeleeAtk:0:SingleEnemy:0%:false:0:memo
+PASS C37 transaction_tax Docs/Specs/Combat/Data/Moves.csv:71 ap=1 utility=DrainAP:1:100%:SingleEnemy:transaction_tax
+PASS C38 automated_pressure Docs/Specs/Combat/Data/Moves.csv:163 trigger=OnTargeted utility=DrainAP:1:100%:SingleEnemy:automated_pressure
+PASS C39 crystal_focus Docs/Specs/Combat/Data/Moves.csv:116 ap=0 utility empty gate='' desc starts 'At 0 AP heal 10% of Core HP and gain Spe'
+PASS C40 low_ap_burst Docs/Specs/Combat/Data/Moves.csv:57 utility=GainAP:1:100%:Self:low_ap_burst gate=Self:APAtMost:1:None:MeleeAtk:MeleeAtk
+PASS C41 low_ap_surge Docs/Specs/Combat/Data/Moves.csv:56 utility=ChangeStage:Speed:1:100%:Self:6:false:low_ap_surge gate=Self:APAtMost:2:None:MeleeAtk:MeleeAtk
+PASS C42 ap_router Docs/Specs/Combat/Data/Moves.csv:63 ap=1 recharge=2 utility=TransferAP:2:100%:SingleAlly:ap_router
+PASS C43 defensive_reflex Docs/Specs/Combat/Data/Moves.csv:49 utility=IncomingDamageMitigation:20%:Any:defensive_reflex|NextMoveAPSurcharge:1:100%:SingleEnemy:defensive_reflex_tax
+PASS C44 fee_collector Docs/Specs/Combat/Data/Moves.csv:75 desc=Passive - at turn start, the foe with the most AP loses 1 AP if it has more AP than you (t
+PASS C45 WP8 ids present in Moves.csv: none
+PASS C46 ap_reserve Docs/Specs/Combat/Data/Moves.csv:144 ap=0 utility=BankAPUntilNextTurn:5:1:ap_reserve
+PASS C47 baseline_jab Docs/Specs/Combat/Data/Moves.csv:4 power=16 ap=1 tags=DMG|PRIO|PRIOR
+PASS C48 lean_hit Docs/Specs/Combat/Data/Moves.csv:156 power=25 ap=1 type=Compressed
+PASS C49 zipped_strikes Docs/Specs/Combat/Data/Moves.csv:158 power=17 ap=2 type=Compressed
+PASS C50 bean_sip Docs/Specs/Combat/Data/Moves.csv:207 ap=1 recharge=2 tags=UTIL|PRIO|PRIOR|HEAL|NO_CANDY utility=GainAP:1:100%:Self:bean_sip
+PASS C51 grind_tax Docs/Specs/Combat/Data/Moves.csv:215 ap=6 power=30 tags=DMG|AOE|MULTI|NO_CANDY|BOSS_ONLY recharge=2
+PASS C52 civet_beam Docs/Specs/Combat/Data/Moves.csv:208 power=12 ap=2 hits=1-1
+PASS C53 wildcard_swap Docs/Specs/Combat/Data/Moves.csv:195 type=Meme power=33 ap=2
+PASS C54 hammer_sync Docs/Specs/Combat/Data/Moves.csv:201 ap=3 power=80
+PASS C55 deep_dig Docs/Specs/Combat/Data/Moves.csv:136 ap=4 power=72 stages=MeleeDef:1:1.0:true
+PASS C56 cryo_ray Docs/Specs/Combat/Data/Moves.csv:203 ap=3 stages=Speed:-2:1.0:false
+PASS C57 bulwark_blow Docs/Specs/Combat/Data/Moves.csv:209 ap=3 power=50 atkStat=MeleeDef override=true
+PASS C58 streamlined_flow Docs/Specs/Combat/Data/Moves.csv:159 utility=MoveAPDiscountWhileHPAbove:1:70:streamlined_discount|ChangeStage:MeleeDef:-1:100%:Self:-6:false:streamlined_def
+PASS C59 on_crit_bonus Docs/Specs/Combat/Data/Moves.csv:48 trigger=OnCrit utility=GainAP:1:100%:Self:on_crit_bonus
+PASS C60 memory_leak pools=['keyper']
+PASS C61 transaction_tax pools=['deghoul']
+PASS C62 kitsauto=['multi_thread_shot', 'script_loop', 'refined_striker', 'fox_feint', 'blade_flurry'] packet_skim pools=[]
+PASS C63 pressure=[] fee=[] burst=[]
+PASS C64 humpacked=['streamlined_flow', 'lean_hit', 'barrier_wall', 'compression_trade', 'zipped_strikes']
+PASS C65 jab crackett=True rattlestake=True rapid pools=[]
+PASS C66 ap_reserve pools=['rattlestake'] wildcard pools=[]
+PASS C67 cinislug=['ember_wall', 'kindling', 'cinder_burst', 'hype_burst', 'baseline_shot']
+PASS C68 damaging PRIOR moves=['baseline_jab', 'quick_lunge', 'rapid_strike']
+PASS C69 regen and cap Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:10 Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:11
+PASS C70 enableStab 0 on CombatResolverConfig_Default
+PASS C71 cyclePickHpPercent 0.03 and cycleAutoHpPercent 0.05
+PASS C72 Keyper base 120 raw 102; Blockwyrm base 192 raw 168
+PASS C73 non-blanking deny value is 4 Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:177
+PASS C74 chemistry bonus divides by effective cost Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:114 and Assets/Scripts/Combat/Runtime/AI/AIChemistryContext.cs:43, while DamagePerAP divides by printed cost (C05)
+PASS C75 Aggressive never reads rechargeTurns; Utility reads it only inside IsMoveRecharging legality helpers, not as a score penalty
+PASS C76 ScoreAction does not mention recharge
+PASS C77 plain spreads stay one untargeted action scored by the sum Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:119
+PASS C78 single-target damaging moves get one action per live foe Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:139
+PASS C79 WP7 tests Assets/Scripts/Combat/Tests/CombatIssuesMasterV3Wp7Tests.cs:26,37,48,60
+PASS C80 WP6 test pins Low AP Burst at APAtMost 1 Assets/Scripts/Combat/Tests/CombatIssuesMasterV3Wp6Tests.cs:53
+PASS C81 WP0a estimate test Assets/Scripts/Combat/Tests/CombatIssuesMasterV3Wp0aTests.cs:159
+PASS C82 DumbAI takes the first damaging legal action and does not search swaps
+PASS C83 RandomAI draws CombatRng Assets/Scripts/Combat/Runtime/AI/RandomAI.cs:42
+PASS C84 AI sources mentioning PRIOR/PRIO: none
+PASS C85 AI sources mentioning EncounterDifficulty: none
+PASS C86 VulnerabilityScore is 1 - HP fraction 137
+PASS C87 turn-start regen and triggers run, then Fee Collector, then the block snapshot
+PASS C88 non-passive 0 AP rows=[('ap_boost', 'StatusUtility', '0'), ('fuel_surge', 'StatusUtility', '0'), ('crystal_focus', 'StatusUtility', '0'), ('ap_reserve', 'StatusUtility', '0')]
+PASS C89 0 AP non-passive ids=['ap_boost', 'fuel_surge', 'crystal_focus', 'ap_reserve']
+PASS C90 damaging 1 AP=['baseline_jab', 'rapid_strike', 'lean_hit']
+PASS C91 kindling chip is added to every damaging Utility score Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:157
+PASS C92 AggressiveAI does not compare move type
+PASS C93 queue splits a priority block Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1040; PRIOR/PRIO tag test Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7712

@@ -31,6 +31,24 @@ namespace Chainbound.Combat
             return true;
         }
 
+        /// <summary>
+        /// Plays a plan's pages now instead of tying them to its events, which may already have played
+        /// (turn-start causes are logged while the player is still choosing).
+        /// </summary>
+        public bool QueueStandaloneNarration(CombatNarrationActionPlan plan)
+        {
+            if (plan == null || !plan.HasLivePages || !IsLiveNarrationEnabled)
+                return false;
+
+            if (plan.actionPage != null && plan.actionPage.IsReadable)
+                _feedbackQueue.Enqueue(_narrationController.PresentPage(plan.actionPage));
+            foreach (CombatNarrationPage page in plan.EnumerateResolutionPages())
+                _feedbackQueue.Enqueue(_narrationController.PresentPage(page));
+            if (_sequenceRoutine == null)
+                _sequenceRoutine = StartCoroutine(PlayEventSequence());
+            return true;
+        }
+
         public void SetNarrationProfile(CombatNarrationProfileSO profile)
         {
             ResolveNarrationController();

@@ -445,13 +445,8 @@ namespace Chainbound.Combat
 
         private string ResolveStageLabel(CombatEvent evt)
         {
-            string stat = evt.coreStat.ToString().ToUpperInvariant();
-            int delta = evt.intValue;
-            if (delta == 0)
-                return stat;
-
-            string sign = delta > 0 ? "+" : string.Empty;
-            return $"{stat} {sign}{delta}";
+            // Same stat words as the HUD chips (M.ATK +1), from the shared glossary.
+            return CombatEffectGlossary.StagePopupLabel(evt);
         }
 
         private StatusDefinitionSO ResolveStatusDefinition(StatusId statusId)

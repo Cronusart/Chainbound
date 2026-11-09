@@ -407,8 +407,8 @@ namespace Chainbound.Combat.Tests
             string moves = File.ReadAllText(DataPath("Moves.csv"));
             string statuses = File.ReadAllText(DataPath("Statuses.csv"));
             StringAssert.Contains("The foe loses 1 AP at each end step for 2 turns. You do not gain it.", moves);
-            StringAssert.Contains("Heal an ally for 20% MaxHP.", moves);
-            StringAssert.Contains("Below 50% HP, heal 20% now.", moves);
+            StringAssert.Contains("Heal an ally for 20% of Core HP.", moves);
+            StringAssert.Contains("Below 50% HP, heal 20% of Core HP now.", moves);
             StringAssert.Contains("Lower target Atk by 1 and inflict Glitched Mind for two turns.", moves);
             StringAssert.Contains("Passive - end turn 60% +1 AP; 40% -1 AP.", moves);
             StringAssert.Contains("Retired. The cell deals advantage damage and applies nothing.", statuses);
@@ -425,7 +425,7 @@ namespace Chainbound.Combat.Tests
             StringAssert.Contains("Offline [Deprecated]", statuses);
             StringAssert.Contains("Relay [Deprecated]", statuses);
             Assert.That(LoadMove("status_resistance").description,
-                Is.EqualTo("At the end of each turn the user may cleanse one status effect."));
+                Is.EqualTo("Passive - 50% chance at end of turn to cleanse your longest-lasting debuff."));
 
             foreach (string status in new[] { "Rekt", "Offline", "Relay" })
             {

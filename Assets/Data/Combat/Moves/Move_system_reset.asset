@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: system_reset
   displayName: System Reset
-  description: Strip all target buffs and debuffs; skip your next action.
+  description: Strip all target buffs and debuffs; skip your next action. 1-turn recharge.
   category: 2
   baseType: 4
   rarity: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: crystal_focus
   displayName: Crystal Focus
-  description: At 0 AP heal 10% MaxHP and gain Speed +1.
+  description: At 0 AP heal 10% of Core HP and gain Speed +1.
   category: 2
   baseType: 6
   rarity: 0

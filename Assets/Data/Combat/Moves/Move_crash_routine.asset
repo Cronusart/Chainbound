@@ -41,7 +41,6 @@ MonoBehaviour:
   tags:
   - UTIL
   - TRIG
-  - DMG
   selectionPolicy: 0
   activeConditionType: 0
   activeConditionThresholdPercent: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: recursive_backup
   displayName: Recursive Backup
-  description: Below 50% HP, heal 20% now.
+  description: Below 50% HP, heal 20% of Core HP now.
   category: 2
   baseType: 11
   rarity: 0

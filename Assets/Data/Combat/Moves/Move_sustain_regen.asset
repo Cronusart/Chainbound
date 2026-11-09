@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: sustain_regen
   displayName: Sustain Regen
-  description: Passive - heal 3% MaxHP at end of turn.
+  description: Passive - heal 3% of Core HP at end of turn.
   category: 4
   baseType: 0
   rarity: 2

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: charged_relay
   displayName: Charged Relay
-  description: Heal 5%; if you hit 2+ targets this turn gain +2 AP.
+  description: Heal 5% of Core HP; if you hit 2+ targets this turn gain +2 AP.
   category: 2
   baseType: 7
   rarity: 3

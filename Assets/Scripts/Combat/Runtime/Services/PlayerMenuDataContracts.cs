@@ -143,8 +143,8 @@ namespace Chainbound.Combat
             instance.modifiers.Add(new ModifierInstance
             {
                 definitionSectionId = sectionId.Trim(),
-                effectValue = effectValue,
-                effectValueMax = effectValue,
+                effectValue = DurabilityEffectValueUtility.RemapLegacyLockedValue(sectionId, effectValue),
+                effectValueMax = DurabilityEffectValueUtility.RemapLegacyLockedValue(sectionId, effectValue),
                 effectValueLocked = true,
             });
         }

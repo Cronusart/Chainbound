@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: bean_sip
   displayName: Bean Sip
-  description: Priority sip. Heal 8% MaxHP, raise Speed +1, and gain +1 AP. Recharges for 1 turn.
+  description: Priority sip. Heal 8% of Core HP, raise Speed +1, and gain +1 AP. Recharges for 1 turn.
   category: 2
   baseType: 9
   rarity: 3

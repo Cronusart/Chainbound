@@ -170,7 +170,7 @@ KITS = {
     "humpacked": ["streamlined_flow", "lean_hit", "barrier_wall", "zipped_strikes"],
     "kitsauto": ["fox_feint", "blade_flurry", "packet_skim", "multi_thread_shot"],
     "crackett": ["shard_partition", "seam_cut", "parallel_passive", "baseline_jab"],
-    "kreechank": ["chaos_strike", "error_correction", "defense_corrupt", "baseline_striker"],
+    "kreechank": ["bug_payoff", "error_correction", "defense_corrupt", "baseline_striker"],
     "rattlestake": ["ap_reserve", "compound_guard", "baseline_shot", "baseline_jab"],
     "balloom": ["fuel_surge", "volatile_shot", "gas_bump", "baseline_slam"],
     "minefolk": ["deep_reap", "pickaxe_flurry", "baseline_shot", "exploit_window"],

@@ -52,7 +52,9 @@ namespace Chainbound.Combat
                 turn = turn,
                 sourceId = chainling.instanceId,
                 targetId = chainling.instanceId,
+                statusId = status.statusId,
                 intValue = dot,
+                intValue2 = status.counterValue,
                 message = $"{verb} {chainling.displayName} for {dot}",
             });
             if (forensicTicks != null)
@@ -119,6 +121,7 @@ namespace Chainbound.Combat
                 StatusInstance kindled = chainling.statuses[i];
                 if (kindled.IsExpired || kindled.statusId != StatusId.Kindled)
                     continue;
+                using CombatEventLog.CauseScope kindledCause = PushStatusCause(kindled);
                 if (!ApplyEndOfTurnDamage(chainling, kindled, 0.06f, turn, forensicTicks, "Kindled burns", healBurnedTokensApplier: true))
                     return;
             }
@@ -131,9 +134,10 @@ namespace Chainbound.Combat
 
                 var def = _catalog.Get(status.statusId);
                 if (def == null) continue;
+                using CombatEventLog.CauseScope statusCause = PushStatusCause(status);
 
-                bool signatureBurn = IsSignatureChemistry && status.statusId == StatusId.Rugged;
-                if (signatureBurn)
+                // Burn (Rugged): 6% per end step, 12% once a re-hit steps it to tier II.
+                if (status.statusId == StatusId.Rugged)
                 {
                     float burnPercent = status.counterValue >= CombatConstants.SIGNATURE_BURN_MAX_TIER
                         ? CombatConstants.SIGNATURE_BURN_TIER_TWO_PERCENT
@@ -142,43 +146,30 @@ namespace Chainbound.Combat
                         return;
                 }
 
-                // End-of-Turn damage (Rugged, FOMO, etc.). Kindled and Leaked are not this loop.
-                if (!signatureBurn &&
+                // End-of-Turn damage (FOMO, etc.). Burn, Kindled and Leaked are not this loop.
+                if (status.statusId != StatusId.Rugged &&
                     status.statusId != StatusId.Kindled &&
                     status.statusId != StatusId.Leaked &&
                     def.hasEndOfTurnDamage && def.endOfTurnDamagePercent > 0)
                 {
                     int hpBefore = chainling.currentHP;
                     float damagePercent = def.endOfTurnDamagePercent;
-                    if (status.statusId == StatusId.Rugged)
-                    {
-                        int tick = Math.Max(1, Math.Min(_resolverConfig.ruggedTickCap, status.counterValue));
-                        damagePercent = tick / 16f;
-                    }
-                    else if (status.statusId == StatusId.FOMO)
+                    if (status.statusId == StatusId.FOMO)
                     {
                         damagePercent = _resolverConfig.fomoSelfDotPercent;
                     }
                     int dot = Math.Max(1, (int)(chainling.EffectiveMaxHP * damagePercent));
                     chainling.currentHP -= dot;
-                    string dotVerb = status.statusId == StatusId.Rugged ? "Rugged scorches" : null;
-                    if (dotVerb != null)
+                    _log.Log(new CombatEvent
                     {
-                        _log.Log(new CombatEvent
-                        {
-                            eventType = CombatEventType.HPDotDamage,
-                            turn = turn,
-                            sourceId = chainling.instanceId,
-                            targetId = chainling.instanceId,
-                            intValue = dot,
-                            message = $"{dotVerb} {chainling.displayName} for {dot}",
-                        });
-                    }
-                    else
-                    {
-                        _log.LogMessage(CombatEventType.HPDotDamage,
-                            $"{chainling.instanceId} took {dot} DoT from {status.statusId}", turn);
-                    }
+                        eventType = CombatEventType.HPDotDamage,
+                        turn = turn,
+                        sourceId = chainling.instanceId,
+                        targetId = chainling.instanceId,
+                        statusId = status.statusId,
+                        intValue = dot,
+                        message = $"{chainling.displayName} took {dot} damage from {CombatNarrationText.SplitWords(status.statusId.ToString())}",
+                    });
                     if (forensicTicks != null)
                     {
                         forensicTicks.Add(new TurnEndStatusTickEntry
@@ -202,16 +193,13 @@ namespace Chainbound.Combat
                         _log.LogKO(turn, chainling.instanceId);
                         return; // Stop processing if KO'd
                     }
-
-                    if (status.statusId == StatusId.Rugged)
-                        status.counterValue = Math.Min(_resolverConfig.ruggedTickCap, Math.Max(1, status.counterValue) + 1);
                 }
 
                 if (status.statusId == StatusId.Drip && chainling.isAlive)
                 {
                     int hpBefore = chainling.currentHP;
                     int heal = Math.Max(1, (int)Math.Round(
-                        chainling.EffectiveMaxHP * _resolverConfig.dripHealPercentMaxHp,
+                        SustainHpUtility.ResolveAnchor(chainling, _resolverConfig) * _resolverConfig.dripHealPercentMaxHp,
                         MidpointRounding.AwayFromZero));
                     chainling.currentHP = Math.Min(chainling.EffectiveMaxHP, chainling.currentHP + heal);
                     int actual = chainling.currentHP - hpBefore;
@@ -233,7 +221,7 @@ namespace Chainbound.Combat
 
                 // End-of-Turn AP change (Pumped/Yield = +1, Drained = -1, MEV Extracted = steal)
                 if (def.hasEndOfTurnAP && def.endOfTurnAPChange != 0 &&
-                    !StatusClock.IsTurnStartRegenCut(status.statusId, ChemistryMode))
+                    !StatusClock.IsTurnStartRegenCut(status.statusId))
                 {
                     int oldAP = chainling.currentAP;
                     if (def.endOfTurnAPChange > 0)
@@ -296,10 +284,15 @@ namespace Chainbound.Combat
 
                     if (status.statusId == StatusId.Recharging)
                     {
-                        _log.LogMessage(
-                            CombatEventType.MoveRechargeComplete,
-                            $"Move {status.rechargingMoveId} finished recharging",
-                            turn);
+                        _log.Log(new CombatEvent
+                        {
+                            eventType = CombatEventType.MoveRechargeComplete,
+                            turn = turn,
+                            sourceId = chainling.instanceId,
+                            targetId = chainling.instanceId,
+                            moveId = status.rechargingMoveId ?? string.Empty,
+                            message = $"{chainling.displayName}'s {_log.Name(status.rechargingMoveId)} is ready again.",
+                        });
                     }
 
                     if (status.statusId == StatusId.ThreadLock)
@@ -309,8 +302,14 @@ namespace Chainbound.Combat
                     if (status.statusId == StatusId.TypeCoating || status.statusId == StatusId.HypedTypeCoating)
                     {
                         chainling.coatingType = ChainlingType.None;
-                        _log.LogMessage(CombatEventType.CoatingExpired,
-                            $"{chainling.instanceId} coating expired", turn);
+                        _log.Log(new CombatEvent
+                        {
+                            eventType = CombatEventType.CoatingExpired,
+                            turn = turn,
+                            targetId = chainling.instanceId,
+                            statusId = status.statusId,
+                            message = $"{chainling.displayName}'s type coating wore off.",
+                        });
                     }
 
                     _log.LogStatus(turn, CombatEventType.StatusExpired,
@@ -323,22 +322,39 @@ namespace Chainbound.Combat
             chainling.ExpireStaleChainPrime(turn);
         }
 
-        private ChemistryOutputMode ChemistryMode => _resolverConfig != null
-            ? _resolverConfig.chemistryOutputMode
-            : ChemistryOutputMode.Legacy;
+        private StatusInstance FindRegenCutStatus(ChainlingInstance chainling)
+        {
+            for (int i = 0; chainling?.statuses != null && i < chainling.statuses.Count; i++)
+            {
+                StatusInstance status = chainling.statuses[i];
+                if (status != null && !status.IsExpired && StatusClock.IsTurnStartRegenCut(status.statusId))
+                    return status;
+            }
+            return null;
+        }
 
-        private bool IsSignatureChemistry => ChemistryMode == ChemistryOutputMode.Signature;
+        /// <summary>Tags events logged while a status acts with that status and, when known, its applier.</summary>
+        private CombatEventLog.CauseScope PushStatusCause(StatusInstance status)
+        {
+            ChainlingInstance applier = _resolveChainling != null && !string.IsNullOrEmpty(status.sourceId)
+                ? _resolveChainling(status.sourceId)
+                : null;
+            return _log.PushCause(
+                CombatCauseKind.Status,
+                status.statusId.ToString(),
+                applier != null ? applier.instanceId : string.Empty);
+        }
 
-        /// <summary>Signature Drained or MEV Extracted on this Chainling cuts its turn-start regen by 1 (D4, D13).</summary>
+        /// <summary>Drained or MEV Extracted on this Chainling cuts its turn-start regen by 1 (D4, D13).</summary>
         public int ResolveTurnStartRegenCut(ChainlingInstance chainling)
         {
-            if (!IsSignatureChemistry || chainling?.statuses == null)
+            if (chainling?.statuses == null)
                 return 0;
             for (int i = 0; i < chainling.statuses.Count; i++)
             {
                 StatusInstance status = chainling.statuses[i];
                 if (status != null && !status.IsExpired &&
-                    StatusClock.IsTurnStartRegenCut(status.statusId, ChemistryMode))
+                    StatusClock.IsTurnStartRegenCut(status.statusId))
                     return CombatConstants.SIGNATURE_DRAINED_REGEN_CUT;
             }
             return 0;
@@ -400,10 +416,8 @@ namespace Chainbound.Combat
                     OwnedCombatStageDelta owned = status.ownedCombatStageDeltas[i];
                     int before = chainling.GetCombatStage(owned.stat);
                     chainling.SetCombatStage(owned.stat, before - owned.delta);
-                    _log.LogMessage(
-                        CombatEventType.StageChanged,
-                        $"{chainling.displayName} {owned.stat} stage returned by {-owned.delta}.",
-                        turn);
+                    _log.LogCombatStageChange(turn, chainling.instanceId, owned.stat,
+                        chainling.GetCombatStage(owned.stat) - before, chainling.GetCombatStage(owned.stat));
                 }
                 revertedOwned = true;
             }
@@ -480,7 +494,7 @@ namespace Chainbound.Combat
                 {
                     chainling.skippingNextTurn = true;
                     _log.LogMessage(CombatEventType.SystemMessage,
-                        $"{chainling.instanceId} is Offline (sleeping)", turn);
+                        $"{chainling.displayName} is Offline (sleeping)", turn);
                     break;
                 }
             }
@@ -493,7 +507,7 @@ namespace Chainbound.Combat
                 {
                     threadLocked = true;
                     _log.LogMessage(CombatEventType.SystemMessage,
-                        $"{chainling.instanceId} is Thread Locked â€” no AP gain", turn);
+                        $"{chainling.displayName} is Thread Locked - no AP gain", turn);
                     break;
                 }
             }
@@ -505,8 +519,14 @@ namespace Chainbound.Combat
             {
                 _log.LogMessage(CombatEventType.SystemMessage,
                     $"{chainling.displayName} is Drained: regen +{Math.Max(0, _resolverConfig.apPerTurn - regenCut)} this turn.", turn);
+                StatusInstance cut = FindRegenCutStatus(chainling);
+                using (cut != null ? PushStatusCause(cut) : default)
+                    _apService.Gain(chainling, Math.Max(0, _resolverConfig.apPerTurn - regenCut), turn, "TurnRegen");
             }
-            _apService.Gain(chainling, Math.Max(0, _resolverConfig.apPerTurn - regenCut), turn, "TurnRegen");
+            else
+            {
+                _apService.Gain(chainling, Math.Max(0, _resolverConfig.apPerTurn - regenCut), turn, "TurnRegen");
+            }
             chainling.hasActedThisTurn = false;
             chainling.hitsTakenThisTurn = 0;
         }
@@ -633,7 +653,7 @@ namespace Chainbound.Combat
                     int before = target.statuses[i].turnsRemaining;
                     target.statuses[i].turnsRemaining = Math.Max(target.statuses[i].turnsRemaining, duration);
                     target.statuses[i].StampSourceType();
-                    if (StatusClock.ShouldHoldThroughGrant(statusId, def, def.statusClass, duration, target, ChemistryMode))
+                    if (StatusClock.ShouldHoldThroughGrant(statusId, def, def.statusClass, duration, target))
                         target.statuses[i].HoldThroughGrantTurn(turn);
                     _log.LogStatus(turn, CombatEventType.StatusRefreshed,
                         target.instanceId, statusId, target.statuses[i].turnsRemaining, sourceId);
@@ -658,7 +678,7 @@ namespace Chainbound.Combat
 
             // Apply new status
             var instance = new StatusInstance(statusId, def.statusClass, def.origin, duration, sourceId);
-            if (StatusClock.ShouldHoldThroughGrant(statusId, def, def.statusClass, duration, target, ChemistryMode))
+            if (StatusClock.ShouldHoldThroughGrant(statusId, def, def.statusClass, duration, target))
                 instance.HoldThroughGrantTurn(turn);
             target.statuses.Add(instance);
             _log.LogStatus(turn, CombatEventType.StatusApplied,
@@ -728,10 +748,8 @@ namespace Chainbound.Combat
                     instance.AddOwnedCombatStage(eff.combatStage, combatDelta);
                     if (combatDelta != 0 && log != null)
                     {
-                        log.LogMessage(
-                            CombatEventType.StageChanged,
-                            $"{target.displayName} {eff.combatStage} {combatDelta:+#;-#;0}.",
-                            turn);
+                        log.LogCombatStageChange(turn, target.instanceId, eff.combatStage, combatDelta,
+                            target.GetCombatStage(eff.combatStage), instance.sourceId);
                     }
                     continue;
                 }
@@ -814,7 +832,7 @@ namespace Chainbound.Combat
         {
             _log.LogMessage(
                 CombatEventType.BuffBlocked,
-                $"Cipher Lock blocked {target.displayName}'s {stat} +{amount}.",
+                $"Cipher Lock blocked {target.displayName}'s {CombatNarrationText.SplitWords(stat.ToString())} +{amount}.",
                 turn);
         }
 
@@ -958,6 +976,36 @@ namespace Chainbound.Combat
                 }
             }
             return cleansed;
+        }
+
+        public bool CleanseMostRecentDebuffForRest(ChainlingInstance target, int turn)
+        {
+            if (target?.statuses == null || _catalog == null)
+                return false;
+
+            for (int i = target.statuses.Count - 1; i >= 0; i--)
+            {
+                StatusInstance status = target.statuses[i];
+                StatusDefinitionSO definition = status != null ? _catalog.Get(status.statusId) : null;
+                if (status == null || status.IsExpired || definition == null || !definition.isDebuff)
+                    continue;
+
+                RevertChemistryStageEffects(target, status, definition, turn);
+                // Thread Lock has already blocked this turn's regen. Keep its reapply gap, as
+                // if it had expired, so resting under a lock cannot reopen it next turn.
+                if (status.statusId == StatusId.ThreadLock)
+                    target.threadLockBlockedUntilTurn = Math.Max(target.threadLockBlockedUntilTurn, turn + 2);
+                _log.LogStatus(
+                    turn,
+                    CombatEventType.StatusCleansed,
+                    target.instanceId,
+                    status.statusId,
+                    0);
+                target.statuses.RemoveAt(i);
+                return true;
+            }
+
+            return false;
         }
 
         public int CleanseLongestRemaining(ChainlingInstance target, int maxCleanse, int turn)

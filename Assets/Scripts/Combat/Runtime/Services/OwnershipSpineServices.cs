@@ -648,7 +648,8 @@ namespace Chainbound.Combat
                 min = max;
                 max = swap;
             }
-            return effectValue >= min && effectValue <= max;
+            float normalizedValue = DurabilityEffectValueUtility.RemapLegacyLockedValue(sectionId, effectValue);
+            return normalizedValue >= min && normalizedValue <= max;
         }
 
         private static bool IsValidKnown(KnownMoveRecord value) =>

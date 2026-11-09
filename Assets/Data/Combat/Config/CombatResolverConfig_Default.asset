@@ -29,7 +29,7 @@ MonoBehaviour:
   mitigationSingleSourceCap: 1
   mitigationFloor: 0.1
   exclusiveBarriersAndWalls: 1
-  maxPassiveMaxHpBonusPercent: 0.5
+  sustainAnchor: 0
   rektLoseActionChance: 0.25
   glitchedMindMisactChance: 0.5
   slowedLoseActionChance: 0.25
@@ -43,4 +43,5 @@ MonoBehaviour:
   splinterSingleTargetDamageMultiplier: 1.15
   ruggedTickCap: 15
   fomoSelfDotPercent: 0.0625
+  enableChainMarks: 0
   turnActionTimeLimitSeconds: 0

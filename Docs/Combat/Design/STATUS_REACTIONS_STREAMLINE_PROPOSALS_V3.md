@@ -1,3 +1,4 @@
+Superseded 2026-10-31: Signature is the only chemistry mode. The four pair overrides are removed. Legacy chemistry is gone. Prime and Surge stay off.
 # STATUS_REACTIONS_STREAMLINE_PROPOSALS_V3
 
 **Status: proposal with Cronus's decisions recorded (2026-10-29).** The decisions in §1 are Cronus's: D1-D9 from the V2 review and D10-D17 from the §11 round, both 2026-10-29. Everything else is still a proposal, mainly specs and implementation detail. No code or data was changed.

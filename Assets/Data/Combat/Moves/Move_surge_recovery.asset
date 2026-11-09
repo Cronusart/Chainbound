@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: surge_recovery
   displayName: Surge Recovery
-  description: Heal self 15% MaxHP. Heal +10% more if your Speed beats any active foe.
+  description: Heal self 15% of Core HP. Heal +10% of Core HP if your Speed beats any active foe.
   category: 3
   baseType: 7
   rarity: 1

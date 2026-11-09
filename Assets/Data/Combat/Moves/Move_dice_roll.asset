@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: dice_roll
   displayName: Dice Roll
-  description: Heal an ally for 20% MaxHP.
+  description: Heal an ally for 20% of Core HP.
   category: 2
   baseType: 14
   rarity: 0

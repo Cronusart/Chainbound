@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Sneaky glitch-beast who corrupts defenses and strikes at close range.
   primaryType: 12
   secondaryType: 0
-  baseMaxHP: 124
+  rawBaseMaxHP: 124
+  baseMaxHP: 145
   baseMeleeAtk: 63
   baseMeleeDef: 51
   baseRangedAtk: 37

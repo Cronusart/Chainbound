@@ -17,7 +17,8 @@ MonoBehaviour:
   description: It lives in noisy troops and never travels far from its kin. A blow from its hammer is said to lift the spirits of every ape nearby.
   primaryType: 1
   secondaryType: 0
-  baseMaxHP: 156
+  rawBaseMaxHP: 156
+  baseMaxHP: 179
   baseMeleeAtk: 70
   baseMeleeDef: 60
   baseRangedAtk: 54

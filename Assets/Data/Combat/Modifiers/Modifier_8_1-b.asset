@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sectionId: 8.1-b
   displayName: Stout Frame
-  effectDescription: +8-12% MaxHP while equipped
+  effectDescription: +4-6% of Core HP to Max HP while equipped
   category: 7
   scope: 1
   minimumRarity: 1
-  effectMin: 8
-  effectMax: 12
+  effectMin: 4
+  effectMax: 6
   weight: 1
-  allowedCategories: 04000000
+  allowedCategories: 04000000i
   forbiddenCombinations: []
   slotCostIncrease: 0
   powerCap: 0

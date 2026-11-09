@@ -315,10 +315,30 @@ namespace Chainbound.Combat
                 int cost = GetEffectiveApCost(giver, move);
                 if (cost <= 0 || giver.currentAP < cost)
                     continue;
-                gift += cost;
+                gift += ResolveGiftAmount(move, cost);
             }
 
             return gift;
+        }
+
+        /// <summary>
+        /// AP an ally gift move grants. An authored TransferAP payload sets the amount
+        /// (AP Router: pays 1, gives 2); without one the gift is the paid cost.
+        /// The resolver and the menu projection both read this, so they cannot disagree.
+        /// </summary>
+        public static int ResolveGiftAmount(MoveInstance move, int paidCost)
+        {
+            if (move?.utilityEffects != null)
+            {
+                for (int i = 0; i < move.utilityEffects.Count; i++)
+                {
+                    UtilityEffectPayload effect = move.utilityEffects[i];
+                    if (effect != null && effect.effectType == UtilityEffectType.TransferAP && effect.apGain > 0)
+                        return effect.apGain;
+                }
+            }
+
+            return Math.Max(0, paidCost);
         }
 
         private static bool IsCommittedGiftMove(MoveInstance move)
@@ -415,7 +435,7 @@ namespace Chainbound.Combat
             return EvaluateActiveCondition(actor, move);
         }
 
-        private static bool IsMoveRecharging(ChainlingInstance actor, MoveInstance move)
+        internal static bool IsMoveRecharging(ChainlingInstance actor, MoveInstance move)
         {
             if (actor == null || move == null || actor.statuses == null)
                 return false;

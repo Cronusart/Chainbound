@@ -200,7 +200,12 @@ namespace Chainbound.Combat.Tests
                 }
             });
 
+            // The cell output is historical data: a Burned advantage hit applies Burned's signature, Burn (Rugged).
             StatusCatalogSO catalog = CreateStatusCatalog();
+            StatusDefinitionSO burn = CreateStatusDefinition(StatusId.Rugged, StatusClass.Duration, StatusOrigin.ChemistryOnly, "Burn");
+            burn.isDebuff = true;
+            catalog.definitions.Add(burn);
+            catalog.BuildLookup();
             var resolver = new CombatResolver(matrix, catalog, seed: 1234, chemistryStrictMode: true);
             var attacker = CreateChainling("attacker", ap: 3, speed: 20, primaryType: ChainlingType.Burned);
             var target = CreateChainling("target", ap: 0, speed: 10, primaryType: ChainlingType.Frozen);
@@ -220,7 +225,7 @@ namespace Chainbound.Combat.Tests
             var state = resolver.InitializeBattle(CreateTeam(0, attacker), CreateTeam(1, target));
             resolver.ExecuteTurn(state, CombatAction.UseMove(0, 0), CombatAction.Pass(1));
 
-            Assert.IsFalse(target.statuses.Any(s => s.statusId == StatusId.Dusted));
+            Assert.IsFalse(target.statuses.Any(s => s.statusId == StatusId.Rugged));
             Assert.IsTrue(resolver.Log.Events.Any(e =>
                 e.eventType == CombatEventType.StatusImmune && e.targetId == target.instanceId));
         }

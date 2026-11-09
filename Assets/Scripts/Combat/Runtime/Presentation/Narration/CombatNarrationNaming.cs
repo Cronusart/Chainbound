@@ -5,6 +5,7 @@ namespace Chainbound.Combat
     /// <summary>
     /// Builds combat-narration display names for Chainlings.
     /// Local player team uses bare names; opponents keep Wild/Entangled (or Enemy in PvP).
+    /// The local team is team 0 except for the second seat in casual PvP, so callers that know the seat pass it.
     /// </summary>
     public static class CombatNarrationNaming
     {
@@ -13,17 +14,27 @@ namespace Chainbound.Combat
 
         public static string FormatChainlingName(TeamState team, ChainlingInstance chainling)
         {
+            return FormatChainlingName(team, chainling, 0);
+        }
+
+        public static string FormatChainlingName(TeamState team, ChainlingInstance chainling, int localTeamIndex)
+        {
             string displayName = chainling != null && !string.IsNullOrWhiteSpace(chainling.displayName)
                 ? chainling.displayName.Trim()
                 : "Chainling";
 
-            string prefix = ResolvePrefix(team, chainling);
+            string prefix = ResolvePrefix(team, chainling, localTeamIndex);
             return string.IsNullOrEmpty(prefix) ? displayName : $"{prefix} {displayName}";
         }
 
         public static string ResolvePrefix(TeamState team, ChainlingInstance chainling = null)
         {
-            if (team == null || team.teamIndex == 0)
+            return ResolvePrefix(team, chainling, 0);
+        }
+
+        public static string ResolvePrefix(TeamState team, ChainlingInstance chainling, int localTeamIndex)
+        {
+            if (team == null || team.teamIndex == localTeamIndex)
                 return null;
 
             if (chainling != null && chainling.isEntangled)

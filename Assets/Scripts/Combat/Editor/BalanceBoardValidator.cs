@@ -74,6 +74,19 @@ namespace Chainbound.Combat.Editor
                 Issue(report, ref issues, path, $"rebirthRamCosts length != {CombatConstants.REBIRTH_MAX}");
             if (c.moveLearnRarityWeights == null || c.moveLearnRarityWeights.Length != 6)
                 Issue(report, ref issues, path, "moveLearnRarityWeights length != 6");
+            else
+            {
+                float[] w = c.moveLearnRarityWeights;
+                for (int i = 1; i < w.Length; i++)
+                {
+                    if (!(w[i] < w[i - 1]))
+                        Issue(report, ref issues, path, $"moveLearnRarityWeights not strictly decreasing at {(RarityTier)i}");
+                }
+
+                // The smallest authored weight (signature 8) must not round to the Max(1) floor or tie the next tier.
+                if (Mathf.RoundToInt(SpeciesProgressionPoolWeights.Signature * w[5]) < 100)
+                    Issue(report, ref issues, path, "moveLearnRarityWeights Mythic x signature weight < 100: tiers can tie at the floor");
+            }
         }
 
         private static void ValidateRewards(PostBattleRewardsConfigSO c, string path, StringBuilder report, ref int issues)

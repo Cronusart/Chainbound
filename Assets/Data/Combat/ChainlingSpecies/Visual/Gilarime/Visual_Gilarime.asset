@@ -23,26 +23,29 @@ MonoBehaviour:
     - {fileID: 21300000, guid: fb8fc32c60efcc64ebeb714e35e7890f, type: 3}
     - {fileID: 21300000, guid: 1edcd049254f82b4f961eff7f828c1fd, type: 3}
     - {fileID: 21300000, guid: 1d4abf5630dd0a840a67f94ca761d007, type: 3}
+  idleFPS: 8
   meleeAttackSequence:
     sprites:
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
+    - {fileID: 21300000, guid: b6f97e06e2dc869498e3dc9daf72f43f, type: 3}
+    - {fileID: 21300000, guid: 63057fa127c1634428d8daf958968ed5, type: 3}
+    - {fileID: 21300000, guid: e685aef9a21ab7e4e8680cc3312c38db, type: 3}
+    - {fileID: 21300000, guid: 9de90585ba6a77e40b12ecbd239231f5, type: 3}
+    - {fileID: 21300000, guid: 5082e688aea9dab428a7346221f5436d, type: 3}
+    - {fileID: 21300000, guid: 799cdfec5cd4fef41b9b47fd609bbda9, type: 3}
+    - {fileID: 21300000, guid: 032904f4baa06004db2297098443d7a8, type: 3}
+    - {fileID: 21300000, guid: 5a9570088f01b8245b2bd9010a68196d, type: 3}
+  meleeAttackFPS: 8
   rangedAttackSequence:
     sprites:
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-    - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
+    - {fileID: 21300000, guid: b6f97e06e2dc869498e3dc9daf72f43f, type: 3}
+    - {fileID: 21300000, guid: 63057fa127c1634428d8daf958968ed5, type: 3}
+    - {fileID: 21300000, guid: e685aef9a21ab7e4e8680cc3312c38db, type: 3}
+    - {fileID: 21300000, guid: 9de90585ba6a77e40b12ecbd239231f5, type: 3}
+    - {fileID: 21300000, guid: 5082e688aea9dab428a7346221f5436d, type: 3}
+    - {fileID: 21300000, guid: 799cdfec5cd4fef41b9b47fd609bbda9, type: 3}
+    - {fileID: 21300000, guid: 032904f4baa06004db2297098443d7a8, type: 3}
+    - {fileID: 21300000, guid: 5a9570088f01b8245b2bd9010a68196d, type: 3}
+  rangedAttackFPS: 8
   hitSequence:
     sprites:
     - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
@@ -53,11 +56,20 @@ MonoBehaviour:
     - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
     - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
     - {fileID: 21300000, guid: e75c97bd69a962940a1fc9a671894acf, type: 3}
-  idleFPS: 8
-  meleeAttackFPS: 8
-  rangedAttackFPS: 8
   hitFPS: 8
+  swapInSequence:
+    sprites: []
+  swapInFPS: 10
+  swapOutSequence:
+    sprites: []
+  swapOutFPS: 10
+  koSequence:
+    sprites: []
+  koFPS: 10
+  animationAlternates: []
   spriteSize: {x: 5, y: 5}
+  useSpritePivot: 1
+  spritePivotWorldOffset: {x: 0, y: 0}
   presentationTrack: {fileID: 11400000, guid: 22474b2e7df45d7489ccfb9a83c1d961, type: 2}
   anchorOffsets: []
   spawnSound: {fileID: 11400000, guid: 5351507b702461842b25c914d4e602d8, type: 2}
@@ -66,12 +78,6 @@ MonoBehaviour:
   rangedAttackFallbackSound: {fileID: 0}
   hitReactionSound: {fileID: 0}
   koSound: {fileID: 0}
-  glitchInSequence:
-    sprites: []
-  glitchOutSequence:
-    sprites: []
-  glitchInFPS: 10
-  glitchOutFPS: 10
   portrait: {fileID: 0}
   useCustomActionOutlineColor: 0
   actionOutlineColor: {r: 0.15, g: 0.8, b: 1, a: 0.8}

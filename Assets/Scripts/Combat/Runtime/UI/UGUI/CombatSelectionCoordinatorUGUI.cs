@@ -848,7 +848,7 @@ namespace Chainbound.Combat
                     availableCount++;
                 rows.Add(new CombatSwapSelectPanelUGUI.SwapRowData
                 {
-                    label = $"{c.displayName}  ★{c.stars}  HP {c.currentHP}/{c.EffectiveMaxHP}",
+                    label = $"{c.displayName}  ★{c.stars}  HP {c.currentHP}/{c.EffectiveMaxHP}  Core {c.CoreMaxHP}",
                     typeIcon = ResolveChainlingIcon(c),
                     isAvailable = available,
                 });
@@ -1040,11 +1040,7 @@ namespace Chainbound.Combat
             var request = new CombatTargetIndicatorRequest { instanceId = instanceId, intent = intent };
             bool damage = intent == CombatTargetIntent.Damage || intent == CombatTargetIntent.Splash;
             if (damage && _matchupByFoe.TryGetValue(instanceId, out ChemistryPreviewResult preview))
-            {
                 request.relation = preview.relation;
-                request.wallBreak = preview.relation == ChemistryRelation.Advantage &&
-                                    preview.exception == ChemistryRuleException.WallBreaker;
-            }
             _targetIndicatorRequests.Add(request);
         }
 
@@ -1059,7 +1055,6 @@ namespace Chainbound.Combat
 
             bool anchored = HasStatus(_actor, StatusId.Anchored);
             bool focusSpread = move.targeting == MoveTargeting.AllEnemies && !anchored &&
-                               CombatEffectChipFormatter.CurrentMode == ChemistryOutputMode.Signature &&
                                HasStatus(_actor, StatusId.Splinter);
             bool bounce = CombatTargetIndicatorRules.HasBounce(move);
             if (!focusSpread && !bounce)
@@ -1089,10 +1084,9 @@ namespace Chainbound.Combat
         {
             output.Clear();
             bool isDamaging = CombatTargetIndicatorRules.IsDamaging(move);
-            bool signatureChemistry = CombatEffectChipFormatter.CurrentMode == ChemistryOutputMode.Signature;
             bool anchored = HasStatus(_actor, StatusId.Anchored);
             bool hasSplinter = HasStatus(_actor, StatusId.Splinter);
-            if (isDamaging && !anchored && (HasStatus(_actor, StatusId.Broadcast) || (hasSplinter && !signatureChemistry)))
+            if (isDamaging && !anchored && HasStatus(_actor, StatusId.Broadcast))
             {
                 AddActiveTargets(_opposingTeam, output);
                 return true;
@@ -1103,7 +1097,7 @@ namespace Chainbound.Combat
                 case MoveTargeting.AllEnemies:
                     AddActiveTargets(_opposingTeam, output);
                     // Anchored or Focus narrows the spread to a picked foe when there are two.
-                    return !(isDamaging && (anchored || (signatureChemistry && hasSplinter))) || output.Count <= 1;
+                    return !(isDamaging && (anchored || hasSplinter)) || output.Count <= 1;
                 case MoveTargeting.AllAllies:
                     AddActiveTargets(_actingTeam, output);
                     return true;
@@ -1214,11 +1208,9 @@ namespace Chainbound.Combat
             if (move == null) return;
 
             bool isDamaging = move.category == MoveCategory.DamagingMelee || move.category == MoveCategory.DamagingRanged;
-            bool signatureChemistry = CombatEffectChipFormatter.CurrentMode == ChemistryOutputMode.Signature;
             bool anchored = HasStatus(_actor, StatusId.Anchored);
             bool hasSplinter = HasStatus(_actor, StatusId.Splinter);
-            bool spreadDamage = isDamaging && !anchored &&
-                                (HasStatus(_actor, StatusId.Broadcast) || (hasSplinter && !signatureChemistry));
+            bool spreadDamage = isDamaging && !anchored && HasStatus(_actor, StatusId.Broadcast);
             if (spreadDamage)
             {
                 AddActiveTargets(_opposingTeam, _previewTargets);
@@ -1230,7 +1222,7 @@ namespace Chainbound.Combat
             // An Anchored spread move hits one foe, and Focus boosts one foe of a spread move:
             // either way the player picks which foe instead of the resolver defaulting to slot 0.
             bool spreadMove = isDamaging && move.targeting == MoveTargeting.AllEnemies;
-            if (spreadMove && (anchored || (signatureChemistry && hasSplinter)))
+            if (spreadMove && (anchored || hasSplinter))
             {
                 AddActiveTargets(_opposingTeam, _targetCandidates);
                 if (_targetCandidates.Count > 0)
@@ -1664,7 +1656,7 @@ namespace Chainbound.Combat
                     continue;
 
                 if (!typeChemistryMatrix.TryGetReaction(
-                        attackerType, defenderType, CombatEffectChipFormatter.CurrentMode,
+                        attackerType, defenderType,
                         out ChemistryOutput output, out ChemistryRuleException exception))
                     continue;
 

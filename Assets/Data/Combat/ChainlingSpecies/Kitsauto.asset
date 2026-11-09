@@ -17,7 +17,8 @@ MonoBehaviour:
   description: This fox draws its blade before its eyes have opened. It darts through brush so quickly the stalks fall only after it has gone.
   primaryType: 11
   secondaryType: 0
-  baseMaxHP: 139
+  rawBaseMaxHP: 139
+  baseMaxHP: 161
   baseMeleeAtk: 76
   baseMeleeDef: 54
   baseRangedAtk: 60

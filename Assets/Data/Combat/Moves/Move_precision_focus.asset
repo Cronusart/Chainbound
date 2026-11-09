@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: precision_focus
   displayName: Precision Focus
-  description: Passive - a miss has a 75% chance to refund 1 AP.
+  description: Passive - when your attack misses there is a 75% chance to refund 1 AP.
   category: 4
   baseType: 0
   rarity: 2
@@ -34,7 +34,28 @@ MonoBehaviour:
   selectionPolicy: 0
   activeConditionType: 0
   activeConditionThresholdPercent: 0
-  utilityEffects: []
+  utilityEffects:
+  - effectType: 7
+    magnitude: 0
+    turnBudget: 0
+    hitBudget: 0
+    apGain: 1
+    stackKey: precision_focus
+    statusId: 0
+    statusDuration: 0
+    targetOverride: 4
+    chance: 0.75
+    reflectPercent: 0
+    stageStat: 0
+    stageAmount: 0
+    stageAmountMax: 0
+    stageCap: 0
+    threshold: 0
+    armedTrigger: 0
+    healPercentMaxHP: 0
+    counterDamagePercentMaxHP: 0
+    affectAllAllies: 0
+    contactFilter: 0
   resolveProfile:
     primaryTiming: 1
     utilityExecutionTiming: 0

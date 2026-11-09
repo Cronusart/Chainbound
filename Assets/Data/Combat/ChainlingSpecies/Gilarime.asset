@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Its hide stays ice-cold even under fire. Abandoned nests are often found with a Gilarime still standing watch, raygun trained on the dark.
   primaryType: 6
   secondaryType: 0
-  baseMaxHP: 161
+  rawBaseMaxHP: 161
+  baseMaxHP: 184
   baseMeleeAtk: 54
   baseMeleeDef: 71
   baseRangedAtk: 65

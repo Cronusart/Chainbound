@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Chainbound.Combat.Tests
 {
@@ -116,6 +117,14 @@ namespace Chainbound.Combat.Tests
                 var arrowsSo = new SerializedObject(arrows);
                 Assert.IsNotNull(arrowsSo.FindProperty("buffArrowSprite").objectReferenceValue, $"{card.name} buff sprite");
                 Assert.IsNotNull(arrowsSo.FindProperty("shieldSprite").objectReferenceValue, $"{card.name} shield sprite");
+                var cell = (HudCardEffectCellView)arrowsSo.FindProperty("cellTemplate").objectReferenceValue;
+                Assert.IsNotNull(cell.Glyph, $"{card.name} cell has no glyph");
+                Assert.AreNotSame(cell.GlyphOutline, cell.Glyph, $"{card.name}: the tint must target the fill, not the outline");
+                var detail = (HudCardEffectCellView)arrowsSo.FindProperty("detailTemplate").objectReferenceValue;
+                Assert.IsNotNull(detail.Glyph, $"{card.name} detail row has no glyph");
+                Assert.AreNotSame(detail.GlyphOutline, detail.Glyph, $"{card.name}: detail tint must target the fill");
+                Assert.IsNotNull(detail.Turns, $"{card.name} detail row has no turns text");
+                Assert.IsNotNull(detail.Label, $"{card.name} detail row has no label");
             }
         }
 
@@ -154,6 +163,132 @@ namespace Chainbound.Combat.Tests
             Transform details = arrowsGo.transform.Find("Details");
             Assert.IsTrue(details.gameObject.activeSelf);
             Assert.AreEqual(chips.Count + 1, details.childCount, "One row per effect plus the template.");
+        }
+
+        [Test]
+        public void HudArrows_NewEffectsPopRefreshesPunchAndTicksStayQuiet()
+        {
+            HudCardEffectArrowsView arrows = BuildArrows();
+            var burn = new CombatEffectChip { kind = CombatEffectChipKind.Keyword, text = "BURN 6%", turns = 2, positive = false };
+            var atk = new CombatEffectChip { kind = CombatEffectChipKind.Stat, text = "M.ATK +1", turns = 2, positive = true };
+
+            arrows.SetEffects(new List<CombatEffectChip> { burn }, "a");
+            Assert.AreEqual(HudCardEffectArrowsView.EffectChange.None, arrows.Changes[0], "First bind for an owner never animates.");
+
+            arrows.SetEffects(new List<CombatEffectChip> { burn, atk }, "a");
+            Assert.AreEqual(HudCardEffectArrowsView.EffectChange.None, arrows.Changes[0]);
+            Assert.AreEqual(HudCardEffectArrowsView.EffectChange.Applied, arrows.Changes[1]);
+
+            burn.turns = 1;
+            atk.text = "M.ATK +2";
+            arrows.SetEffects(new List<CombatEffectChip> { burn, atk }, "a");
+            Assert.AreEqual(HudCardEffectArrowsView.EffectChange.None, arrows.Changes[0], "A turn ticking down is not a refresh.");
+            Assert.AreEqual(HudCardEffectArrowsView.EffectChange.Refreshed, arrows.Changes[1], "A bigger stage is a refresh.");
+
+            burn.turns = 3;
+            atk.text = "M.ATK -1";
+            atk.positive = false;
+            arrows.SetEffects(new List<CombatEffectChip> { burn, atk }, "a");
+            Assert.AreEqual(HudCardEffectArrowsView.EffectChange.Refreshed, arrows.Changes[0], "Re-applied with more turns.");
+            Assert.AreEqual(HudCardEffectArrowsView.EffectChange.Applied, arrows.Changes[1], "Flipping to a debuff is a new arrow.");
+
+            arrows.SetEffects(new List<CombatEffectChip> { burn, atk }, "b");
+            Assert.AreEqual(HudCardEffectArrowsView.EffectChange.None, arrows.Changes[0], "A different Chainling starts fresh.");
+        }
+
+        [Test]
+        public void HudArrows_TurnsReadAsLowercaseMultiplier()
+        {
+            HudCardEffectArrowsView arrows = BuildArrows();
+            Assert.AreEqual("x3", arrows.FormatTurns(new CombatEffectChip { turns = 3 }));
+            Assert.AreEqual("x1", arrows.FormatTurns(new CombatEffectChip { nextAction = true }));
+            Assert.AreEqual(string.Empty, arrows.FormatTurns(new CombatEffectChip()), "Permanent effects show no count.");
+        }
+
+        [Test]
+        public void HudArrows_DetailsFitTheirRowsAndLeaveTurnsToThePlate()
+        {
+            HudCardEffectArrowsView arrows = BuildArrows();
+            var chips = new List<CombatEffectChip>
+            {
+                new CombatEffectChip { kind = CombatEffectChipKind.Keyword, text = "BURN 6%", turns = 2 },
+                new CombatEffectChip { kind = CombatEffectChipKind.Stat, text = "SPD -1", positive = false },
+                new CombatEffectChip { kind = CombatEffectChipKind.Primed, text = "TAXED +1 AP", nextAction = true },
+            };
+            arrows.SetEffects(chips, "a");
+            arrows.SetDetailsVisible(true);
+
+            var details = (RectTransform)arrows.transform.Find("Details");
+            var layout = details.GetComponent<VerticalLayoutGroup>();
+            float expected = layout.padding.top + layout.padding.bottom + layout.spacing * (chips.Count - 1);
+            int rows = 0;
+            foreach (Transform child in details)
+            {
+                if (!child.gameObject.activeSelf)
+                    continue;
+                expected += LayoutUtility.GetPreferredHeight((RectTransform)child);
+                rows++;
+            }
+            Assert.AreEqual(chips.Count, rows, "One active row per effect; the template stays hidden.");
+            Assert.AreEqual(expected, details.sizeDelta.y, 0.01f, "Panel height follows the laid-out rows.");
+
+            HudCardEffectCellView burnRow = details.GetChild(1).GetComponent<HudCardEffectCellView>();
+            StringAssert.DoesNotContain("2T", burnRow.Label.text, "Turns show on the plate, not in the wording.");
+            Assert.AreEqual("x2", burnRow.Turns.text);
+
+            arrows.SetDetailsVisible(false);
+            Assert.IsFalse(details.gameObject.activeSelf);
+            Assert.IsTrue(arrows.transform.Find("Row").gameObject.activeSelf);
+        }
+
+        [Test]
+        public void HudArrows_HandPlacedDetailsKeepTheirAnchorsAndOnlyFitHeight()
+        {
+            HudCardEffectArrowsView arrows = BuildArrows();
+            var so = new SerializedObject(arrows);
+            so.FindProperty("growDetailsTowardScreenCenter").boolValue = false;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Authored like an enemy card: anchored to the right edge, padded on the right.
+            var details = (RectTransform)arrows.transform.Find("Details");
+            details.anchorMin = details.anchorMax = new Vector2(1f, 1f);
+            details.pivot = new Vector2(0f, 1f);
+            details.anchoredPosition = new Vector2(-350f, 4f);
+            details.GetComponent<VerticalLayoutGroup>().padding.right = 380;
+
+            arrows.SetEffects(new List<CombatEffectChip>
+            {
+                new CombatEffectChip { kind = CombatEffectChipKind.Keyword, text = "BURN 6%", turns = 2 },
+            }, "a");
+            arrows.SetDetailsVisible(true);
+
+            Assert.AreEqual(new Vector2(1f, 1f), details.anchorMin);
+            Assert.AreEqual(new Vector2(0f, 1f), details.pivot);
+            Assert.AreEqual(new Vector2(-350f, 4f), details.anchoredPosition);
+            Assert.AreEqual(380, details.GetComponent<VerticalLayoutGroup>().padding.right);
+            Assert.Greater(details.sizeDelta.y, 0f, "Height is still fitted to the rows.");
+        }
+
+        [Test]
+        public void HudArrows_RightSideRowsMirrorTheirAlignment()
+        {
+            Assert.AreEqual(TextAnchor.MiddleRight, HudCardEffectArrowsView.MirrorHorizontally(TextAnchor.MiddleLeft));
+            Assert.AreEqual(TextAnchor.UpperLeft, HudCardEffectArrowsView.MirrorHorizontally(TextAnchor.UpperRight));
+            Assert.AreEqual(TextAnchor.MiddleCenter, HudCardEffectArrowsView.MirrorHorizontally(TextAnchor.MiddleCenter));
+        }
+
+        private HudCardEffectArrowsView BuildArrows()
+        {
+            var canvasGo = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas));
+            _created.Add(canvasGo);
+            var card = new GameObject("Card", typeof(RectTransform)).GetComponent<RectTransform>();
+            card.SetParent(canvasGo.transform, false);
+            card.sizeDelta = new Vector2(280f, 96f);
+            var arrowsGo = new GameObject(HudCardEffectArrowsView.DefaultObjectName, typeof(RectTransform));
+            arrowsGo.transform.SetParent(card, false);
+            var arrows = arrowsGo.AddComponent<HudCardEffectArrowsView>();
+            arrows.Configure(card, null, null);
+            return arrows;
         }
 
         private static MoveInstance Move(MoveCategory category)

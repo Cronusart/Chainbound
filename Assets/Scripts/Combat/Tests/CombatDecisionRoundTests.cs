@@ -263,7 +263,7 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void BurnedTokens_HealsKindledTickOnly()
+        public void BurnedTokens_HealsKindledAndBurnTicks()
         {
             StatusDefinitionSO burnedTokens = StageStatus(
                 StatusId.BurnedTokens, 2, true, false, Stage(CoreStat.MeleeAtk, -1));
@@ -304,7 +304,8 @@ namespace Chainbound.Combat.Tests
                 counterValue = 1,
             });
             processor.ProcessEndOfTurn(ruggedTarget, 1);
-            Assert.AreEqual(57, applier.currentHP, "non-Kindled damage-over-time must not heal the applier");
+            // V3 table 7: chemistry Burn ticks through the same Burned Tokens heal as Kindled.
+            Assert.AreEqual(64, applier.currentHP, "the 7 HP Burn tick must heal its living applier by 7");
 
             processor.ProcessEndOfTurn(kindledTarget, 2);
             Assert.IsFalse(kindledTarget.statuses.Any(s => s.statusId == StatusId.BurnedTokens));
@@ -400,38 +401,38 @@ namespace Chainbound.Combat.Tests
         {
             CombatResolverConfigSO config = CreateAsset<CombatResolverConfigSO>();
             config.ResetToDefaults();
-            StatusDefinitionSO dusted = StageStatus(StatusId.Dusted, 2, true, false, Stage(CoreStat.Speed, -3));
-            dusted.origin = StatusOrigin.ChemistryOnly;
-            StatusCatalogSO catalog = CreateCatalog(dusted);
+            StatusDefinitionSO jammed = StageStatus(StatusId.Jammed, 2, true, false, Stage(CoreStat.Speed, -3));
+            jammed.origin = StatusOrigin.ChemistryOnly;
+            StatusCatalogSO catalog = CreateCatalog(jammed);
             TypeChemistryMatrixSO matrix = CreateAsset<TypeChemistryMatrixSO>();
             matrix.reactions.Add(new ChemistryReaction
             {
-                attackerType = ChainlingType.Block,
+                attackerType = ChainlingType.Encrypted,
                 defenderType = ChainlingType.Gas,
                 output = new ChemistryOutput
                 {
-                    statusId = StatusId.Dusted,
+                    statusId = StatusId.Jammed,
                     recipient = ChemistryRecipient.Defender,
                 },
             });
             ChemistryResolver chemistry = new ChemistryResolver(matrix, catalog, new CombatEventLog(32), true, config);
             StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(32), resolverConfig: config);
             ChainlingInstance attacker = CreateChainling("attacker", 0, 10);
-            attacker.primaryType = ChainlingType.Block;
+            attacker.primaryType = ChainlingType.Encrypted;
             ChainlingInstance target = CreateChainling("target", 0, 10);
             target.primaryType = ChainlingType.Gas;
 
-            chemistry.Resolve(ChainlingType.Block, attacker, target, 1, new CombatRng(4), true, out _);
+            chemistry.Resolve(ChainlingType.Encrypted, attacker, target, 1, new CombatRng(4), true, out _);
             Assert.AreEqual(-3, target.stageSpeed);
-            Assert.AreEqual(2, target.statuses.Single().turnsRemaining);
-            processor.ProcessEndOfTurn(target, 1);
             Assert.AreEqual(1, target.statuses.Single().turnsRemaining);
+            processor.ProcessEndOfTurn(target, 1);
+            Assert.AreEqual(-3, target.stageSpeed, "1 turn covers the next turn.");
 
-            chemistry.Resolve(ChainlingType.Block, attacker, target, 2, new CombatRng(4), true, out _);
-            Assert.AreEqual(2, target.statuses.Single().turnsRemaining);
-            Assert.AreEqual(-3, target.stageSpeed);
+            chemistry.Resolve(ChainlingType.Encrypted, attacker, target, 2, new CombatRng(4), true, out _);
+            Assert.AreEqual(1, target.statuses.Single().turnsRemaining);
+            Assert.AreEqual(-3, target.stageSpeed, "A refresh never stacks the stage.");
+            processor.ProcessEndOfTurn(target, 2);
             processor.ProcessEndOfTurn(target, 3);
-            processor.ProcessEndOfTurn(target, 4);
             Assert.AreEqual(0, target.statuses.Count);
             Assert.AreEqual(0, target.stageSpeed);
         }

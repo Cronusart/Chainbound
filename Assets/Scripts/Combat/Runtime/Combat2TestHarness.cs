@@ -32,8 +32,6 @@ namespace Chainbound.Combat
         [SerializeField] private bool chemistryStrictMode = true;
 
         [Header("Effects v2 (STATUS_REACTIONS_STREAMLINE_PROPOSALS_V3)")]
-        [Tooltip("Harness-only override of the chemistry chart. Shipped battles read the resolver config asset.")]
-        [SerializeField] private ChemistryOutputMode chemistryOutputMode = ChemistryOutputMode.Legacy;
         [Tooltip("Prime and Surge prototype: an advantage hit primes the foe; a different type spends it for +1 AP.")]
         [SerializeField] private bool enableChainMarks;
 
@@ -252,14 +250,13 @@ namespace Chainbound.Combat
                 JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(source), _harnessResolverConfig);
             }
 
-            _harnessResolverConfig.chemistryOutputMode = chemistryOutputMode;
             _harnessResolverConfig.enableChainMarks = enableChainMarks;
             return _harnessResolverConfig;
         }
 
         private static void ApplyAIChemistryContext(CombatResolver resolver)
         {
-            if (resolver?.Chemistry != null && resolver.Chemistry.Mode == ChemistryOutputMode.Signature)
+            if (resolver?.Chemistry != null)
                 AIChemistryContext.Set(resolver.Chemistry);
             else
                 AIChemistryContext.Clear();

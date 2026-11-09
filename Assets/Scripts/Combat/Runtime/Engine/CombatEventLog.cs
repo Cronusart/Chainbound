@@ -28,6 +28,7 @@ namespace Chainbound.Combat
         private string _team1Name;
         private string _rulesetId;
         private string _configHash;
+        private readonly List<CombatEventCause> _causeStack = new List<CombatEventCause>(4);
 
         public IReadOnlyList<CombatEvent> Events => _events;
         public int Seed => _seed;
@@ -143,6 +144,22 @@ namespace Chainbound.Combat
                 _nameRegistry[instanceId] = displayName;
         }
 
+        /// <summary>
+        /// Register a display name only when the id has none yet. Used for definition ids (walls, passives)
+        /// so narration names a wall by its card name instead of a title-cased id.
+        /// </summary>
+        public void RegisterNameIfMissing(string id, string displayName)
+        {
+            if (!string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(displayName) && !_nameRegistry.ContainsKey(id))
+                _nameRegistry[id] = displayName;
+        }
+
+        /// <summary>True when the id has a registered display name.</summary>
+        public bool HasName(string id)
+        {
+            return !string.IsNullOrEmpty(id) && _nameRegistry.ContainsKey(id);
+        }
+
         /// <summary>Resolve an instance ID to its display name, or return the ID if unregistered.</summary>
         public string Name(string instanceId)
         {
@@ -155,8 +172,73 @@ namespace Chainbound.Combat
         /// <summary>Add an event to the legacy log.</summary>
         public void Log(CombatEvent evt)
         {
+            StampCause(ref evt);
             evt.timestamp = _events.Count;
             _events.Add(evt);
+        }
+
+        /// <summary>
+        /// Insert an event at an earlier index and renumber the events after it. Used to log a passive's
+        /// trigger line ahead of its effects only once something applied.
+        /// </summary>
+        public void InsertEvent(int index, CombatEvent evt)
+        {
+            index = Math.Max(0, Math.Min(index, _events.Count));
+            StampCause(ref evt);
+            _events.Insert(index, evt);
+            for (int i = index; i < _events.Count; i++)
+            {
+                CombatEvent shifted = _events[i];
+                shifted.timestamp = i;
+                _events[i] = shifted;
+            }
+        }
+
+        // Cause Attribution ---------------------------------------------------
+
+        /// <summary>
+        /// Every event logged inside the returned scope that names no cause of its own is stamped with this
+        /// one. Scopes nest; the innermost wins. Dispose the scope to pop it.
+        /// </summary>
+        public CauseScope PushCause(CombatCauseKind kind, string causeId, string ownerId)
+        {
+            _causeStack.Add(new CombatEventCause(kind, causeId, ownerId));
+            return new CauseScope(this, _causeStack.Count);
+        }
+
+        public bool HasActiveCause => _causeStack.Count > 0;
+
+        private void PopCause(int depth)
+        {
+            if (_causeStack.Count >= depth && depth > 0)
+                _causeStack.RemoveRange(depth - 1, _causeStack.Count - depth + 1);
+        }
+
+        private void StampCause(ref CombatEvent evt)
+        {
+            if (evt.causeKind != CombatCauseKind.None || _causeStack.Count == 0)
+                return;
+            CombatEventCause cause = _causeStack[_causeStack.Count - 1];
+            evt.causeKind = cause.kind;
+            evt.causeId = cause.causeId ?? string.Empty;
+            evt.causeOwnerId = cause.ownerId ?? string.Empty;
+        }
+
+        public readonly struct CauseScope : IDisposable
+        {
+            private readonly CombatEventLog _log;
+            private readonly int _depth;
+
+            internal CauseScope(CombatEventLog log, int depth)
+            {
+                _log = log;
+                _depth = depth;
+            }
+
+            public void Dispose()
+            {
+                _log?.PopCause(_depth);
+            }
         }
 
         /// <summary>Shorthand: log a simple message event.</summary>
@@ -334,8 +416,35 @@ namespace Chainbound.Combat
                 targetId = targetId,
                 statusId = statusId,
                 intValue = duration,
-                message = $"{type}: {statusId} on {Name(targetId)} (dur={duration})",
+                message = $"{Name(targetId)}: {StatusWord(statusId)} {StatusVerb(type)}.",
             });
+        }
+
+        private static string StatusWord(StatusId statusId)
+        {
+            return CombatNarrationText.SplitWords(statusId.ToString());
+        }
+
+        private static string StatusVerb(CombatEventType type)
+        {
+            switch (type)
+            {
+                case CombatEventType.StatusApplied:
+                case CombatEventType.ChemistryStatusApplied:
+                    return "applied";
+                case CombatEventType.StatusRefreshed:
+                    return "refreshed";
+                case CombatEventType.StatusExpired:
+                    return "ended";
+                case CombatEventType.StatusConsumed:
+                    return "used";
+                case CombatEventType.StatusCleansed:
+                    return "cleansed";
+                case CombatEventType.StatusImmune:
+                    return "resisted";
+                default:
+                    return "changed";
+            }
         }
 
         /// <summary>Log an AP change event.</summary>
@@ -355,17 +464,40 @@ namespace Chainbound.Combat
         }
 
         /// <summary>Log a stage change event.</summary>
-        public void LogStageChange(int turn, string targetId, CoreStat stat, int change, int newStage)
+        public void LogStageChange(int turn, string targetId, CoreStat stat, int change, int newStage,
+            string sourceId = "")
         {
             Log(new CombatEvent
             {
                 eventType = CombatEventType.StageChanged,
                 turn = turn,
+                sourceId = sourceId ?? string.Empty,
                 targetId = targetId,
                 coreStat = stat,
                 intValue = change,
                 intValue2 = newStage,
                 message = $"{Name(targetId)} {stat} {(change >= 0 ? "+" : "")}{change} -> stage {newStage}",
+            });
+        }
+
+        /// <summary>
+        /// Log an Accuracy or Evasion style combat-stage change. boolValue marks it as a combat stage and
+        /// floatValue carries the <see cref="CombatStageStat"/>, since <see cref="CombatEvent.coreStat"/> cannot.
+        /// </summary>
+        public void LogCombatStageChange(int turn, string targetId, CombatStageStat stat, int change, int newStage,
+            string sourceId = "")
+        {
+            Log(new CombatEvent
+            {
+                eventType = CombatEventType.StageChanged,
+                turn = turn,
+                sourceId = sourceId ?? string.Empty,
+                targetId = targetId,
+                intValue = change,
+                intValue2 = newStage,
+                boolValue = true,
+                floatValue = (int)stat,
+                message = $"{Name(targetId)} {CombatNarrationText.SplitWords(stat.ToString())} {(change >= 0 ? "+" : "")}{change} -> stage {newStage}",
             });
         }
 
@@ -694,5 +826,68 @@ namespace Chainbound.Combat
 
         /// <summary>Presentation category for AP events (see <see cref="CombatApMutationSource"/>).</summary>
         public string apMutationSource;
+
+        /// <summary>What produced this event (passive, status, wall...). None means the acting move.</summary>
+        public CombatCauseKind causeKind;
+
+        /// <summary>Definition id of the cause: passive or wall move id, status name, modifier section.</summary>
+        public string causeId;
+
+        /// <summary>Instance id of the Chainling that owns the cause, when known.</summary>
+        public string causeOwnerId;
+    }
+
+    /// <summary>What produced a combat event. Append new values at the end.</summary>
+    public enum CombatCauseKind
+    {
+        None = 0,
+        Move = 1,
+        Passive = 2,
+        Modifier = 3,
+        Status = 4,
+        Wall = 5,
+        Chemistry = 6,
+        Item = 7,
+        System = 8,
+    }
+
+    internal readonly struct CombatEventCause
+    {
+        public readonly CombatCauseKind kind;
+        public readonly string causeId;
+        public readonly string ownerId;
+
+        public CombatEventCause(CombatCauseKind kind, string causeId, string ownerId)
+        {
+            this.kind = kind;
+            this.causeId = causeId;
+            this.ownerId = ownerId;
+        }
+    }
+
+    /// <summary>Small text helpers shared by engine log lines and narration.</summary>
+    public static class CombatNarrationText
+    {
+        /// <summary>"MeleeAtk" to "Melee Atk", "BurnedTokens" to "Burned Tokens".</summary>
+        public static string SplitWords(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+                return string.Empty;
+            var sb = new StringBuilder(value.Length + 4);
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                if (c == '_')
+                {
+                    sb.Append(' ');
+                    continue;
+                }
+                if (i > 0 && char.IsUpper(c) && (char.IsLower(value[i - 1]) ||
+                    (i + 1 < value.Length && char.IsLower(value[i + 1]) && char.IsUpper(value[i - 1]))))
+                    sb.Append(' ');
+                sb.Append(c);
+            }
+            return sb.ToString();
+        }
     }
 }

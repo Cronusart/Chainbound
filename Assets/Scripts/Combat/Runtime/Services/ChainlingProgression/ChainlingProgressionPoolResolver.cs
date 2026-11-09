@@ -153,7 +153,9 @@ namespace Chainbound.Combat
                 int weight = 0;
                 if (authoredWeight > 0 && rarityWeight > 0f)
                 {
-                    // RoundToInt(8 * 0.06) is 0. A positive product stays in the pool at weight 1.
+                    // Learn rarity weights are authored on a 1000 scale (ProgressionConfigSO), so the smallest
+                    // product is 8 x 17.7 = 142 and tiers never tie. Max(1, ...) is only a guard; the validator
+                    // rejects a curve that would let it bind.
                     weight = Mathf.Max(1, Mathf.RoundToInt(authoredWeight * rarityWeight));
                 }
                 if (weight <= 0)

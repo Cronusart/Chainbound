@@ -1,0 +1,139 @@
+CHECK C-AP-REGEN PASS Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:10 public const int AP_PER_TURN = 2;
+CHECK C-AP-CAP PASS Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:11 public const int AP_CAP = 10;
+CHECK C-AP-DMG-MAX PASS Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:13 public const int AP_COST_DAMAGING_MAX = 5;
+CHECK C-AP-UTIL-MAX PASS Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:15 public const int AP_COST_UTILITY_MAX = 2;
+CHECK C-PICK-HP PASS Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:61 public const float CYCLE_PICK_HP_PERCENT = 0.03f;
+CHECK C-START PASS Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:95 public int currentAP;
+CHECK C-CLAMP PASS Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:569 currentAP = Math.Max(0, Math.Min(BalanceConfigRuntime.ResolverConfig.apCap, currentAP));
+CHECK C-SPEND-FAIL PASS Assets/Scripts/Combat/Runtime/Engine/CombatApService.cs:30 if (actor.currentAP < cost)
+CHECK C-DRAIN-FLOOR PASS Assets/Scripts/Combat/Runtime/Engine/CombatApService.cs:107 target.currentAP = Math.Max(0, target.currentAP - amount);
+CHECK C-GAIN-CAP PASS Assets/Scripts/Combat/Runtime/Engine/CombatApService.cs:82 target.currentAP = Math.Min(apCap, target.currentAP + amount);
+CHECK C-THREADLOCK PASS Assets/Scripts/Combat/Runtime/Engine/CombatApService.cs:65 if (!ignoreThreadLock && HasActiveStatus(target, StatusId.ThreadLock))
+CHECK C-REGEN-CALL PASS Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:479 _apService.Gain(chainling, Math.Max(0, _resolverConfig.apPerTurn - regenCut), turn, "TurnRegen");
+CHECK C-REGEN-ACTIVE PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:463 var c = team.GetActiveInSlot(s);
+CHECK C-BENCH-TICK PASS Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:320 public void TickRechargeWhileBenched(ChainlingInstance chainling, int turn)
+CHECK C-BENCH-CALL PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:583 _statusProcessor.TickRechargeWhileBenched(chainling, turn);
+CHECK C-SWAP PASS Assets/Scripts/Combat/Runtime/Data/TeamState.cs:220 replacement.currentAP = inheritedAp;
+CHECK C-SWAP-SLOT PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7114 newActive.currentAP = slotAp;
+CHECK C-FEE-AFTER PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:491 ApplyFeeCollectorDrains(state);
+CHECK C-FEE-GATE PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7278 if (foe == null || foe.currentAP <= holder.currentAP)
+CHECK C-FEE-TIE PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7310 (candidate.currentAP == best.currentAP && speed > bestSpeed))
+CHECK C-ONTARGET PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:4455 CheckPassiveTriggers(holder, state.currentTurn, PassiveTriggerPoint.OnTargeted, actor, 0, move);
+CHECK C-ZERO-BLOCK PASS Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:61 if (GetEffectiveApCost(actor, move) > availableAp)
+CHECK C-TAXED-ZERO PASS Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:379 adjusted = move.apCost <= 0 ? Math.Max(0, adjusted) : Math.Max(1, adjusted);
+CHECK C-AGG-01 PASS Assets/Scripts/Combat/Runtime/AI/AggressiveAI.cs:66 score = 0.1f;
+CHECK C-AGG-DPA PASS Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:269 return EstimateDamage(attacker, target, insc) / insc.apCost;
+CHECK C-AGG-ZERO-DPA PASS Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:259 if (insc.apCost <= 0) return 0f;
+CHECK C-BANK-BLOCK PASS Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:325 if (mitigation <= 0.5f || move.apCost <= CombatConstants.AP_PER_TURN || actor.currentAP >= move.apCost)
+CHECK C-UTIL-DRAIN PASS Assets/Scripts/Combat/Runtime/AI/UtilityStatusAI.cs:238 case UtilityEffectType.DrainAP:
+CHECK C-STAB PASS Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:24 enableStab: 0
+CHECK C-FEE-ORDER PASS ProcessPreSelectionTurnStart start=83 triggers=225 fee=383
+CHECK C-NO-ZERO-FLAG PASS startedTurnAtZeroAp absent from eligibility service and CombatResolver
+CHECK C-NO-GLOBAL-CAP PASS CombatApService.Drain floors at 0 and has no per-turn cap and no guard
+CHECK C-UTIL-NO-ARM PASS HasApPayload lists Gain/Drain/Steal/Transfer/Bank and foe Tax, not ArmUtilityWindow
+CHECK C-AGG-NOBANK PASS AggressiveAI never calls ShouldBankForGreaterBlock; Pass is the empty-slot fallback
+CHECK C-ROWS PASS Moves.csv rows=214 unique=214
+CHECK C-WP8-ABSENT PASS WP8 ids present in Moves.csv: none
+CHECK C-LEAK PASS memory_leak line=95 ap=2 recharge=2 skipped=1 util=ArmUtilityWindow:OwnerTurnStart:1:1:-2:0%:MeleeAtk:0:SingleEnemy:0%:false:0:memory_leak desc=Target loses 2 AP next turn; user gains Speed +2. 1-turn recharge.
+CHECK C-TAX PASS transaction_tax line=71 util=DrainAP:1:100%:SingleEnemy:transaction_tax desc=Target loses 1 AP.
+CHECK C-PRESSURE PASS automated_pressure line=163 trigger-in-desc=Passive - the first foe to target this Chainling each turn loses 1 AP. util=DrainAP:1:100%:SingleEnemy:automated_pressure
+CHECK C-PRESSURE-TRIG PASS TriggerCondition=OnTargeted util=DrainAP:1:100%:SingleEnemy:automated_pressure
+CHECK C-FEE-TEXT PASS fee_collector line=75 util_empty=True trigger=None desc=Passive - at turn start, the foe with the most AP loses 1 AP if it has more AP than you (ties: the faster foe).
+CHECK C-BURST PASS low_ap_burst line=57 util=GainAP:1:100%:Self:low_ap_burst cond=Self:APAtMost:1:None:MeleeAtk:MeleeAtk
+CHECK C-FOCUS-UNGATED PASS crystal_focus line=116 ap=0 heal=10.0 active='' util='' desc=At 0 AP heal 10% of Core HP and gain Speed +1.
+CHECK C-REFLEX PASS defensive_reflex line=49 util=IncomingDamageMitigation:20%:Any:defensive_reflex|NextMoveAPSurcharge:1:100%:SingleEnemy:defensive_reflex_tax
+CHECK C-ROUTER PASS ap_router line=63 ap=1 recharge=2 util=TransferAP:2:100%:SingleAlly:ap_router
+CHECK C-CRYO PASS cryo_ray line=203 ap=3 power=80 stages=Speed:-2:1.0:false
+CHECK C-DIG PASS deep_dig line=136 ap=4 power=72 stages=MeleeDef:1:1.0:true
+CHECK C-GASWAR PASS volatile_shot display=Gas War line=72 ap=4 power=72 util=NextMoveAPSurcharge:1:100%:Self:gas_war
+CHECK C-BULWARK PASS bulwark_blow line=209 ap=3 power=50 atk=MeleeDef
+CHECK C-RESET-TEXT PASS system_reset line=94 desc=Strip all target buffs and debuffs; skip your next action. 1-turn recharge.
+CHECK C-RESERVE PASS ap_reserve line=144 ap=0 util=BankAPUntilNextTurn:5:1:ap_reserve
+CHECK C-BOOST PASS ap_boost line=32 ap=0 recharge=3 util=GainAP:2:100%:Self:ap_boost
+CHECK C-HIST PASS non-passive AP census 0:4, 1:54, 2:89, 3:28, 4:8, 5:0, 6:1
+CHECK C-CONST-GAP PASS above damaging-max-5: ['grind_tax:6']; above utility-max-2: ['rally_cry:3', 'hub_heal:3', 'blockade:3', 'system_reset:3', 'team_buffer:3', 'pack_rally:3']
+CHECK C-ZERO-ACTIVE PASS 0 AP non-passive (4): ap_boost, ap_reserve, crystal_focus, fuel_surge
+CHECK C-SPARKS-NOW PASS damaging 1 AP: baseline_jab:None:Common:p16, rapid_strike:Forked:Rare:p24, lean_hit:Compressed:Rare:p25
+CHECK C-NO-STEAL PASS StealAP rows=none; DrainAP=all_in,ap_drain,ap_siphon,automated_pressure,packet_skim,transaction_tax
+OPCODE ArmUtilityWindow chilling_retort,fox_feint,memory_leak,network_response,overflow_reboot
+OPCODE BankAPUntilNextTurn ap_reserve
+OPCODE DrainAP all_in,ap_drain,ap_siphon,automated_pressure,packet_skim,transaction_tax
+OPCODE GainAP ap_boost,ap_drain,bean_sip,data_scramble,desperation_surge,flame_charge,fuel_surge,interest_strike,low_ap_burst,multi_thread_shot,on_crit_bonus,rallying_slam,stake_refund,turn_start_ap_gain
+OPCODE StealAP 
+OPCODE TransferAP ap_router
+CHECK C-ASSET-AP PASS asset vs CSV ap/power/recharge mismatches among AP keys: none
+CHECK C-POOL-BAND PASS learn-pool rarity breaks=0 []
+CHECK C-PLAY PASS playable=17 ['balloom', 'blockwyrm', 'cinislug', 'crackett', 'deghoul', 'forkrook', 'gilarime', 'hopoch', 'humpacked', 'keyper', 'kitsauto', 'kodiax', 'kreechank', 'marrowhead', 'minefolk', 'rattlestake', 'validape']
+CHECK C-DUAL PASS secondaryType nonzero: 
+CHECK C-LEAK-POOL PASS memory_leak pools=['keyper']
+CHECK C-TAX-POOL PASS transaction_tax pools=['deghoul']
+CHECK C-SKIM-OUT PASS packet_skim pools=[]
+CHECK C-PRESSURE-OUT PASS automated_pressure pools=[]
+CHECK C-FEE-OUT PASS fee_collector pools=[]
+CHECK C-BURST-OUT PASS low_ap_burst pools=[]
+CHECK C-FOCUS-OUT PASS crystal_focus pools=[]
+CHECK C-ROUTER-OUT PASS ap_router pools=[]
+CHECK C-REFLEX-OUT PASS defensive_reflex pools=[]
+CHECK C-BOOST-OUT PASS ap_boost pools=[]
+CHECK C-FUEL-OUT PASS fuel_surge pools=[]
+CHECK C-RAPID-OUT PASS rapid_strike pools=[]
+CHECK C-KITS PASS kitsauto=['multi_thread_shot', 'script_loop', 'refined_striker', 'fox_feint', 'blade_flurry']
+CHECK C-RESERVE-IN PASS ap_reserve pools=['rattlestake']
+POOL balloom type=Gas body=Common starter=False spark=- members=gas_cloud,volatile_shot,gas_bump,slipstream,baseline_slam
+POOL blockwyrm type=Block body=Legendary starter=False spark=- members=immutable_ledger,bulwark_blow,immovable_stance,blockade,stone_barrage
+POOL cinislug type=Burned body=Common starter=False spark=- members=ember_wall,kindling,cinder_burst,hype_burst,baseline_shot
+POOL crackett type=Shard body=Epic starter=False spark=baseline_jab members=shard_partition,seam_cut,parallel_passive,isolation_tool,baseline_jab
+POOL deghoul type=Gas body=Common starter=False spark=- members=transaction_tax,volatile_shot,gas_bump,slipstream,baseline_striker
+POOL forkrook type=Forked body=Uncommon starter=False spark=- members=fork_split,chain_arc,split_volley,fork_spray,chain_fork
+POOL gilarime type=Frozen body=Common starter=True spark=- members=frost_shot,ice_wall,frost_shards,chilling_retort,cryo_ray
+POOL hopoch type=Staked body=Rare starter=False spark=- members=yield_spike,patience_passive,stake_strike,status_resistance,baseline_striker
+POOL humpacked type=Compressed body=Uncommon starter=False spark=lean_hit members=streamlined_flow,lean_hit,barrier_wall,compression_trade,zipped_strikes
+POOL keyper type=Encrypted body=Common starter=False spark=- members=memory_leak,cipher_shot,cipher_burst,key_rotation,system_reset
+POOL kitsauto type=Bot body=Common starter=True spark=- members=multi_thread_shot,script_loop,refined_striker,fox_feint,blade_flurry
+POOL kodiax type=Mined body=Uncommon starter=False spark=- members=ore_strike,deep_dig,pickaxe_flurry,crystal_extraction,baseline_slam
+POOL kreechank type=Glitched body=Common starter=False spark=- members=bug_payoff,error_correction,defense_corrupt,bug_fix,baseline_striker
+POOL marrowhead type=Shard body=Uncommon starter=False spark=- members=field_split,partition_shot,isolation_tool,precision_strike,baseline_snipe
+POOL minefolk type=Mined body=Rare starter=False spark=- members=deep_reap,extraction_hit,baseline_shot,pickaxe_flurry,exploit_window
+POOL rattlestake type=Staked body=Common starter=False spark=baseline_jab members=ap_reserve,compound_guard,baseline_shot,baseline_jab,baseline_thrust
+POOL validape type=Node body=Common starter=True spark=- members=hub_heal,baseline_striker,uplink,hammer_sync,pack_rally
+CHECK C-SPARK-GAPS PASS playable pools with no damaging 1 AP (14): balloom, blockwyrm, cinislug, deghoul, forkrook, gilarime, hopoch, keyper, kitsauto, kodiax, kreechank, marrowhead, minefolk, validape
+SPARK_TYPES Compressed:lean_hit, Forked:rapid_strike, None:baseline_jab
+CHECK C-SPARK-TYPES PASS types with no damaging 1 AP catalog row: ['Node', 'Gas', 'Block', 'Encrypted', 'Burned', 'Frozen', 'Bot', 'Glitched', 'Meme', 'Mined', 'Staked', 'Shard']
+CHECK C-DRAINED-CARD PASS Drained summary='Next turn AP regen is reduced by 1.' duration=1 IsTurnStartRegenCut in Assets/Scripts/Combat/Runtime/Engine/StatusClock.cs
+CHECK C-BOARD-MID PASS mid median board {'hp': 157, 'core': 157, 'ma': 60, 'md': 54, 'ra': 56, 'rd': 50, 'spd': 59}
+CHECK C-CELLS PASS advantage cells=57
+CHECK C-MEME PASS Meme chemistry cells=0
+CHECK C-CHIP PASS learnable 2 AP single chip mid=37.83
+VPA_AP ap=1 n=1 median=25.67
+VPA_AP ap=2 n=20 median=20.59
+VPA_AP ap=3 n=8 median=19.03
+VPA_AP ap=4 n=3 median=23.01
+CHECK C-VPA-AP PASS learnable typed tempo-VPA median by AP 1/2/3/4+ = 25.67/20.59/19.03/23.01
+VPA_ROW cipher_burst rarity=Common type=Encrypted ap=3 power=17 learn=True tempo=14.82 k=17.79 ratio=0.833 exposed=8.89 exposed_ratio=None
+VPA_ROW volatile_shot rarity=Uncommon type=Gas ap=4 power=72 learn=True tempo=13.67 k=20.58 ratio=0.664 exposed=9.11 exposed_ratio=None
+VPA_ROW chain_arc rarity=Rare type=Forked ap=3 power=28 learn=True tempo=19.14 k=23.91 ratio=0.801 exposed=11.48 exposed_ratio=0.48
+VPA_ROW yield_spike rarity=Legendary type=Staked ap=2 power=56 learn=True tempo=37.9 k=28.68 ratio=1.321 exposed=18.95 exposed_ratio=None
+VPA_ROW bulwark_blow rarity=Epic type=Block ap=3 power=50 learn=True tempo=14.48 k=20.45 ratio=0.708 exposed=8.69 exposed_ratio=None
+VPA_ROW lean_hit rarity=Rare type=Compressed ap=1 power=25 learn=True tempo=25.67 k=23.91 ratio=1.074 exposed=25.67 exposed_ratio=1.074
+VPA_ROW baseline_jab rarity=Common type=None ap=1 power=16 learn=True tempo=20.78 k=17.79 ratio=1.168 exposed=20.78 exposed_ratio=None
+VPA_ROW rapid_strike rarity=Rare type=Forked ap=1 power=24 learn=False tempo=24.69 k=23.91 ratio=1.033 exposed=24.69 exposed_ratio=1.033
+VPA_ROW deep_dig rarity=Uncommon type=Mined ap=4 power=72 learn=True tempo=23.01 k=20.58 ratio=1.118 exposed=15.34 exposed_ratio=None
+VPA_ROW hammer_sync rarity=Legendary type=Node ap=3 power=80 learn=True tempo=27.0 k=28.68 ratio=0.941 exposed=16.2 exposed_ratio=None
+VPA_ROW fork_split rarity=Legendary type=Forked ap=4 power=56 learn=True tempo=28.68 k=28.68 ratio=1.0 exposed=19.12 exposed_ratio=None
+VPA_ROW cryo_ray rarity=Legendary type=Frozen ap=3 power=80 learn=True tempo=27.21 k=28.68 ratio=0.949 exposed=16.33 exposed_ratio=None
+VPA_ROW cinder_burst rarity=Common type=Burned ap=3 power=15 learn=True tempo=17.0 k=17.79 ratio=0.956 exposed=10.2 exposed_ratio=None
+VPA_ROW baseline_striker rarity=Common type=None ap=2 power=30 learn=True tempo=15.38 k=17.79 ratio=0.865 exposed=7.69 exposed_ratio=None
+CHECK C-OUTLIERS PASS learnable typed |ratio-1|>0.15 among watched: ['cipher_burst:0.833', 'volatile_shot:0.664', 'chain_arc:0.801', 'yield_spike:1.321', 'bulwark_blow:0.708', 'baseline_jab:1.168']
+VPA_VS_RARE bulwark_blow ratio=0.606 rare_tempo_k=23.91
+VPA_EXPOSED lean_hit ratio=2.146 rare_exposed_k=11.96 n=7
+CHECK C-LEAN-EXPOSED PASS lean_hit exposed_vpa=25.67 rare_exposed_k_ap_ge_2=11.96 exposed_ratio=2.146 tempo=25.67
+CHECK C-BULWARK-RARE PASS bulwark tempo=14.48 / rare tempo k 23.91 = 0.606
+VPA_RARITY Common n=12 k=17.79 outliers=1 cipher_burst:0.833
+VPA_RARITY Uncommon n=5 k=20.58 outliers=1 volatile_shot:0.664
+VPA_RARITY Rare n=8 k=23.91 outliers=1 chain_arc:0.801
+VPA_RARITY Epic n=2 k=20.45 outliers=0 
+VPA_RARITY Legendary n=5 k=28.68 outliers=1 yield_spike:1.321
+VPA_RARITY Mythic n=0 k=None outliers=0 
+CHECK C-CFG PASS resolver asset apPerTurn=2 apCap=10
+FACTS_JSON {"board_mid_hp": 157, "chip": 37.83, "hist": {"0": 4, "1": 54, "2": 89, "3": 28, "4": 8, "5": 0, "6": 1}, "lean_exposed_ratio": 2.146, "no_spark_pools": ["balloom", "blockwyrm", "cinislug", "deghoul", "forkrook", "gilarime", "hopoch", "keyper", "kitsauto", "kodiax", "kreechank", "marrowhead", "minefolk", "validape"], "one_dmg": ["baseline_jab:None:Common:p16", "rapid_strike:Forked:Rare:p24", "lean_hit:Compressed:Rare:p25"], "rows": 214, "vpa_by_ap": {"1": 25.67, "2": 20.59, "3": 19.03, "4": 23.01}, "zero_active": ["ap_boost", "ap_reserve", "crystal_focus", "fuel_surge"]}
+TALLY pass=87 fail=0 total=87

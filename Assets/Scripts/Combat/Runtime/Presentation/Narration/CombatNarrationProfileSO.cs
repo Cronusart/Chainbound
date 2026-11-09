@@ -18,13 +18,13 @@ namespace Chainbound.Combat
         [SerializeField] private string speakerLabel = "BATTLE LINK";
 
         [Header("Advance And Timing")]
-        [SerializeField] private CombatNarrationAdvanceMode advanceMode = CombatNarrationAdvanceMode.AutoWithOptionalAdvance;
+        [SerializeField] private CombatNarrationAdvanceMode advanceMode = CombatNarrationAdvanceMode.ConfirmEveryPage;
         [Min(1f)] [SerializeField] private float charactersPerSecond = 45f;
         [Min(0f)] [SerializeField] private float actionLeadSeconds = 0.4f;
         [Min(0f)] [SerializeField] private float primaryResolutionSeconds = 1.7f;
         [Min(0f)] [SerializeField] private float consequenceSeconds = 1.45f;
-        [Tooltip("Full-text time before a damage, heal, mitigation, or passive page can be skipped.")]
-        [Min(0f)] [SerializeField] private float effectPageSkipLockoutSeconds = 1.15f;
+        [Tooltip("Full-text time before a damage, heal, mitigation, or passive page can be skipped. 0 accepts confirmation as soon as the line is fully visible.")]
+        [Min(0f)] [SerializeField] private float effectPageSkipLockoutSeconds = 0f;
 
         [Header("Action Templates")]
         [SerializeField] private string moveTemplate = "{actor} used {move}!";
@@ -59,7 +59,8 @@ namespace Chainbound.Combat
         [SerializeField] private string statusCleansedTemplate = "{target} was cleansed of {status}.";
         [SerializeField] private string statusExpiredTemplate = "{target}'s {status} ended.";
         [SerializeField] private string stageChangedTemplate = "{target}'s {stat} changed by {amount}.";
-        [SerializeField] private string passiveTemplate = "{actor}'s passive activated.";
+        [Tooltip("{actor} is the passive's holder and {move} the passive's name (Q30: narration names the passive).")]
+        [SerializeField] private string passiveTemplate = "{actor}'s {move} activated.";
         [SerializeField] private string modifierTemplate = "{owner}'s {modifier} activated.";
         [SerializeField] private string apBlockedTemplate = "{target} could not gain AP.";
         [SerializeField] private string apStolenTemplate = "{target} stole {amount} AP.";
@@ -68,6 +69,13 @@ namespace Chainbound.Combat
         [SerializeField] private string wallApDrainTemplate = "{actor} lost {amount} AP.";
         [SerializeField] private string rechargingTemplate = "{move} began recharging.";
         [SerializeField] private string bonusActionTemplate = "{actor} gained another action.";
+
+        [Header("Cause Templates")]
+        [SerializeField] private string apTransferTemplate = "{actor} gave {target} {amount} AP.";
+        [SerializeField] private string interceptTemplate = "{actor} took the hit for {target}.";
+        [SerializeField] private string interceptArmedTemplate = "{actor} will take the next hit for {target}.";
+        [SerializeField] private string taxedUsedTemplate = "Taxed: {target}'s {move} cost {amount} more AP.";
+        [SerializeField] private string discountUsedTemplate = "Discount: {target}'s {move} cost {amount} less AP.";
 
         [Header("Modifier Templates")]
         [SerializeField] private string modifierHealTemplate = "{owner}'s {modifier} restored {amount} HP.";
@@ -144,6 +152,11 @@ namespace Chainbound.Combat
         internal string WallApDrainTemplate => wallApDrainTemplate;
         internal string RechargingTemplate => rechargingTemplate;
         internal string BonusActionTemplate => bonusActionTemplate;
+        internal string ApTransferTemplate => apTransferTemplate;
+        internal string InterceptTemplate => interceptTemplate;
+        internal string InterceptArmedTemplate => interceptArmedTemplate;
+        internal string TaxedUsedTemplate => taxedUsedTemplate;
+        internal string DiscountUsedTemplate => discountUsedTemplate;
         internal string ModifierHealTemplate => modifierHealTemplate;
         internal string ModifierHealOtherTemplate => modifierHealOtherTemplate;
         internal string ModifierApGainTemplate => modifierApGainTemplate;
@@ -216,6 +229,9 @@ namespace Chainbound.Combat
                 case CombatEventType.BonusActionGranted:
                 case CombatEventType.BuffBlocked:
                 case CombatEventType.BossTell:
+                case CombatEventType.APTransferred:
+                case CombatEventType.DamageRedirected:
+                case CombatEventType.InterceptArmed:
                     return CombatNarrationDelivery.OutcomeSummary;
 
                 case CombatEventType.StatusExpired:

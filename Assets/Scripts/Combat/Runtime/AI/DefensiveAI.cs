@@ -164,11 +164,11 @@ namespace Chainbound.Combat
                 var move = actor.moves[legalActions[i].action.moveIndex];
                 if (!AIHelpers.IsDamaging(move)) continue;
 
-                float estDmg = AIHelpers.EstimateDamage(actor, move);
+                float estDmg = AIHelpers.EstimateDamage(actor, weakestEnemy, move);
                 if (estDmg >= weakestEnemy.currentHP)
                 {
                     // Prefer the most AP-efficient lethal option
-                    float score = AIHelpers.DamagePerAP(actor, move) + legalActions[i].score;
+                    float score = AIHelpers.DamagePerAP(actor, weakestEnemy, move) + legalActions[i].score;
                     if (score > bestLethalScore)
                     {
                         bestLethalScore = score;

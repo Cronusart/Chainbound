@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Ash-coated slug who walls for allies and scorches from afar.
   primaryType: 5
   secondaryType: 0
-  baseMaxHP: 134
+  rawBaseMaxHP: 134
+  baseMaxHP: 156
   baseMeleeAtk: 31
   baseMeleeDef: 54
   baseRangedAtk: 63

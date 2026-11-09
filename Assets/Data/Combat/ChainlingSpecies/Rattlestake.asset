@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Majestic serpent guardian. Speedy ranged support that heals allies and drains foes over time.
   primaryType: 9
   secondaryType: 0
-  baseMaxHP: 110
+  rawBaseMaxHP: 110
+  baseMaxHP: 129
   baseMeleeAtk: 28
   baseMeleeDef: 58
   baseRangedAtk: 55

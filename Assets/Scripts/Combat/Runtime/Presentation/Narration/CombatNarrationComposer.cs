@@ -66,7 +66,8 @@ namespace Chainbound.Combat
             CombatNarrationProfileSO profile,
             int turnIndex,
             int actionIndex,
-            bool livePresentationEnabled = true)
+            bool livePresentationEnabled = true,
+            CombatNarrationMemory memory = null)
         {
             if (log == null || fromIndex < 0 || toExclusive <= fromIndex || toExclusive > log.EventCount)
                 return null;
@@ -85,7 +86,7 @@ namespace Chainbound.Combat
             float actionHold = profile != null ? profile.ActionLeadSeconds : 0.4f;
             float resolutionHold = profile != null ? profile.PrimaryResolutionSeconds : 1.7f;
             float consequenceHold = profile != null ? profile.ConsequenceSeconds : 1.45f;
-            float effectLockout = profile != null ? profile.EffectPageSkipLockoutSeconds : 1.15f;
+            float effectLockout = profile != null ? profile.EffectPageSkipLockoutSeconds : 0f;
 
             CombatEvent? actionEvent = null;
             var damageByTarget = new Dictionary<string, DamageSummary>(StringComparer.Ordinal);
@@ -104,6 +105,17 @@ namespace Chainbound.Combat
             int lastDrainAmount = 0;
             EffectRecord lastEffect = null;
 
+            // With a battle memory, lines are tiered (live, teach once, popup only, log only) and effects that
+            // share a passive or status cause fold into one sentence. Without one, every line stays live.
+            CombatNarrationSalience salience = memory != null ? new CombatNarrationSalience(memory, log) : null;
+            var consequenceBeats = new List<CombatNarrationBeat>();
+            void AddConsequence(string sentence, CombatNarrationBeatKind kind, CombatEvent source)
+            {
+                SyncBeats(consequenceSentences, consequenceBeats);
+                consequenceSentences.Add(sentence);
+                consequenceBeats.Add(new CombatNarrationBeat { kind = kind, evt = source });
+            }
+
             for (int i = fromIndex; i < toExclusive; i++)
             {
                 CombatEvent evt = events[i];
@@ -115,14 +127,22 @@ namespace Chainbound.Combat
                 }
                 if (IsModifierEffectEvent(evt.eventType))
                     lastEffect = new EffectRecord { eventIndex = i, evt = evt };
+                if (salience != null && salience.TryAbsorb(evt))
+                    continue;
                 CombatNarrationDelivery delivery = ResolveDelivery(profile, evt.eventType);
+                if (salience != null && evt.eventType == CombatEventType.StatusConsumed &&
+                    (evt.statusId == StatusId.Taxed || evt.statusId == StatusId.Discount))
+                    delivery = CombatNarrationDelivery.OutcomeSummary;
                 if (IsReadableActionInterruption(evt))
                     delivery = CombatNarrationDelivery.Live;
                 if (delivery == CombatNarrationDelivery.Silent || delivery == CombatNarrationDelivery.PopupOrHudOnly)
                     continue;
                 if (delivery == CombatNarrationDelivery.TranscriptOnly)
                 {
-                    if (!string.IsNullOrWhiteSpace(evt.message))
+                    // The battle log reads like narration, never like engine debug text.
+                    if (evt.eventType == CombatEventType.StatusExpired && !string.IsNullOrEmpty(evt.targetId))
+                        transcriptOnlySentences.Add(Format(Get(profile, p => p.StatusExpiredTemplate, "{target}'s {status} ended."), evt, log, 0, 0));
+                    else if (!string.IsNullOrWhiteSpace(evt.message))
                         transcriptOnlySentences.Add(NormalizeSentence(evt.message));
                     continue;
                 }
@@ -138,6 +158,7 @@ namespace Chainbound.Combat
                     case CombatEventType.DamageDealt:
                     case CombatEventType.PassiveDamageDealt:
                         AppendWallInterceptNarration(evt, log, profile, wallSentences, consequenceSentences);
+                        SyncBeats(consequenceSentences, consequenceBeats);
                         AddDamage(damageByTarget, damageTargetOrder, evt);
                         break;
 
@@ -175,6 +196,7 @@ namespace Chainbound.Combat
 
                     case CombatEventType.BarrierBlocked:
                         AppendWallInterceptNarration(evt, log, profile, wallSentences, consequenceSentences);
+                        SyncBeats(consequenceSentences, consequenceBeats);
                         break;
 
                     case CombatEventType.WallExpired:
@@ -196,50 +218,74 @@ namespace Chainbound.Combat
                     case CombatEventType.ChemistryStatusApplied:
                         if (lastEffect != null && lastEffect.eventIndex == i)
                             lastEffect.consequenceIndex = consequenceSentences.Count;
-                        consequenceSentences.Add(Format(Get(profile, p => p.StatusAppliedTemplate, "{target} became {status}."),
-                            evt, log, evt.intValue, 0));
+                        AddConsequence(Format(Get(profile, p => p.StatusAppliedTemplate, "{target} became {status}."),
+                            evt, log, evt.intValue, 0), CombatNarrationBeatKind.StatusApplied, evt);
                         break;
 
                     case CombatEventType.StatusRefreshed:
                         if (lastEffect != null && lastEffect.eventIndex == i)
                             lastEffect.consequenceIndex = consequenceSentences.Count;
-                        consequenceSentences.Add(Format(Get(profile, p => p.StatusRefreshedTemplate, "{target}'s {status} was refreshed."),
-                            evt, log, evt.intValue, 0));
+                        AddConsequence(Format(Get(profile, p => p.StatusRefreshedTemplate, "{target}'s {status} was refreshed."),
+                            evt, log, evt.intValue, 0), CombatNarrationBeatKind.StatusRefreshed, evt);
                         break;
 
                     case CombatEventType.StatusImmune:
-                        consequenceSentences.Add(Format(Get(profile, p => p.StatusImmuneTemplate, "{target} resisted {status}."),
-                            evt, log, evt.intValue, 0));
+                        AddConsequence(Format(Get(profile, p => p.StatusImmuneTemplate, "{target} resisted {status}."),
+                            evt, log, evt.intValue, 0), CombatNarrationBeatKind.StatusBlocked, evt);
+                        break;
+
+                    case CombatEventType.StatusConsumed when evt.statusId == StatusId.Taxed || evt.statusId == StatusId.Discount:
+                        AddConsequence(FormatApAdjustmentUsed(evt, log, profile), CombatNarrationBeatKind.StatusConsumed, evt);
                         break;
 
                     case CombatEventType.StatusCleansed:
                     case CombatEventType.StatusConsumed:
+                        SyncBeats(consequenceSentences, consequenceBeats);
                         if (lastEffect != null && lastEffect.eventIndex == i)
                             lastEffect.consequenceIndex = consequenceSentences.Count;
-                        consequenceSentences.Add(Format(Get(profile, p => p.StatusCleansedTemplate, "{target} was cleansed of {status}."),
-                            evt, log, evt.intValue, 0));
+                        AddConsequence(Format(Get(profile, p => p.StatusCleansedTemplate, "{target} was cleansed of {status}."),
+                            evt, log, evt.intValue, 0),
+                            evt.eventType == CombatEventType.StatusConsumed ? CombatNarrationBeatKind.StatusConsumed : CombatNarrationBeatKind.Other,
+                            evt);
                         break;
 
                     case CombatEventType.StatusExpired:
-                        consequenceSentences.Add(Format(Get(profile, p => p.StatusExpiredTemplate, "{target}'s {status} ended."), evt, log, 0, 0));
+                        AddConsequence(Format(Get(profile, p => p.StatusExpiredTemplate, "{target}'s {status} ended."), evt, log, 0, 0),
+                            CombatNarrationBeatKind.Other, evt);
                         break;
 
                     case CombatEventType.StageChanged:
+                        SyncBeats(consequenceSentences, consequenceBeats);
                         if (lastEffect != null && lastEffect.eventIndex == i)
                             lastEffect.consequenceIndex = consequenceSentences.Count;
-                        consequenceSentences.Add(Format(Get(profile, p => p.StageChangedTemplate, "{target}'s {stat} changed by {amount}."),
-                            evt, log, evt.intValue, 0));
+                        AddConsequence(Format(Get(profile, p => p.StageChangedTemplate, "{target}'s {stat} changed by {amount}."),
+                            evt, log, evt.intValue, 0), CombatNarrationBeatKind.Stage, evt);
                         break;
 
                     case CombatEventType.PassiveTriggered:
-                        consequenceSentences.Add(Format(Get(profile, p => p.PassiveTemplate, "{actor}'s passive activated."),
+                        AddConsequence(Format(Get(profile, p => p.PassiveTemplate, "{actor}'s {move} activated."),
+                            evt, log, 0, 0), CombatNarrationBeatKind.Other, evt);
+                        break;
+
+                    case CombatEventType.APTransferred:
+                        AddConsequence(Format(Get(profile, p => p.ApTransferTemplate, "{actor} gave {target} {amount} AP."),
+                            evt, log, evt.intValue, 0), CombatNarrationBeatKind.Other, evt);
+                        break;
+
+                    case CombatEventType.DamageRedirected:
+                        primarySentences.Add(Format(Get(profile, p => p.InterceptTemplate, "{actor} took the hit for {target}."),
                             evt, log, 0, 0));
+                        break;
+
+                    case CombatEventType.InterceptArmed:
+                        AddConsequence(Format(Get(profile, p => p.InterceptArmedTemplate, "{actor} will take the next hit for {target}."),
+                            evt, log, 0, 0), CombatNarrationBeatKind.Other, evt);
                         break;
 
                     case CombatEventType.ModifierTriggered:
                     {
                         if (TrySetupFeedSentence(evt, out string setupFeedSentence))
-                            consequenceSentences.Add(setupFeedSentence);
+                            AddConsequence(setupFeedSentence, CombatNarrationBeatKind.Other, evt);
                         else if (ModifierOutcomePayload.TryFromEvent(evt, out ModifierOutcomePayload modifierPayload))
                         {
                             if (!modifierPayload.gameplayApplied)
@@ -266,19 +312,20 @@ namespace Chainbound.Combat
                     }
 
                     case CombatEventType.APGainBlocked:
-                        consequenceSentences.Add(Format(Get(profile, p => p.ApBlockedTemplate, "{target} could not gain AP."),
-                            evt, log, evt.intValue, 0));
+                        AddConsequence(Format(Get(profile, p => p.ApBlockedTemplate, "{target} could not gain AP."),
+                            evt, log, evt.intValue, 0), CombatNarrationBeatKind.StatusBlocked, evt);
                         break;
 
                     case CombatEventType.BuffBlocked:
                     case CombatEventType.BossTell:
                         if (!string.IsNullOrWhiteSpace(evt.message))
-                            consequenceSentences.Add(evt.message);
+                            AddConsequence(evt.message, CombatNarrationBeatKind.StatusBlocked, evt);
                         break;
 
                     case CombatEventType.APStolen:
                     {
                         int amount = Math.Max(Math.Abs(evt.intValue), lastDrainAmount);
+                        SyncBeats(consequenceSentences, consequenceBeats);
                         if (lastEffect != null && lastEffect.eventIndex == i)
                             lastEffect.consequenceIndex = consequenceSentences.Count;
                         if (!string.IsNullOrWhiteSpace(lastDrainTargetId))
@@ -286,12 +333,12 @@ namespace Chainbound.Combat
                             string victim = ResolveName(log, lastDrainTargetId);
                             string template = Get(profile, p => p.ApStealTemplate, "{actor} stole {amount} AP from {target}.");
                             var stealEvent = new CombatEvent { sourceId = evt.targetId, targetId = lastDrainTargetId };
-                            consequenceSentences.Add(Format(template, stealEvent, log, amount, 0));
+                            AddConsequence(Format(template, stealEvent, log, amount, 0), CombatNarrationBeatKind.Other, evt);
                         }
                         else
                         {
                             string template = Get(profile, p => p.ApStolenTemplate, "{target} stole {amount} AP.");
-                            consequenceSentences.Add(Format(template, evt, log, amount, 0));
+                            AddConsequence(Format(template, evt, log, amount, 0), CombatNarrationBeatKind.Other, evt);
                         }
                         lastDrainTargetId = string.Empty;
                         lastDrainAmount = 0;
@@ -299,22 +346,24 @@ namespace Chainbound.Combat
                     }
 
                     case CombatEventType.MoveRecharging:
-                        consequenceSentences.Add(!string.IsNullOrWhiteSpace(evt.message)
+                        AddConsequence(!string.IsNullOrWhiteSpace(evt.message)
                             ? NormalizeSentence(evt.message)
-                            : Format(Get(profile, p => p.RechargingTemplate, "{move} began recharging."), evt, log, 0, 0));
+                            : Format(Get(profile, p => p.RechargingTemplate, "{move} began recharging."), evt, log, 0, 0),
+                            CombatNarrationBeatKind.Recharge, evt);
                         break;
 
                     case CombatEventType.BonusActionGranted:
-                        consequenceSentences.Add(Format(Get(profile, p => p.BonusActionTemplate, "{actor} gained another action."),
-                            evt, log, evt.intValue, 0));
+                        AddConsequence(Format(Get(profile, p => p.BonusActionTemplate, "{actor} gained another action."),
+                            evt, log, evt.intValue, 0), CombatNarrationBeatKind.Other, evt);
                         break;
 
                     default:
                         if (delivery == CombatNarrationDelivery.OutcomeSummary && !string.IsNullOrWhiteSpace(evt.message))
-                            consequenceSentences.Add(NormalizeSentence(evt.message));
+                            AddConsequence(NormalizeSentence(evt.message), CombatNarrationBeatKind.Other, evt);
                         break;
                 }
             }
+            SyncBeats(consequenceSentences, consequenceBeats);
 
             for (int i = 0; i < koTargetOrder.Count; i++)
             {
@@ -352,6 +401,7 @@ namespace Chainbound.Combat
 
             int liveModifierConsequences = 0;
             var modifierConsequenceSentences = new List<string>();
+            var modifierConsequenceBeats = new List<CombatNarrationBeat>();
             for (int i = 0; i < modifierAggregateOrder.Count; i++)
             {
                 ModifierNarrationAggregate aggregate = modifierAggregates[modifierAggregateOrder[i]];
@@ -367,6 +417,12 @@ namespace Chainbound.Combat
                 else if (liveModifierConsequences < 3)
                 {
                     modifierConsequenceSentences.Add(sentence);
+                    modifierConsequenceBeats.Add(new CombatNarrationBeat
+                    {
+                        kind = CombatNarrationBeatKind.Modifier,
+                        evt = aggregate.effectEvent,
+                        modifier = aggregate.payload,
+                    });
                     liveModifierConsequences++;
                 }
                 else
@@ -375,7 +431,21 @@ namespace Chainbound.Combat
                 }
             }
             if (modifierConsequenceSentences.Count > 0)
+            {
                 consequenceSentences.InsertRange(0, modifierConsequenceSentences);
+                consequenceBeats.InsertRange(0, modifierConsequenceBeats);
+            }
+
+            if (salience != null)
+            {
+                ApplySalience(
+                    salience,
+                    koTargets,
+                    consequenceSentences,
+                    consequenceBeats,
+                    resolutionSentences,
+                    transcriptOnlySentences);
+            }
 
             string actionText = BuildActionText(actionEvent, log, profile, IsMultiStrikeAction(events, fromIndex, toExclusive));
             string resolutionText = JoinSentences(resolutionSentences);
@@ -493,6 +563,84 @@ namespace Chainbound.Combat
             }
 
             summary.amount += Math.Max(0, evt.intValue);
+        }
+
+        private static void SyncBeats(List<string> sentences, List<CombatNarrationBeat> beats)
+        {
+            while (beats.Count < sentences.Count)
+                beats.Add(new CombatNarrationBeat { kind = CombatNarrationBeatKind.Other });
+        }
+
+        /// <summary>
+        /// Keeps live only the lines that count (see <see cref="CombatNarrationTier"/>), adds the folded cause
+        /// lines, caps the consequence page, and moves everything else to the battle log.
+        /// </summary>
+        private static void ApplySalience(
+            CombatNarrationSalience salience,
+            ICollection<string> koTargets,
+            List<string> consequenceSentences,
+            List<CombatNarrationBeat> consequenceBeats,
+            List<string> resolutionSentences,
+            List<string> transcriptOnlySentences)
+        {
+            var groupResolution = new List<string>();
+            var groupConsequence = new List<string>();
+            salience.EmitGroups(koTargets, groupResolution, groupConsequence, transcriptOnlySentences);
+            resolutionSentences.AddRange(groupResolution);
+
+            var candidates = new List<(int rank, int order, string text)>();
+            for (int i = 0; i < groupConsequence.Count; i++)
+                candidates.Add((0, i, groupConsequence[i]));
+            for (int i = 0; i < consequenceSentences.Count; i++)
+            {
+                string sentence = NormalizeSentence(consequenceSentences[i]);
+                if (sentence.Length == 0)
+                    continue;
+                CombatNarrationBeat beat = i < consequenceBeats.Count ? consequenceBeats[i] : null;
+                CombatNarrationTier tier = salience.ClassifyBeat(beat, koTargets, out bool appendRule);
+                if (appendRule && beat != null)
+                    sentence = AppendStatusRule(sentence, beat.evt.statusId);
+                if (tier == CombatNarrationTier.Live || tier == CombatNarrationTier.TeachOnce)
+                    candidates.Add((salience.Rank(tier, beat, koTargets), groupConsequence.Count + i, sentence));
+                else
+                    transcriptOnlySentences.Add(sentence);
+            }
+
+            candidates.Sort((a, b) => a.rank != b.rank ? a.rank.CompareTo(b.rank) : a.order.CompareTo(b.order));
+            var kept = new List<(int rank, int order, string text)>();
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                if (kept.Count < CombatNarrationSalience.MaxLiveConsequenceLines)
+                    kept.Add(candidates[i]);
+                else
+                    transcriptOnlySentences.Add(candidates[i].text);
+            }
+            kept.Sort((a, b) => a.order.CompareTo(b.order));
+
+            consequenceSentences.Clear();
+            consequenceBeats.Clear();
+            for (int i = 0; i < kept.Count; i++)
+                consequenceSentences.Add(kept[i].text);
+        }
+
+        private static string AppendStatusRule(string sentence, StatusId statusId)
+        {
+            string rule = CombatEffectGlossary.StatusRule(statusId);
+            if (string.IsNullOrEmpty(rule) || sentence.IndexOf('(') >= 0)
+                return sentence;
+            string trimmed = sentence.TrimEnd();
+            char end = trimmed.Length > 0 ? trimmed[trimmed.Length - 1] : '.';
+            if (end == '.' || end == '!')
+                trimmed = trimmed.Substring(0, trimmed.Length - 1);
+            return $"{trimmed} ({rule}){(end == '!' ? "!" : ".")}";
+        }
+
+        private static string FormatApAdjustmentUsed(CombatEvent evt, CombatEventLog log, CombatNarrationProfileSO profile)
+        {
+            string template = evt.statusId == StatusId.Taxed
+                ? Get(profile, p => p.TaxedUsedTemplate, "Taxed: {target}'s {move} cost {amount} more AP.")
+                : Get(profile, p => p.DiscountUsedTemplate, "Discount: {target}'s {move} cost {amount} less AP.");
+            return Format(template, evt, log, Math.Max(1, evt.intValue), 0);
         }
 
         private static string FormatDamage(DamageSummary damage, CombatEventLog log, CombatNarrationProfileSO profile)
@@ -786,8 +934,8 @@ namespace Chainbound.Combat
             text = Replace(text, "modifier", ResolveModifierLabel(payload, log));
             text = Replace(text, "amount", Math.Max(0, aggregate.amount).ToString());
             text = Replace(text, "hitWord", aggregate.amount == 1 ? "hit" : "hits");
-            text = Replace(text, "status", Humanize(effect.statusId.ToString()));
-            text = Replace(text, "stat", Humanize(effect.coreStat.ToString()));
+            text = Replace(text, "status", StatusWord(effect.statusId));
+            text = Replace(text, "stat", CombatEffectGlossary.StageSentenceWord(effect));
             return NormalizeSentence(text);
         }
 
@@ -874,14 +1022,14 @@ namespace Chainbound.Combat
                         absorbed = Math.Max(0, payload.incomingDamage);
                     return FormatWallToken(
                         Get(profile, p => p.WallBlockedTemplate, "{wall} blocked all {amount} damage."),
-                        evt, log, payload, absorbed);
+                        evt, log, payload, absorbed, creditCaster: true);
 
                 case WallInterceptMode.WallMitigated:
                     if (absorbed <= 0)
                         return string.Empty;
                     return FormatWallToken(
                         Get(profile, p => p.WallMitigatedTemplate, "{wall} blocked {amount} damage."),
-                        evt, log, payload, absorbed);
+                        evt, log, payload, absorbed, creditCaster: true);
 
                 case WallInterceptMode.WallBrokenThrough:
                     return FormatWallToken(
@@ -909,11 +1057,21 @@ namespace Chainbound.Combat
             CombatEvent evt,
             CombatEventLog log,
             WallInterceptPayload payload,
-            int amount)
+            int amount,
+            bool creditCaster = false)
         {
             string text = Format(template, evt, log, amount, 0);
-            text = Replace(text, "wall", ResolveWallName(log, payload != null ? payload.wallSourceTag : null));
-            return NormalizeSentence(text);
+            string wallName = ResolveWallName(log, payload != null ? payload.wallSourceTag : null);
+            // A wall an ally raised names its caster and who it protected: "Kodiax's Ash Barrier ... for Hopoch."
+            bool allyWall = creditCaster && payload != null && !string.IsNullOrEmpty(payload.wallCasterId) &&
+                            !string.Equals(payload.wallCasterId, evt.targetId, StringComparison.Ordinal);
+            if (allyWall)
+                wallName = ResolveName(log, payload.wallCasterId) + "'s " + wallName;
+            text = Replace(text, "wall", wallName);
+            text = NormalizeSentence(text);
+            if (allyWall && text.EndsWith(".", StringComparison.Ordinal))
+                text = text.Substring(0, text.Length - 1) + " for " + ResolveName(log, evt.targetId) + ".";
+            return text;
         }
 
         private static void AppendWallExpiredNarration(
@@ -1108,9 +1266,16 @@ namespace Chainbound.Combat
             text = Replace(text, "move", ResolveName(log, evt.moveId));
             text = Replace(text, "amount", amount.ToString());
             text = Replace(text, "hits", hits.ToString());
-            text = Replace(text, "status", Humanize(evt.statusId.ToString()));
-            text = Replace(text, "stat", Humanize(evt.coreStat.ToString()));
+            text = Replace(text, "status", StatusWord(evt.statusId));
+            text = Replace(text, "stat", CombatEffectGlossary.StageSentenceWord(evt));
             return NormalizeSentence(text);
+        }
+
+        /// <summary>Status name from the shared Effects v2 glossary ("Burn", "Drained", "Corroded").</summary>
+        private static string StatusWord(StatusId statusId)
+        {
+            string word = CombatEffectGlossary.StatusName(statusId);
+            return string.IsNullOrWhiteSpace(word) ? "the effect" : word;
         }
 
         private static string ResolveName(CombatEventLog log, string id)
@@ -1144,6 +1309,7 @@ namespace Chainbound.Combat
         {
             return !string.IsNullOrEmpty(message) &&
                    (message.StartsWith("Kindled burns ", StringComparison.Ordinal) ||
+                    message.StartsWith("Burn scorches ", StringComparison.Ordinal) ||
                     message.StartsWith("Rugged scorches ", StringComparison.Ordinal) ||
                     message.StartsWith("Leaked taxes ", StringComparison.Ordinal));
         }

@@ -21,7 +21,7 @@ MonoBehaviour:
   effectMin: 0
   effectMax: 0
   weight: 1
-  allowedCategories: 0200000003000000
+  allowedCategories: 0200000003000000i
   forbiddenCombinations:
   - 7.1-d
   slotCostIncrease: 0

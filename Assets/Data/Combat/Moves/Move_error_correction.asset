@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: error_correction
   displayName: Error Correction
-  description: Heal ally 15% MaxHP; 50% chance to cleanse 1 General debuff.
+  description: Heal ally 15% of Core HP; 50% chance to cleanse 1 General debuff.
   category: 3
   baseType: 12
   rarity: 1

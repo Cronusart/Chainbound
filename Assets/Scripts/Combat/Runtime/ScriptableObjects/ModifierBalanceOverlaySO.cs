@@ -34,7 +34,7 @@ namespace Chainbound.Combat
         [Header("Optional Tier Weight Override")]
         [Tooltip("When enabled, replaces VendingConfigSO rarity tier weights for the event window.")]
         public bool overrideTierWeights;
-        public float[] rarityTierWeightsPercent = { 45f, 30f, 17.5f, 5f, 2f, 0.5f };
+        public float[] rarityTierWeightsPercent = { 64f, 25f, 9f, 1.7f, 0.28f, 0.02f };
 
         public bool TryGetEntry(string sectionId, out ModifierBalanceOverlayEntry entry)
         {
@@ -131,7 +131,7 @@ namespace Chainbound.Combat
             if (entries == null)
                 entries = new List<ModifierBalanceOverlayEntry>();
             if (rarityTierWeightsPercent == null || rarityTierWeightsPercent.Length != 6)
-                rarityTierWeightsPercent = new float[] { 45f, 30f, 17.5f, 5f, 2f, 0.5f };
+                rarityTierWeightsPercent = new float[] { 64f, 25f, 9f, 1.7f, 0.28f, 0.02f };
         }
     }
 }

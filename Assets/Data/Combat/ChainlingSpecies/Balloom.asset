@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Gas self-trade. A balloon that spends its own health to hurt whatever it reaches.
   primaryType: 2
   secondaryType: 0
-  baseMaxHP: 130
+  rawBaseMaxHP: 130
+  baseMaxHP: 151
   baseMeleeAtk: 68
   baseMeleeDef: 34
   baseRangedAtk: 40

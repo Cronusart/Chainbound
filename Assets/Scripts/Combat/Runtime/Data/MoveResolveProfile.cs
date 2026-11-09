@@ -711,6 +711,22 @@ namespace Chainbound.Combat
                     reason = passed ? string.Empty : "NoFoeAPGreaterThanSelf";
                     return passed;
                 }
+
+                case MoveResolveConditionType.TargetedThisTurnAtMost:
+                {
+                    int count = subject.targetedCountThisTurn;
+                    bool passed = count <= (int)condition.threshold;
+                    reason = passed ? string.Empty : $"{condition.subject}Targeted{count}Above{condition.threshold}";
+                    return passed;
+                }
+
+                case MoveResolveConditionType.HitsTakenThisTurnAtMost:
+                {
+                    int count = subject.hitsTakenThisTurn;
+                    bool passed = count <= (int)condition.threshold;
+                    reason = passed ? string.Empty : $"{condition.subject}HitsTaken{count}Above{condition.threshold}";
+                    return passed;
+                }
             }
 
             reason = "UnsupportedResolveCondition";

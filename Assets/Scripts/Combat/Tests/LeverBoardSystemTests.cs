@@ -254,7 +254,7 @@ namespace Chainbound.Combat.Tests
             Assert.AreEqual(CombatConstants.MITIGATION_SINGLE_SOURCE_CAP, config.mitigationSingleSourceCap, 0.0001f);
             Assert.AreEqual(CombatConstants.MITIGATION_FLOOR, config.mitigationFloor, 0.0001f);
             Assert.AreEqual(CombatConstants.EXCLUSIVE_BARRIERS_AND_WALLS, config.exclusiveBarriersAndWalls);
-            Assert.AreEqual(CombatConstants.MAX_PASSIVE_MAX_HP_BONUS_PERCENT, config.maxPassiveMaxHpBonusPercent, 0.0001f);
+            Assert.AreEqual(SustainAnchor.Core, config.sustainAnchor);
             Assert.AreEqual(CombatConstants.REKT_LOSE_ACTION_CHANCE, config.rektLoseActionChance, 0.0001f);
             Assert.AreEqual(CombatConstants.GLITCHED_MIND_MISACT_CHANCE, config.glitchedMindMisactChance, 0.0001f);
             Assert.IsFalse(config.enableStab);

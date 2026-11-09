@@ -1,0 +1,1360 @@
+PASS A01 hammer line file=201 json=201
+PASS A02 hammer ap=3 power=80
+PASS A03 utility=''
+PASS A04 bonus=0.2 max=1.2
+PASS A05 cryo Speed:-2:1.0:false ap=3 pow=80
+PASS A06 dig MeleeDef:1:1.0:true ap=4 pow=72
+PASS A07 burst utility=GainAP:1:100%:Self:low_ap_burst
+PASS A08 pool membership
+PASS A09 master hold rows and ceilings
+PASS A10 signature rules
+PASS A11 ap constants
+PASS A12 shell raw {'rattlestake': 110, 'forkrook': 104, 'keyper': 102, 'deghoul': 106, 'marrowhead': 108}
+PASS A13 json audit matches snapshot reads
+PASS NCLK-1v1|early k2=104 by2=0.3824 rounded=0.382 published=0.382
+PASS NCLK-2v2|early k2=240 by2=0.8824 rounded=0.882 published=0.882
+PASS NCLK-1v1|mid k2=90 by2=0.3309 rounded=0.331 published=0.331
+PASS NCLK-2v2|mid k2=232 by2=0.8529 rounded=0.853 published=0.853
+PASS NCLK-1v1|late k2=52 by2=0.1912 rounded=0.191 published=0.191
+PASS NCLK-2v2|late k2=202 by2=0.7426 rounded=0.743 published=0.743
+PASS DOC-NCLK 1v1 early k2=104/272 by2=0.3824 pub 1v1|early
+PASS DOC-NCLK 1v1 mid k2=90/272 by2=0.3309 publis 1v1|mid
+PASS DOC-NCLK 1v1 late k2=52/272 by2=0.1912 publi 1v1|late
+PASS DOC-NCLK 2v2 early k2=240/272 by2=0.8824 pub 2v2|early
+PASS DOC-NCLK 2v2 mid k2=232/272 by2=0.8529 publi 2v2|mid
+PASS DOC-NCLK 2v2 late k2=202/272 by2=0.7426 publ 2v2|late
+PASS AUDIT-hammer line=201 ap=3 p AUDIT hammer line=201 ap=3 power=80 acc=95 type=Node rarity=Legendary gainap=0 b
+PASS AUDIT-cryo line=203 ap=3 pow AUDIT cryo line=203 ap=3 power=80 stages=Speed:-2:1.0:false
+PASS AUDIT-dig line=136 ap=4 powe AUDIT dig line=136 ap=4 power=72 stages=MeleeDef:1:1.0:true
+PASS AUDIT-burst line=57 utility= AUDIT burst line=57 utility=GainAP:1:100%:Self:low_ap_burst pools=0
+PASS AUDIT-crit line=48 trigger=O AUDIT crit line=48 trigger=OnCrit utility=GainAP:1:100%:Self:on_crit_bonus
+PASS AUDIT-tax line=71 utility=Dr AUDIT tax line=71 utility=DrainAP:1:100%:SingleEnemy:transaction_tax
+PASS AUDIT-leak line=95 recharge= AUDIT leak line=95 recharge=2
+PASS AUDIT-shell deghoul=106,fork AUDIT shell deghoul=106,forkrook=104,keyper=102,marrowhead=108,rattlestake=110
+PASS AUDIT-sig node_pumped_ally=1 AUDIT sig node_pumped_ally=1 mined_pumped_self=1 burn_rugged_2=1 bot_drained_1=1
+PASS AUDIT-ap_per_turn=2 ap_cap=1 AUDIT ap_per_turn=2 ap_cap=10 playable=17 heavy=balloom,blockwyrm,cinislug,degho
+PASS AUDIT-d20_held=1 d25_held=1  AUDIT d20_held=1 d25_held=1 d32_held=1 d26_na=1 m6_text=1 r38=1
+PASS CELL-decided-greedy-copy-off-1v1-early match
+PASS M4-decided-greedy-copy-off-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-off-1v1-mid match
+PASS M6-decided-greedy-copy-off-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-off-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-off-1v1-late match
+PASS M6-decided-greedy-copy-off-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-off-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-off-2v2-early match
+PASS M4-decided-greedy-copy-off-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-off-2v2-mid match
+PASS M6-decided-greedy-copy-off-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-off-2v2-late match
+PASS M6-decided-greedy-copy-off-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-off-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_stack-1v1-early match
+PASS M4-decided-greedy-copy-d20_stack-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_stack-1v1-mid match
+PASS M6-decided-greedy-copy-d20_stack-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-d20_stack-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_stack-1v1-late match
+PASS M6-decided-greedy-copy-d20_stack-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-d20_stack-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-d20_stack-2v2-early match
+PASS M4-decided-greedy-copy-d20_stack-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_stack-2v2-mid match
+PASS M6-decided-greedy-copy-d20_stack-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-d20_stack-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_stack-2v2-late match
+PASS M6-decided-greedy-copy-d20_stack-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-d20_stack-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_reselect-1v1-early match
+PASS M4-decided-greedy-copy-d20_reselect-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_reselect-1v1-mid match
+PASS M6-decided-greedy-copy-d20_reselect-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-d20_reselect-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_reselect-1v1-late match
+PASS M6-decided-greedy-copy-d20_reselect-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-d20_reselect-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-d20_reselect-2v2-early match
+PASS M4-decided-greedy-copy-d20_reselect-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_reselect-2v2-mid match
+PASS M6-decided-greedy-copy-d20_reselect-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-d20_reselect-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_reselect-2v2-late match
+PASS M6-decided-greedy-copy-d20_reselect-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-d20_reselect-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_cover-1v1-early match
+PASS M4-decided-greedy-copy-d20_cover-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_cover-1v1-mid match
+PASS M6-decided-greedy-copy-d20_cover-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-d20_cover-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_cover-1v1-late match
+PASS M6-decided-greedy-copy-d20_cover-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-d20_cover-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-d20_cover-2v2-early match
+PASS M4-decided-greedy-copy-d20_cover-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_cover-2v2-mid match
+PASS M6-decided-greedy-copy-d20_cover-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-d20_cover-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_cover-2v2-late match
+PASS M6-decided-greedy-copy-d20_cover-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-d20_cover-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_stack_pen-1v1-early match
+PASS M4-decided-greedy-copy-d20_stack_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_stack_pen-1v1-mid match
+PASS M6-decided-greedy-copy-d20_stack_pen-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-d20_stack_pen-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_stack_pen-1v1-late match
+PASS M6-decided-greedy-copy-d20_stack_pen-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-d20_stack_pen-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-d20_stack_pen-2v2-early match
+PASS M4-decided-greedy-copy-d20_stack_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_stack_pen-2v2-mid match
+PASS M6-decided-greedy-copy-d20_stack_pen-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-d20_stack_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_stack_pen-2v2-late match
+PASS M6-decided-greedy-copy-d20_stack_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-d20_stack_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_reselect_pen-1v1-early match
+PASS M4-decided-greedy-copy-d20_reselect_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_reselect_pen-1v1-mid match
+PASS M6-decided-greedy-copy-d20_reselect_pen-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-d20_reselect_pen-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_reselect_pen-1v1-late match
+PASS M6-decided-greedy-copy-d20_reselect_pen-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-d20_reselect_pen-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-d20_reselect_pen-2v2-early match
+PASS M4-decided-greedy-copy-d20_reselect_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_reselect_pen-2v2-mid match
+PASS M6-decided-greedy-copy-d20_reselect_pen-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-d20_reselect_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_reselect_pen-2v2-late match
+PASS M6-decided-greedy-copy-d20_reselect_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-d20_reselect_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_cover_pen-1v1-early match
+PASS M4-decided-greedy-copy-d20_cover_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_cover_pen-1v1-mid match
+PASS M6-decided-greedy-copy-d20_cover_pen-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-d20_cover_pen-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-d20_cover_pen-1v1-late match
+PASS M6-decided-greedy-copy-d20_cover_pen-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-d20_cover_pen-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-d20_cover_pen-2v2-early match
+PASS M4-decided-greedy-copy-d20_cover_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_cover_pen-2v2-mid match
+PASS M6-decided-greedy-copy-d20_cover_pen-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-d20_cover_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_cover_pen-2v2-late match
+PASS M6-decided-greedy-copy-d20_cover_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-d20_cover_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_ap4-1v1-early match
+PASS M4-decided-greedy-copy-d20_ap4-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-decided-greedy-copy-d20_ap4-1v1-mid match
+PASS M6-decided-greedy-copy-d20_ap4-1v1-mid k2=64 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-d20_ap4-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-greedy-copy-d20_ap4-1v1-late match
+PASS M6-decided-greedy-copy-d20_ap4-1v1-late k2=34 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-d20_ap4-1v1-late med=4.0 past7=0.04411764705882353
+PASS CELL-decided-greedy-copy-d20_ap4-2v2-early match
+PASS M4-decided-greedy-copy-d20_ap4-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_ap4-2v2-mid match
+PASS M6-decided-greedy-copy-d20_ap4-2v2-mid k2=194 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-d20_ap4-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-d20_ap4-2v2-late match
+PASS M6-decided-greedy-copy-d20_ap4-2v2-late k2=156 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-d20_ap4-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-off-1v1-early match
+PASS M4-decided-bank-copy-off-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-off-1v1-mid match
+PASS M6-decided-bank-copy-off-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-off-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-off-1v1-late match
+PASS M6-decided-bank-copy-off-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-off-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-off-2v2-early match
+PASS M4-decided-bank-copy-off-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-off-2v2-mid match
+PASS M6-decided-bank-copy-off-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-off-2v2-late match
+PASS M6-decided-bank-copy-off-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-off-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_stack-1v1-early match
+PASS M4-decided-bank-copy-d20_stack-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-d20_stack-1v1-mid match
+PASS M6-decided-bank-copy-d20_stack-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-d20_stack-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-d20_stack-1v1-late match
+PASS M6-decided-bank-copy-d20_stack-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-d20_stack-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-d20_stack-2v2-early match
+PASS M4-decided-bank-copy-d20_stack-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_stack-2v2-mid match
+PASS M6-decided-bank-copy-d20_stack-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-d20_stack-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_stack-2v2-late match
+PASS M6-decided-bank-copy-d20_stack-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-d20_stack-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_reselect-1v1-early match
+PASS M4-decided-bank-copy-d20_reselect-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-d20_reselect-1v1-mid match
+PASS M6-decided-bank-copy-d20_reselect-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-d20_reselect-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-d20_reselect-1v1-late match
+PASS M6-decided-bank-copy-d20_reselect-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-d20_reselect-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-d20_reselect-2v2-early match
+PASS M4-decided-bank-copy-d20_reselect-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_reselect-2v2-mid match
+PASS M6-decided-bank-copy-d20_reselect-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-d20_reselect-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_reselect-2v2-late match
+PASS M6-decided-bank-copy-d20_reselect-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-d20_reselect-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_cover-1v1-early match
+PASS M4-decided-bank-copy-d20_cover-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-d20_cover-1v1-mid match
+PASS M6-decided-bank-copy-d20_cover-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-d20_cover-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-d20_cover-1v1-late match
+PASS M6-decided-bank-copy-d20_cover-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-d20_cover-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-d20_cover-2v2-early match
+PASS M4-decided-bank-copy-d20_cover-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_cover-2v2-mid match
+PASS M6-decided-bank-copy-d20_cover-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-d20_cover-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_cover-2v2-late match
+PASS M6-decided-bank-copy-d20_cover-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-d20_cover-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_stack_pen-1v1-early match
+PASS M4-decided-bank-copy-d20_stack_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-d20_stack_pen-1v1-mid match
+PASS M6-decided-bank-copy-d20_stack_pen-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-d20_stack_pen-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-d20_stack_pen-1v1-late match
+PASS M6-decided-bank-copy-d20_stack_pen-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-d20_stack_pen-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-d20_stack_pen-2v2-early match
+PASS M4-decided-bank-copy-d20_stack_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_stack_pen-2v2-mid match
+PASS M6-decided-bank-copy-d20_stack_pen-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-d20_stack_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_stack_pen-2v2-late match
+PASS M6-decided-bank-copy-d20_stack_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-d20_stack_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_reselect_pen-1v1-early match
+PASS M4-decided-bank-copy-d20_reselect_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-d20_reselect_pen-1v1-mid match
+PASS M6-decided-bank-copy-d20_reselect_pen-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-d20_reselect_pen-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-d20_reselect_pen-1v1-late match
+PASS M6-decided-bank-copy-d20_reselect_pen-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-d20_reselect_pen-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-d20_reselect_pen-2v2-early match
+PASS M4-decided-bank-copy-d20_reselect_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_reselect_pen-2v2-mid match
+PASS M6-decided-bank-copy-d20_reselect_pen-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-d20_reselect_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_reselect_pen-2v2-late match
+PASS M6-decided-bank-copy-d20_reselect_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-d20_reselect_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_cover_pen-1v1-early match
+PASS M4-decided-bank-copy-d20_cover_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-d20_cover_pen-1v1-mid match
+PASS M6-decided-bank-copy-d20_cover_pen-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-d20_cover_pen-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-d20_cover_pen-1v1-late match
+PASS M6-decided-bank-copy-d20_cover_pen-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-d20_cover_pen-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-d20_cover_pen-2v2-early match
+PASS M4-decided-bank-copy-d20_cover_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_cover_pen-2v2-mid match
+PASS M6-decided-bank-copy-d20_cover_pen-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-d20_cover_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_cover_pen-2v2-late match
+PASS M6-decided-bank-copy-d20_cover_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-d20_cover_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_ap4-1v1-early match
+PASS M4-decided-bank-copy-d20_ap4-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-d20_ap4-1v1-mid match
+PASS M6-decided-bank-copy-d20_ap4-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-d20_ap4-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-d20_ap4-1v1-late match
+PASS M6-decided-bank-copy-d20_ap4-1v1-late k2=32 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-d20_ap4-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-d20_ap4-2v2-early match
+PASS M4-decided-bank-copy-d20_ap4-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_ap4-2v2-mid match
+PASS M6-decided-bank-copy-d20_ap4-2v2-mid k2=196 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-d20_ap4-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-d20_ap4-2v2-late match
+PASS M6-decided-bank-copy-d20_ap4-2v2-late k2=160 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-d20_ap4-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-off-1v1-early match
+PASS M4-decided-bank-cross-off-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-off-1v1-mid match
+PASS M6-decided-bank-cross-off-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-off-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-off-1v1-late match
+PASS M6-decided-bank-cross-off-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-off-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-off-2v2-early match
+PASS M4-decided-bank-cross-off-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-off-2v2-mid match
+PASS M6-decided-bank-cross-off-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-off-2v2-late match
+PASS M6-decided-bank-cross-off-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-off-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_stack-1v1-early match
+PASS M4-decided-bank-cross-d20_stack-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-d20_stack-1v1-mid match
+PASS M6-decided-bank-cross-d20_stack-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-d20_stack-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-d20_stack-1v1-late match
+PASS M6-decided-bank-cross-d20_stack-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-d20_stack-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-d20_stack-2v2-early match
+PASS M4-decided-bank-cross-d20_stack-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_stack-2v2-mid match
+PASS M6-decided-bank-cross-d20_stack-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-d20_stack-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_stack-2v2-late match
+PASS M6-decided-bank-cross-d20_stack-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-d20_stack-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_reselect-1v1-early match
+PASS M4-decided-bank-cross-d20_reselect-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-d20_reselect-1v1-mid match
+PASS M6-decided-bank-cross-d20_reselect-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-d20_reselect-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-d20_reselect-1v1-late match
+PASS M6-decided-bank-cross-d20_reselect-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-d20_reselect-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-d20_reselect-2v2-early match
+PASS M4-decided-bank-cross-d20_reselect-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_reselect-2v2-mid match
+PASS M6-decided-bank-cross-d20_reselect-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-d20_reselect-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_reselect-2v2-late match
+PASS M6-decided-bank-cross-d20_reselect-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-d20_reselect-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_cover-1v1-early match
+PASS M4-decided-bank-cross-d20_cover-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-d20_cover-1v1-mid match
+PASS M6-decided-bank-cross-d20_cover-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-d20_cover-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-d20_cover-1v1-late match
+PASS M6-decided-bank-cross-d20_cover-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-d20_cover-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-d20_cover-2v2-early match
+PASS M4-decided-bank-cross-d20_cover-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_cover-2v2-mid match
+PASS M6-decided-bank-cross-d20_cover-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-d20_cover-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_cover-2v2-late match
+PASS M6-decided-bank-cross-d20_cover-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-d20_cover-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_stack_pen-1v1-early match
+PASS M4-decided-bank-cross-d20_stack_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-d20_stack_pen-1v1-mid match
+PASS M6-decided-bank-cross-d20_stack_pen-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-d20_stack_pen-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-d20_stack_pen-1v1-late match
+PASS M6-decided-bank-cross-d20_stack_pen-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-d20_stack_pen-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-d20_stack_pen-2v2-early match
+PASS M4-decided-bank-cross-d20_stack_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_stack_pen-2v2-mid match
+PASS M6-decided-bank-cross-d20_stack_pen-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-d20_stack_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_stack_pen-2v2-late match
+PASS M6-decided-bank-cross-d20_stack_pen-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-d20_stack_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_reselect_pen-1v1-early match
+PASS M4-decided-bank-cross-d20_reselect_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-d20_reselect_pen-1v1-mid match
+PASS M6-decided-bank-cross-d20_reselect_pen-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-d20_reselect_pen-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-d20_reselect_pen-1v1-late match
+PASS M6-decided-bank-cross-d20_reselect_pen-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-d20_reselect_pen-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-d20_reselect_pen-2v2-early match
+PASS M4-decided-bank-cross-d20_reselect_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_reselect_pen-2v2-mid match
+PASS M6-decided-bank-cross-d20_reselect_pen-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-d20_reselect_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_reselect_pen-2v2-late match
+PASS M6-decided-bank-cross-d20_reselect_pen-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-d20_reselect_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_cover_pen-1v1-early match
+PASS M4-decided-bank-cross-d20_cover_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-d20_cover_pen-1v1-mid match
+PASS M6-decided-bank-cross-d20_cover_pen-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-d20_cover_pen-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-d20_cover_pen-1v1-late match
+PASS M6-decided-bank-cross-d20_cover_pen-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-d20_cover_pen-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-d20_cover_pen-2v2-early match
+PASS M4-decided-bank-cross-d20_cover_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_cover_pen-2v2-mid match
+PASS M6-decided-bank-cross-d20_cover_pen-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-d20_cover_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_cover_pen-2v2-late match
+PASS M6-decided-bank-cross-d20_cover_pen-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-d20_cover_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_ap4-1v1-early match
+PASS M4-decided-bank-cross-d20_ap4-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-d20_ap4-1v1-mid match
+PASS M6-decided-bank-cross-d20_ap4-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-d20_ap4-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-d20_ap4-1v1-late match
+PASS M6-decided-bank-cross-d20_ap4-1v1-late k2=32 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-d20_ap4-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-d20_ap4-2v2-early match
+PASS M4-decided-bank-cross-d20_ap4-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_ap4-2v2-mid match
+PASS M6-decided-bank-cross-d20_ap4-2v2-mid k2=172 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-d20_ap4-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-d20_ap4-2v2-late match
+PASS M6-decided-bank-cross-d20_ap4-2v2-late k2=136 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-d20_ap4-2v2-late med=2.5 past7=0.0
+PASS CELL-baseline-greedy-copy-off-1v1-early match
+PASS M4-baseline-greedy-copy-off-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-off-1v1-mid match
+PASS M6-baseline-greedy-copy-off-1v1-mid k2=62 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-off-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-off-1v1-late match
+PASS M6-baseline-greedy-copy-off-1v1-late k2=32 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-off-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-baseline-greedy-copy-off-2v2-early match
+PASS M4-baseline-greedy-copy-off-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-off-2v2-mid match
+PASS M6-baseline-greedy-copy-off-2v2-mid k2=196 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-off-2v2-late match
+PASS M6-baseline-greedy-copy-off-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-off-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_stack-1v1-early match
+PASS M4-baseline-greedy-copy-d20_stack-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-d20_stack-1v1-mid match
+PASS M6-baseline-greedy-copy-d20_stack-1v1-mid k2=62 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-d20_stack-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-d20_stack-1v1-late match
+PASS M6-baseline-greedy-copy-d20_stack-1v1-late k2=32 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-d20_stack-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-baseline-greedy-copy-d20_stack-2v2-early match
+PASS M4-baseline-greedy-copy-d20_stack-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_stack-2v2-mid match
+PASS M6-baseline-greedy-copy-d20_stack-2v2-mid k2=196 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-d20_stack-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_stack-2v2-late match
+PASS M6-baseline-greedy-copy-d20_stack-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-d20_stack-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_reselect-1v1-early match
+PASS M4-baseline-greedy-copy-d20_reselect-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-d20_reselect-1v1-mid match
+PASS M6-baseline-greedy-copy-d20_reselect-1v1-mid k2=62 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-d20_reselect-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-d20_reselect-1v1-late match
+PASS M6-baseline-greedy-copy-d20_reselect-1v1-late k2=32 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-d20_reselect-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-baseline-greedy-copy-d20_reselect-2v2-early match
+PASS M4-baseline-greedy-copy-d20_reselect-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_reselect-2v2-mid match
+PASS M6-baseline-greedy-copy-d20_reselect-2v2-mid k2=196 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-d20_reselect-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_reselect-2v2-late match
+PASS M6-baseline-greedy-copy-d20_reselect-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-d20_reselect-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_cover-1v1-early match
+PASS M4-baseline-greedy-copy-d20_cover-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-d20_cover-1v1-mid match
+PASS M6-baseline-greedy-copy-d20_cover-1v1-mid k2=62 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-d20_cover-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-d20_cover-1v1-late match
+PASS M6-baseline-greedy-copy-d20_cover-1v1-late k2=32 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-d20_cover-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-baseline-greedy-copy-d20_cover-2v2-early match
+PASS M4-baseline-greedy-copy-d20_cover-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_cover-2v2-mid match
+PASS M6-baseline-greedy-copy-d20_cover-2v2-mid k2=196 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-d20_cover-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_cover-2v2-late match
+PASS M6-baseline-greedy-copy-d20_cover-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-d20_cover-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_stack_pen-1v1-early match
+PASS M4-baseline-greedy-copy-d20_stack_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-d20_stack_pen-1v1-mid match
+PASS M6-baseline-greedy-copy-d20_stack_pen-1v1-mid k2=62 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-d20_stack_pen-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-d20_stack_pen-1v1-late match
+PASS M6-baseline-greedy-copy-d20_stack_pen-1v1-late k2=32 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-d20_stack_pen-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-baseline-greedy-copy-d20_stack_pen-2v2-early match
+PASS M4-baseline-greedy-copy-d20_stack_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_stack_pen-2v2-mid match
+PASS M6-baseline-greedy-copy-d20_stack_pen-2v2-mid k2=196 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-d20_stack_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-d20_stack_pen-2v2-late match
+PASS M6-baseline-greedy-copy-d20_stack_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-d20_stack_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-off-1v1-early match
+PASS M4-baseline-bank-copy-off-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-baseline-bank-copy-off-1v1-mid match
+PASS M6-baseline-bank-copy-off-1v1-mid k2=56 ctrl=56 ceiling=90
+PASS M4-baseline-bank-copy-off-1v1-mid med=3.0 past7=0.029411764705882353
+PASS CELL-baseline-bank-copy-off-1v1-late match
+PASS M6-baseline-bank-copy-off-1v1-late k2=28 ctrl=28 ceiling=52
+PASS M4-baseline-bank-copy-off-1v1-late med=4.0 past7=0.07352941176470588
+PASS CELL-baseline-bank-copy-off-2v2-early match
+PASS M4-baseline-bank-copy-off-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-off-2v2-mid match
+PASS M6-baseline-bank-copy-off-2v2-mid k2=188 ctrl=188 ceiling=232
+PASS M4-baseline-bank-copy-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-off-2v2-late match
+PASS M6-baseline-bank-copy-off-2v2-late k2=158 ctrl=158 ceiling=202
+PASS M4-baseline-bank-copy-off-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_stack-1v1-early match
+PASS M4-baseline-bank-copy-d20_stack-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-baseline-bank-copy-d20_stack-1v1-mid match
+PASS M6-baseline-bank-copy-d20_stack-1v1-mid k2=56 ctrl=56 ceiling=90
+PASS M4-baseline-bank-copy-d20_stack-1v1-mid med=3.0 past7=0.029411764705882353
+PASS CELL-baseline-bank-copy-d20_stack-1v1-late match
+PASS M6-baseline-bank-copy-d20_stack-1v1-late k2=28 ctrl=28 ceiling=52
+PASS M4-baseline-bank-copy-d20_stack-1v1-late med=4.0 past7=0.07352941176470588
+PASS CELL-baseline-bank-copy-d20_stack-2v2-early match
+PASS M4-baseline-bank-copy-d20_stack-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_stack-2v2-mid match
+PASS M6-baseline-bank-copy-d20_stack-2v2-mid k2=188 ctrl=188 ceiling=232
+PASS M4-baseline-bank-copy-d20_stack-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_stack-2v2-late match
+PASS M6-baseline-bank-copy-d20_stack-2v2-late k2=158 ctrl=158 ceiling=202
+PASS M4-baseline-bank-copy-d20_stack-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_reselect-1v1-early match
+PASS M4-baseline-bank-copy-d20_reselect-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-baseline-bank-copy-d20_reselect-1v1-mid match
+PASS M6-baseline-bank-copy-d20_reselect-1v1-mid k2=56 ctrl=56 ceiling=90
+PASS M4-baseline-bank-copy-d20_reselect-1v1-mid med=3.0 past7=0.029411764705882353
+PASS CELL-baseline-bank-copy-d20_reselect-1v1-late match
+PASS M6-baseline-bank-copy-d20_reselect-1v1-late k2=28 ctrl=28 ceiling=52
+PASS M4-baseline-bank-copy-d20_reselect-1v1-late med=4.0 past7=0.07352941176470588
+PASS CELL-baseline-bank-copy-d20_reselect-2v2-early match
+PASS M4-baseline-bank-copy-d20_reselect-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_reselect-2v2-mid match
+PASS M6-baseline-bank-copy-d20_reselect-2v2-mid k2=188 ctrl=188 ceiling=232
+PASS M4-baseline-bank-copy-d20_reselect-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_reselect-2v2-late match
+PASS M6-baseline-bank-copy-d20_reselect-2v2-late k2=158 ctrl=158 ceiling=202
+PASS M4-baseline-bank-copy-d20_reselect-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_cover-1v1-early match
+PASS M4-baseline-bank-copy-d20_cover-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-baseline-bank-copy-d20_cover-1v1-mid match
+PASS M6-baseline-bank-copy-d20_cover-1v1-mid k2=56 ctrl=56 ceiling=90
+PASS M4-baseline-bank-copy-d20_cover-1v1-mid med=3.0 past7=0.029411764705882353
+PASS CELL-baseline-bank-copy-d20_cover-1v1-late match
+PASS M6-baseline-bank-copy-d20_cover-1v1-late k2=28 ctrl=28 ceiling=52
+PASS M4-baseline-bank-copy-d20_cover-1v1-late med=4.0 past7=0.07352941176470588
+PASS CELL-baseline-bank-copy-d20_cover-2v2-early match
+PASS M4-baseline-bank-copy-d20_cover-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_cover-2v2-mid match
+PASS M6-baseline-bank-copy-d20_cover-2v2-mid k2=188 ctrl=188 ceiling=232
+PASS M4-baseline-bank-copy-d20_cover-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_cover-2v2-late match
+PASS M6-baseline-bank-copy-d20_cover-2v2-late k2=158 ctrl=158 ceiling=202
+PASS M4-baseline-bank-copy-d20_cover-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_stack_pen-1v1-early match
+PASS M4-baseline-bank-copy-d20_stack_pen-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-baseline-bank-copy-d20_stack_pen-1v1-mid match
+PASS M6-baseline-bank-copy-d20_stack_pen-1v1-mid k2=56 ctrl=56 ceiling=90
+PASS M4-baseline-bank-copy-d20_stack_pen-1v1-mid med=3.0 past7=0.029411764705882353
+PASS CELL-baseline-bank-copy-d20_stack_pen-1v1-late match
+PASS M6-baseline-bank-copy-d20_stack_pen-1v1-late k2=28 ctrl=28 ceiling=52
+PASS M4-baseline-bank-copy-d20_stack_pen-1v1-late med=4.0 past7=0.07352941176470588
+PASS CELL-baseline-bank-copy-d20_stack_pen-2v2-early match
+PASS M4-baseline-bank-copy-d20_stack_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_stack_pen-2v2-mid match
+PASS M6-baseline-bank-copy-d20_stack_pen-2v2-mid k2=188 ctrl=188 ceiling=232
+PASS M4-baseline-bank-copy-d20_stack_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-d20_stack_pen-2v2-late match
+PASS M6-baseline-bank-copy-d20_stack_pen-2v2-late k2=158 ctrl=158 ceiling=202
+PASS M4-baseline-bank-copy-d20_stack_pen-2v2-late med=2.0 past7=0.0
+PASS FACT-d20-d20_stack match
+PASS FACT-d20-d20_reselect match
+PASS FACT-d20-d20_cover match
+PASS FACT-d20-d20_stack_pen match
+PASS FACT-d20-d20_reselect_pen match
+PASS FACT-d20-d20_cover_pen match
+PASS FACT-d20-d20_ap4 match
+PASS CELL-decided-greedy-copy-off-1v1-early match
+PASS M4-decided-greedy-copy-off-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-off-1v1-mid match
+PASS M6-decided-greedy-copy-off-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-off-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-off-1v1-late match
+PASS M6-decided-greedy-copy-off-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-off-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-off-2v2-early match
+PASS M4-decided-greedy-copy-off-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-off-2v2-mid match
+PASS M6-decided-greedy-copy-off-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-off-2v2-late match
+PASS M6-decided-greedy-copy-off-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-off-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_all_a-1v1-early match
+PASS M4-decided-greedy-copy-oc_all_a-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_all_a-1v1-mid match
+PASS M6-decided-greedy-copy-oc_all_a-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-oc_all_a-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_all_a-1v1-late match
+PASS M6-decided-greedy-copy-oc_all_a-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-oc_all_a-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-oc_all_a-2v2-early match
+PASS M4-decided-greedy-copy-oc_all_a-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_all_a-2v2-mid match
+PASS M6-decided-greedy-copy-oc_all_a-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-oc_all_a-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_all_a-2v2-late match
+PASS M6-decided-greedy-copy-oc_all_a-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-oc_all_a-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_all_b-1v1-early match
+PASS M4-decided-greedy-copy-oc_all_b-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_all_b-1v1-mid match
+PASS M6-decided-greedy-copy-oc_all_b-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-oc_all_b-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_all_b-1v1-late match
+PASS M6-decided-greedy-copy-oc_all_b-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-oc_all_b-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-oc_all_b-2v2-early match
+PASS M4-decided-greedy-copy-oc_all_b-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_all_b-2v2-mid match
+PASS M6-decided-greedy-copy-oc_all_b-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-oc_all_b-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_all_b-2v2-late match
+PASS M6-decided-greedy-copy-oc_all_b-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-oc_all_b-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_dur-1v1-early match
+PASS M4-decided-greedy-copy-oc_dur-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_dur-1v1-mid match
+PASS M6-decided-greedy-copy-oc_dur-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-oc_dur-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_dur-1v1-late match
+PASS M6-decided-greedy-copy-oc_dur-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-oc_dur-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-oc_dur-2v2-early match
+PASS M4-decided-greedy-copy-oc_dur-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_dur-2v2-mid match
+PASS M6-decided-greedy-copy-oc_dur-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-oc_dur-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_dur-2v2-late match
+PASS M6-decided-greedy-copy-oc_dur-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-oc_dur-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_dur4-1v1-early match
+PASS M4-decided-greedy-copy-oc_dur4-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_dur4-1v1-mid match
+PASS M6-decided-greedy-copy-oc_dur4-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-oc_dur4-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_dur4-1v1-late match
+PASS M6-decided-greedy-copy-oc_dur4-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-oc_dur4-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-oc_dur4-2v2-early match
+PASS M4-decided-greedy-copy-oc_dur4-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_dur4-2v2-mid match
+PASS M6-decided-greedy-copy-oc_dur4-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-oc_dur4-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_dur4-2v2-late match
+PASS M6-decided-greedy-copy-oc_dur4-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-oc_dur4-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_burn_dur-1v1-early match
+PASS M4-decided-greedy-copy-oc_burn_dur-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_burn_dur-1v1-mid match
+PASS M6-decided-greedy-copy-oc_burn_dur-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-oc_burn_dur-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_burn_dur-1v1-late match
+PASS M6-decided-greedy-copy-oc_burn_dur-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-oc_burn_dur-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-oc_burn_dur-2v2-early match
+PASS M4-decided-greedy-copy-oc_burn_dur-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_burn_dur-2v2-mid match
+PASS M6-decided-greedy-copy-oc_burn_dur-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-oc_burn_dur-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_burn_dur-2v2-late match
+PASS M6-decided-greedy-copy-oc_burn_dur-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-oc_burn_dur-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_sj-1v1-early match
+PASS M4-decided-greedy-copy-oc_sj-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_sj-1v1-mid match
+PASS M6-decided-greedy-copy-oc_sj-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-oc_sj-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_sj-1v1-late match
+PASS M6-decided-greedy-copy-oc_sj-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-oc_sj-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-oc_sj-2v2-early match
+PASS M4-decided-greedy-copy-oc_sj-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_sj-2v2-mid match
+PASS M6-decided-greedy-copy-oc_sj-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-oc_sj-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_sj-2v2-late match
+PASS M6-decided-greedy-copy-oc_sj-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-oc_sj-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_dur_pen-1v1-early match
+PASS M4-decided-greedy-copy-oc_dur_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_dur_pen-1v1-mid match
+PASS M6-decided-greedy-copy-oc_dur_pen-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-oc_dur_pen-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_dur_pen-1v1-late match
+PASS M6-decided-greedy-copy-oc_dur_pen-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-oc_dur_pen-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-oc_dur_pen-2v2-early match
+PASS M4-decided-greedy-copy-oc_dur_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_dur_pen-2v2-mid match
+PASS M6-decided-greedy-copy-oc_dur_pen-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-oc_dur_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_dur_pen-2v2-late match
+PASS M6-decided-greedy-copy-oc_dur_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-oc_dur_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_sj_pen-1v1-early match
+PASS M4-decided-greedy-copy-oc_sj_pen-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_sj_pen-1v1-mid match
+PASS M6-decided-greedy-copy-oc_sj_pen-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-oc_sj_pen-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-oc_sj_pen-1v1-late match
+PASS M6-decided-greedy-copy-oc_sj_pen-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-oc_sj_pen-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-oc_sj_pen-2v2-early match
+PASS M4-decided-greedy-copy-oc_sj_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_sj_pen-2v2-mid match
+PASS M6-decided-greedy-copy-oc_sj_pen-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-oc_sj_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-oc_sj_pen-2v2-late match
+PASS M6-decided-greedy-copy-oc_sj_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-oc_sj_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-off-1v1-early match
+PASS M4-decided-bank-copy-off-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-off-1v1-mid match
+PASS M6-decided-bank-copy-off-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-off-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-off-1v1-late match
+PASS M6-decided-bank-copy-off-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-off-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-off-2v2-early match
+PASS M4-decided-bank-copy-off-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-off-2v2-mid match
+PASS M6-decided-bank-copy-off-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-off-2v2-late match
+PASS M6-decided-bank-copy-off-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-off-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_all_a-1v1-early match
+PASS M4-decided-bank-copy-oc_all_a-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-oc_all_a-1v1-mid match
+PASS M6-decided-bank-copy-oc_all_a-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-oc_all_a-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-oc_all_a-1v1-late match
+PASS M6-decided-bank-copy-oc_all_a-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-oc_all_a-1v1-late med=4.0 past7=0.058823529411764705
+PASS CELL-decided-bank-copy-oc_all_a-2v2-early match
+PASS M4-decided-bank-copy-oc_all_a-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_all_a-2v2-mid match
+PASS M6-decided-bank-copy-oc_all_a-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-oc_all_a-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_all_a-2v2-late match
+PASS M6-decided-bank-copy-oc_all_a-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-oc_all_a-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_all_b-1v1-early match
+PASS M4-decided-bank-copy-oc_all_b-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-oc_all_b-1v1-mid match
+PASS M6-decided-bank-copy-oc_all_b-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-oc_all_b-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-oc_all_b-1v1-late match
+PASS M6-decided-bank-copy-oc_all_b-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-oc_all_b-1v1-late med=4.0 past7=0.058823529411764705
+PASS CELL-decided-bank-copy-oc_all_b-2v2-early match
+PASS M4-decided-bank-copy-oc_all_b-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_all_b-2v2-mid match
+PASS M6-decided-bank-copy-oc_all_b-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-oc_all_b-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_all_b-2v2-late match
+PASS M6-decided-bank-copy-oc_all_b-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-oc_all_b-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_dur-1v1-early match
+PASS M4-decided-bank-copy-oc_dur-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-oc_dur-1v1-mid match
+PASS M6-decided-bank-copy-oc_dur-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-oc_dur-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-oc_dur-1v1-late match
+PASS M6-decided-bank-copy-oc_dur-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-oc_dur-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-oc_dur-2v2-early match
+PASS M4-decided-bank-copy-oc_dur-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_dur-2v2-mid match
+PASS M6-decided-bank-copy-oc_dur-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-oc_dur-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_dur-2v2-late match
+PASS M6-decided-bank-copy-oc_dur-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-oc_dur-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_dur4-1v1-early match
+PASS M4-decided-bank-copy-oc_dur4-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-oc_dur4-1v1-mid match
+PASS M6-decided-bank-copy-oc_dur4-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-oc_dur4-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-oc_dur4-1v1-late match
+PASS M6-decided-bank-copy-oc_dur4-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-oc_dur4-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-oc_dur4-2v2-early match
+PASS M4-decided-bank-copy-oc_dur4-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_dur4-2v2-mid match
+PASS M6-decided-bank-copy-oc_dur4-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-oc_dur4-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_dur4-2v2-late match
+PASS M6-decided-bank-copy-oc_dur4-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-oc_dur4-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_burn_dur-1v1-early match
+PASS M4-decided-bank-copy-oc_burn_dur-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-oc_burn_dur-1v1-mid match
+PASS M6-decided-bank-copy-oc_burn_dur-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-oc_burn_dur-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-oc_burn_dur-1v1-late match
+PASS M6-decided-bank-copy-oc_burn_dur-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-oc_burn_dur-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-oc_burn_dur-2v2-early match
+PASS M4-decided-bank-copy-oc_burn_dur-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_burn_dur-2v2-mid match
+PASS M6-decided-bank-copy-oc_burn_dur-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-oc_burn_dur-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_burn_dur-2v2-late match
+PASS M6-decided-bank-copy-oc_burn_dur-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-oc_burn_dur-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_sj-1v1-early match
+PASS M4-decided-bank-copy-oc_sj-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-copy-oc_sj-1v1-mid match
+PASS M6-decided-bank-copy-oc_sj-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-oc_sj-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-oc_sj-1v1-late match
+PASS M6-decided-bank-copy-oc_sj-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-oc_sj-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-oc_sj-2v2-early match
+PASS M4-decided-bank-copy-oc_sj-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_sj-2v2-mid match
+PASS M6-decided-bank-copy-oc_sj-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-oc_sj-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_sj-2v2-late match
+PASS M6-decided-bank-copy-oc_sj-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-oc_sj-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_dur_pen-1v1-early match
+PASS M4-decided-bank-copy-oc_dur_pen-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-oc_dur_pen-1v1-mid match
+PASS M6-decided-bank-copy-oc_dur_pen-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-oc_dur_pen-1v1-mid med=3.0 past7=0.03676470588235294
+PASS CELL-decided-bank-copy-oc_dur_pen-1v1-late match
+PASS M6-decided-bank-copy-oc_dur_pen-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-oc_dur_pen-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-oc_dur_pen-2v2-early match
+PASS M4-decided-bank-copy-oc_dur_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_dur_pen-2v2-mid match
+PASS M6-decided-bank-copy-oc_dur_pen-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-oc_dur_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_dur_pen-2v2-late match
+PASS M6-decided-bank-copy-oc_dur_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-oc_dur_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_sj_pen-1v1-early match
+PASS M4-decided-bank-copy-oc_sj_pen-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-copy-oc_sj_pen-1v1-mid match
+PASS M6-decided-bank-copy-oc_sj_pen-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-copy-oc_sj_pen-1v1-mid med=3.0 past7=0.03676470588235294
+PASS CELL-decided-bank-copy-oc_sj_pen-1v1-late match
+PASS M6-decided-bank-copy-oc_sj_pen-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-copy-oc_sj_pen-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-copy-oc_sj_pen-2v2-early match
+PASS M4-decided-bank-copy-oc_sj_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_sj_pen-2v2-mid match
+PASS M6-decided-bank-copy-oc_sj_pen-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-bank-copy-oc_sj_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-copy-oc_sj_pen-2v2-late match
+PASS M6-decided-bank-copy-oc_sj_pen-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-bank-copy-oc_sj_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-off-1v1-early match
+PASS M4-decided-bank-cross-off-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-off-1v1-mid match
+PASS M6-decided-bank-cross-off-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-off-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-off-1v1-late match
+PASS M6-decided-bank-cross-off-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-off-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-off-2v2-early match
+PASS M4-decided-bank-cross-off-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-off-2v2-mid match
+PASS M6-decided-bank-cross-off-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-off-2v2-late match
+PASS M6-decided-bank-cross-off-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-off-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_all_a-1v1-early match
+PASS M4-decided-bank-cross-oc_all_a-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-oc_all_a-1v1-mid match
+PASS M6-decided-bank-cross-oc_all_a-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-oc_all_a-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-oc_all_a-1v1-late match
+PASS M6-decided-bank-cross-oc_all_a-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-oc_all_a-1v1-late med=4.0 past7=0.058823529411764705
+PASS CELL-decided-bank-cross-oc_all_a-2v2-early match
+PASS M4-decided-bank-cross-oc_all_a-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_all_a-2v2-mid match
+PASS M6-decided-bank-cross-oc_all_a-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-oc_all_a-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_all_a-2v2-late match
+PASS M6-decided-bank-cross-oc_all_a-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-oc_all_a-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_all_b-1v1-early match
+PASS M4-decided-bank-cross-oc_all_b-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-oc_all_b-1v1-mid match
+PASS M6-decided-bank-cross-oc_all_b-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-oc_all_b-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-oc_all_b-1v1-late match
+PASS M6-decided-bank-cross-oc_all_b-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-oc_all_b-1v1-late med=4.0 past7=0.058823529411764705
+PASS CELL-decided-bank-cross-oc_all_b-2v2-early match
+PASS M4-decided-bank-cross-oc_all_b-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_all_b-2v2-mid match
+PASS M6-decided-bank-cross-oc_all_b-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-oc_all_b-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_all_b-2v2-late match
+PASS M6-decided-bank-cross-oc_all_b-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-oc_all_b-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_dur-1v1-early match
+PASS M4-decided-bank-cross-oc_dur-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-oc_dur-1v1-mid match
+PASS M6-decided-bank-cross-oc_dur-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-oc_dur-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-oc_dur-1v1-late match
+PASS M6-decided-bank-cross-oc_dur-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-oc_dur-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-oc_dur-2v2-early match
+PASS M4-decided-bank-cross-oc_dur-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_dur-2v2-mid match
+PASS M6-decided-bank-cross-oc_dur-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-oc_dur-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_dur-2v2-late match
+PASS M6-decided-bank-cross-oc_dur-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-oc_dur-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_dur4-1v1-early match
+PASS M4-decided-bank-cross-oc_dur4-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-oc_dur4-1v1-mid match
+PASS M6-decided-bank-cross-oc_dur4-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-oc_dur4-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-oc_dur4-1v1-late match
+PASS M6-decided-bank-cross-oc_dur4-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-oc_dur4-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-oc_dur4-2v2-early match
+PASS M4-decided-bank-cross-oc_dur4-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_dur4-2v2-mid match
+PASS M6-decided-bank-cross-oc_dur4-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-oc_dur4-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_dur4-2v2-late match
+PASS M6-decided-bank-cross-oc_dur4-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-oc_dur4-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_burn_dur-1v1-early match
+PASS M4-decided-bank-cross-oc_burn_dur-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-oc_burn_dur-1v1-mid match
+PASS M6-decided-bank-cross-oc_burn_dur-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-oc_burn_dur-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-oc_burn_dur-1v1-late match
+PASS M6-decided-bank-cross-oc_burn_dur-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-oc_burn_dur-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-oc_burn_dur-2v2-early match
+PASS M4-decided-bank-cross-oc_burn_dur-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_burn_dur-2v2-mid match
+PASS M6-decided-bank-cross-oc_burn_dur-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-oc_burn_dur-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_burn_dur-2v2-late match
+PASS M6-decided-bank-cross-oc_burn_dur-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-oc_burn_dur-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_sj-1v1-early match
+PASS M4-decided-bank-cross-oc_sj-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-bank-cross-oc_sj-1v1-mid match
+PASS M6-decided-bank-cross-oc_sj-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-oc_sj-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-oc_sj-1v1-late match
+PASS M6-decided-bank-cross-oc_sj-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-oc_sj-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-oc_sj-2v2-early match
+PASS M4-decided-bank-cross-oc_sj-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_sj-2v2-mid match
+PASS M6-decided-bank-cross-oc_sj-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-oc_sj-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_sj-2v2-late match
+PASS M6-decided-bank-cross-oc_sj-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-oc_sj-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_dur_pen-1v1-early match
+PASS M4-decided-bank-cross-oc_dur_pen-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-oc_dur_pen-1v1-mid match
+PASS M6-decided-bank-cross-oc_dur_pen-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-oc_dur_pen-1v1-mid med=3.0 past7=0.03676470588235294
+PASS CELL-decided-bank-cross-oc_dur_pen-1v1-late match
+PASS M6-decided-bank-cross-oc_dur_pen-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-oc_dur_pen-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-oc_dur_pen-2v2-early match
+PASS M4-decided-bank-cross-oc_dur_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_dur_pen-2v2-mid match
+PASS M6-decided-bank-cross-oc_dur_pen-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-oc_dur_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_dur_pen-2v2-late match
+PASS M6-decided-bank-cross-oc_dur_pen-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-oc_dur_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_sj_pen-1v1-early match
+PASS M4-decided-bank-cross-oc_sj_pen-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-decided-bank-cross-oc_sj_pen-1v1-mid match
+PASS M6-decided-bank-cross-oc_sj_pen-1v1-mid k2=64 ctrl=64 ceiling=90
+PASS M4-decided-bank-cross-oc_sj_pen-1v1-mid med=3.0 past7=0.03676470588235294
+PASS CELL-decided-bank-cross-oc_sj_pen-1v1-late match
+PASS M6-decided-bank-cross-oc_sj_pen-1v1-late k2=34 ctrl=34 ceiling=52
+PASS M4-decided-bank-cross-oc_sj_pen-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-decided-bank-cross-oc_sj_pen-2v2-early match
+PASS M4-decided-bank-cross-oc_sj_pen-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_sj_pen-2v2-mid match
+PASS M6-decided-bank-cross-oc_sj_pen-2v2-mid k2=178 ctrl=178 ceiling=232
+PASS M4-decided-bank-cross-oc_sj_pen-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-bank-cross-oc_sj_pen-2v2-late match
+PASS M6-decided-bank-cross-oc_sj_pen-2v2-late k2=138 ctrl=138 ceiling=202
+PASS M4-decided-bank-cross-oc_sj_pen-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-off-1v1-early match
+PASS M4-baseline-greedy-copy-off-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-off-1v1-mid match
+PASS M6-baseline-greedy-copy-off-1v1-mid k2=62 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-off-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-off-1v1-late match
+PASS M6-baseline-greedy-copy-off-1v1-late k2=32 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-off-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-baseline-greedy-copy-off-2v2-early match
+PASS M4-baseline-greedy-copy-off-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-off-2v2-mid match
+PASS M6-baseline-greedy-copy-off-2v2-mid k2=196 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-off-2v2-late match
+PASS M6-baseline-greedy-copy-off-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-off-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-oc_all_b-1v1-early match
+PASS M4-baseline-greedy-copy-oc_all_b-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-oc_all_b-1v1-mid match
+PASS M6-baseline-greedy-copy-oc_all_b-1v1-mid k2=62 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-oc_all_b-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-oc_all_b-1v1-late match
+PASS M6-baseline-greedy-copy-oc_all_b-1v1-late k2=32 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-oc_all_b-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-baseline-greedy-copy-oc_all_b-2v2-early match
+PASS M4-baseline-greedy-copy-oc_all_b-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-oc_all_b-2v2-mid match
+PASS M6-baseline-greedy-copy-oc_all_b-2v2-mid k2=196 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-oc_all_b-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-oc_all_b-2v2-late match
+PASS M6-baseline-greedy-copy-oc_all_b-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-oc_all_b-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-oc_dur-1v1-early match
+PASS M4-baseline-greedy-copy-oc_dur-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-oc_dur-1v1-mid match
+PASS M6-baseline-greedy-copy-oc_dur-1v1-mid k2=62 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-oc_dur-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-oc_dur-1v1-late match
+PASS M6-baseline-greedy-copy-oc_dur-1v1-late k2=32 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-oc_dur-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-baseline-greedy-copy-oc_dur-2v2-early match
+PASS M4-baseline-greedy-copy-oc_dur-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-oc_dur-2v2-mid match
+PASS M6-baseline-greedy-copy-oc_dur-2v2-mid k2=196 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-oc_dur-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-oc_dur-2v2-late match
+PASS M6-baseline-greedy-copy-oc_dur-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-oc_dur-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-oc_sj-1v1-early match
+PASS M4-baseline-greedy-copy-oc_sj-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-oc_sj-1v1-mid match
+PASS M6-baseline-greedy-copy-oc_sj-1v1-mid k2=62 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-oc_sj-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-oc_sj-1v1-late match
+PASS M6-baseline-greedy-copy-oc_sj-1v1-late k2=32 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-oc_sj-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-baseline-greedy-copy-oc_sj-2v2-early match
+PASS M4-baseline-greedy-copy-oc_sj-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-oc_sj-2v2-mid match
+PASS M6-baseline-greedy-copy-oc_sj-2v2-mid k2=196 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-oc_sj-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-oc_sj-2v2-late match
+PASS M6-baseline-greedy-copy-oc_sj-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-oc_sj-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-off-1v1-early match
+PASS M4-baseline-bank-copy-off-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-baseline-bank-copy-off-1v1-mid match
+PASS M6-baseline-bank-copy-off-1v1-mid k2=56 ctrl=56 ceiling=90
+PASS M4-baseline-bank-copy-off-1v1-mid med=3.0 past7=0.029411764705882353
+PASS CELL-baseline-bank-copy-off-1v1-late match
+PASS M6-baseline-bank-copy-off-1v1-late k2=28 ctrl=28 ceiling=52
+PASS M4-baseline-bank-copy-off-1v1-late med=4.0 past7=0.07352941176470588
+PASS CELL-baseline-bank-copy-off-2v2-early match
+PASS M4-baseline-bank-copy-off-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-off-2v2-mid match
+PASS M6-baseline-bank-copy-off-2v2-mid k2=188 ctrl=188 ceiling=232
+PASS M4-baseline-bank-copy-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-off-2v2-late match
+PASS M6-baseline-bank-copy-off-2v2-late k2=158 ctrl=158 ceiling=202
+PASS M4-baseline-bank-copy-off-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-oc_all_b-1v1-early match
+PASS M4-baseline-bank-copy-oc_all_b-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-baseline-bank-copy-oc_all_b-1v1-mid match
+PASS M6-baseline-bank-copy-oc_all_b-1v1-mid k2=56 ctrl=56 ceiling=90
+PASS M4-baseline-bank-copy-oc_all_b-1v1-mid med=3.0 past7=0.022058823529411766
+PASS CELL-baseline-bank-copy-oc_all_b-1v1-late match
+PASS M6-baseline-bank-copy-oc_all_b-1v1-late k2=28 ctrl=28 ceiling=52
+PASS M4-baseline-bank-copy-oc_all_b-1v1-late med=4.0 past7=0.0661764705882353
+PASS CELL-baseline-bank-copy-oc_all_b-2v2-early match
+PASS M4-baseline-bank-copy-oc_all_b-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-oc_all_b-2v2-mid match
+PASS M6-baseline-bank-copy-oc_all_b-2v2-mid k2=188 ctrl=188 ceiling=232
+PASS M4-baseline-bank-copy-oc_all_b-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-oc_all_b-2v2-late match
+PASS M6-baseline-bank-copy-oc_all_b-2v2-late k2=158 ctrl=158 ceiling=202
+PASS M4-baseline-bank-copy-oc_all_b-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-oc_dur-1v1-early match
+PASS M4-baseline-bank-copy-oc_dur-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-baseline-bank-copy-oc_dur-1v1-mid match
+PASS M6-baseline-bank-copy-oc_dur-1v1-mid k2=56 ctrl=56 ceiling=90
+PASS M4-baseline-bank-copy-oc_dur-1v1-mid med=3.0 past7=0.029411764705882353
+PASS CELL-baseline-bank-copy-oc_dur-1v1-late match
+PASS M6-baseline-bank-copy-oc_dur-1v1-late k2=28 ctrl=28 ceiling=52
+PASS M4-baseline-bank-copy-oc_dur-1v1-late med=4.0 past7=0.07352941176470588
+PASS CELL-baseline-bank-copy-oc_dur-2v2-early match
+PASS M4-baseline-bank-copy-oc_dur-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-oc_dur-2v2-mid match
+PASS M6-baseline-bank-copy-oc_dur-2v2-mid k2=188 ctrl=188 ceiling=232
+PASS M4-baseline-bank-copy-oc_dur-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-oc_dur-2v2-late match
+PASS M6-baseline-bank-copy-oc_dur-2v2-late k2=158 ctrl=158 ceiling=202
+PASS M4-baseline-bank-copy-oc_dur-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-oc_sj-1v1-early match
+PASS M4-baseline-bank-copy-oc_sj-1v1-early med=3.0 past7=0.022058823529411766
+PASS CELL-baseline-bank-copy-oc_sj-1v1-mid match
+PASS M6-baseline-bank-copy-oc_sj-1v1-mid k2=56 ctrl=56 ceiling=90
+PASS M4-baseline-bank-copy-oc_sj-1v1-mid med=3.0 past7=0.029411764705882353
+PASS CELL-baseline-bank-copy-oc_sj-1v1-late match
+PASS M6-baseline-bank-copy-oc_sj-1v1-late k2=28 ctrl=28 ceiling=52
+PASS M4-baseline-bank-copy-oc_sj-1v1-late med=4.0 past7=0.07352941176470588
+PASS CELL-baseline-bank-copy-oc_sj-2v2-early match
+PASS M4-baseline-bank-copy-oc_sj-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-oc_sj-2v2-mid match
+PASS M6-baseline-bank-copy-oc_sj-2v2-mid k2=188 ctrl=188 ceiling=232
+PASS M4-baseline-bank-copy-oc_sj-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-bank-copy-oc_sj-2v2-late match
+PASS M6-baseline-bank-copy-oc_sj-2v2-late k2=158 ctrl=158 ceiling=202
+PASS M4-baseline-bank-copy-oc_sj-2v2-late med=2.0 past7=0.0
+PASS FACT-d25-oc_all_a match
+PASS FACT-d25-oc_all_b match
+PASS FACT-d25-oc_dur match
+PASS FACT-d25-oc_dur4 match
+PASS FACT-d25-oc_burn_dur match
+PASS FACT-d25-oc_sj match
+PASS FACT-d25-oc_dur_pen match
+PASS FACT-d25-oc_sj_pen match
+PASS BODY-blockwyrm blockwyrm
+PASS BODY-deghoul deghoul
+PASS BODY-forkrook forkrook
+PASS BODY-keyper keyper
+PASS BODY-marrowhead marrowhead
+PASS BODY-rattlestake rattlestake
+PASS BODY-validape validape
+PASS CELL-decided-greedy-copy-off-1v1-early match
+PASS M4-decided-greedy-copy-off-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-off-1v1-mid match
+PASS M6-decided-greedy-copy-off-1v1-mid k2=68 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-off-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-off-1v1-late match
+PASS M6-decided-greedy-copy-off-1v1-late k2=38 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-off-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-decided-greedy-copy-off-2v2-early match
+PASS M4-decided-greedy-copy-off-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-off-2v2-mid match
+PASS M6-decided-greedy-copy-off-2v2-mid k2=198 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-off-2v2-late match
+PASS M6-decided-greedy-copy-off-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-off-2v2-late med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_12c-1v1-early match
+PASS M4-decided-greedy-copy-shell_12c-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_12c-1v1-mid match
+PASS M6-decided-greedy-copy-shell_12c-1v1-mid k2=62 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-shell_12c-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_12c-1v1-late match
+PASS M6-decided-greedy-copy-shell_12c-1v1-late k2=24 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-shell_12c-1v1-late med=4.0 past7=0.08088235294117647
+PASS CELL-decided-greedy-copy-shell_12c-2v2-early match
+PASS M4-decided-greedy-copy-shell_12c-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_12c-2v2-mid match
+PASS M6-decided-greedy-copy-shell_12c-2v2-mid k2=190 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-shell_12c-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_12c-2v2-late match
+PASS M6-decided-greedy-copy-shell_12c-2v2-late k2=150 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-shell_12c-2v2-late med=2.0 past7=0.007352941176470588
+PASS CELL-decided-greedy-copy-shell_12m-1v1-early match
+PASS M4-decided-greedy-copy-shell_12m-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_12m-1v1-mid match
+PASS M6-decided-greedy-copy-shell_12m-1v1-mid k2=62 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-shell_12m-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_12m-1v1-late match
+PASS M6-decided-greedy-copy-shell_12m-1v1-late k2=24 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-shell_12m-1v1-late med=4.0 past7=0.08088235294117647
+PASS CELL-decided-greedy-copy-shell_12m-2v2-early match
+PASS M4-decided-greedy-copy-shell_12m-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_12m-2v2-mid match
+PASS M6-decided-greedy-copy-shell_12m-2v2-mid k2=190 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-shell_12m-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_12m-2v2-late match
+PASS M6-decided-greedy-copy-shell_12m-2v2-late k2=150 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-shell_12m-2v2-late med=2.0 past7=0.007352941176470588
+PASS CELL-decided-greedy-copy-shell_8c-1v1-early match
+PASS M4-decided-greedy-copy-shell_8c-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_8c-1v1-mid match
+PASS M6-decided-greedy-copy-shell_8c-1v1-mid k2=62 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-shell_8c-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_8c-1v1-late match
+PASS M6-decided-greedy-copy-shell_8c-1v1-late k2=32 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-shell_8c-1v1-late med=4.0 past7=0.058823529411764705
+PASS CELL-decided-greedy-copy-shell_8c-2v2-early match
+PASS M4-decided-greedy-copy-shell_8c-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_8c-2v2-mid match
+PASS M6-decided-greedy-copy-shell_8c-2v2-mid k2=194 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-shell_8c-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_8c-2v2-late match
+PASS M6-decided-greedy-copy-shell_8c-2v2-late k2=152 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-shell_8c-2v2-late med=2.0 past7=0.007352941176470588
+PASS CELL-decided-greedy-copy-shell_6c-1v1-early match
+PASS M4-decided-greedy-copy-shell_6c-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_6c-1v1-mid match
+PASS M6-decided-greedy-copy-shell_6c-1v1-mid k2=62 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-shell_6c-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_6c-1v1-late match
+PASS M6-decided-greedy-copy-shell_6c-1v1-late k2=32 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-shell_6c-1v1-late med=4.0 past7=0.051470588235294115
+PASS CELL-decided-greedy-copy-shell_6c-2v2-early match
+PASS M4-decided-greedy-copy-shell_6c-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_6c-2v2-mid match
+PASS M6-decided-greedy-copy-shell_6c-2v2-mid k2=196 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-shell_6c-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_6c-2v2-late match
+PASS M6-decided-greedy-copy-shell_6c-2v2-late k2=154 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-shell_6c-2v2-late med=2.0 past7=0.007352941176470588
+PASS CELL-decided-greedy-copy-shell_12mit-1v1-early match
+PASS M4-decided-greedy-copy-shell_12mit-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_12mit-1v1-mid match
+PASS M6-decided-greedy-copy-shell_12mit-1v1-mid k2=62 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-shell_12mit-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_12mit-1v1-late match
+PASS M6-decided-greedy-copy-shell_12mit-1v1-late k2=30 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-shell_12mit-1v1-late med=4.0 past7=0.04411764705882353
+PASS CELL-decided-greedy-copy-shell_12mit-2v2-early match
+PASS M4-decided-greedy-copy-shell_12mit-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_12mit-2v2-mid match
+PASS M6-decided-greedy-copy-shell_12mit-2v2-mid k2=190 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-shell_12mit-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_12mit-2v2-late match
+PASS M6-decided-greedy-copy-shell_12mit-2v2-late k2=150 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-shell_12mit-2v2-late med=2.0 past7=0.007352941176470588
+PASS CELL-decided-greedy-copy-shell_4c-1v1-early match
+PASS M4-decided-greedy-copy-shell_4c-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_4c-1v1-mid match
+PASS M6-decided-greedy-copy-shell_4c-1v1-mid k2=62 ctrl=68 ceiling=90
+PASS M4-decided-greedy-copy-shell_4c-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-decided-greedy-copy-shell_4c-1v1-late match
+PASS M6-decided-greedy-copy-shell_4c-1v1-late k2=36 ctrl=38 ceiling=52
+PASS M4-decided-greedy-copy-shell_4c-1v1-late med=4.0 past7=0.04411764705882353
+PASS CELL-decided-greedy-copy-shell_4c-2v2-early match
+PASS M4-decided-greedy-copy-shell_4c-2v2-early med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_4c-2v2-mid match
+PASS M6-decided-greedy-copy-shell_4c-2v2-mid k2=196 ctrl=198 ceiling=232
+PASS M4-decided-greedy-copy-shell_4c-2v2-mid med=2.0 past7=0.0
+PASS CELL-decided-greedy-copy-shell_4c-2v2-late match
+PASS M6-decided-greedy-copy-shell_4c-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-decided-greedy-copy-shell_4c-2v2-late med=2.0 past7=0.007352941176470588
+PASS CELL-baseline-greedy-copy-off-1v1-early match
+PASS M4-baseline-greedy-copy-off-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-off-1v1-mid match
+PASS M6-baseline-greedy-copy-off-1v1-mid k2=62 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-off-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-off-1v1-late match
+PASS M6-baseline-greedy-copy-off-1v1-late k2=32 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-off-1v1-late med=4.0 past7=0.03676470588235294
+PASS CELL-baseline-greedy-copy-off-2v2-early match
+PASS M4-baseline-greedy-copy-off-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-off-2v2-mid match
+PASS M6-baseline-greedy-copy-off-2v2-mid k2=196 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-off-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-off-2v2-late match
+PASS M6-baseline-greedy-copy-off-2v2-late k2=162 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-off-2v2-late med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-shell_12c-1v1-early match
+PASS M4-baseline-greedy-copy-shell_12c-1v1-early med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-shell_12c-1v1-mid match
+PASS M6-baseline-greedy-copy-shell_12c-1v1-mid k2=58 ctrl=62 ceiling=90
+PASS M4-baseline-greedy-copy-shell_12c-1v1-mid med=3.0 past7=0.014705882352941176
+PASS CELL-baseline-greedy-copy-shell_12c-1v1-late match
+PASS M6-baseline-greedy-copy-shell_12c-1v1-late k2=22 ctrl=32 ceiling=52
+PASS M4-baseline-greedy-copy-shell_12c-1v1-late med=4.0 past7=0.08088235294117647
+PASS CELL-baseline-greedy-copy-shell_12c-2v2-early match
+PASS M4-baseline-greedy-copy-shell_12c-2v2-early med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-shell_12c-2v2-mid match
+PASS M6-baseline-greedy-copy-shell_12c-2v2-mid k2=186 ctrl=196 ceiling=232
+PASS M4-baseline-greedy-copy-shell_12c-2v2-mid med=2.0 past7=0.0
+PASS CELL-baseline-greedy-copy-shell_12c-2v2-late match
+PASS M6-baseline-greedy-copy-shell_12c-2v2-late k2=150 ctrl=162 ceiling=202
+PASS M4-baseline-greedy-copy-shell_12c-2v2-late med=2.0 past7=0.007352941176470588
+PASS FACT-d32-shell_12c match
+PASS FACT-d32-shell_12m match
+PASS FACT-d32-shell_8c match
+PASS FACT-d32-shell_6c match
+PASS FACT-d32-shell_12mit match
+PASS FACT-d32-shell_4c match
+PASS BORROW BORROW clean_ap=2 heavy=3 borrow=0 drained_ap=2 pre_drain=3 spare=1 borrow_after=1 gift_projects=0
+PASS VERDICT-d20 VERDICT D-20 revive variant=d20_stack
+PASS VERDICT-d25 VERDICT D-25 keep_held variant=none
+PASS VERDICT-d26 VERDICT D-26 na
+PASS VERDICT-d32 VERDICT D-32 keep_held variant=none
+PASS E20-d20_stack effect=136 gifts=136
+PASS J20-d20_stack passed=True report=True inert=False fails=[] pool=[]
+PASS E20-d20_reselect effect=136 gifts=136
+PASS J20-d20_reselect passed=True report=True inert=False fails=[] pool=[]
+PASS E20-d20_cover effect=94 gifts=94
+PASS J20-d20_cover passed=True report=True inert=False fails=[] pool=[]
+PASS E20-d20_stack_pen effect=132 gifts=132
+PASS J20-d20_stack_pen passed=False report=False inert=False fails=[] pool=[]
+PASS E20-d20_reselect_pen effect=132 gifts=132
+PASS J20-d20_reselect_pen passed=False report=False inert=False fails=[] pool=[]
+PASS E20-d20_cover_pen effect=90 gifts=90
+PASS J20-d20_cover_pen passed=False report=False inert=False fails=[] pool=[]
+PASS E20-d20_ap4 effect=156 gifts=156
+PASS J20-d20_ap4 passed=True report=True inert=False fails=[] pool=[]
+PASS J20-verdict got revive d20_stack expect revive d20_stack
+PASS E25-oc_all_a effect=770 oc=770
+PASS J25-oc_all_a passed=False report=False inert=False blocked=False
+PASS E25-oc_all_b effect=766 oc=766
+PASS J25-oc_all_b passed=False report=False inert=False blocked=False
+PASS E25-oc_dur effect=738 oc=738
+PASS J25-oc_dur passed=False report=False inert=True blocked=False
+PASS E25-oc_dur4 effect=306 oc=306
+PASS J25-oc_dur4 passed=False report=False inert=True blocked=False
+PASS E25-oc_burn_dur effect=738 oc=738
+PASS J25-oc_burn_dur passed=False report=False inert=True blocked=False
+PASS E25-oc_sj effect=738 oc=738
+PASS J25-oc_sj passed=False report=False inert=True blocked=False
+PASS E25-oc_dur_pen effect=740 oc=740
+PASS J25-oc_dur_pen passed=False report=False inert=False blocked=True
+PASS E25-oc_sj_pen effect=740 oc=740
+PASS J25-oc_sj_pen passed=False report=False inert=False blocked=True
+PASS J25-verdict got keep_held None d26=na expect keep_held None na
+PASS J32-shell_12c hits=False stall=True fails=[] ok_len=False
+PASS J32-shell_12m hits=False stall=True fails=[] ok_len=False
+PASS J32-shell_8c hits=False stall=False fails=[] ok_len=True
+PASS J32-shell_6c hits=False stall=False fails=[] ok_len=True
+PASS J32-shell_12mit hits=False stall=False fails=[] ok_len=True
+PASS J32-shell_4c hits=False stall=False fails=[] ok_len=True
+PASS J32-verdict got keep_held None expect keep_held None
+PASS DOC-PROPOSAL count=6
+PASS DOC-QUESTIONS questions header
+PASS BORROW-RULE clean=0 after=1
+OK 1359/1359

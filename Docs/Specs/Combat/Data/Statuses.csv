@@ -1,6 +1,6 @@
 StatusId,DisplayName,Origin,Class,Duration,CounterThreshold,EffectSummary,StageEffects,IsParameterized,IsDebuff,IsBuff,PreventsAction,EoTDamagePercent,EoTAPChange
 Pumped,Pumped,ChemistryOnly,Duration,3,0,+1 AP at End of Turn,,false,false,true,false,0,1
-Drained,Drained,ChemistryOnly,Duration,3,0,-1 AP at End of Turn,,false,true,false,false,0,-1
+Drained,Drained,ChemistryOnly,Duration,1,0,Next turn AP regen is reduced by 1.,,false,true,false,false,0,0
 Rugged,Rugged,ChemistryOnly,Duration,3,0,Escalating MaxHP DoT at End of Turn,,false,true,false,false,0.0625,0
 Overclocked,Overclocked [Deprecated],ChemistryOnly,Duration,3,0,Legacy Forked recoil reaction; no longer authored,,false,false,false,false,0,0
 Leaked,Leaked,ChemistryOnly,Duration,3,0,On action: 10% own MaxHP while the side is leaked,,false,true,false,false,0,0
@@ -36,8 +36,8 @@ Rekt,Rekt [Deprecated],General,Duration,2,0,Deprecated; no producer.,,false,true
 Offline,Offline [Deprecated],General,Duration,2,0,Deprecated; no producer.,,false,true,false,true,0,0
 GlitchedMind,Glitched Mind,General,Duration,2,0,50% chance to mis-act,,false,true,false,false,0,0
 FUD,FUD,General,Duration,2,0,Broad stat pressure,MeleeAtk:-1|MeleeDef:-1|Speed:-1,false,true,false,false,0,0
-HODLed,HODLed,General,Duration,3,0,Def ramps +1 per end step,MeleeDef:1:false,false,false,true,false,0,0
-FiftyOnePercentAttacked,51% Attacked,General,Duration,2,0,Speed and accuracy down for two turns,Speed:-1,false,true,false,false,0,0
+HODLed,HODLed,General,Duration,3,0,Melee Def +1 at each end step (max +2),MeleeDef:1:false,false,false,true,false,0,0
+FiftyOnePercentAttacked,51% Attacked,General,Duration,2,0,Speed -1 for two turns,Speed:-1,false,true,false,false,0,0
 MEVExtracted,MEV Extracted,General,Duration,2,0,Drain 1 AP per turn,,false,true,false,false,0,-1
 Overleveraged,[Deprecated] Overleveraged,General,Consumed,2,0,Deprecated; no producer.,,false,true,false,false,0,0
 BotSwarm,Bot Swarm,General,Duration,1,0,Atk and Def down for the rest of this turn,MeleeAtk:-1|MeleeDef:-1,false,true,false,false,0,0

@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   statusId: 101
   displayName: Drained
-  effectSummary: -1 AP at End of Turn
+  effectSummary: Next turn AP regen is reduced by 1.
   statusClass: 0
   origin: 0
-  defaultDuration: 3
+  defaultDuration: 1
   counterThreshold: 0
   stageEffects: []
   isParameterized: 0
@@ -26,5 +26,5 @@ MonoBehaviour:
   preventsAction: 0
   hasEndOfTurnDamage: 0
   endOfTurnDamagePercent: 0
-  hasEndOfTurnAP: 1
-  endOfTurnAPChange: -1
+  hasEndOfTurnAP: 0
+  endOfTurnAPChange: 0

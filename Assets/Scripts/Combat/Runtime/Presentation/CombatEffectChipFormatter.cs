@@ -65,24 +65,15 @@ namespace Chainbound.Combat
             CombatStageStat.CritRate,
         };
 
-        public static ChemistryOutputMode CurrentMode
-        {
-            get
-            {
-                CombatResolverConfigSO config = BalanceConfigRuntime.ResolverConfig;
-                return config != null ? config.chemistryOutputMode : ChemistryOutputMode.Legacy;
-            }
-        }
-
-        public static List<CombatEffectChip> BuildChips(ChainlingInstance chainling, ChemistryOutputMode mode)
+        public static List<CombatEffectChip> BuildChips(ChainlingInstance chainling)
         {
             var chips = new List<CombatEffectChip>(8);
             if (chainling == null)
                 return chips;
 
             AddShieldChips(chainling, chips);
-            AddPrimedChips(chainling, mode, chips);
-            AddKeywordChips(chainling, mode, chips);
+            AddPrimedChips(chainling, chips);
+            AddKeywordChips(chainling, chips);
             if (chainling.HasChainPrime)
             {
                 chips.Add(new CombatEffectChip
@@ -100,9 +91,9 @@ namespace Chainbound.Combat
         }
 
         /// <summary>TMP rich-text row for the HUD card. Extra chips collapse into "+N".</summary>
-        public static string FormatRichRow(ChainlingInstance chainling, ChemistryOutputMode mode, int maxChips = DefaultMaxChips)
+        public static string FormatRichRow(ChainlingInstance chainling, int maxChips = DefaultMaxChips)
         {
-            List<CombatEffectChip> chips = BuildChips(chainling, mode);
+            List<CombatEffectChip> chips = BuildChips(chainling);
             if (chips.Count == 0)
                 return string.Empty;
 
@@ -123,9 +114,9 @@ namespace Chainbound.Combat
             return sb.ToString();
         }
 
-        public static string FormatPlainRow(ChainlingInstance chainling, ChemistryOutputMode mode)
+        public static string FormatPlainRow(ChainlingInstance chainling)
         {
-            List<CombatEffectChip> chips = BuildChips(chainling, mode);
+            List<CombatEffectChip> chips = BuildChips(chainling);
             var parts = new string[chips.Count];
             for (int i = 0; i < chips.Count; i++)
                 parts[i] = chips[i].Label;
@@ -150,7 +141,7 @@ namespace Chainbound.Combat
             if (preview.relation != ChemistryRelation.Advantage || !preview.hasReaction)
                 return Wrap(factor, preview.relation == ChemistryRelation.Advantage ? CombatEffectChipTone.Boon : CombatEffectChipTone.Gate, richText, dim: preview.relation != ChemistryRelation.Advantage);
 
-            string effect = DescribeStatus(preview.statusId, preview.mode, includeNumbers: true);
+            string effect = DescribeStatus(preview.statusId, includeNumbers: true);
             string who = preview.recipientKind == ChemistryRecipient.AttackerAlly
                 ? "ALLY "
                 : preview.recipientKind == ChemistryRecipient.Attacker ? "YOU " : string.Empty;
@@ -158,11 +149,6 @@ namespace Chainbound.Combat
             if (preview.duration > 0 && !StatusInstance.IsNextActionStatus(preview.statusId) &&
                 preview.statusId != StatusId.CascadeFailure && preview.statusId != StatusId.Shattered)
                 text += $" · {preview.duration}T";
-
-            if (preview.exception == ChemistryRuleException.ForkedAnchor)
-                text += " (PINS FORKED)";
-            else if (preview.exception == ChemistryRuleException.WallBreaker)
-                text += " (WALL BREAK)";
 
             switch (preview.blockedReason)
             {
@@ -183,17 +169,16 @@ namespace Chainbound.Combat
         /// <summary>
         /// Plain rule for a status: the body of float text and tooltips. Every live status has one.
         /// </summary>
-        public static string GetPlainRule(StatusId statusId, ChemistryOutputMode mode)
+        public static string GetPlainRule(StatusId statusId)
         {
-            bool signature = mode == ChemistryOutputMode.Signature;
             switch (statusId)
             {
-                case StatusId.Pumped: return signature ? "+1 AP AT END STEP" : "+1 AP EACH END STEP";
+                case StatusId.Pumped: return "+1 AP AT END STEP";
                 case StatusId.Yield: return "+1 AP EACH END STEP";
                 case StatusId.Drained:
-                case StatusId.MEVExtracted: return signature ? "NEXT REGEN +1" : "-1 AP EACH END STEP";
+                case StatusId.MEVExtracted: return "NEXT REGEN CUT TO +1";
                 case StatusId.ThreadLock: return "NO AP GAIN";
-                case StatusId.Rugged: return signature ? "BURN 6%, RE-HIT 12%" : "ESCALATING BURN";
+                case StatusId.Rugged: return "BURN 6%, RE-HIT 12%";
                 case StatusId.Kindled: return "6% BURN";
                 case StatusId.FOMO: return "M.ATK +1, SELF BURN";
                 case StatusId.Leaked: return "LEAK 10% ON ACTION";
@@ -210,7 +195,7 @@ namespace Chainbound.Combat
                 case StatusId.Slowed: return "SPD -2";
                 case StatusId.Shattered: return "8% HP CHIP, M.DEF -1";
                 case StatusId.Drip: return "REGEN 6%";
-                case StatusId.Splinter: return signature ? "FOCUS +15% ON SPREAD" : "65% SPREAD / +15% SOLO";
+                case StatusId.Splinter: return "FOCUS +15% ON SPREAD";
                 case StatusId.Exposed:
                 case StatusId.ExploitMark: return "+15% DMG TAKEN";
                 case StatusId.Taxed: return "NEXT MOVE +1 AP";
@@ -300,13 +285,13 @@ namespace Chainbound.Combat
                 if (status == null || status.IsExpired)
                     continue;
                 if (status.statusId == StatusId.Firewall)
-                    chips.Add(new CombatEffectChip { kind = CombatEffectChipKind.Shield, tone = CombatEffectChipTone.Shield, text = "FIREWALL 30%", turns = status.turnsRemaining, positive = true, sourceType = status.sourceType, rule = GetPlainRule(status.statusId, ChemistryOutputMode.Legacy) });
+                    chips.Add(new CombatEffectChip { kind = CombatEffectChipKind.Shield, tone = CombatEffectChipTone.Shield, text = "FIREWALL 30%", turns = status.turnsRemaining, positive = true, sourceType = status.sourceType, rule = GetPlainRule(status.statusId) });
                 else if (status.statusId == StatusId.DamageIntercept)
-                    chips.Add(new CombatEffectChip { kind = CombatEffectChipKind.Shield, tone = CombatEffectChipTone.Shield, text = "GUARDING", positive = true, sourceType = status.sourceType, rule = GetPlainRule(status.statusId, ChemistryOutputMode.Legacy) });
+                    chips.Add(new CombatEffectChip { kind = CombatEffectChipKind.Shield, tone = CombatEffectChipTone.Shield, text = "GUARDING", positive = true, sourceType = status.sourceType, rule = GetPlainRule(status.statusId) });
             }
         }
 
-        private static void AddPrimedChips(ChainlingInstance chainling, ChemistryOutputMode mode, List<CombatEffectChip> chips)
+        private static void AddPrimedChips(ChainlingInstance chainling, List<CombatEffectChip> chips)
         {
             if (chainling.nextMoveApSurcharge > 0)
             {
@@ -349,7 +334,7 @@ namespace Chainbound.Combat
                     case StatusId.Amplified: text = "PRIMED x2"; break;
                     case StatusId.Staggered: text = "PRIMED -10%"; tone = CombatEffectChipTone.PrimedFoe; break;
                     case StatusId.Broadcast: text = "SPREAD"; break;
-                    case StatusId.Splinter: text = mode == ChemistryOutputMode.Signature ? "FOCUS +15%" : "SPREAD"; break;
+                    case StatusId.Splinter: text = "FOCUS +15%"; break;
                     case StatusId.Anchored: text = "ANCHORED"; tone = CombatEffectChipTone.PrimedFoe; break;
                     default: continue;
                 }
@@ -361,20 +346,20 @@ namespace Chainbound.Combat
                     text = text,
                     positive = tone != CombatEffectChipTone.PrimedFoe,
                     sourceType = status.sourceType,
-                    rule = GetPlainRule(status.statusId, mode),
+                    rule = GetPlainRule(status.statusId),
                     nextAction = true,
                 });
             }
         }
 
-        private static void AddKeywordChips(ChainlingInstance chainling, ChemistryOutputMode mode, List<CombatEffectChip> chips)
+        private static void AddKeywordChips(ChainlingInstance chainling, List<CombatEffectChip> chips)
         {
             for (int i = 0; chainling.statuses != null && i < chainling.statuses.Count; i++)
             {
                 StatusInstance status = chainling.statuses[i];
                 if (status == null || status.IsExpired || IsStatBundleStatus(status.statusId))
                     continue;
-                if (!TryGetKeyword(status, mode, out string word, out CombatEffectChipTone tone))
+                if (!TryGetKeyword(status, out string word, out CombatEffectChipTone tone))
                     continue;
 
                 bool duplicate = false;
@@ -405,26 +390,23 @@ namespace Chainbound.Combat
                     turns = turns,
                     positive = IsPositiveKeyword(status.statusId),
                     sourceType = status.sourceType,
-                    rule = GetPlainRule(status.statusId, mode),
+                    rule = GetPlainRule(status.statusId),
                 });
             }
         }
 
         /// <summary>Maps a live status to its glossary keyword (Burn, Drained, Charged, Regen, Exposed, ...).</summary>
-        public static bool TryGetKeyword(StatusInstance status, ChemistryOutputMode mode, out string word, out CombatEffectChipTone tone)
+        public static bool TryGetKeyword(StatusInstance status, out string word, out CombatEffectChipTone tone)
         {
             word = null;
             tone = CombatEffectChipTone.Ailment;
             if (status == null)
                 return false;
 
-            bool signature = mode == ChemistryOutputMode.Signature;
             switch (status.statusId)
             {
                 case StatusId.Rugged:
-                    word = signature
-                        ? (status.counterValue >= CombatConstants.SIGNATURE_BURN_MAX_TIER ? "BURN 12%" : "BURN 6%")
-                        : "BURN+";
+                    word = status.counterValue >= CombatConstants.SIGNATURE_BURN_MAX_TIER ? "BURN 12%" : "BURN 6%";
                     return true;
                 case StatusId.Kindled:
                 case StatusId.FOMO:
@@ -432,7 +414,7 @@ namespace Chainbound.Combat
                     return true;
                 case StatusId.Drained:
                 case StatusId.MEVExtracted:
-                    word = signature ? "DRAINED · REGEN +1" : "DRAINED -1 AP";
+                    word = "DRAINED · REGEN CUT";
                     tone = CombatEffectChipTone.Ap;
                     return true;
                 case StatusId.ThreadLock:
@@ -631,7 +613,7 @@ namespace Chainbound.Combat
             return delta;
         }
 
-        private static string StageLongName(CombatStageStat stat)
+        public static string StageLongName(CombatStageStat stat)
         {
             switch (stat)
             {
@@ -647,7 +629,7 @@ namespace Chainbound.Combat
             }
         }
 
-        private static CombatStageStat ToCombatStage(CoreStat stat)
+        public static CombatStageStat ToCombatStage(CoreStat stat)
         {
             switch (stat)
             {
@@ -660,7 +642,7 @@ namespace Chainbound.Combat
             }
         }
 
-        private static string StageLabel(CombatStageStat stat)
+        public static string StageLabel(CombatStageStat stat)
         {
             switch (stat)
             {
@@ -677,7 +659,7 @@ namespace Chainbound.Combat
         }
 
         /// <summary>Keyword or primed wording for a status that has not landed yet (preview).</summary>
-        private static string DescribeStatus(StatusId statusId, ChemistryOutputMode mode, bool includeNumbers)
+        public static string DescribeStatus(StatusId statusId, bool includeNumbers)
         {
             switch (statusId)
             {
@@ -685,7 +667,7 @@ namespace Chainbound.Combat
                 case StatusId.Taxed: return "TAXED +1 AP";
                 case StatusId.Discount: return "DISCOUNT -1 AP";
                 case StatusId.Anchored: return "ANCHORED";
-                case StatusId.Splinter: return mode == ChemistryOutputMode.Signature ? "FOCUS +15%" : "SPREAD";
+                case StatusId.Splinter: return "FOCUS +15%";
                 case StatusId.Shattered: return "8% CHIP, M.DEF -1";
                 case StatusId.Slowed: return "SPD -2";
                 case StatusId.Jammed: return "ACC -1";
@@ -699,9 +681,9 @@ namespace Chainbound.Combat
             }
 
             var probe = new StatusInstance(statusId, StatusClass.Duration, StatusOrigin.ChemistryOnly, 1) { counterValue = 1 };
-            if (TryGetKeyword(probe, mode, out string word, out _))
+            if (TryGetKeyword(probe, out string word, out _))
                 return word;
-            string rule = GetPlainRule(statusId, mode);
+            string rule = GetPlainRule(statusId);
             return string.IsNullOrEmpty(rule) ? statusId.ToString().ToUpperInvariant() : rule;
         }
 

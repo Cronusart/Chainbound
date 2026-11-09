@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: hub_heal
   displayName: Hub Heal
-  description: Heal all allies for 15% MaxHP.
+  description: Heal all allies for 15% of Core HP.
   category: 3
   baseType: 1
   rarity: 1

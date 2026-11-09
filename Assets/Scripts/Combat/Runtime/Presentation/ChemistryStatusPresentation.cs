@@ -49,7 +49,7 @@ namespace Chainbound.Combat
 
         private static string GetCompactBehavior(StatusId statusId)
         {
-            return CombatEffectChipFormatter.GetPlainRule(statusId, CombatEffectChipFormatter.CurrentMode);
+            return CombatEffectChipFormatter.GetPlainRule(statusId);
         }
     }
 }

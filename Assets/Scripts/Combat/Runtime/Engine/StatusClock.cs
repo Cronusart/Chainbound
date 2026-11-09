@@ -14,8 +14,7 @@ namespace Chainbound.Combat
             StatusDefinitionSO definition,
             StatusClass statusClass,
             int duration,
-            ChainlingInstance target,
-            ChemistryOutputMode mode)
+            ChainlingInstance target)
         {
             if (StatusInstance.IsNextActionStatus(statusId))
                 return true;
@@ -24,9 +23,9 @@ namespace Chainbound.Combat
             // Frozen Assets and Thread Lock are queued to the next turn start instead.
             if (IsTurnStartQueued(statusId))
                 return false;
-            if (IsTurnStartRegenCut(statusId, mode))
+            if (IsTurnStartRegenCut(statusId))
                 return true;
-            if (IsEndStepTickStatus(statusId, definition, mode))
+            if (IsEndStepTickStatus(statusId, definition))
                 return false;
             return duration == 1 || (target != null && target.hasActedThisTurn);
         }
@@ -36,17 +35,16 @@ namespace Chainbound.Combat
             return statusId == StatusId.FrozenAssets || statusId == StatusId.ThreadLock;
         }
 
-        /// <summary>Signature Drained and MEV Extracted cut the next turn-start regen instead of draining at the end step.</summary>
-        public static bool IsTurnStartRegenCut(StatusId statusId, ChemistryOutputMode mode)
+        /// <summary>Drained and MEV Extracted cut the next turn-start regen instead of draining at the end step.</summary>
+        public static bool IsTurnStartRegenCut(StatusId statusId)
         {
-            return mode == ChemistryOutputMode.Signature &&
-                   (statusId == StatusId.Drained || statusId == StatusId.MEVExtracted);
+            return statusId == StatusId.Drained || statusId == StatusId.MEVExtracted;
         }
 
         /// <summary>Statuses whose effect is the end-step tick itself, so duration equals tick count.</summary>
-        public static bool IsEndStepTickStatus(StatusId statusId, StatusDefinitionSO definition, ChemistryOutputMode mode)
+        public static bool IsEndStepTickStatus(StatusId statusId, StatusDefinitionSO definition)
         {
-            if (IsTurnStartRegenCut(statusId, mode))
+            if (IsTurnStartRegenCut(statusId))
                 return false;
 
             switch (statusId)

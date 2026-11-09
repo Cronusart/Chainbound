@@ -14,15 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sectionId: 4.4-a
   displayName: Crowd Control
-  effectDescription: Single-target enemy move hits all enemies at 30-40% reduced
-    power
+  effectDescription: Single-target enemy move hits all enemies at 30-40% reduced power
   category: 3
   scope: 0
   minimumRarity: 3
   effectMin: 30
   effectMax: 40
   weight: 1
-  allowedCategories: 0000000001000000
+  allowedCategories: 0000000001000000i
   forbiddenCombinations: []
   slotCostIncrease: 0
   powerCap: 0

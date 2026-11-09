@@ -33,6 +33,7 @@ namespace Chainbound.Combat
                 evolutionStage = evolutionStage,
                 rebirthIvBonuses = ChainlingProgressionUtility.NormalizeRebirthIvBonuses(rebirthIvBonuses),
 
+                rawBaseMaxHP = species.ProgressionBaseMaxHP,
                 baseMaxHP = species.baseMaxHP,
                 baseMeleeAtk = species.baseMeleeAtk,
                 baseMeleeDef = species.baseMeleeDef,
@@ -211,6 +212,7 @@ namespace Chainbound.Combat
                 stars = ChainlingProgressionUtility.NormalizeStars(stars),
                 rebirthCount = ChainlingProgressionUtility.NormalizeRebirthCount(rebirthCount),
                 evolutionStage = 1,
+                rawBaseMaxHP = hp,
                 baseMaxHP = hp,
                 baseMeleeAtk = mAtk,
                 baseMeleeDef = mDef,

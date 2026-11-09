@@ -58,7 +58,7 @@ namespace Chainbound.Combat
         /// <summary>MaxHP Cycle auto: percent of species baseMaxHP per Cycle. Later: ProgressionConfigSO.</summary>
         public const float CYCLE_AUTO_HP_PERCENT = 0.05f;
         /// <summary>MaxHP Cycle pick: percent of species baseMaxHP per pick point. Later: ProgressionConfigSO.</summary>
-        public const float CYCLE_PICK_HP_PERCENT = 0.05f;
+        public const float CYCLE_PICK_HP_PERCENT = 0.03f;
 
         // â”€â”€ Slot System (03A Â§1) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         public const int BASE_SLOTS = MoveLoadoutSlotRules.BaseMoveSlots;
@@ -72,9 +72,6 @@ namespace Chainbound.Combat
         public const float MITIGATION_FLOOR = 0.10f;  // Minimum 10% of original damage always dealt
         /// <summary>One wall/shield per Chainling; new barrier replaces prior. Later: CombatResolverConfigSO.</summary>
         public const bool EXCLUSIVE_BARRIERS_AND_WALLS = true;
-        /// <summary>Clamp on summed passive MaxHP% from DUR modifiers. Later: Lever Board.</summary>
-        public const float MAX_PASSIVE_MAX_HP_BONUS_PERCENT = 0.50f;
-
         // â”€â”€ Triggered Event Defaults (02A Â§7) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         public const float DEFAULT_ON_HIT_CHANCE = 0.25f;
         public const float DEFAULT_ON_CRIT_CHANCE = 0.50f;

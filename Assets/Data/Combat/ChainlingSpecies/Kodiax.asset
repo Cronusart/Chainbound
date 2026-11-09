@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Mined melee bruiser. A slow bear whose hatchet is the chop that cracks a tank.
   primaryType: 8
   secondaryType: 0
-  baseMaxHP: 124
+  rawBaseMaxHP: 124
+  baseMaxHP: 145
   baseMeleeAtk: 70
   baseMeleeDef: 52
   baseRangedAtk: 36

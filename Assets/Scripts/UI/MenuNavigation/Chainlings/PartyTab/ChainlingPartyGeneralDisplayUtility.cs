@@ -102,21 +102,22 @@ namespace SignalJam.UI.MenuNavigation.PartyTab
             List<ChainlingPartyDisplayLine> lines,
             MoveLearnSummaryPreview learnSummary)
         {
-            string gateLabel = learnSummary != null && !string.IsNullOrWhiteSpace(learnSummary.gateLabel)
-                ? learnSummary.gateLabel
-                : "Next-star folio";
+            // Same row label whether or not the pool is configured (matches ChainlingProgressionPanel).
+            string label = learnSummary != null && learnSummary.isMastery
+                ? "Five-star mastery folio chance"
+                : "Next-star folio chance";
 
             if (learnSummary == null || !learnSummary.poolConfigured)
             {
                 lines.Add(new ChainlingPartyDisplayLine(
-                    gateLabel + " chance",
+                    label,
                     MoveLearnPreviewUtility.FormatSummaryGateLine(learnSummary),
                     true));
                 return;
             }
 
             lines.Add(new ChainlingPartyDisplayLine(
-                learnSummary.isMastery ? "Five-star mastery folio chance" : "Next-star folio chance",
+                label,
                 $"{learnSummary.gatePercent}%",
                 true));
         }

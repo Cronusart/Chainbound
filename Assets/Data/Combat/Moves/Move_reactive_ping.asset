@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: reactive_ping
   displayName: Reactive Ping
-  description: Passive - a miss deals 5% MaxHP to the attacker.
+  description: Passive - when you dodge an attack deal 5% Max HP to the attacker.
   category: 4
   baseType: 0
   rarity: 2
@@ -111,7 +111,7 @@ MonoBehaviour:
       bonusMultiplierPerCount: 0
       maxMultiplier: 0
       randomMultipliers: []
-  triggerCondition: 5
+  triggerCondition: 13
   hpThresholdPercent: 0
   triggerOncePerBattle: 0
   healPercentMaxHP: 0

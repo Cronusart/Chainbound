@@ -163,23 +163,23 @@ namespace Chainbound.Combat.Tests
         {
             List<MoveDefinitionSO> moves = LoadMoves();
             Assert.That(moves.Count, Is.EqualTo(214));
-            Assert.That(moves.Count(m => m.category == MoveCategory.Passive), Is.EqualTo(31));
-            Assert.That(moves.Count(m => m.category != MoveCategory.Passive), Is.EqualTo(180));
+            Assert.That(moves.Count(m => m.category == MoveCategory.Passive), Is.EqualTo(30));
+            Assert.That(moves.Count(m => m.category != MoveCategory.Passive), Is.EqualTo(184));
             Assert.That(moves.Where(m => m.category != MoveCategory.Passive)
                 .All(m => MoveVfxRoleClassifier.Classify(m) != MoveVfxRole.Passive), Is.True);
 
             Dictionary<MoveVfxRole, int> counts = moves
                 .GroupBy(MoveVfxRoleClassifier.Classify)
                 .ToDictionary(group => group.Key, group => group.Count());
-            Assert.That(counts[MoveVfxRole.Damage], Is.EqualTo(75));
-            Assert.That(counts[MoveVfxRole.Passive], Is.EqualTo(31));
+            Assert.That(counts[MoveVfxRole.Damage], Is.EqualTo(82));
+            Assert.That(counts[MoveVfxRole.Passive], Is.EqualTo(30));
             Assert.That(counts[MoveVfxRole.Heal], Is.EqualTo(18));
-            Assert.That(counts[MoveVfxRole.Buff], Is.EqualTo(40));
-            Assert.That(counts[MoveVfxRole.Debuff], Is.EqualTo(29));
+            Assert.That(counts[MoveVfxRole.Buff], Is.EqualTo(38));
+            Assert.That(counts[MoveVfxRole.Debuff], Is.EqualTo(27));
             Assert.That(counts[MoveVfxRole.Wall], Is.EqualTo(3));
             Assert.That(counts[MoveVfxRole.Barrier], Is.EqualTo(5));
             Assert.That(counts[MoveVfxRole.Armor], Is.EqualTo(1));
-            Assert.That(counts[MoveVfxRole.ApGain], Is.EqualTo(3));
+            Assert.That(counts[MoveVfxRole.ApGain], Is.EqualTo(4));
             Assert.That(counts[MoveVfxRole.ApDrain], Is.EqualTo(5));
             Assert.That(counts[MoveVfxRole.Swap], Is.EqualTo(1));
         }

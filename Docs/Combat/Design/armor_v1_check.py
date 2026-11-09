@@ -224,9 +224,10 @@ def main():
 
     stale_test, stale_line = find_line("Assets/Scripts/Combat/Tests/CombatIssuesRemediationV2Tests.cs",
                                        "MitigationWindow:25%:2:-1:blockade")
+    stale_expected = stale_line.split('"')[1] if stale_line else ""
     add("C12", stale_test is not None and moves["blockade"]["UtilityEffects"] != "MitigationWindow:25%:2:-1:blockade",
         f"CombatIssuesRemediationV2Tests.cs:{stale_test}",
-        f"old blockade assertion still expects '{stale_line.split('\"')[1] if stale_line else ''}'",
+        f"old blockade assertion still expects '{stale_expected}'",
         "MitigationWindow:25%:2:-1:blockade")
 
     plan = read("_plans/walls_barriers_tiered_v1.plan.md")

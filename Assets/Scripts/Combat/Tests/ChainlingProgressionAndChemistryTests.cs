@@ -24,10 +24,10 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void CyclePickFlat_AppliesOneCombatOrFivePercentMaxHpPerAllocationPoint()
+        public void CyclePickFlat_AppliesOneCombatOrThreePercentMaxHpPerAllocationPoint()
         {
             int[] bonuses = { 1, 0, 2, 0, 0, 0 };
-            Assert.AreEqual(5, ChainlingProgressionUtility.GetCyclePickFlat(CoreStat.MaxHP, bonuses, 100));
+            Assert.AreEqual(3, ChainlingProgressionUtility.GetCyclePickFlat(CoreStat.MaxHP, bonuses, 100));
             Assert.AreEqual(0, ChainlingProgressionUtility.GetCyclePickFlat(CoreStat.MeleeAtk, bonuses));
             Assert.AreEqual(2, ChainlingProgressionUtility.GetCyclePickFlat(CoreStat.MeleeDef, bonuses));
         }
@@ -35,11 +35,11 @@ namespace Chainbound.Combat.Tests
         [Test]
         public void ComputeProgressedStat_Cycle1_AutoPlusMaxHpPick()
         {
-            // Cycle 1 auto: +5% of 100; pick MaxHP: +5% of 100; base 100 + IV 0 => 110
+            // Cycle 1 auto: +5% of 100; pick MaxHP: +3% of 100; base 100 + IV 0 => 108
             int[] pickMaxHp = { 1, 0, 0, 0, 0, 0 };
             int hp = ChainlingProgressionUtility.ComputeProgressedStat(
                 100, 0, CoreStat.MaxHP, rebirthCount: 1, pickMaxHp);
-            Assert.AreEqual(110, hp);
+            Assert.AreEqual(108, hp);
 
             // Combat pick MATK: auto +1, pick +1
             int[] pickMatk = { 0, 1, 0, 0, 0, 0 };

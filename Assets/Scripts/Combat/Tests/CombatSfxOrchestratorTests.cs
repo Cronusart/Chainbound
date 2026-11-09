@@ -1,9 +1,7 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.TestTools;
 
 namespace Chainbound.Combat.Tests
 {
@@ -136,8 +134,8 @@ namespace Chainbound.Combat.Tests
             Assert.AreEqual(0.5f, bridge.VolumeScales[1], 0.001f);
         }
 
-        [UnityTest]
-        public IEnumerator KoPlaysAfterImpactNotBefore()
+        [Test]
+        public void KoPlaysAfterImpactNotBefore()
         {
             var catalog = CreateAsset<CombatBattleSfxCatalogSO>();
             var hit = CreateSound("hit");
@@ -147,7 +145,8 @@ namespace Chainbound.Combat.Tests
             SetPrivateField(catalog, "koDelayAfterImpactSeconds", 0.05f);
 
             var bridge = new RecordingCombatAudioBridge();
-            var orchestrator = CreateOrchestrator(catalog, bridge);
+            var clock = new ManualDelayClock();
+            var orchestrator = CreateOrchestrator(catalog, bridge, clock);
 
             orchestrator.PlayOutcomeBatch(new CombatSfxOutcomeBatch("move_1", "actor", 2)
             {
@@ -161,14 +160,14 @@ namespace Chainbound.Combat.Tests
             Assert.AreEqual(1, bridge.Sounds.Count);
             Assert.AreSame(hit, bridge.Sounds[0]);
 
-            yield return new WaitForSeconds(0.07f);
+            clock.Advance(0.07f);
 
             Assert.AreEqual(2, bridge.Sounds.Count);
             Assert.AreSame(ko, bridge.Sounds[1]);
         }
 
-        [UnityTest]
-        public IEnumerator StatusAfterDamageIsDelayedAfterImpact()
+        [Test]
+        public void StatusAfterDamageIsDelayedAfterImpact()
         {
             var catalog = CreateAsset<CombatBattleSfxCatalogSO>();
             var hit = CreateSound("hit");
@@ -178,7 +177,8 @@ namespace Chainbound.Combat.Tests
             SetPrivateField(catalog, "statusAfterImpactDelaySeconds", 0.05f);
 
             var bridge = new RecordingCombatAudioBridge();
-            var orchestrator = CreateOrchestrator(catalog, bridge);
+            var clock = new ManualDelayClock();
+            var orchestrator = CreateOrchestrator(catalog, bridge, clock);
             var statusDefinition = CreateStatusDefinition(StatusId.FUD, isBuff: false, isDebuff: true);
 
             orchestrator.PlayOutcomeBatch(new CombatSfxOutcomeBatch("move_1", "actor", 2)
@@ -193,7 +193,7 @@ namespace Chainbound.Combat.Tests
             Assert.AreEqual(1, bridge.Sounds.Count);
             Assert.AreSame(hit, bridge.Sounds[0]);
 
-            yield return new WaitForSeconds(0.07f);
+            clock.Advance(0.07f);
 
             Assert.AreEqual(2, bridge.Sounds.Count);
             Assert.AreSame(debuff, bridge.Sounds[1]);
@@ -268,8 +268,8 @@ namespace Chainbound.Combat.Tests
             Assert.AreSame(authoredMiss, bridge.Sounds[1]);
         }
 
-        [UnityTest]
-        public IEnumerator CritWindupPrecedesDelayedImpact()
+        [Test]
+        public void CritWindupPrecedesDelayedImpact()
         {
             var catalog = CreateAsset<CombatBattleSfxCatalogSO>();
             var impact = CreateSound("impact");
@@ -279,7 +279,8 @@ namespace Chainbound.Combat.Tests
             SetPrivateField(catalog, "critWindupLeadSeconds", 0.02f);
 
             var bridge = new RecordingCombatAudioBridge();
-            var orchestrator = CreateOrchestrator(catalog, bridge);
+            var clock = new ManualDelayClock();
+            var orchestrator = CreateOrchestrator(catalog, bridge, clock);
             CombatSfxOutcomeContext context = Context(
                 CombatEventType.DamageDealt,
                 "actor",
@@ -294,17 +295,17 @@ namespace Chainbound.Combat.Tests
             });
 
             Assert.AreEqual(0, bridge.Sounds.Count);
-            yield return new WaitForSeconds(0.04f);
+            clock.Advance(0.04f);
             Assert.AreEqual(1, bridge.Sounds.Count);
             Assert.AreSame(windup, bridge.Sounds[0]);
 
-            yield return new WaitForSeconds(0.03f);
+            clock.Advance(0.03f);
             Assert.AreEqual(2, bridge.Sounds.Count);
             Assert.AreSame(impact, bridge.Sounds[1]);
         }
 
-        [UnityTest]
-        public IEnumerator CritWindupClampsAtZeroForZeroAndShortDelays()
+        [Test]
+        public void CritWindupClampsAtZeroForZeroAndShortDelays()
         {
             var catalog = CreateAsset<CombatBattleSfxCatalogSO>();
             var impact = CreateSound("impact");
@@ -314,7 +315,8 @@ namespace Chainbound.Combat.Tests
             SetPrivateField(catalog, "critWindupLeadSeconds", 0.05f);
 
             var bridge = new RecordingCombatAudioBridge();
-            var orchestrator = CreateOrchestrator(catalog, bridge);
+            var clock = new ManualDelayClock();
+            var orchestrator = CreateOrchestrator(catalog, bridge, clock);
             CombatSfxOutcomeContext immediate = Context(CombatEventType.DamageDealt, "actor", "zero", "move_1", isCrit: true);
             orchestrator.PlayOutcomeBatch(new CombatSfxOutcomeBatch("move_1", "actor", 2)
             {
@@ -333,7 +335,7 @@ namespace Chainbound.Combat.Tests
             });
             Assert.AreEqual(1, bridge.Sounds.Count);
             Assert.AreSame(windup, bridge.Sounds[0]);
-            yield return new WaitForSeconds(0.04f);
+            clock.Advance(0.04f);
             Assert.AreEqual(2, bridge.Sounds.Count);
             Assert.AreSame(impact, bridge.Sounds[1]);
         }
@@ -350,7 +352,8 @@ namespace Chainbound.Combat.Tests
             SetPrivateField(catalog, "critWindupSound", windup);
 
             var bridge = new RecordingCombatAudioBridge();
-            var orchestrator = CreateOrchestrator(catalog, bridge);
+            var clock = new ManualDelayClock();
+            var orchestrator = CreateOrchestrator(catalog, bridge, clock);
             var moveDefinition = CreateAsset<MoveDefinitionSO>();
             moveDefinition.impactAccentSound = CreateSound("legacy_accent");
 
@@ -363,6 +366,9 @@ namespace Chainbound.Combat.Tests
                     Context(CombatEventType.BarrierBlocked, "actor", "block_target", "move_1", moveDefinition: moveDefinition),
                 },
             });
+
+            // Later targets play on the catalog's default multi-target stagger.
+            clock.Advance(1f);
 
             Assert.AreEqual(3, bridge.Sounds.Count);
             Assert.AreSame(miss, bridge.Sounds[0]);
@@ -445,10 +451,15 @@ namespace Chainbound.Combat.Tests
             Assert.AreSame(spawn, bridge.Sounds[0]);
         }
 
-        private CombatSfxOrchestrator CreateOrchestrator(CombatBattleSfxCatalogSO catalog, RecordingCombatAudioBridge bridge)
+        private CombatSfxOrchestrator CreateOrchestrator(
+            CombatBattleSfxCatalogSO catalog,
+            RecordingCombatAudioBridge bridge,
+            ManualDelayClock clock = null)
         {
             var orchestrator = CreateGameObject("SfxOrchestrator").AddComponent<CombatSfxOrchestrator>();
             orchestrator.Configure(catalog, bridge);
+            if (clock != null)
+                orchestrator.SetDelayScheduler(clock.Schedule);
             return orchestrator;
         }
 
@@ -524,6 +535,42 @@ namespace Chainbound.Combat.Tests
             var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(field, $"Field '{fieldName}' was not found.");
             field.SetValue(target, value);
+        }
+
+        // MonoBehaviour coroutines never tick in EditMode, so delayed cues run on this clock instead.
+        private sealed class ManualDelayClock
+        {
+            private readonly List<KeyValuePair<float, System.Action>> _pending = new List<KeyValuePair<float, System.Action>>();
+            private float _now;
+
+            public void Schedule(float delaySeconds, System.Action action)
+            {
+                _pending.Add(new KeyValuePair<float, System.Action>(_now + delaySeconds, action));
+            }
+
+            public void Advance(float seconds)
+            {
+                float target = _now + seconds;
+                while (true)
+                {
+                    int next = -1;
+                    for (int i = 0; i < _pending.Count; i++)
+                    {
+                        if (_pending[i].Key <= target && (next < 0 || _pending[i].Key < _pending[next].Key))
+                            next = i;
+                    }
+
+                    if (next < 0)
+                        break;
+
+                    KeyValuePair<float, System.Action> due = _pending[next];
+                    _pending.RemoveAt(next);
+                    _now = due.Key;
+                    due.Value();
+                }
+
+                _now = target;
+            }
         }
 
         private sealed class RecordingCombatAudioBridge : ICombatAudioBridge

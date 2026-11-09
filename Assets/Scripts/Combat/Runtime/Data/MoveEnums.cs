@@ -221,6 +221,8 @@ namespace Chainbound.Combat
         DidNotUseDamagingMoveThisTurn,
         AnyFoeAPGreaterThanSelf,
         StageHigherThanOtherStage,
+        TargetedThisTurnAtMost,
+        HitsTakenThisTurnAtMost,
     }
 
     /// <summary>
@@ -359,5 +361,7 @@ namespace Chainbound.Combat
         OnAllyHit,
         OnBuffExpired,
         OnAction,
+        OnDodge,            // Triggers when an enemy attack targeting this holder misses
+        OnTargeted,         // Triggers when a foe's action resolves with this holder among its targets
     }
 }

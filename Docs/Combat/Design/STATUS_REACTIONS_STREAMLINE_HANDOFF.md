@@ -1,3 +1,4 @@
+Superseded 2026-10-31: Signature is the only chemistry mode. The four pair overrides are removed. Legacy chemistry is gone. Prime and Surge stay off.
 # Status and reactions streamline: handoff
 
 **Status: PROPOSAL input. Suggestions only. No code changes.** Date 2026-10-28 (America/Chicago). This file is self-contained: a design agent with no other context should be able to work from it. Parent docs: [COMBAT_ISSUES_MASTER_V2.md](../COMBAT_ISSUES_MASTER_V2.md) Part B (same inventory) and [STATUS_ECONOMY_AND_PRODUCER_GAPS_V2.md](STATUS_ECONOMY_AND_PRODUCER_GAPS_V2.md).

@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Block melee guard. A planted shield with a sword as the deterrent.
   primaryType: 3
   secondaryType: 0
-  baseMaxHP: 168
+  rawBaseMaxHP: 168
+  baseMaxHP: 192
   baseMeleeAtk: 58
   baseMeleeDef: 86
   baseRangedAtk: 32

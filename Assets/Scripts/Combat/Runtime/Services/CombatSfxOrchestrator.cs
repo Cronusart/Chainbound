@@ -36,6 +36,7 @@ namespace Chainbound.Combat
         [SerializeField] private bool enableDebugLogs;
 
         private ICombatAudioBridge _configuredBridge;
+        private System.Action<float, System.Action> _delayScheduler;
         private readonly HashSet<string> _playedWallCueKeys = new HashSet<string>();
         private BattleResult _playedPostBattleResult;
 
@@ -54,6 +55,15 @@ namespace Chainbound.Combat
         {
             if (sfxCatalog != null)
                 catalog = sfxCatalog;
+        }
+
+        /// <summary>
+        /// Replaces the coroutine that plays delayed cues. EditMode tests pass a manual clock,
+        /// because MonoBehaviour coroutines never tick outside Play Mode. Null restores the coroutine.
+        /// </summary>
+        public void SetDelayScheduler(System.Action<float, System.Action> scheduler)
+        {
+            _delayScheduler = scheduler;
         }
 
         public void PlayTurnStartApGrant(IReadOnlyList<CombatEvent> events, Vector3? position = null)
@@ -687,9 +697,15 @@ namespace Chainbound.Combat
             float delay = Mathf.Max(0f, delaySeconds);
             LogResolved(soundEvent, delay, volumeScale, role, context);
 
-            if (delay <= 0f || !isActiveAndEnabled)
+            if (delay <= 0f || (_delayScheduler == null && !isActiveAndEnabled))
             {
                 Play(soundEvent, position, follow, volumeScale);
+                return;
+            }
+
+            if (_delayScheduler != null)
+            {
+                _delayScheduler(delay, () => Play(soundEvent, position, follow, volumeScale));
                 return;
             }
 

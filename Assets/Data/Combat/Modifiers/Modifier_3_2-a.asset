@@ -21,7 +21,7 @@ MonoBehaviour:
   effectMin: 8
   effectMax: 12
   weight: 1
-  allowedCategories: 000000000100000002000000
+  allowedCategories: 000000000100000002000000i
   forbiddenCombinations: []
   slotCostIncrease: 0
   powerCap: 80

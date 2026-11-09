@@ -12,24 +12,10 @@ namespace Chainbound.Combat
         AttackerAlly = 2,
     }
 
-    /// <summary>
-    /// Which chart the chemistry resolver reads. Legacy is the authored 57-cell asset.
-    /// Signature keeps the asset's advantage graph and reads outputs from <see cref="SignatureChemistryRules"/>.
-    /// </summary>
-    public enum ChemistryOutputMode
-    {
-        Legacy = 0,
-        Signature = 1,
-    }
-
-    /// <summary>Why a cell's output differs from the attacker's signature. Drives the preview badge.</summary>
+    /// <summary>Why a cell's output differs from the attacker's signature.</summary>
     public enum ChemistryRuleException
     {
         None = 0,
-        /// <summary>Any advantage hit on Forked applies Anchored (D2).</summary>
-        ForkedAnchor = 1,
-        /// <summary>A kept anti-wall output into Block or Staked.</summary>
-        WallBreaker = 2,
         /// <summary>The cell keeps its advantage but applies nothing (Backlash).</summary>
         Retired = 3,
     }
@@ -200,39 +186,14 @@ namespace Chainbound.Combat
     }
 
     /// <summary>
-    /// Signature chart (V3 §4, Cronus decisions D1-D17). The authored matrix still decides
+    /// Signature chart: one attacking type, one reaction. The authored matrix still decides
     /// whether a hit is Advantage; this table decides what that hit applies.
-    /// Precedence: Forked rule, then wall-breaker, then the attacker's signature.
     /// </summary>
     public static class SignatureChemistryRules
     {
         /// <summary>
-        /// Output for an advantage cell under Signature mode. Returns false for Meme and
-        /// unknown types, which have no chemistry.
+        /// The attacker type's one reaction. Returns false for Meme and unknown types, which have no chemistry.
         /// </summary>
-        public static bool TryGetOutput(
-            ChainlingType attacker,
-            ChainlingType defender,
-            out ChemistryOutput output,
-            out ChemistryRuleException exception)
-        {
-            exception = ChemistryRuleException.None;
-            if (defender == ChainlingType.Forked)
-            {
-                exception = ChemistryRuleException.ForkedAnchor;
-                output = Output(StatusId.Anchored, ChemistryRecipient.Defender, 1);
-                return true;
-            }
-
-            if (TryGetWallBreaker(attacker, defender, out output))
-            {
-                exception = ChemistryRuleException.WallBreaker;
-                return true;
-            }
-
-            return TryGetSignature(attacker, out output);
-        }
-
         public static bool TryGetSignature(ChainlingType attacker, out ChemistryOutput output)
         {
             switch (attacker)
@@ -254,30 +215,6 @@ namespace Chainbound.Combat
                     output = default;
                     return false;
             }
-        }
-
-        private static bool TryGetWallBreaker(ChainlingType attacker, ChainlingType defender, out ChemistryOutput output)
-        {
-            if (defender == ChainlingType.Staked && (attacker == ChainlingType.Gas || attacker == ChainlingType.Burned))
-            {
-                output = Output(StatusId.Isolated, ChemistryRecipient.Defender, 1);
-                return true;
-            }
-
-            if (defender == ChainlingType.Block && attacker == ChainlingType.Mined)
-            {
-                output = Output(StatusId.Shattered, ChemistryRecipient.Defender, 1);
-                return true;
-            }
-
-            if (defender == ChainlingType.Block && attacker == ChainlingType.Glitched)
-            {
-                output = Output(StatusId.CascadeFailure, ChemistryRecipient.Defender, 0);
-                return true;
-            }
-
-            output = default;
-            return false;
         }
 
         private static ChemistryOutput Output(StatusId id, ChemistryRecipient recipient, int duration)
@@ -318,31 +255,32 @@ namespace Chainbound.Combat
         }
 
         /// <summary>
-        /// Mode-aware lookup. Returns true when the attacker has an advantage cell into the defender
-        /// (the relation never changes between modes). <paramref name="output"/> is what the hit applies;
-        /// a Retired cell returns true with <see cref="ChemistryRuleException.Retired"/> and applies nothing.
+        /// Returns true when the attacker has an advantage cell into the defender. <paramref name="output"/> is
+        /// the attacker's signature reaction. A Backlash cell returns true with
+        /// <see cref="ChemistryRuleException.Retired"/> and applies nothing; the cell's authored output is
+        /// otherwise not read.
         /// </summary>
         public bool TryGetReaction(
             ChainlingType attacker,
             ChainlingType defender,
-            ChemistryOutputMode mode,
             out ChemistryOutput output,
             out ChemistryRuleException exception)
         {
             exception = ChemistryRuleException.None;
-            if (!TryGetReaction(attacker, defender, out ChemistryOutput legacy))
+            if (!TryGetReaction(attacker, defender, out ChemistryOutput cell))
             {
                 output = default;
                 return false;
             }
 
-            if (mode == ChemistryOutputMode.Signature &&
-                SignatureChemistryRules.TryGetOutput(attacker, defender, out output, out exception))
-                return true;
-
-            output = legacy;
-            if (legacy.statusId == StatusId.BacklashType)
+            if (cell.statusId == StatusId.BacklashType)
+            {
                 exception = ChemistryRuleException.Retired;
+                output = default;
+                return true;
+            }
+
+            SignatureChemistryRules.TryGetSignature(attacker, out output);
             return true;
         }
     }

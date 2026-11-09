@@ -17,7 +17,8 @@ MonoBehaviour:
   description: Speedy Forked bird that splits burst across the field and keeps tempo efficient for the team.
   primaryType: 7
   secondaryType: 0
-  baseMaxHP: 104
+  rawBaseMaxHP: 104
+  baseMaxHP: 123
   baseMeleeAtk: 30
   baseMeleeDef: 42
   baseRangedAtk: 68

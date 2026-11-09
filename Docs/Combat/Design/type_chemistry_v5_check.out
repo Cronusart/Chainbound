@@ -1,0 +1,58 @@
+C01 PASS Assets/Scripts/Combat/Runtime/Data/ChainlingType.cs:24 enum ids [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+C02 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset:16 cells 57
+C03 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset meme cells 0
+C04 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset self cells 0
+C05 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset mutual 0
+C06 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset backlash status 118 count 2 [(5, 11), (11, 8)]
+C07 PASS Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:22 factors 1.2 and 0.8
+C08 PASS Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:24 stab off
+C09 PASS Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:46 chain marks off
+C10 PASS Assets/Scripts/Combat/Runtime/ScriptableObjects/TypeChemistryMatrixSO.cs:211 13 signatures, Meme falls through
+C11 PASS Assets/Scripts/Combat/Runtime/ScriptableObjects/TypeChemistryMatrixSO.cs:260 backlash cell returns retired and does not apply the authored status
+C12 PASS Assets/Scripts/Combat/Runtime/ScriptableObjects/TypeChemistryMatrixSO.cs:283 fight lookup writes the signature, not the asset status
+C13 PASS Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:548 typeless move inherits primary type
+C14 PASS Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:165 Exposed shares Exploit Mark's 1.15 multiplier
+C15 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2346 chemistry resolve 2346 before damage 2404
+C16 PASS Assets/Scripts/Combat/Runtime/Engine/ChemistryResolver.cs:622 Shattered chip is applied inside chemistry resolve
+C17 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2198 Splinter is focus on a spread, not a new splash
+C18 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2240 focus multiplies the picked foe of a spread
+C19 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:529 end-step passive 529 then status tick 542
+C20 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:568 recharge ticks from the bench pass
+C21 PASS Assets/Scripts/Combat/Runtime/Engine/StatusClock.cs:41 Drained is a regen cut, not an end-step drain
+C22 PASS Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:312 regen cut uses the constant
+C23 PASS Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:10 regen 2, drained cut 1
+C24 PASS Assets/Data/Combat/Config/ProgressionConfig_Default.asset:27 HP pick 3%, cycle auto 5%
+C25 PASS Assets/Data/Combat/ChainlingSpecies/Keyper.asset:20 keyper raw 102 base 120
+C26 PASS Assets/Data/Combat/ChainlingSpecies/Blockwyrm.asset:20 blockwyrm raw 168 base 192
+C27 PASS Assets/Data/Combat/ChainlingSpecies/Ghost.asset:18 ghost type 14 hp 0
+C28 PASS Assets/Data/Combat/ChainlingSpecies secondaryType set on []
+C29 PASS Assets/Data/Combat/ChainlingSpecies playable 17
+C30 PASS Assets/Scripts/Combat/Runtime/ScriptableObjects/SpeciesDefinitionSO.cs:70 progression HP base is the raw pre-taper value
+C31 PASS Assets/Scripts/Combat/Runtime/Services/PassiveMaxHpUtility.cs:29 DUR flat bonus has no 50% clamp
+C32 PASS Assets/Scripts/Combat/Runtime/Services/DurabilityEffectValueUtility.cs:32 8.1-a asset=True remap=True; 8.1-b asset=True remap=True; 8.1-c asset=True remap=True; 8.1-d asset=True remap=True; 8.1-e asset=True remap=True
+C33 PASS Docs/Specs/Combat/Data/Moves.csv:1 moves 214 absent wp8 ['packed_shot', 'ember_flick', 'splinter_shot', 'stake_tap', 'quick_shot', 'twin_tap', 'core_drill', 'lossless_spark', 'trickle_charge', 'backtrace', 'double_spend_guard', 'keepalive']
+C34 PASS Docs/Specs/Combat/Data/Moves.csv:95 memory_leak {'BaseType': 'Encrypted', 'Rarity': 'Legendary', 'APCost': '2', 'RechargeTurns': '2'} ok
+C35 PASS Docs/Specs/Combat/Data/Moves.csv:71 transaction_tax {'BaseType': 'Gas', 'Rarity': 'Epic', 'APCost': '1', 'Category': 'StatusUtility'} ok
+C36 PASS Docs/Specs/Combat/Data/Moves.csv:106 ember_wall {'BaseType': 'Burned', 'Rarity': 'Legendary', 'APCost': '2'} ok
+C37 PASS Docs/Specs/Combat/Data/Moves.csv:213 packet_skim {'BaseType': 'Bot', 'Rarity': 'Common', 'APCost': '1'} ok
+C38 PASS Docs/Specs/Combat/Data/Moves.csv:163 automated_pressure {'BaseType': 'Bot', 'Category': 'Passive'} ok
+C39 PASS Docs/Specs/Combat/Data/Moves.csv:75 fee_collector {'BaseType': 'Gas', 'Category': 'Passive'} ok
+C40 PASS Docs/Specs/Combat/Data/Moves.csv:4 baseline_jab {'BaseType': 'None', 'APCost': '1', 'Power': '16'} ok
+C41 PASS Docs/Specs/Combat/Data/Moves.csv:156 lean_hit {'BaseType': 'Compressed', 'APCost': '1', 'Power': '25', 'Rarity': 'Rare'} ok
+C42 PASS Docs/Specs/Combat/Data/Moves.csv:117 rapid_strike {'BaseType': 'Forked', 'APCost': '1', 'Power': '24', 'Rarity': 'Rare'} ok
+C43 PASS Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:376 surcharge is added before the floor, so a 0 AP move still costs 1 under Taxed; no 0-AP start flag
+C44 PASS Docs/Specs/Combat/Data/SpeciesMovePools.csv:7 kitsauto ['multi_thread_shot', 'script_loop', 'refined_striker', 'fox_feint', 'blade_flurry']
+C45 PASS Docs/Specs/Combat/Data/SpeciesMovePools.csv:7 kitsauto drain rows []
+C46 PASS Docs/Specs/Combat/Data/SpeciesMovePools.csv:9 pool drains are leak, tax, ember wall; fee and skim are not in a learn list
+C47 PASS Docs/Specs/Combat/Data/SpeciesMovePools.csv:2 band breaks []
+C48 PASS Docs/Specs/Combat/Data/Statuses.csv:1 statuses 61
+C49 PASS Docs/Specs/Combat/Data/Statuses.csv:2 catalog durations Drained 1, Rugged 3, Drip 3, Pumped 3; signature overrides are shorter
+C50 PASS Docs/Specs/Combat/Data/Statuses.csv:4 rugged catalog fraction 0.0625
+C51 PASS _plans/learn_pool_rarity_6d7ff36f.plan.md:22 learn-pool plan bars new move definitions and requires a strict signature
+C52 PASS Docs/Specs/Combat/Data/Moves.csv blank rows ['ap_donation', 'ap_redistribution', 'damage_intercept', 'effect_relay', 'position_swap', 'relay_packet']
+C53 PASS Docs/Specs/Combat/Data/Moves.csv kitsauto bot-typed hits ['blade_flurry', 'multi_thread_shot', 'script_loop']
+C54 PASS Docs/Specs/Combat/Data/Moves.csv:167 recursive_backup heals 20% of Core below 50% HP and is not in Kitsauto
+C55 PASS Docs/Specs/Combat/Data/Moves.csv:169 self_repair_protocol heals 15% of Core and is not in Kitsauto
+C56 PASS Docs/Specs/Combat/Data/Moves.csv:160 debuff_script is a permanent Atk/Def stage and is not in Kitsauto
+C57 PASS Docs/Specs/Combat/Data/Moves.csv:74 gas_cloud is a 0-power accuracy stage
+TALLY 57 PASS / 0 FAIL / 57 checked

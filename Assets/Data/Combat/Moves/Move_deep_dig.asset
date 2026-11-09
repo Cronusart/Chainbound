@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: deep_dig
   displayName: Deep Dig
-  description: Heavy contact hit.
+  description: Heavy contact hit that raises your Melee Def by 1.
   category: 0
   baseType: 8
   rarity: 1
@@ -27,7 +27,11 @@ MonoBehaviour:
   hitCountMax: 1
   rechargeTurns: 0
   statusEffects: []
-  stageChanges: []
+  stageChanges:
+  - stat: 2
+    stages: 1
+    chance: 1
+    targetsSelf: 1
   tags:
   - DMG
   selectionPolicy: 0

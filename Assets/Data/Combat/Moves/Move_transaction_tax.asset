@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: transaction_tax
   displayName: Transaction Tax
-  description: Steal 1 AP from the target.
+  description: Target loses 1 AP.
   category: 2
   baseType: 2
   rarity: 3
@@ -35,7 +35,7 @@ MonoBehaviour:
   activeConditionType: 0
   activeConditionThresholdPercent: 0
   utilityEffects:
-  - effectType: 5
+  - effectType: 4
     magnitude: 0
     turnBudget: 0
     hitBudget: 0
