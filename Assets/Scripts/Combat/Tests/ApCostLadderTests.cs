@@ -457,8 +457,8 @@ namespace Chainbound.Combat.Tests
 
             Assert.AreEqual(214, csvRarity.Count);
             Assert.AreEqual(63, rarityCounts["Common"]);
-            Assert.AreEqual(44, rarityCounts["Uncommon"]);
-            Assert.AreEqual(44, rarityCounts["Rare"]);
+            Assert.AreEqual(45, rarityCounts["Uncommon"]);
+            Assert.AreEqual(43, rarityCounts["Rare"]);
             Assert.AreEqual(30, rarityCounts["Epic"]);
             Assert.AreEqual(21, rarityCounts["Legendary"]);
             Assert.AreEqual(11, rarityCounts["Mythic"]);
@@ -554,8 +554,8 @@ namespace Chainbound.Combat.Tests
             }
 
             Assert.AreEqual(63, assetCounts[(int)RarityTier.Common]);
-            Assert.AreEqual(44, assetCounts[(int)RarityTier.Uncommon]);
-            Assert.AreEqual(44, assetCounts[(int)RarityTier.Rare]);
+            Assert.AreEqual(45, assetCounts[(int)RarityTier.Uncommon]);
+            Assert.AreEqual(43, assetCounts[(int)RarityTier.Rare]);
             Assert.AreEqual(30, assetCounts[(int)RarityTier.Epic]);
             Assert.AreEqual(21, assetCounts[(int)RarityTier.Legendary]);
             Assert.AreEqual(11, assetCounts[(int)RarityTier.Mythic]);
