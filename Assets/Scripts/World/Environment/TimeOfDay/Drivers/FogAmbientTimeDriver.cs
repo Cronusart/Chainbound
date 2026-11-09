@@ -81,8 +81,10 @@ public class FogAmbientTimeDriver : MonoBehaviour
             config = timeManager.Config;
         }
         
-        // Configure fog settings
-        if (enableFog)
+        // The unified visual applier is the authoritative RenderSettings writer.
+        // Keep this legacy component available only as a fallback for old scenes
+        // that do not contain one.
+        if (!HasUnifiedVisualApplier() && enableFog)
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = fogMode;
@@ -126,6 +128,10 @@ public class FogAmbientTimeDriver : MonoBehaviour
     private void ApplyTimeOfDay(float normalizedTime)
     {
         if (config == null) return;
+
+        // Never race the unified writer. This component remains subscribed so it
+        // can resume as a fallback if that writer is removed at runtime.
+        if (HasUnifiedVisualApplier()) return;
         
         // Skip if indoors (TimeOfDayVisualApplier is handling visuals)
         if (TimeOfDayVisualApplier.IsAnyIndoors) return;
@@ -197,6 +203,21 @@ public class FogAmbientTimeDriver : MonoBehaviour
                      $"ambient={RenderSettings.ambientIntensity:F2}, " +
                      $"fog density={RenderSettings.fogDensity:F4}");
         }
+    }
+
+    private static bool HasUnifiedVisualApplier()
+    {
+        if (TimeOfDayVisualApplier.ActiveWriter != null)
+            return true;
+
+        TimeOfDayVisualApplier[] appliers = FindObjectsByType<TimeOfDayVisualApplier>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < appliers.Length; i++)
+        {
+            if (appliers[i] != null && appliers[i].isActiveAndEnabled)
+                return true;
+        }
+
+        return false;
     }
     
     // ============================================

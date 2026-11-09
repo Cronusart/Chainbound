@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections.Generic;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -97,6 +98,8 @@ public class TimeOfDayVisualApplier : MonoBehaviour
     private bool stateChanged = false;
 
     private readonly Dictionary<EntityId, RegionFogOverlay> regionFogOverlays = new Dictionary<EntityId, RegionFogOverlay>();
+    private readonly Dictionary<int, FogOverrideRegistration> fogOverrides = new Dictionary<int, FogOverrideRegistration>();
+    private int nextFogOverrideId = 1;
 
     private readonly struct RegionFogOverlay
     {
@@ -108,6 +111,20 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         {
             DensityMultiplier = Mathf.Max(0f, densityMultiplier);
             Tint = tint;
+            Priority = priority;
+        }
+    }
+
+    private readonly struct FogOverrideRegistration
+    {
+        public readonly EntityId OwnerId;
+        public readonly FogVisualProfileSO Profile;
+        public readonly int Priority;
+
+        public FogOverrideRegistration(EntityId ownerId, FogVisualProfileSO profile, int priority)
+        {
+            OwnerId = ownerId;
+            Profile = profile;
             Priority = priority;
         }
     }
@@ -159,6 +176,12 @@ public class TimeOfDayVisualApplier : MonoBehaviour
     
     /// <summary>Get the active visual applier instance (if any).</summary>
     public static TimeOfDayVisualApplier ActiveInstance => activeInstance;
+
+    /// <summary>The runtime instance that currently owns lighting writes.</summary>
+    public static TimeOfDayVisualApplier ActiveWriter => activeWriter;
+
+    /// <summary>Raised whenever runtime lighting ownership changes.</summary>
+    public static event Action<TimeOfDayVisualApplier> ActiveWriterChanged;
     
     /// <summary>Check if any visual applier reports we're indoors.</summary>
     public static bool IsAnyIndoors => activeInstance != null && activeInstance.IsIndoors;
@@ -390,6 +413,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         {
             activeWriter = null;
             multipleAppliersWarningLogged = false;
+            ActiveWriterChanged?.Invoke(null);
         }
     }
     
@@ -410,6 +434,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         {
             activeWriter = null;
             multipleAppliersWarningLogged = false;
+            ActiveWriterChanged?.Invoke(null);
         }
 
         ReleaseVolumeProfileHandle();
@@ -445,6 +470,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
             activeWriter = this;
             activeInstance = this; // Also set as active instance for IsAnyIndoors checks
             multipleAppliersWarningLogged = false;
+            ActiveWriterChanged?.Invoke(this);
             
             if (debugLighting)
             {
@@ -741,6 +767,36 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         if (!isIndoors && timeService != null)
             ApplyVisuals(timeService.NormalizedTime);
     }
+
+    /// <summary>
+    /// Acquires a temporary fog presentation. Highest priority wins; ties are
+    /// deterministic by owner and acquisition id. Dispose the returned handle.
+    /// </summary>
+    public FogOverrideHandle AcquireFogOverride(Component owner, FogVisualProfileSO profile, int priority = 0)
+    {
+        if (owner == null || profile == null)
+            return default;
+
+        int id = nextFogOverrideId++;
+        fogOverrides[id] = new FogOverrideRegistration(owner.GetEntityId(), profile, priority);
+        MarkVisualStateDirty();
+        return new FogOverrideHandle(id, ReleaseFogOverride);
+    }
+
+    private void ReleaseFogOverride(int id)
+    {
+        if (!fogOverrides.Remove(id))
+            return;
+
+        MarkVisualStateDirty();
+    }
+
+    private void MarkVisualStateDirty()
+    {
+        stateChanged = true;
+        if (timeService != null)
+            ApplyVisuals(timeService.NormalizedTime);
+    }
     
     // ============================================
     // VISUAL APPLICATION
@@ -775,6 +831,69 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         {
             ApplyOutdoorVisuals(normalizedTime);
         }
+
+        ApplyFogOverride();
+    }
+
+    private void ApplyFogOverride()
+    {
+        if (!applyFog || !TryResolveFogOverride(out FogVisualProfileSO profile))
+            return;
+
+        switch (profile.Mode)
+        {
+            case FogOverrideMode.Disabled:
+                RenderSettings.fog = false;
+                break;
+
+            case FogOverrideMode.Fixed:
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = profile.FixedFogMode;
+                RenderSettings.fogColor = profile.FixedColor;
+                RenderSettings.fogDensity = profile.FixedDensity;
+                RenderSettings.fogStartDistance = profile.FixedLinearStart;
+                RenderSettings.fogEndDistance = profile.FixedLinearEnd;
+                break;
+
+            case FogOverrideMode.TimeOfDayScaled:
+                RenderSettings.fog = cachedFogEnabled;
+                RenderSettings.fogDensity *= profile.DensityMultiplier;
+                RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, profile.Tint, profile.Tint.a);
+                break;
+
+            case FogOverrideMode.InheritTimeOfDay:
+            default:
+                break;
+        }
+    }
+
+    private bool TryResolveFogOverride(out FogVisualProfileSO profile)
+    {
+        profile = null;
+        int resolvedPriority = int.MinValue;
+        EntityId resolvedOwnerId = EntityId.None;
+        int resolvedRegistrationId = int.MaxValue;
+
+        foreach (KeyValuePair<int, FogOverrideRegistration> pair in fogOverrides)
+        {
+            FogOverrideRegistration candidate = pair.Value;
+            if (candidate.Profile == null)
+                continue;
+
+            bool wins = profile == null ||
+                        candidate.Priority > resolvedPriority ||
+                        (candidate.Priority == resolvedPriority && candidate.OwnerId < resolvedOwnerId) ||
+                        (candidate.Priority == resolvedPriority && candidate.OwnerId == resolvedOwnerId && pair.Key < resolvedRegistrationId);
+            if (!wins)
+                continue;
+
+            profile = candidate.Profile;
+            resolvedPriority = candidate.Priority;
+            resolvedOwnerId = candidate.OwnerId;
+            resolvedRegistrationId = pair.Key;
+        }
+
+        return profile != null;
     }
     
     private void ApplyOutdoorVisuals(float normalizedTime)

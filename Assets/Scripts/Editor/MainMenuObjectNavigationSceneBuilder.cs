@@ -154,7 +154,9 @@ public static class MainMenuObjectNavigationSceneBuilder
         vinyl.group = vinylGroup;
 
         WireNavigation(pc.hotspot, bonk.hotspot, xmas.hotspot, vinyl.hotspot);
-        SetObjectList(navigator, "hotspots", pc.hotspot, bonk.hotspot, xmas.hotspot, vinyl.hotspot);
+        var dailyGift = FindSceneTransform(scene, "RewardsBox")?.GetComponent<MainMenuObjectHotspot>();
+        SetObjectList(navigator, "hotspots", pc.hotspot, bonk.hotspot, xmas.hotspot, vinyl.hotspot, dailyGift);
+        SetObject(sequence, "dailyGiftHotspot", dailyGift);
         SetObject(navigator, "defaultHotspot", bonk.hotspot);
         SetColor(navigator, "availabilityOutlineTint", new Color32(155, 171, 178, 255));
         SetColor(navigator, "selectedOutlineTint", new Color32(251, 255, 134, 255));
@@ -808,8 +810,11 @@ public static class MainMenuObjectNavigationSceneBuilder
         scroll.vertical = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;
 
-        Button close = CloneButton(template, root.transform, "CloseButton", "BACK", new Vector2(0f, -175f), new Vector2(280f, 58f));
-        SetBasePanelFields(controller, root, close, new Selectable[] { close }, close);
+        Button close = CloneButton(template, root.transform, "CloseButton", "BACK", new Vector2(155f, -175f), new Vector2(280f, 58f));
+        Button claim = CloneButton(template, root.transform, "DailyGiftClaim", "Claim daily gift", new Vector2(-155f, -175f), new Vector2(280f, 58f));
+        SetBasePanelFields(controller, root, close, new Selectable[] { claim, close }, close);
+        SetObject(controller, "claimButton", claim);
+        SetObject(controller, "claimLabel", claim.GetComponentInChildren<TMP_Text>(true));
         SetObject(controller, "feed", feed);
         SetObject(controller, "titleLabel", title);
         SetObject(controller, "bodyLabel", body);
