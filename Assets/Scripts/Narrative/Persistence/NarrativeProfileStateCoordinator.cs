@@ -204,7 +204,12 @@ public sealed class NarrativeProfileStateCoordinator : MonoBehaviour
 
         // Durable non-quest world flags share the same gameplay readiness
         // boundary so scene objects never interpret unhydrated state as false.
-        await ProfileWorldFlagStateService.Instance.HydrateProfileAsync(identity, forceOffline);
+        var worldFlags = ProfileWorldFlagStateService.Instance;
+        worldFlags.OnFlagChanged -= RefreshDailyGiftOnDelivery;
+        worldFlags.OnFlagChanged += RefreshDailyGiftOnDelivery;
+        worldFlags.OnFlagPersisted -= RefreshDailyGiftOnDelivery;
+        worldFlags.OnFlagPersisted += RefreshDailyGiftOnDelivery;
+        await worldFlags.HydrateProfileAsync(identity, forceOffline);
         await SanctuaryStateService.Instance.HydrateProfileAsync(identity, forceOffline);
 
         await ApplyIntroCompatibilityAsync(snapshot);
@@ -223,6 +228,7 @@ public sealed class NarrativeProfileStateCoordinator : MonoBehaviour
 
         SubscribeRuntime();
         SetReady(true);
+        if (!forceOffline) _ = Chainbound.Combat.DailyLoginRewardService.EnsureInstance().RefreshAsync();
 
         if (useRemote)
             await FlushOutboxAsync();
@@ -477,6 +483,12 @@ public sealed class NarrativeProfileStateCoordinator : MonoBehaviour
         return currentIdentity != null &&
             !string.IsNullOrWhiteSpace(currentIdentity.playerProfileId) &&
             !string.IsNullOrWhiteSpace(SupabaseAuthSessionContext.AccessToken);
+    }
+
+    private static void RefreshDailyGiftOnDelivery(string key, bool value)
+    {
+        if (value && key == "world.coffee.toby_delivery_accepted")
+            _ = Chainbound.Combat.DailyLoginRewardService.EnsureInstance().RefreshAsync();
     }
 
     private void SetReady(bool value)

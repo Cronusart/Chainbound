@@ -6,6 +6,7 @@ Deno.test("post-activation migrations reject unapproved direct RAM balance write
   const firstReviewedWriter = "20261003113101_ram_shop_unified_ledger.sql";
   const allowedWriters = new Set([
     firstReviewedWriter,
+    "20261107130000_daily_login_reward.sql",
     "20261009010622_ram_v2_postgres_canonical_earn.sql",
     "20261009143000_ram_v2_pre_rollout_hardening.sql",
     "20261014030000_fisher_ape_lucky_crayon.sql",
@@ -124,4 +125,11 @@ Deno.test("legacy receipt-less RAM writers are revoked after ledger activation",
   ) {
     assertEquals(source.includes(`REVOKE ALL ON FUNCTION public.${functionName}`), true, functionName);
   }
+});
+
+Deno.test("daily login credits a settled ledger entry outside battle and quest earnings", async () => {
+  const sql = await Deno.readTextFile(new URL("20261107130000_daily_login_reward.sql", migrationsRoot));
+  assertEquals(sql.includes("'daily_login', 'credit', cfg.ram_amount, 'settled'"), true);
+  assertEquals(sql.includes("SET ram_balance = ram_balance + cfg.ram_amount"), true);
+  assertEquals(sql.includes("ram_daily_earnings"), false);
 });
