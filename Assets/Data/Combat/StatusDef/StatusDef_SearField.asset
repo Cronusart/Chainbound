@@ -14,15 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   statusId: 310
   displayName: Sear Field
-  effectSummary: Atk -1 for the rest of this turn
+  effectSummary: Atk -1 for two turns
   statusClass: 0
   origin: 1
-  defaultDuration: 1
+  defaultDuration: 2
   counterThreshold: 0
   stageEffects:
   - stat: 1
     stages: -1
     applyOnce: 1
+    usesCombatStage: 0
+    combatStage: 0
   isParameterized: 0
   isDebuff: 1
   isBuff: 0

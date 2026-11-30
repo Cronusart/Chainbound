@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   roster:
   - speciesId: validape
-    displayName: mankey
+    displayName: monke
     stars: 1
     rebirthCount: 0
     masteryXp: 0
@@ -35,13 +35,16 @@ MonoBehaviour:
       hitReactionStyleId: none
       attackerKoStyleId: none
     moveIds:
-    - flame_charge
+    - hammer_sync
+    - baseline_jab
     modifier1SectionIds:
+    - 
     - 
     modifier2SectionIds:
     - 
+    - 
     ivMaxHP: 2
-    ivMeleeAtk: 0
+    ivMeleeAtk: 5
     ivMeleeDef: 0
     ivRangedAtk: -2
     ivRangedDef: 2
@@ -57,8 +60,8 @@ MonoBehaviour:
     isEntangled: 0
     entangledType: 0
     currentHp: -1
-  - speciesId: hopoch
-    displayName: Pepe
+  - speciesId: gilarime
+    displayName: gecko
     stars: 1
     rebirthCount: 0
     masteryXp: 0
@@ -79,8 +82,8 @@ MonoBehaviour:
       hitReactionStyleId: none
       attackerKoStyleId: none
     moveIds:
-    - barrier_wall
-    - baseline_jab
+    - baseline_barrage
+    - cipher_shot
     modifier1SectionIds:
     - 
     - 
@@ -88,7 +91,7 @@ MonoBehaviour:
     - 
     - 
     ivMaxHP: 2
-    ivMeleeAtk: 0
+    ivMeleeAtk: 5
     ivMeleeDef: 0
     ivRangedAtk: -2
     ivRangedDef: 2

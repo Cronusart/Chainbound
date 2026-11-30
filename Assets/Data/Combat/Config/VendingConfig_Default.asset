@@ -15,12 +15,12 @@ MonoBehaviour:
   configVersion: 1
   generatorVersion: 2
   rarityTierWeightsPercent:
-  - 45
-  - 30
-  - 17.5
-  - 5
-  - 2
-  - 0.5
+  - 64
+  - 25
+  - 9
+  - 1.7
+  - 0.28
+  - 0.02
   ramCostGetKnown: 5
   ramCostStampKnown: 75
   vendingDailyCap: 10
@@ -30,4 +30,15 @@ MonoBehaviour:
     enabled: 1
     availableFromUtc: 
     availableUntilUtc: 
+  knownPoolMoveIds:
+  - baseline_striker
+  - baseline_slam
+  - baseline_jab
+  - baseline_shot
+  - baseline_snipe
+  - baseline_volley
+  - baseline_blast
+  - baseline_barrage
+  - baseline_thrust
+  - baseline_multi_strike
   eventFavorBoost: 0

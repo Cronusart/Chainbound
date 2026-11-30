@@ -90,5 +90,15 @@ namespace Chainbound.Combat
         ValidationError,
         InitiativeResolved,
         SpeedTieResolved,
+        BuffBlocked,
+        BossTell,
+        // Appended for serialized enum stability: informational outcome, not damage.
+        BlockIgnoredDot,
+        // Appended 2026-11-05 for cause-aware narration. sourceId gives, targetId receives.
+        APTransferred,
+        // A single-target hit on targetId was taken by sourceId instead (Damage Intercept).
+        DamageRedirected,
+        // sourceId will take the next single-target hit aimed at targetId.
+        InterceptArmed,
     }
 }

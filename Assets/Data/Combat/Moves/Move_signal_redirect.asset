@@ -14,11 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: signal_redirect
   displayName: Signal Redirect
-  description: Redirect the next hit on an ally to yourself and gain Def +1. Holds
-    through next turn.
+  description: Redirect the next hit on an ally to yourself and gain Melee Def +1. Holds through next turn.
   category: 3
   baseType: 1
-  rarity: 0
+  rarity: 1
   targeting: 2
   contactType: 2
   power: 0
@@ -48,6 +47,7 @@ MonoBehaviour:
     applyStatusEffectsOnMiss: 0
     applyStageChangesOnMiss: 0
     applyHealingOnDamagingMoves: 0
+    moveEffectsOncePerTarget: 0
     hitCount:
       forceMinimumHits: 0
       forceMaximumHits: 0

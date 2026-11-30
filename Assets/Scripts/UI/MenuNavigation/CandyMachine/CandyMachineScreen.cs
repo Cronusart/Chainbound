@@ -57,6 +57,9 @@ namespace SignalJam.UI.MenuNavigation
         /// <summary>One candy Stamp fills the next empty slot only; the panel never offers a 1/2 mod picker.</summary>
         public const int StampSlotsPerAction = 1;
 
+        /// <summary>Roll bundle sizes offered on the ROLL detail. Each stays within the on-chain ROLL_MAX_PULLS (20).</summary>
+        public static readonly int[] PullCountOptions = { 1, 5, 10 };
+
         private const int MaxStampSlots = 2;
         private const int RecentChipCount = 4;
 
@@ -131,6 +134,12 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private TMP_Text reviewHint;
         [SerializeField] private Button primaryButton;
 
+        [Header("View / Multi-roll")]
+        [SerializeField] private RectTransform pullCountRow;
+        [Tooltip("Pull-count chips in PullCountOptions order (x1, x5, x10).")]
+        [SerializeField] private Button[] pullCountButtons = Array.Empty<Button>();
+        [SerializeField] private CandyMachineBatchSummaryView batchSummaryView;
+
         [Header("View / Mode pick")]
         [SerializeField] private RectTransform modeColumnRoot;
         [SerializeField] private CanvasGroup slotBrowseGroup;
@@ -185,6 +194,10 @@ namespace SignalJam.UI.MenuNavigation
         private bool stampReconciliationRunning;
         private bool settlementPullStarted;
         private bool pullAnimationReady;
+        private int selectedPullCountIndex;
+        private List<CandyMachineRevealData> pendingBatch;
+        private int pendingBatchRequested;
+        private string pendingBatchNote;
 
         public const float ModePickScale = 1.25f;
         private readonly object columnTweenId = new object();
@@ -224,9 +237,24 @@ namespace SignalJam.UI.MenuNavigation
             && (devConfig == null || devConfig.ShowDevGrantStrip)
             && (devInventory != null || ownershipService != null);
 
-        public long DisplayRamBalance => ownershipService != null
-            ? ownershipService.RamBalance
-            : devInventory != null ? devInventory.RamBalance : 0L;
+        public long DisplayRamBalance
+        {
+            get
+            {
+                return ownershipService != null
+                    ? ResolveDisplayRamBalance(
+                        GameSessionContext.Instance != null ? GameSessionContext.Instance.PlayerProfileId : string.Empty,
+                        ownershipService.RamBalance)
+                    : devInventory != null ? devInventory.RamBalance : 0L;
+            }
+        }
+
+        public static long ResolveDisplayRamBalance(string playerProfileId, long ownershipBalance)
+        {
+            return PlayerRamBalanceStore.TryGet(playerProfileId, out long profileBalance)
+                ? profileBalance
+                : ownershipBalance;
+        }
 
         /// <summary>
         /// RAM shown on the label. Once a Stamp is confirmed locally the cost is shown as spent
@@ -250,6 +278,25 @@ namespace SignalJam.UI.MenuNavigation
         public int RequiredKnownRam => devInventory != null
             ? devInventory.RamCostGetKnown
             : vendingConfig != null ? Mathf.Max(0, vendingConfig.ramCostGetKnown) : 0;
+
+        public int SelectedPullCount =>
+            PullCountOptions[Mathf.Clamp(selectedPullCountIndex, 0, PullCountOptions.Length - 1)];
+
+        /// <summary>RAM for the whole selected bundle. No bundle discount until the server prices one.</summary>
+        public int RequiredKnownRollRam => RequiredKnownRam * SelectedPullCount;
+
+        public bool HasPendingBatchSummary => pendingBatch != null;
+
+        public bool SetPullCount(int pulls)
+        {
+            int index = Array.IndexOf(PullCountOptions, pulls);
+            if (index < 0 || IsInteractionLocked())
+                return false;
+            selectedPullCountIndex = index;
+            if (showing)
+                RefreshPresentation();
+            return true;
+        }
 
         public PlayerMenuChromePalette Chrome => chrome;
 
@@ -287,6 +334,8 @@ namespace SignalJam.UI.MenuNavigation
             pullDirector = director;
             presentationState = CandyMachinePresentationState.Browse;
             pendingReveal = null;
+            ClearPendingBatch();
+            selectedPullCountIndex = 0;
             settlementPullStarted = false;
             pullAnimationReady = false;
             showing = true;
@@ -333,6 +382,7 @@ namespace SignalJam.UI.MenuNavigation
             pullDirector?.CancelAndRestore();
             pullDirector = null;
             pendingReveal = null;
+            ClearPendingBatch();
             settlementPullStarted = false;
             pullAnimationReady = false;
             presentationState = CandyMachinePresentationState.Browse;
@@ -397,11 +447,29 @@ namespace SignalJam.UI.MenuNavigation
             IsolateNavigation(primaryButton);
             for (int i = 0; i < knownRowButtons.Count; i++)
                 IsolateNavigation(knownRowButtons[i]);
+            for (int i = 0; i < pullCountButtons.Length; i++)
+                IsolateNavigation(pullCountButtons[i]);
 
             if (navLayer == CandyMachineNavLayer.Mode)
             {
                 SetNavigation(folioTabButton, null, stampTabButton, null, null);
                 SetNavigation(stampTabButton, folioTabButton, null, null, null);
+                return;
+            }
+
+            // Roll detail: chips are a L/R strip above the CTA; Up from ROLL lands on the chosen count.
+            if (navLayer == CandyMachineNavLayer.Detail && mode == CandyMachineMode.GetKnown)
+            {
+                for (int i = 0; i < pullCountButtons.Length; i++)
+                {
+                    SetNavigation(
+                        pullCountButtons[i],
+                        i > 0 ? pullCountButtons[i - 1] : null,
+                        i < pullCountButtons.Length - 1 ? pullCountButtons[i + 1] : null,
+                        null,
+                        primaryButton);
+                }
+                SetNavigation(primaryButton, null, null, SelectedPullCountButton, null);
                 return;
             }
 
@@ -494,6 +562,8 @@ namespace SignalJam.UI.MenuNavigation
 
         private void OnEnable()
         {
+            PlayerRamBalanceStore.BalanceChanged -= HandleRamBalanceChanged;
+            PlayerRamBalanceStore.BalanceChanged += HandleRamBalanceChanged;
             if (instance == null)
                 instance = this;
             BindFromHierarchy();
@@ -507,6 +577,7 @@ namespace SignalJam.UI.MenuNavigation
 
         private void OnDisable()
         {
+            PlayerRamBalanceStore.BalanceChanged -= HandleRamBalanceChanged;
             SetInputContextActive(false);
             UnwireInput();
             StopAuthoredShellLayoutProtection();
@@ -515,6 +586,7 @@ namespace SignalJam.UI.MenuNavigation
             pullDirector?.CancelAndRestore();
             pullDirector = null;
             pendingReveal = null;
+            ClearPendingBatch();
             settlementPullStarted = false;
             pullAnimationReady = false;
             presentationState = CandyMachinePresentationState.Browse;
@@ -541,12 +613,25 @@ namespace SignalJam.UI.MenuNavigation
 
         private void OnDestroy()
         {
+            PlayerRamBalanceStore.BalanceChanged -= HandleRamBalanceChanged;
             StopAuthoredShellLayoutProtection();
             DOTween.Kill(this);
             pullDirector?.CancelAndRestore();
             if (instance == this)
                 instance = null;
             ReleaseInputLock();
+        }
+
+        private void HandleRamBalanceChanged(string playerProfileId, long balance)
+        {
+            string activeProfileId = GameSessionContext.Instance != null
+                ? GameSessionContext.Instance.PlayerProfileId
+                : string.Empty;
+            if (!showing || !string.Equals(playerProfileId, activeProfileId, StringComparison.Ordinal))
+                return;
+
+            RefreshPresentation();
+            grantPanel?.RefreshForCurrentState();
         }
 
         private void SetOverlayVisible(bool visible)
@@ -762,11 +847,16 @@ namespace SignalJam.UI.MenuNavigation
             return false;
         }
 
+        /// <summary>
+        /// Rolls the selected bundle. A multi-pull is one ownership_roll_known request with pull_count, so
+        /// the server spends RAM for every pull or none; a failed request reveals nothing and costs nothing.
+        /// </summary>
         private async void RollKnown()
         {
             if (!CanUseFeature() || knownMoves == null)
                 return;
-            if (!HasSufficientRam(DisplayRamBalance, RequiredKnownRam))
+            int pulls = SelectedPullCount;
+            if (!HasSufficientRam(DisplayRamBalance, RequiredKnownRollRam))
             {
                 RefreshPresentation();
                 FocusDetailPrimary();
@@ -775,30 +865,148 @@ namespace SignalJam.UI.MenuNavigation
 
             presentationState = CandyMachinePresentationState.Committing;
             SetBlockedInputMuted(true);
-            SetPending(true, "Rolling Known...");
+            SetPending(true, pulls == 1 ? "Rolling Known..." : $"Rolling {pulls} Knowns...");
+            RefreshPullCountChips();
+            var reveals = new List<CandyMachineRevealData>(pulls);
+            string failure = null;
             try
             {
-                KnownMoveRecord result = await knownMoves.GetKnownAsync(Guid.NewGuid().ToString("N"));
-                if (!IsVerifiedKnown(result) || !ContainsCachedKnown(result.instanceId))
+                string idempotencyKey = Guid.NewGuid().ToString("N");
+                IReadOnlyList<KnownMoveRecord> results = pulls == 1
+                    ? new[] { await knownMoves.GetKnownAsync(idempotencyKey) }
+                    : await knownMoves.GetKnownBundleAsync(idempotencyKey, pulls);
+                // The bundle already settled as a whole; a verification gap only stops the reveal.
+                foreach (KnownMoveRecord result in results)
                 {
-                    ShowOperationError("Known roll was not verified.");
-                    return;
+                    if (!IsVerifiedKnown(result) || !ContainsCachedKnown(result.instanceId))
+                        failure = "Known roll was not verified.";
+                    else if (moveDatabase == null || moveDatabase.GetById(result.moveId) == null)
+                        failure = "Verified Known move is missing authored display data.";
+                    if (failure != null)
+                        break;
+                    reveals.Add(BuildKnownReveal(result));
                 }
-
-                if (moveDatabase == null || moveDatabase.GetById(result.moveId) == null)
-                {
-                    ShowOperationError("Verified Known move is missing authored display data.");
-                    return;
-                }
-
-                selectedKnownIndex = Mathf.Max(0, knownMoves.CachedKnown.Count - 1);
-                await RefreshCanonicalMoveInventoryAfterMutationAsync();
-                BeginCommittedPull(BuildKnownReveal(result));
             }
             catch (Exception exception)
             {
-                ShowOperationError(exception.Message);
+                failure = exception.Message;
             }
+
+            if (reveals.Count == 0)
+            {
+                ShowOperationError(failure);
+                return;
+            }
+
+            try
+            {
+                selectedKnownIndex = Mathf.Max(0, knownMoves.CachedKnown.Count - 1);
+                await RefreshCanonicalMoveInventoryAfterMutationAsync();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"[CandyMachineScreen] Move inventory refresh after roll failed: {exception.Message}", this);
+            }
+
+            if (pulls > 1)
+            {
+                pendingBatch = reveals;
+                pendingBatchRequested = pulls;
+                pendingBatchNote = failure == null
+                    ? string.Empty
+                    : $"STOPPED AFTER {reveals.Count} OF {pulls}: {failure}".ToUpperInvariant();
+            }
+
+            BeginCommittedPull(reveals[Mathf.Max(0, CandyMachineBatchSummaryView.ResolveHeadlineIndex(reveals))]);
+        }
+
+        private void ClearPendingBatch()
+        {
+            pendingBatch = null;
+            pendingBatchRequested = 0;
+            pendingBatchNote = null;
+            batchSummaryView?.Hide();
+        }
+
+        private void OnPullCount(int index)
+        {
+            if (index < 0 || index >= PullCountOptions.Length || IsInteractionLocked()
+                || mode != CandyMachineMode.GetKnown || navLayer != CandyMachineNavLayer.Detail)
+                return;
+            bool changed = index != selectedPullCountIndex;
+            selectedPullCountIndex = index;
+            RefreshPresentation();
+            PlayUiCue(changed ? PlayerMenuSfxCue.ButtonSwitch : PlayerMenuSfxCue.Confirm);
+        }
+
+        private void RefreshPullCountChips()
+        {
+            bool folio = mode == CandyMachineMode.GetKnown;
+            if (pullCountRow != null)
+                pullCountRow.gameObject.SetActive(folio);
+            bool live = folio && navLayer == CandyMachineNavLayer.Detail && HasFeatureServices()
+                && !IsInteractionLocked();
+            for (int i = 0; i < pullCountButtons.Length; i++)
+            {
+                Button chip = pullCountButtons[i];
+                if (chip == null)
+                    continue;
+                bool chosen = i == selectedPullCountIndex;
+                chip.interactable = live;
+                ApplyStickyModeChrome(chip, chosen);
+                TMP_Text label = chip.transform.Find("Label")?.GetComponent<TMP_Text>();
+                if (label != null)
+                    label.color = chosen ? ButtonInk : ButtonInkMuted;
+            }
+        }
+
+        private Button SelectedPullCountButton =>
+            selectedPullCountIndex >= 0 && selectedPullCountIndex < pullCountButtons.Length
+                ? pullCountButtons[selectedPullCountIndex]
+                : null;
+
+        private bool ShowPendingBatchSummary()
+        {
+            if (pendingBatch == null || batchSummaryView == null)
+                return false;
+
+            List<CandyMachineRevealData> batch = pendingBatch;
+            int requested = pendingBatchRequested;
+            string note = pendingBatchNote;
+            pendingBatch = null;
+            resultView?.SetCardVisible(false);
+            batchSummaryView.Show(batch, requested, note);
+            detailBodyView?.Show(
+                CandyMachineDetailBodyMode.Reveal,
+                "ROLL RESULTS",
+                FormatBatchBody(batch),
+                "CONFIRM TO CONTINUE",
+                $"{batch.Count} moves added");
+            PlayUiCue(PlayerMenuSfxCue.PanelSwitch);
+            StartCoroutine(FocusRevealContinue());
+            return true;
+        }
+
+        /// <summary>Lower-dialogue copy for a bundle: best pull, then a rarity tally high to low.</summary>
+        public static string FormatBatchBody(IReadOnlyList<CandyMachineRevealData> batch)
+        {
+            int headline = CandyMachineBatchSummaryView.ResolveHeadlineIndex(batch);
+            if (headline < 0)
+                return string.Empty;
+
+            var tally = new int[Enum.GetValues(typeof(RarityTier)).Length];
+            for (int i = 0; i < batch.Count; i++)
+                if (batch[i] != null)
+                    tally[(int)batch[i].MoveRarity]++;
+
+            var parts = new List<string>();
+            for (int tier = tally.Length - 1; tier >= 0; tier--)
+                if (tally[tier] > 0)
+                    parts.Add($"{((RarityTier)tier).ToString().ToUpperInvariant()} {tally[tier]}");
+
+            CandyMachineRevealData best = batch[headline];
+            return $"BEST  {best.MoveName.ToUpperInvariant()} ({best.MoveRarity.ToString().ToUpperInvariant()})\n"
+                + string.Join(" | ", parts);
         }
 
         private async void StampSelected()
@@ -1075,10 +1283,13 @@ namespace SignalJam.UI.MenuNavigation
                 detailHeader.text = folio ? "ROLL A MOVE" : "STAMP A MOVE";
             if (detailSubheader != null)
             {
-                detailSubheader.text = folio
-                    ? "DRAW ONE MOVE | NO MODIFIERS | NO STAMP"
-                    : "ONE STAMP PER ACTION | MAX 2 SLOTS | NO 1/2 MOD PICKER";
+                detailSubheader.text = !folio
+                    ? "ONE STAMP PER ACTION | MAX 2 SLOTS | NO 1/2 MOD PICKER"
+                    : SelectedPullCount == 1
+                        ? "DRAW ONE MOVE | NO MODIFIERS | NO STAMP"
+                        : $"DRAW {SelectedPullCount} MOVES | NO MODIFIERS | NO STAMP";
             }
+            RefreshPullCountChips();
 
             if (previewCaption != null)
                 previewCaption.text = folio ? "PREVIEW | KNOWN MOVE" : "SELECTED";
@@ -1088,7 +1299,9 @@ namespace SignalJam.UI.MenuNavigation
             if (oddsLabel != null && folio)
                 oddsLabel.text = devInventory != null ? devInventory.FormatOdds() : "SERVER-VERIFIED POOL";
             if (payoutLabel != null && folio)
-                payoutLabel.text = "1 KNOWN MOVE | 0 MODIFIERS";
+                payoutLabel.text = SelectedPullCount == 1
+                    ? "1 KNOWN MOVE | 0 MODIFIERS"
+                    : $"{SelectedPullCount} KNOWN MOVES | 0 MODIFIERS";
         }
 
         private void RefreshList()
@@ -1317,26 +1530,30 @@ namespace SignalJam.UI.MenuNavigation
         {
             if (mode == CandyMachineMode.GetKnown)
             {
-                int cost = RequiredKnownRam;
+                int pulls = SelectedPullCount;
+                int cost = RequiredKnownRollRam;
                 SetText(detailTitle, "ARC OF THE POOL");
                 SetText(detailMeta, "0 MODIFIERS | CLEAN ENTRY");
-                SetText(costLabel, cost <= 0 ? "FREE" : $"{cost} RAM");
-                SetText(resultLabel, "KNOWN / CLEAN");
+                SetText(costLabel, FormatRollCost(RequiredKnownRam, pulls));
+                SetText(resultLabel, pulls == 1 ? "KNOWN / CLEAN" : $"{pulls} KNOWN / CLEAN");
                 SetText(tokensLabel, ramLabel != null ? ramLabel.text.Replace("RAM", string.Empty).Trim() : "0");
+                string rollWhat = pulls == 1 ? "A MOVE" : $"{pulls} MOVES";
                 if (!HasSufficientRam(DisplayRamBalance, cost))
                 {
                     detailBodyView?.Show(
                         CandyMachineDetailBodyMode.Error,
                         "INSUFFICIENT RAM",
-                        $"{cost} RAM IS REQUIRED TO ROLL A MOVE. CURRENT BALANCE: {DisplayRamBalance} RAM.",
-                        "EARN OR GRANT MORE RAM TO CONTINUE");
+                        $"{cost} RAM IS REQUIRED TO ROLL {rollWhat}. CURRENT BALANCE: {DisplayRamBalance} RAM.",
+                        pulls == 1 ? "EARN OR GRANT MORE RAM TO CONTINUE" : "PICK FEWER PULLS, OR EARN MORE RAM");
                 }
                 else
                 {
                     detailBodyView?.Show(
                         CandyMachineDetailBodyMode.Idle,
-                        "ROLL A MOVE",
-                        "A NEW MOVE JOINS YOUR MOVES WITH ZERO STAMPS. USE STAMP LATER TO FILL SLOTS.",
+                        pulls == 1 ? "ROLL A MOVE" : $"ROLL {pulls} MOVES",
+                        pulls == 1
+                            ? "A NEW MOVE JOINS YOUR MOVES WITH ZERO STAMPS. USE STAMP LATER TO FILL SLOTS."
+                            : $"{pulls} NEW MOVES JOIN YOUR MOVES WITH ZERO STAMPS. BEST PULL IS REVEALED FIRST.",
                         cost <= 0 ? "PRESS ROLL TO PULL" : $"PRESS ROLL TO SPEND {cost} RAM");
                 }
                 RefreshSlots(0, null, null);
@@ -1406,12 +1623,13 @@ namespace SignalJam.UI.MenuNavigation
             }
             else if (navLayer == CandyMachineNavLayer.Detail)
             {
+                string stampEffect = stampCost <= 0
+                    ? $"FILLS THE NEXT EMPTY SLOT ON {catalog.displayName.ToUpperInvariant()}."
+                    : $"FILLS THE NEXT EMPTY SLOT ON {catalog.displayName.ToUpperInvariant()}. {stampCost} RAM IS SPENT WHEN THE STAMP CONFIRMS.";
                 detailBodyView?.Show(
                     CandyMachineDetailBodyMode.Confirm,
                     "STAMP THIS MOVE?",
-                    stampCost <= 0
-                        ? $"FILLS THE NEXT EMPTY SLOT ON {catalog.displayName.ToUpperInvariant()}."
-                        : $"FILLS THE NEXT EMPTY SLOT ON {catalog.displayName.ToUpperInvariant()}. {stampCost} RAM IS SPENT WHEN THE STAMP CONFIRMS.",
+                    $"{stampEffect} A LINKED WALLET IS REQUIRED; WE'LL PROMPT IF NEEDED.",
                     "PRESS CONFIRM TO PREPARE | BACK TO PICK ANOTHER");
             }
             else
@@ -1510,9 +1728,9 @@ namespace SignalJam.UI.MenuNavigation
                 TMP_Text label = primaryButton.GetComponentInChildren<TMP_Text>(true);
                 if (mode == CandyMachineMode.GetKnown)
                 {
-                    bool enoughRollRam = HasSufficientRam(DisplayRamBalance, RequiredKnownRam);
+                    bool enoughRollRam = HasSufficientRam(DisplayRamBalance, RequiredKnownRollRam);
                     if (label != null)
-                        label.text = ResolveRollPrimaryLabel(enoughRollRam);
+                        label.text = ResolveRollPrimaryLabel(enoughRollRam, SelectedPullCount);
                     primaryButton.interactable = canUse && enoughRollRam && !hasPendingStamp && !stampBusy && !committing
                         && navLayer == CandyMachineNavLayer.Detail;
                 }
@@ -1547,8 +1765,18 @@ namespace SignalJam.UI.MenuNavigation
         }
 
         /// <summary>Roll CTA. Short RAM uses the same gray plate as Stamp.</summary>
-        public static string ResolveRollPrimaryLabel(bool enoughRam) =>
-            enoughRam ? "ROLL" : "INSUFFICIENT RAM";
+        public static string ResolveRollPrimaryLabel(bool enoughRam) => ResolveRollPrimaryLabel(enoughRam, 1);
+
+        public static string ResolveRollPrimaryLabel(bool enoughRam, int pulls) =>
+            !enoughRam ? "INSUFFICIENT RAM" : pulls > 1 ? $"ROLL X{pulls}" : "ROLL";
+
+        /// <summary>Cost chip copy: FREE, a single price, or the bundle total.</summary>
+        public static string FormatRollCost(int perPull, int pulls)
+        {
+            if (perPull <= 0)
+                return "FREE";
+            return pulls > 1 ? $"{perPull * pulls} RAM" : $"{perPull} RAM";
+        }
 
         /// <summary>
         /// Stamp CTA copy. CONFIRM is local only; PREPARING... covers ownership_prepare_stamp;
@@ -2079,6 +2307,8 @@ namespace SignalJam.UI.MenuNavigation
         {
             if (presentationState != CandyMachinePresentationState.AwaitingConfirm)
                 return;
+            if (ShowPendingBatchSummary())
+                return;
 
             StopRevealCoroutine();
             pullDirector?.RestoreAfterReveal();
@@ -2112,7 +2342,10 @@ namespace SignalJam.UI.MenuNavigation
                 bodyRow.blocksRaycasts = browse;
             }
             if (browse)
+            {
                 resultView?.Hide();
+                batchSummaryView?.Hide();
+            }
             else if (resultView != null)
                 resultView.gameObject.SetActive(true);
         }
@@ -2139,6 +2372,20 @@ namespace SignalJam.UI.MenuNavigation
                 reviewedRequest != null ? "CONFIRM TO RETRY" : "CHECK REQUIREMENTS AND TRY AGAIN");
             PlayUiCue(PlayerMenuSfxCue.Invalid);
             RefreshActions();
+            RestoreOperationFocus();
+        }
+
+        private void RestoreOperationFocus()
+        {
+            if (!showing || inputContext == null)
+                return;
+
+            if (navLayer == CandyMachineNavLayer.Detail)
+                FocusDetailPrimary();
+            else if (navLayer == CandyMachineNavLayer.Browse)
+                FocusSelectedRow();
+            else
+                FocusModeTab();
         }
 
         private Sprite ResolveTypeIcon(MoveDefinitionSO move)
@@ -2669,6 +2916,16 @@ namespace SignalJam.UI.MenuNavigation
                 resultView.ContinueButton.onClick.AddListener(ConfirmReveal);
             }
 
+            // Chips are owned by this screen, so clearing runtime listeners cannot drop someone else's.
+            for (int i = 0; i < pullCountButtons.Length; i++)
+            {
+                if (pullCountButtons[i] == null)
+                    continue;
+                int index = i;
+                pullCountButtons[i].onClick.RemoveAllListeners();
+                pullCountButtons[i].onClick.AddListener(() => OnPullCount(index));
+            }
+
             if (inputContext != null)
             {
                 inputContext.OnCancel.RemoveListener(HandleCancel);
@@ -2687,6 +2944,8 @@ namespace SignalJam.UI.MenuNavigation
                 primaryButton.onClick.RemoveListener(OnPrimary);
             if (resultView?.ContinueButton != null)
                 resultView.ContinueButton.onClick.RemoveListener(ConfirmReveal);
+            for (int i = 0; i < pullCountButtons.Length; i++)
+                pullCountButtons[i]?.onClick.RemoveAllListeners();
             if (inputContext != null)
             {
                 inputContext.OnCancel.RemoveListener(HandleCancel);
@@ -3283,6 +3542,7 @@ namespace SignalJam.UI.MenuNavigation
                 "DetailSubheader",
                 "PreviewCard",
                 "StampSlots",
+                "PullCountRow",
                 "MetaRow",
                 "PrimaryButton");
             OrderChildren(preview, "PreviewCaption", "DetailTitle", "DetailMeta");
@@ -3726,6 +3986,33 @@ namespace SignalJam.UI.MenuNavigation
                 if (resultView.ContinueButton != null)
                     resultView.ContinueButton.navigation = new Navigation { mode = Navigation.Mode.Explicit };
             }
+
+            pullCountRow = pullCountRow != null ? pullCountRow : FindRect($"{Detail}/PullCountRow");
+            if ((pullCountButtons == null || pullCountButtons.Length == 0) && pullCountRow != null)
+            {
+                var chips = new List<Button>();
+                for (int i = 0; i < PullCountOptions.Length; i++)
+                {
+                    Button chip = FindButton($"{Detail}/PullCountRow/PullX{PullCountOptions[i]}");
+                    if (chip != null)
+                        chips.Add(chip);
+                }
+                pullCountButtons = chips.ToArray();
+            }
+            pullCountButtons ??= Array.Empty<Button>();
+
+            if (batchSummaryView == null)
+            {
+                RectTransform batchRoot = FindRect($"{Result}/BatchSummary");
+                if (batchRoot != null)
+                    batchSummaryView = batchRoot.GetComponent<CandyMachineBatchSummaryView>();
+            }
+            batchSummaryView?.Bind(
+                batchSummaryView.GetComponent<CanvasGroup>(),
+                FindText($"{Result}/BatchSummary/Title"),
+                FindText($"{Result}/BatchSummary/Note"),
+                FindRect($"{Result}/BatchSummary/Grid"),
+                FindRect($"{Result}/BatchSummary/TileTemplate"));
 
             if (grantPanel == null)
             {

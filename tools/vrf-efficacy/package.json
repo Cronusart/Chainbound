@@ -1,0 +1,22 @@
+{
+  "name": "vrf-efficacy",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@solana-mobile/wallet-standard-mobile": "0.7.0",
+    "@sqds/multisig": "2.1.4",
+    "@wallet-standard/app": "1.1.1",
+    "buffer": "6.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

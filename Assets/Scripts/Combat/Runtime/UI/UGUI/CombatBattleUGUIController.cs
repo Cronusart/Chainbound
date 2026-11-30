@@ -64,11 +64,14 @@ namespace Chainbound.Combat
 
         private ICombatStateSource _stateSource;
         private bool _singleCombatLayoutActive;
+        private bool _effectDetailsVisible;
+        private CombatBattleLogPanelUGUI _battleLogPanel;
         private readonly Dictionary<ChainlingType, Sprite> _typeIconLookup = new Dictionary<ChainlingType, Sprite>();
         private readonly Dictionary<string, HudCardView> _cardsByInstanceId = new Dictionary<string, HudCardView>();
         private readonly Dictionary<HudCardView, CardLayoutSnapshot> _authoredCardLayouts = new Dictionary<HudCardView, CardLayoutSnapshot>();
         private readonly List<HudCardView> _allCards = new List<HudCardView>(4);
         private readonly List<HudCardView> _targetedCards = new List<HudCardView>(4);
+        private readonly List<HudCardView> _selectionLockedCards = new List<HudCardView>(4);
         private float _nextPollTime;
         private bool _eventsSubscribed;
         private Coroutine _clearTargetsRoutine;
@@ -133,6 +136,7 @@ namespace Chainbound.Combat
             ResolveStateSource();
             UnsubscribeEvents();
             SubscribeEvents();
+            ResolveTurnTimerView();
             RefreshAllHud();
         }
 
@@ -328,6 +332,100 @@ namespace Chainbound.Combat
         public void ClearPreviewTargets()
         {
             ClearTargetHighlights();
+        }
+
+        /// <summary>Shows a chemistry preview pill on each card whose bound Chainling id is a key.</summary>
+        public void SetChemistryPreviews(IReadOnlyDictionary<string, string> pillsByInstanceId)
+        {
+            ApplyChemistryPreview(playerA, pillsByInstanceId);
+            ApplyChemistryPreview(playerB, pillsByInstanceId);
+            ApplyChemistryPreview(enemyA, pillsByInstanceId);
+            ApplyChemistryPreview(enemyB, pillsByInstanceId);
+        }
+
+        public void ClearChemistryPreviews()
+        {
+            SetChemistryPreviews(null);
+        }
+
+        public bool EffectDetailsVisible => _effectDetailsVisible;
+
+        /// <summary>Effects details view (Y from the action menu): every card lists its arrows with wording.</summary>
+        public void SetEffectDetailsVisible(bool visible)
+        {
+            _effectDetailsVisible = visible;
+            playerA?.SetEffectDetailsVisible(visible);
+            playerB?.SetEffectDetailsVisible(visible);
+            enemyA?.SetEffectDetailsVisible(visible);
+            enemyB?.SetEffectDetailsVisible(visible);
+            ResolveBattleLogPanel()?.SetVisible(visible);
+        }
+
+        /// <summary>Shows the LOG tab (touch entry to the details view) while the player is choosing.</summary>
+        public void SetBattleLogTabAvailable(bool available)
+        {
+            CombatBattleLogPanelUGUI panel = available ? ResolveBattleLogPanel() : _battleLogPanel;
+            panel?.SetToggleAvailable(available);
+        }
+
+        public bool ConsumeBattleLogTabRequest()
+        {
+            return _battleLogPanel != null && _battleLogPanel.ConsumeToggleRequest();
+        }
+
+        public void ScrollBattleLog(float delta)
+        {
+            _battleLogPanel?.Scroll(delta);
+        }
+
+        private CombatBattleLogPanelUGUI ResolveBattleLogPanel()
+        {
+            if (_battleLogPanel != null)
+                return _battleLogPanel;
+            Canvas canvas = GetComponentInParent<Canvas>();
+            RectTransform root = canvas != null ? canvas.rootCanvas.transform as RectTransform : null;
+            _battleLogPanel = CombatBattleLogPanelUGUI.FindOrCreate(root, battleController);
+            return _battleLogPanel;
+        }
+
+        // The casual PvP turn countdown. It stays hidden unless the controller reports a timed turn.
+        private void ResolveTurnTimerView()
+        {
+            Canvas canvas = GetComponentInParent<Canvas>();
+            RectTransform root = canvas != null ? canvas.rootCanvas.transform as RectTransform : null;
+            CombatTurnTimerViewUGUI.FindOrCreate(root, battleController);
+        }
+
+        private static void ApplyChemistryPreview(HudCardView card, IReadOnlyDictionary<string, string> pills)
+        {
+            if (card == null)
+                return;
+            string id = card.BoundInstanceId;
+            string pill = null;
+            if (pills != null && !string.IsNullOrEmpty(id))
+                pills.TryGetValue(id, out pill);
+            card.SetChemistryPreview(pill);
+        }
+
+        public void SetSelectionLockedTargets(List<CombatBattleController.HudSlotRef> targets)
+        {
+            for (int i = 0; i < _selectionLockedCards.Count; i++)
+            {
+                if (_selectionLockedCards[i] != null)
+                    _selectionLockedCards[i].SetSelectionLocked(false);
+            }
+            _selectionLockedCards.Clear();
+
+            if (targets == null)
+                return;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                HudCardView card = ResolveCardForSlot(targets[i]);
+                if (card == null || card.IsHiddenInPlace || _selectionLockedCards.Contains(card))
+                    continue;
+                card.SetSelectionLocked(true);
+                _selectionLockedCards.Add(card);
+            }
         }
 
         private void ResolveStateSource()
@@ -632,7 +730,9 @@ namespace Chainbound.Combat
                 return;
             }
 
+            card.SetTypeIconPalette(typeIconPalette);
             card.BindChainling(chainling);
+            card.SetEffectDetailsVisible(_effectDetailsVisible);
             if (chainling.isAlive)
                 card.ApplyHudCardVariant(ResolveHudCardVariant(chainling));
             else
@@ -857,6 +957,7 @@ namespace Chainbound.Combat
         {
             ClearStoredActiveSlots();
             ClearTargetHighlights();
+            SetSelectionLockedTargets(null);
 
             for (int i = 0; i < _allCards.Count; i++)
             {

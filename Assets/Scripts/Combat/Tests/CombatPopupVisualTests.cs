@@ -135,6 +135,7 @@ namespace Chainbound.Combat.Tests
             visual.SetFlipX(true);
 
             var view = slotGo.AddComponent<Combat2ChainlingView>();
+            InvokeAwake(view);
 
             Assert.AreEqual(-1, view.ResolvePopupFacingSign());
 
@@ -284,6 +285,7 @@ namespace Chainbound.Combat.Tests
             _createdAssets.Add(impactAnchorGo);
 
             var view = slotGo.AddComponent<Combat2ChainlingView>();
+            InvokeAwake(view);
 
             Vector3 popupPosition = view.ResolvePopupWorldPosition();
             Vector3 cameraFocusPosition = view.CameraFocus.position;
@@ -314,6 +316,7 @@ namespace Chainbound.Combat.Tests
             _createdAssets.Add(impactAnchorGo);
 
             var view = slotGo.AddComponent<Combat2ChainlingView>();
+            InvokeAwake(view);
 
             Assert.IsNull(view.PopupAnchor);
             Assert.AreEqual(impactAnchorGo.transform.position, view.ResolvePopupWorldPosition());
@@ -326,6 +329,14 @@ namespace Chainbound.Combat.Tests
             var asset = ScriptableObject.CreateInstance<T>();
             _createdAssets.Add(asset);
             return asset;
+        }
+
+        // EditMode never calls Awake, which is where the view resolves its visual and anchors.
+        private static void InvokeAwake(Combat2ChainlingView view)
+        {
+            MethodInfo awake = typeof(Combat2ChainlingView).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(awake, "Combat2ChainlingView.Awake was not found.");
+            awake.Invoke(view, null);
         }
 
         private static void SetCatalogEntries(

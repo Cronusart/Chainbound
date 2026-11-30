@@ -192,6 +192,8 @@ namespace Chainbound.Combat
                 client_version = request != null ? request.clientVersion : "",
                 device_id = request != null ? request.deviceId : "",
                 cluster = request != null ? request.cluster : "",
+                proof_format = request != null ? request.proofFormat : "",
+                domain = request != null ? request.domain : "",
             });
 
             var response = await AuthenticatedPostAsync("wallet_auth_challenge", json);
@@ -212,6 +214,26 @@ namespace Chainbound.Combat
                 message = payload.message ?? "",
                 issuedAt = payload.issued_at ?? "",
                 expiresAt = payload.expires_at ?? "",
+                proofFormat = payload.proof_format ?? "",
+                signIn = ToWalletSignInRequest(payload.siws),
+            };
+        }
+
+        private static WalletSignInRequest ToWalletSignInRequest(WalletSignInDto siws)
+        {
+            if (siws == null || string.IsNullOrWhiteSpace(siws.domain) || string.IsNullOrWhiteSpace(siws.nonce))
+                return null;
+
+            return new WalletSignInRequest
+            {
+                domain = siws.domain,
+                statement = siws.statement ?? "",
+                uri = siws.uri ?? "",
+                version = siws.version ?? "",
+                chainId = siws.chain_id ?? "",
+                nonce = siws.nonce,
+                issuedAt = siws.issued_at ?? "",
+                expirationTime = siws.expiration_time ?? "",
             };
         }
 
@@ -276,17 +298,7 @@ namespace Chainbound.Combat
 
         private Task<SupabaseClient.Response> AuthenticatedPostAsync(string functionName, string json)
         {
-            string accessToken = SupabaseAuthSessionContext.AccessToken;
-            if (string.IsNullOrWhiteSpace(accessToken))
-            {
-                return Task.FromResult(new SupabaseClient.Response
-                {
-                    statusCode = 0,
-                    body = "Authenticated Supabase session is unavailable."
-                });
-            }
-
-            return SupabaseClient.PostJsonAsync(supabaseConfig, functionName, json, accessToken);
+            return SupabaseClient.PostJsonAsync(supabaseConfig, functionName, json);
         }
 
         private void ResolveDefaultConfigIfNeeded()
@@ -586,7 +598,7 @@ namespace Chainbound.Combat
         [Serializable] private class AccountLinkIdentityDto : AccountRestoreIdentityDto { public string player_profile_id; public bool explicit_consent; }
         [Serializable] private class AccountLinkWalletDto { public string player_profile_id; public string wallet_provider; public string wallet_public_key; public string signed_message; public string signature; public bool explicit_consent; public string active_platform_build; }
         [Serializable] private class AccountUnlinkWalletDto { public string player_profile_id; public string wallet_public_key; public bool explicit_consent; }
-        [Serializable] private class WalletAuthChallengeRequestDto { public string player_profile_id; public string wallet_provider; public string wallet_public_key; public string active_platform_build; public string client_version; public string device_id; public string cluster; }
+        [Serializable] private class WalletAuthChallengeRequestDto { public string player_profile_id; public string wallet_provider; public string wallet_public_key; public string active_platform_build; public string client_version; public string device_id; public string cluster; public string proof_format; public string domain; }
         [Serializable] private class WalletConnectVerifiedRequestDto { public string mode; public string player_profile_id; public string wallet_provider; public string wallet_public_key; public string nonce_id; public string signed_message; public string signature; public string active_platform_build; public string client_version; public string device_id; }
 
         [Serializable]
@@ -601,6 +613,21 @@ namespace Chainbound.Combat
             public string message;
             public string issued_at;
             public string expires_at;
+            public string proof_format;
+            public WalletSignInDto siws;
+        }
+
+        [Serializable]
+        private class WalletSignInDto
+        {
+            public string domain;
+            public string statement;
+            public string uri;
+            public string version;
+            public string chain_id;
+            public string nonce;
+            public string issued_at;
+            public string expiration_time;
         }
 
     }

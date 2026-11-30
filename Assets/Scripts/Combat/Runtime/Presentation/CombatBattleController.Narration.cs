@@ -11,6 +11,87 @@ namespace Chainbound.Combat
 
         public CombatNarrationProfileSO NarrationPolicy => narrationProfile;
 
+        // Per-battle memory for tiered narration: what has been taught and which foe causes are revealed.
+        private readonly CombatNarrationMemory _narrationMemory = new CombatNarrationMemory();
+
+        /// <summary>Narration lines composed so far this battle (the in-battle log reads the last turns).</summary>
+        public System.Collections.Generic.IReadOnlyList<CombatNarrationTranscriptEntry> NarrationTranscript =>
+            _replayData?.narrationTranscript;
+
+        private void ResetNarrationMemory(CombatState state)
+        {
+            _narrationMemory.Reset();
+            _narrationMemory.PlayerTeamIndex = LocalControlledTeamIndex;
+            if (state == null)
+                return;
+            _narrationMemory.RegisterTeam(state.team0);
+            _narrationMemory.RegisterTeam(state.team1);
+            ApplyLocalSeatNames(state);
+        }
+
+        /// <summary>
+        /// The resolver names team 1 as the opponent. In casual PvP the second seat plays team 1, so its own
+        /// Chainlings get bare names and the other seat's get the Enemy prefix.
+        /// </summary>
+        private void ApplyLocalSeatNames(CombatState state)
+        {
+            int localTeam = LocalControlledTeamIndex;
+            if (localTeam == 0 || _resolver?.Log == null)
+                return;
+            RegisterSeatNames(state.team0, localTeam);
+            RegisterSeatNames(state.team1, localTeam);
+        }
+
+        private void RegisterSeatNames(TeamState team, int localTeam)
+        {
+            if (team?.chainlings == null)
+                return;
+            for (int i = 0; i < team.chainlings.Count; i++)
+            {
+                ChainlingInstance chainling = team.chainlings[i];
+                if (chainling != null)
+                    _resolver.Log.RegisterName(chainling.instanceId, CombatNarrationNaming.FormatChainlingName(team, chainling, localTeam));
+            }
+        }
+
+        private void ComposeAndQueueTurnStartNarration(int fromEventIndex, int toEventExclusive)
+        {
+            if (_resolver?.Log == null || toEventExclusive <= fromEventIndex)
+                return;
+
+            CombatUiPresentationMode uiMode = CurrentEncounter?.EffectiveUiMode ?? CombatUiPresentationMode.Full;
+            CombatNarrationProfileSO effectiveProfile = narrationProfile != null
+                ? narrationProfile
+                : presenter != null ? presenter.NarrationProfile : null;
+            CombatNarrationActionPlan plan = CombatNarrationComposer.ComposeAction(
+                _resolver.Log,
+                fromEventIndex,
+                toEventExclusive,
+                effectiveProfile,
+                _turnCount,
+                -1,
+                uiMode != CombatUiPresentationMode.Hidden,
+                _narrationMemory);
+            if (plan == null)
+                return;
+
+            _replayData?.AppendNarration(plan.transcriptEntries);
+            presenter?.QueueStandaloneNarration(plan);
+        }
+
+        private void QueueBattleStartNarrationOnce()
+        {
+            if (_battleStartNarrationQueued)
+                return;
+
+            _battleStartNarrationQueued = true;
+            ComposeAndQueueNarration(
+                _battleStartNarrationFrom,
+                _battleStartNarrationTo,
+                0,
+                -1);
+        }
+
         private bool ComposeAndQueueNarration(
             int fromEventIndex,
             int toEventExclusive,
@@ -33,7 +114,8 @@ namespace Chainbound.Combat
                 effectiveProfile,
                 turnIndex,
                 actionIndex,
-                liveEnabled);
+                liveEnabled,
+                _narrationMemory);
             if (plan == null)
                 return false;
 

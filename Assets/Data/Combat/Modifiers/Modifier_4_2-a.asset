@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sectionId: 4.2-a
   displayName: Ricochet
-  effectDescription: Hit bounces to 1 adjacent target at -50% power (single-target
-    DMG only)
+  effectDescription: Hit bounces to 1 adjacent target at -50% power (single-target DMG only)
   category: 3
   scope: 0
   minimumRarity: 3
   effectMin: 50
   effectMax: 50
-  allowedCategories: 0000000001000000
+  weight: 1
+  allowedCategories: 0000000001000000i
   forbiddenCombinations: []
   slotCostIncrease: 0
   powerCap: 0

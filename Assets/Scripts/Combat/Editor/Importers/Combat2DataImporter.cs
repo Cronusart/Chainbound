@@ -14,7 +14,6 @@ namespace Chainbound.Combat.Editor
     /// </summary>
     public class Combat2DataImporter : EditorWindow
     {
-        private string _speciesMovePoolsSpecPath = "Docs/Specs/Combat/COMBAT_Species.txt";
         private string _dataFolder = "Docs/Specs/Combat/Data";
         private string _outputFolder = "Assets/Data/Combat";
 
@@ -55,17 +54,6 @@ namespace Chainbound.Combat.Editor
             GUILayout.Label("If parsing fails, create assets manually using the SO menus.");
             GUILayout.Space(10);
 
-            // Path fields
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Move Pools Spec:", GUILayout.Width(120));
-            _speciesMovePoolsSpecPath = GUILayout.TextField(_speciesMovePoolsSpecPath);
-            if (GUILayout.Button("...", GUILayout.Width(30)))
-            {
-                string path = EditorUtility.OpenFilePanel("Select Species Move Pools Spec", "Assets", "txt");
-                if (!string.IsNullOrEmpty(path))
-                    _speciesMovePoolsSpecPath = "Assets" + path.Substring(Application.dataPath.Length);
-            }
-            GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label("Data Folder:", GUILayout.Width(120));
@@ -248,25 +236,6 @@ namespace Chainbound.Combat.Editor
                 GenerateAllEmptyDatabases();
             }
 
-            if (GUILayout.Button("Generate Starter Species", GUILayout.Height(30)))
-            {
-                GenerateStarterSpecies();
-            }
-
-            if (GUILayout.Button("Generate Starter Stamped moves (4 each)", GUILayout.Height(30)))
-            {
-                GenerateStarterStampedMovesAndAssign();
-            }
-
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-
-            if (GUILayout.Button("Import Species Move Pools (Spec 06)", GUILayout.Height(30)))
-            {
-                ImportSpeciesMovePools();
-            }
-
             GUILayout.EndHorizontal();
 
             GUILayout.Space(10);
@@ -393,696 +362,6 @@ namespace Chainbound.Combat.Editor
             AssetDatabase.Refresh();
 
             _logOutput += "\nAll empty databases created. Fill via Inspector or extend this importer.\n";
-        }
-
-        private void GenerateStarterSpecies()
-        {
-            EnsureOrganizedFolders();
-            _logOutput = "Generating Starter Species...\n\n";
-
-            // Validape ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Node type
-            var validape = ScriptableObject.CreateInstance<SpeciesDefinitionSO>();
-            validape.speciesId = "validape";
-            validape.displayName = "Validape";
-            validape.description = "It lives in noisy troops and never travels far from its kin. A blow from its hammer is said to lift the spirits of every ape nearby.";
-            validape.primaryType = ChainlingType.Node;
-            validape.secondaryType = ChainlingType.None;
-            validape.baseMaxHP = 110;
-            validape.baseMeleeAtk = 65;
-            validape.baseMeleeDef = 55;
-            validape.baseRangedAtk = 50;
-            validape.baseRangedDef = 55;
-            validape.baseSpeed = 55;
-            validape.maxEvolutionStages = 3;
-            validape.isStarter = true;
-            validape.combatRoleOverride = SpeciesCombatRole.Support;
-            validape.designNotes = "Starter. Exclusive moves: Validape Slam, Extend Protocol (Spec 06 v1.2).";
-            validape.name = "Species_Validape";
-            AssetDatabase.CreateAsset(validape, $"{ChainlingSpeciesFolder}/Species_Validape.asset");
-            _logOutput += "Created: Species_Validape.asset\n";
-
-            // Gilarime ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Frozen type
-            var gilarime = ScriptableObject.CreateInstance<SpeciesDefinitionSO>();
-            gilarime.speciesId = "gilarime";
-            gilarime.displayName = "Gilarime";
-            gilarime.description = "Its hide stays ice-cold even under fire. Abandoned nests are often found with a Gilarime still standing watch, raygun trained on the dark.";
-            gilarime.primaryType = ChainlingType.Frozen;
-            gilarime.secondaryType = ChainlingType.None;
-            gilarime.baseMaxHP = 120;
-            gilarime.baseMeleeAtk = 50;
-            gilarime.baseMeleeDef = 65;
-            gilarime.baseRangedAtk = 60;
-            gilarime.baseRangedDef = 60;
-            gilarime.baseSpeed = 45;
-            gilarime.maxEvolutionStages = 3;
-            gilarime.isStarter = true;
-            gilarime.combatRoleOverride = SpeciesCombatRole.RangedGuard;
-            gilarime.designNotes = "Starter. Exclusive moves: Gecko Guard (once per battle). Spec 06 v1.2.";
-            gilarime.name = "Species_Gilarime";
-            AssetDatabase.CreateAsset(gilarime, $"{ChainlingSpeciesFolder}/Species_Gilarime.asset");
-            _logOutput += "Created: Species_Gilarime.asset\n";
-
-            // Kitsauto ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Bot type
-            var kitsauto = ScriptableObject.CreateInstance<SpeciesDefinitionSO>();
-            kitsauto.speciesId = "kitsauto";
-            kitsauto.displayName = "Kitsauto";
-            kitsauto.description = "This fox draws its blade before its eyes have opened. It darts through brush so quickly the stalks fall only after it has gone.";
-            kitsauto.primaryType = ChainlingType.Bot;
-            kitsauto.secondaryType = ChainlingType.None;
-            kitsauto.baseMaxHP = 95;
-            kitsauto.baseMeleeAtk = 70;
-            kitsauto.baseMeleeDef = 45;
-            kitsauto.baseRangedAtk = 55;
-            kitsauto.baseRangedDef = 45;
-            kitsauto.baseSpeed = 75;
-            kitsauto.maxEvolutionStages = 3;
-            kitsauto.isStarter = true;
-            kitsauto.combatRoleOverride = SpeciesCombatRole.Speed;
-            kitsauto.designNotes = "Starter. Exclusive moves: Fox Feint (once per battle). Spec 06 v1.2.";
-            kitsauto.name = "Species_Kitsauto";
-            AssetDatabase.CreateAsset(kitsauto, $"{ChainlingSpeciesFolder}/Species_Kitsauto.asset");
-            _logOutput += "Created: ChainlingSpecies/Species_Kitsauto.asset\n";
-
-            // Add to Species Database if it exists
-            var dbPath = $"{ChainlingSpeciesDatabaseFolder}/SpeciesDatabase.asset";
-            var db = AssetDatabase.LoadAssetAtPath<SpeciesDatabaseSO>(dbPath);
-            if (db != null)
-            {
-                db.species.Clear();
-                db.species.Add(validape);
-                db.species.Add(gilarime);
-                db.species.Add(kitsauto);
-                EditorUtility.SetDirty(db);
-                _logOutput += "\nAdded all starters to SpeciesDatabase.asset\n";
-            }
-
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-
-            _logOutput += "\nStarter species generated. Assign learnable/exclusive Stamped moves in Inspector.\n";
-        }
-
-        private void GenerateStarterStampedMovesAndAssign()
-        {
-            EnsureOrganizedFolders();
-            _logOutput = "Generating Starter Stamped moves (4 per starter)...\n\n";
-
-            var inscDbPath = $"{MovesDatabaseFolder}/MoveDatabase.asset";
-            var inscDb = AssetDatabase.LoadAssetAtPath<MoveDatabaseSO>(inscDbPath);
-            if (inscDb == null)
-            {
-                inscDb = ScriptableObject.CreateInstance<MoveDatabaseSO>();
-                AssetDatabase.CreateAsset(inscDb, inscDbPath);
-                _logOutput += "Created: MoveDatabase.asset\n";
-            }
-
-            // Validape (Node)
-            var hammerSync = CreateOrUpdateMove(inscDb, "Move_HammerSync", def =>
-            {
-                def.moveId = "hammer_sync";
-                def.displayName = "Hammer Sync";
-                def.description = "110 power. +10% damage per buffed ally (cap +30%).";
-                def.category = MoveCategory.DamagingMelee;
-                def.baseType = ChainlingType.Node;
-                def.rarity = RarityTier.Rare;
-                def.targeting = MoveTargeting.SingleEnemy;
-                def.contactType = ContactType.Contact;
-                def.power = 110;
-                def.apCost = 2;
-                def.accuracy = 95;
-                def.hitCountMin = 1;
-                def.hitCountMax = 1;
-                def.rechargeTurns = 0;
-                def.designNotes = "Validape exclusive (Spec 06 v1.2).";
-            });
-
-            var packRally = CreateOrUpdateMove(inscDb, "Move_PackRally", def =>
-            {
-                def.moveId = "pack_rally";
-                def.displayName = "Pack Rally";
-                def.description = "All allies +1 Atk and +1 Speed.";
-                def.category = MoveCategory.Support;
-                def.baseType = ChainlingType.Node;
-                def.rarity = RarityTier.Uncommon;
-                def.targeting = MoveTargeting.AllAllies;
-                def.contactType = ContactType.None;
-                def.power = 0;
-                def.apCost = 3;
-                def.accuracy = 0;
-                def.hitCountMin = 1;
-                def.hitCountMax = 1;
-                def.rechargeTurns = 0;
-                def.stageChanges.Clear();
-                def.stageChanges.Add(new MoveStageChangeDef { stat = CoreStat.MeleeAtk, stages = 1, chance = 1f, targetsSelf = false });
-                def.stageChanges.Add(new MoveStageChangeDef { stat = CoreStat.Speed, stages = 1, chance = 1f, targetsSelf = false });
-                def.designNotes = "Validape exclusive (Spec 06 v1.2).";
-            });
-
-            var baselineStriker = CreateOrUpdateMove(inscDb, "Move_BaselineStriker", def =>
-            {
-                def.moveId = "baseline_striker";
-                def.displayName = "Baseline Striker";
-                def.description = "Reliable typeless damage.";
-                def.category = MoveCategory.DamagingMelee;
-                def.baseType = ChainlingType.None;
-                def.rarity = RarityTier.Common;
-                def.targeting = MoveTargeting.SingleEnemy;
-                def.contactType = ContactType.Contact;
-                def.power = 75;
-                def.apCost = 2;
-                def.accuracy = 95;
-                def.hitCountMin = 1;
-                def.hitCountMax = 1;
-                def.rechargeTurns = 0;
-            });
-
-            var buffAlly = CreateOrUpdateMove(inscDb, "Move_BuffAlly", def =>
-            {
-                def.moveId = "buff_ally";
-                def.displayName = "Buff Ally";
-                def.description = "Target ally +1 Atk and +1 Def.";
-                def.category = MoveCategory.Support;
-                def.baseType = ChainlingType.None;
-                def.rarity = RarityTier.Common;
-                def.targeting = MoveTargeting.SingleAlly;
-                def.contactType = ContactType.None;
-                def.power = 0;
-                def.apCost = 2;
-                def.accuracy = 0;
-                def.stageChanges.Clear();
-                def.stageChanges.Add(new MoveStageChangeDef { stat = CoreStat.MeleeAtk, stages = 1, chance = 1f, targetsSelf = false });
-                def.stageChanges.Add(new MoveStageChangeDef { stat = CoreStat.MeleeDef, stages = 1, chance = 1f, targetsSelf = false });
-            });
-
-            // Gilarime (Frozen)
-            var cryoRay = CreateOrUpdateMove(inscDb, "Move_CryoRay", def =>
-            {
-                def.moveId = "cryo_ray";
-                def.displayName = "Cryo Ray";
-                def.description = "110 power. 25% chance to apply -2 Speed.";
-                def.category = MoveCategory.DamagingRanged;
-                def.baseType = ChainlingType.Frozen;
-                def.rarity = RarityTier.Rare;
-                def.targeting = MoveTargeting.SingleEnemy;
-                def.contactType = ContactType.Projectile;
-                def.power = 110;
-                def.apCost = 2;
-                def.accuracy = 95;
-                def.stageChanges.Clear();
-                def.stageChanges.Add(new MoveStageChangeDef { stat = CoreStat.Speed, stages = -2, chance = 0.25f, targetsSelf = false });
-                def.designNotes = "Gilarime exclusive (Spec 06 v1.2).";
-            });
-
-            var geckoGuard = CreateOrUpdateMove(inscDb, "Move_GeckoGuard", def =>
-            {
-                def.moveId = "gecko_guard";
-                def.displayName = "Gecko Guard";
-                def.description = "Below 50% HP: +2 Def, +1 Speed (once per battle).";
-                def.category = MoveCategory.Passive;
-                def.baseType = ChainlingType.Frozen;
-                def.rarity = RarityTier.Rare;
-                def.targeting = MoveTargeting.Self;
-                def.contactType = ContactType.None;
-                def.power = 0;
-                def.apCost = 0;
-                def.accuracy = 0;
-                def.rechargeTurns = 999;
-                def.designNotes = "Gilarime exclusive (Spec 06 v1.2). Trigger not implemented.";
-            });
-
-            var coldSnap = CreateOrUpdateMove(inscDb, "Move_ColdSnap", def =>
-            {
-                def.moveId = "cold_snap";
-                def.displayName = "Cold Snap";
-                def.description = "Target -2 Speed.";
-                def.category = MoveCategory.StatusUtility;
-                def.baseType = ChainlingType.Frozen;
-                def.rarity = RarityTier.Common;
-                def.targeting = MoveTargeting.SingleEnemy;
-                def.contactType = ContactType.None;
-                def.power = 0;
-                def.apCost = 2;
-                def.accuracy = 0;
-                def.stageChanges.Clear();
-                def.stageChanges.Add(new MoveStageChangeDef { stat = CoreStat.Speed, stages = -2, chance = 1f, targetsSelf = false });
-            });
-
-            var frostShot = CreateOrUpdateMove(inscDb, "Move_FrostShot", def =>
-            {
-                def.moveId = "frost_shot";
-                def.displayName = "Frost Shot";
-                def.description = "100 power. 25% chance to apply -1 Speed.";
-                def.category = MoveCategory.DamagingRanged;
-                def.baseType = ChainlingType.Frozen;
-                def.rarity = RarityTier.Common;
-                def.targeting = MoveTargeting.SingleEnemy;
-                def.contactType = ContactType.Projectile;
-                def.power = 100;
-                def.apCost = 2;
-                def.accuracy = 95;
-                def.stageChanges.Clear();
-                def.stageChanges.Add(new MoveStageChangeDef { stat = CoreStat.Speed, stages = -1, chance = 0.25f, targetsSelf = false });
-            });
-
-            // Kitsauto (Bot)
-            var bladeFlurry = CreateOrUpdateMove(inscDb, "Move_BladeFlurry", def =>
-            {
-                def.moveId = "blade_flurry";
-                def.displayName = "Blade Flurry";
-                def.description = "30 power x3 hits.";
-                def.category = MoveCategory.DamagingMelee;
-                def.baseType = ChainlingType.Bot;
-                def.rarity = RarityTier.Rare;
-                def.targeting = MoveTargeting.SingleEnemy;
-                def.contactType = ContactType.Contact;
-                def.power = 30;
-                def.apCost = 2;
-                def.accuracy = 95;
-                def.hitCountMin = 3;
-                def.hitCountMax = 3;
-                def.designNotes = "Kitsauto exclusive (Spec 06 v1.2).";
-            });
-
-            var foxFeint = CreateOrUpdateMove(inscDb, "Move_FoxFeint", def =>
-            {
-                def.moveId = "fox_feint";
-                def.displayName = "Fox Feint";
-                def.description = "Dodge + counter (once per battle).";
-                def.category = MoveCategory.StatusUtility;
-                def.baseType = ChainlingType.Bot;
-                def.rarity = RarityTier.Rare;
-                def.targeting = MoveTargeting.Self;
-                def.contactType = ContactType.None;
-                def.power = 0;
-                def.apCost = 1;
-                def.accuracy = 0;
-                def.rechargeTurns = 999;
-                def.tags.Clear();
-                def.tags.Add("TRIG");
-                def.designNotes = "Kitsauto exclusive (Spec 06 v1.2). Trigger not implemented.";
-            });
-
-            var debuffScript = CreateOrUpdateMove(inscDb, "Move_DebuffScript", def =>
-            {
-                def.moveId = "debuff_script";
-                def.displayName = "Debuff Script";
-                def.description = "Target -1 Atk and -1 Def.";
-                def.category = MoveCategory.StatusUtility;
-                def.baseType = ChainlingType.Bot;
-                def.rarity = RarityTier.Common;
-                def.targeting = MoveTargeting.SingleEnemy;
-                def.contactType = ContactType.None;
-                def.power = 0;
-                def.apCost = 2;
-                def.accuracy = 0;
-                def.stageChanges.Clear();
-                def.stageChanges.Add(new MoveStageChangeDef { stat = CoreStat.MeleeAtk, stages = -1, chance = 1f, targetsSelf = false });
-                def.stageChanges.Add(new MoveStageChangeDef { stat = CoreStat.MeleeDef, stages = -1, chance = 1f, targetsSelf = false });
-            });
-
-            var baselineJab = CreateOrUpdateMove(inscDb, "Move_BaselineJab", def =>
-            {
-                def.moveId = "baseline_jab";
-                def.displayName = "Baseline Jab";
-                def.description = "40 power. Fast chip damage.";
-                def.category = MoveCategory.DamagingMelee;
-                def.baseType = ChainlingType.None;
-                def.rarity = RarityTier.Common;
-                def.targeting = MoveTargeting.SingleEnemy;
-                def.contactType = ContactType.Contact;
-                def.power = 40;
-                def.apCost = 1;
-                def.accuracy = 95;
-            });
-
-            var baselineShot = FindMoveById(BuildMoveLookup(inscDb), "baseline_shot");
-
-            // Ensure starter species exist
-            var validape = LoadOrCreateStarterSpecies("Species_Validape", GenerateStarterSpecies);
-            var gilarime = LoadOrCreateStarterSpecies("Species_Gilarime", GenerateStarterSpecies);
-            var kitsauto = LoadOrCreateStarterSpecies("Species_Kitsauto", GenerateStarterSpecies);
-
-            AssignStarterMoves(validape,
-                new List<MoveDefinitionSO> { hammerSync, packRally, baselineStriker, buffAlly },
-                new List<MoveDefinitionSO> { hammerSync, packRally },
-                new List<MoveDefinitionSO> { baselineStriker });
-            AssignStarterMoves(gilarime,
-                new List<MoveDefinitionSO> { cryoRay, geckoGuard, coldSnap, frostShot, baselineShot },
-                new List<MoveDefinitionSO> { cryoRay, geckoGuard },
-                new List<MoveDefinitionSO> { baselineShot });
-            AssignStarterMoves(kitsauto,
-                new List<MoveDefinitionSO> { bladeFlurry, foxFeint, debuffScript, baselineJab },
-                new List<MoveDefinitionSO> { bladeFlurry, foxFeint },
-                new List<MoveDefinitionSO> { baselineJab });
-
-            // Add to Species Database if it exists or create it
-            var speciesDbPath = $"{ChainlingSpeciesDatabaseFolder}/SpeciesDatabase.asset";
-            var speciesDb = AssetDatabase.LoadAssetAtPath<SpeciesDatabaseSO>(speciesDbPath);
-            if (speciesDb == null)
-            {
-                speciesDb = ScriptableObject.CreateInstance<SpeciesDatabaseSO>();
-                AssetDatabase.CreateAsset(speciesDb, speciesDbPath);
-                _logOutput += "Created: SpeciesDatabase.asset\n";
-            }
-
-            AddSpeciesIfMissing(speciesDb, validape);
-            AddSpeciesIfMissing(speciesDb, gilarime);
-            AddSpeciesIfMissing(speciesDb, kitsauto);
-
-            EditorUtility.SetDirty(speciesDb);
-            EditorUtility.SetDirty(inscDb);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-
-            _logOutput += "\nStarter Stamped moves created and assigned (4 each).\n";
-        }
-
-        private MoveDefinitionSO CreateOrUpdateMove(
-            MoveDatabaseSO db,
-            string assetName,
-            Action<MoveDefinitionSO> configure)
-        {
-            string path = $"{MovesFolder}/{assetName}.asset";
-            var def = AssetDatabase.LoadAssetAtPath<MoveDefinitionSO>(path);
-            if (def == null)
-            {
-                def = ScriptableObject.CreateInstance<MoveDefinitionSO>();
-                def.name = assetName;
-                AssetDatabase.CreateAsset(def, path);
-                _logOutput += $"Created: {assetName}.asset\n";
-            }
-
-            def.statusEffects.Clear();
-            def.stageChanges.Clear();
-            def.tags.Clear();
-            def.moveId = "";
-            def.displayName = "";
-            def.description = "";
-            def.category = MoveCategory.StatusUtility;
-            def.baseType = ChainlingType.None;
-            def.rarity = RarityTier.Common;
-            def.targeting = MoveTargeting.SingleEnemy;
-            def.contactType = ContactType.None;
-            def.power = 0;
-            def.apCost = 0;
-            def.accuracy = 0;
-            def.hitCountMin = 1;
-            def.hitCountMax = 1;
-            def.rechargeTurns = 0;
-            def.designNotes = "";
-            configure(def);
-            EditorUtility.SetDirty(def);
-
-            if (!db.moves.Contains(def))
-                db.moves.Add(def);
-
-            return def;
-        }
-
-        private SpeciesDefinitionSO LoadOrCreateStarterSpecies(string assetName, Action ensureExists)
-        {
-            string path = $"{ChainlingSpeciesFolder}/{assetName}.asset";
-            var def = AssetDatabase.LoadAssetAtPath<SpeciesDefinitionSO>(path);
-            if (def == null)
-            {
-                ensureExists?.Invoke();
-                def = AssetDatabase.LoadAssetAtPath<SpeciesDefinitionSO>(path);
-            }
-            return def;
-        }
-
-        private void AssignStarterMoves(
-            SpeciesDefinitionSO species,
-            List<MoveDefinitionSO> learnable,
-            List<MoveDefinitionSO> exclusive,
-            List<MoveDefinitionSO> initial)
-        {
-            if (species == null) return;
-
-            species.learnableMoves.Clear();
-            species.learnLevels.Clear();
-            for (int i = 0; i < learnable.Count; i++)
-            {
-                if (learnable[i] == null) continue;
-                species.learnableMoves.Add(learnable[i]);
-                species.learnLevels.Add(1);
-            }
-
-            species.exclusiveMoves.Clear();
-            for (int i = 0; i < exclusive.Count; i++)
-            {
-                if (exclusive[i] != null)
-                    species.exclusiveMoves.Add(exclusive[i]);
-            }
-
-            species.initialMoves.Clear();
-            for (int i = 0; i < initial.Count; i++)
-            {
-                if (initial[i] != null)
-                    species.initialMoves.Add(initial[i]);
-            }
-
-            EditorUtility.SetDirty(species);
-        }
-
-        private void AddSpeciesIfMissing(SpeciesDatabaseSO db, SpeciesDefinitionSO species)
-        {
-            if (db == null || species == null) return;
-            if (!db.species.Contains(species))
-                db.species.Add(species);
-        }
-
-        // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ Species Move Pool Import (Spec 06) ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
-
-        private static readonly HashSet<string> StarterIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            { "validape", "gilarime", "kitsauto" };
-
-        private struct SpeciesMovePoolEntry
-        {
-            public string speciesId;
-            public List<string> learnableIds;
-            public List<string> exclusiveIds;
-            public string flagshipId;
-        }
-
-        private void ImportSpeciesMovePools()
-        {
-            EnsureOrganizedFolders();
-            _logOutput = "Importing Species Move Pools (Spec 06)...\n\n";
-
-            var speciesDbPath = $"{ChainlingSpeciesDatabaseFolder}/SpeciesDatabase.asset";
-            var speciesDb = AssetDatabase.LoadAssetAtPath<SpeciesDatabaseSO>(speciesDbPath);
-            if (speciesDb == null)
-            {
-                _logOutput += "ERROR: SpeciesDatabase.asset not found. Run 'Generate Starter Species' first.\n";
-                return;
-            }
-
-            var moveDbPath = $"{MovesDatabaseFolder}/MoveDatabase.asset";
-            var moveDb = AssetDatabase.LoadAssetAtPath<MoveDatabaseSO>(moveDbPath);
-            if (moveDb == null)
-            {
-                _logOutput += "ERROR: MoveDatabase.asset not found. Run 'Generate Starter Stamped moves' first.\n";
-                return;
-            }
-
-            if (!File.Exists(_speciesMovePoolsSpecPath))
-            {
-                _logOutput += $"ERROR: Spec file not found at: {_speciesMovePoolsSpecPath}\n";
-                return;
-            }
-
-            string specText = File.ReadAllText(_speciesMovePoolsSpecPath);
-            var entries = ParseSpeciesMovePoolsSpec(specText);
-            _logOutput += $"Parsed {entries.Count} species entries from spec.\n\n";
-
-            var moveLookup = BuildMoveLookup(moveDb);
-
-            int assignedCount = 0;
-            foreach (var entry in entries)
-            {
-                var speciesDef = speciesDb.GetById(entry.speciesId);
-                if (speciesDef == null)
-                {
-                    _logOutput += $"WARNING: Species '{entry.speciesId}' not found in database ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â skipped.\n";
-                    continue;
-                }
-
-                // Resolve learnable moves
-                var learnableMoves = new List<MoveDefinitionSO>();
-                foreach (var id in entry.learnableIds)
-                {
-                    var moveDef = FindMoveById(moveLookup, id);
-                    if (moveDef != null)
-                        learnableMoves.Add(moveDef);
-                    else
-                        _logOutput += $"  WARNING: Move '{id}' not found for {entry.speciesId} learnable pool ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â skipped.\n";
-                }
-
-                // Resolve exclusive moves
-                var exclusiveMoves = new List<MoveDefinitionSO>();
-                if (StarterIds.Contains(entry.speciesId))
-                {
-                    foreach (var id in entry.exclusiveIds)
-                    {
-                        var moveDef = FindMoveById(moveLookup, id);
-                        if (moveDef != null)
-                            exclusiveMoves.Add(moveDef);
-                        else
-                            _logOutput += $"  WARNING: Exclusive move '{id}' not found for {entry.speciesId} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â skipped.\n";
-                    }
-                }
-                else if (entry.exclusiveIds.Count > 0)
-                {
-                    _logOutput += $"  ERROR: Non-starter '{entry.speciesId}' has {entry.exclusiveIds.Count} exclusives ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â stripped per spec rules.\n";
-                }
-
-                // Resolve flagship
-                MoveDefinitionSO flagshipDef = null;
-                if (!string.IsNullOrEmpty(entry.flagshipId))
-                {
-                    flagshipDef = FindMoveById(moveLookup, entry.flagshipId);
-                    if (flagshipDef == null)
-                        _logOutput += $"  ERROR: Flagship move '{entry.flagshipId}' not found for {entry.speciesId}.\n";
-                }
-                else
-                {
-                    _logOutput += $"  ERROR: No flagship move resolved for {entry.speciesId}.\n";
-                }
-
-                if (flagshipDef != null && !learnableMoves.Contains(flagshipDef) && !exclusiveMoves.Contains(flagshipDef))
-                    _logOutput += $"  ERROR: Flagship '{entry.flagshipId}' not in learnable or exclusive pool for {entry.speciesId}.\n";
-
-                // Assign to SO
-                speciesDef.learnableMoves = learnableMoves;
-                speciesDef.learnLevels = new List<int>();
-                for (int i = 0; i < learnableMoves.Count; i++)
-                    speciesDef.learnLevels.Add(1);
-
-                speciesDef.exclusiveMoves = exclusiveMoves;
-                speciesDef.flagshipMove = flagshipDef;
-                EditorUtility.SetDirty(speciesDef);
-
-                assignedCount++;
-                _logOutput += $"  {entry.speciesId}: {learnableMoves.Count} learnable, {exclusiveMoves.Count} exclusive, flagship={flagshipDef?.moveId ?? "NONE"}\n";
-            }
-
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-
-            _logOutput += $"\nDone. Assigned move pools to {assignedCount}/{entries.Count} species.\n";
-        }
-
-        private List<SpeciesMovePoolEntry> ParseSpeciesMovePoolsSpec(string text)
-        {
-            var results = new List<SpeciesMovePoolEntry>();
-            var lines = text.Split(new[] { '\r', '\n' }, StringSplitOptions.None);
-
-            var speciesHeaderRx = new Regex(@"^\d+\.\d+\s+(\w+)\s*\(", RegexOptions.IgnoreCase);
-            var idLineRx = new Regex(@"^ID:\s*(\w+)", RegexOptions.IgnoreCase);
-            var numberedMoveRx = new Regex(@"^\d+\.\s+(.+?)(?:\s+\[.*\])?\s*(?:ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â|-)");
-            var sectionLabelRx = new Regex(@"^(EXCLUSIVE|NODE TYPE|FROZEN TYPE|BOT TYPE|TYPELESS)\b", RegexOptions.IgnoreCase);
-            var learnablePoolHeaderRx = new Regex(@"^LEARNABLE POOL\b", RegexOptions.IgnoreCase);
-
-            int i = 0;
-            while (i < lines.Length)
-            {
-                string line = lines[i].Trim();
-
-                var headerMatch = speciesHeaderRx.Match(line);
-                if (!headerMatch.Success) { i++; continue; }
-
-                string speciesName = headerMatch.Groups[1].Value.ToLowerInvariant();
-
-                // Search for the ID line within this block
-                string speciesId = speciesName;
-                int blockStart = i;
-                for (int j = i + 1; j < lines.Length && j < i + 30; j++)
-                {
-                    var idMatch = idLineRx.Match(lines[j].Trim());
-                    if (idMatch.Success)
-                    {
-                        speciesId = idMatch.Groups[1].Value.ToLowerInvariant();
-                        break;
-                    }
-                }
-
-                // Find the LEARNABLE POOL section
-                var entry = new SpeciesMovePoolEntry
-                {
-                    speciesId = speciesId,
-                    learnableIds = new List<string>(),
-                    exclusiveIds = new List<string>(),
-                    flagshipId = null
-                };
-
-                bool inLearnablePool = false;
-                bool inExclusiveSection = false;
-                i++;
-
-                while (i < lines.Length)
-                {
-                    line = lines[i].Trim();
-
-                    // Stop at next species header or end-of-section
-                    if (speciesHeaderRx.IsMatch(line))
-                        break;
-                    if (line.StartsWith("====="))
-                        break;
-
-                    if (learnablePoolHeaderRx.IsMatch(line))
-                    {
-                        inLearnablePool = true;
-                        inExclusiveSection = false;
-                        i++;
-                        continue;
-                    }
-
-                    if (inLearnablePool)
-                    {
-                        // Detect subsection labels
-                        var sectionMatch = sectionLabelRx.Match(line);
-                        if (sectionMatch.Success)
-                        {
-                            inExclusiveSection = sectionMatch.Groups[1].Value
-                                .Equals("EXCLUSIVE", StringComparison.OrdinalIgnoreCase);
-                            i++;
-                            continue;
-                        }
-
-                        // Detect end of learnable pool
-                        if (line.StartsWith("POOL RESTRICTIONS", StringComparison.OrdinalIgnoreCase) ||
-                            line.StartsWith("EQUIPPABLE vs", StringComparison.OrdinalIgnoreCase) ||
-                            line.StartsWith("PLAYSTYLE", StringComparison.OrdinalIgnoreCase))
-                        {
-                            inLearnablePool = false;
-                            i++;
-                            continue;
-                        }
-
-                        var moveMatch = numberedMoveRx.Match(line);
-                        if (moveMatch.Success)
-                        {
-                            string moveName = moveMatch.Groups[1].Value.Trim();
-                            string moveId = DeriveStampedMoveId(moveName);
-                            entry.learnableIds.Add(moveId);
-
-                            if (inExclusiveSection)
-                            {
-                                entry.exclusiveIds.Add(moveId);
-                                if (entry.flagshipId == null)
-                                    entry.flagshipId = moveId;
-                            }
-                        }
-                    }
-
-                    i++;
-                }
-
-                results.Add(entry);
-            }
-
-            return results;
         }
 
         private Dictionary<string, MoveDefinitionSO> BuildMoveLookup(MoveDatabaseSO db)
@@ -1359,10 +638,25 @@ namespace Chainbound.Combat.Editor
                 if (string.IsNullOrEmpty(trimmed)) continue;
                 string[] parts = trimmed.Split(':');
                 if (parts.Length < 2) continue;
-                if (!Enum.TryParse<CoreStat>(parts[0].Trim(), true, out var stat)) continue;
                 if (!int.TryParse(parts[1].Trim(), out var stages)) continue;
                 bool applyOnce = parts.Length < 3 || !bool.TryParse(parts[2].Trim(), out var ao) || ao;
-                results.Add(new StatusStageEffect { stat = stat, stages = stages, applyOnce = applyOnce });
+                if (Enum.TryParse<CoreStat>(parts[0].Trim(), true, out var stat))
+                {
+                    results.Add(new StatusStageEffect { stat = stat, stages = stages, applyOnce = applyOnce });
+                    continue;
+                }
+
+                if (Enum.TryParse(parts[0].Trim(), true, out CombatStageStat combatStage) &&
+                    (combatStage == CombatStageStat.Accuracy || combatStage == CombatStageStat.Evasion))
+                {
+                    results.Add(new StatusStageEffect
+                    {
+                        usesCombatStage = true,
+                        combatStage = combatStage,
+                        stages = stages,
+                        applyOnce = applyOnce,
+                    });
+                }
             }
             return results.ToArray();
         }
@@ -1402,9 +696,45 @@ namespace Chainbound.Combat.Editor
             GetWindow<Combat2DataImporter>().ImportMovesFromCSV();
         }
 
+        public static async void QueueImportMovesAndAudit()
+        {
+            // Pipeline eval has a five-second main-thread budget. Yield long enough for its response
+            // to flush, then resume on Unity's synchronization context for AssetDatabase work.
+            await System.Threading.Tasks.Task.Delay(10000);
+            RunImportMovesAndAudit();
+        }
+
+        public static async void QueueImportAllDataAndAudit()
+        {
+            await System.Threading.Tasks.Task.Delay(10000);
+            GetWindow<Combat2DataImporter>().ImportAllFromData();
+            CombatMovesCsvParityAuditor.AuditAndWriteReport(
+                Path.Combine(CombatCsvRoundTrip.DefaultDataFolder, "Moves.csv").Replace('\\', '/'),
+                CombatCsvRoundTrip.DefaultMovesFolder,
+                CombatCsvRoundTrip.DefaultMovesDatabasePath,
+                CombatMovesCsvParityAuditor.DefaultReportPath);
+        }
+
+        private static void RunImportMovesAndAudit()
+        {
+            RunImportMovesFromCSV();
+            string summary = CombatMovesCsvParityAuditor.AuditAndWriteReport(
+                Path.Combine(CombatCsvRoundTrip.DefaultDataFolder, "Moves.csv").Replace('\\', '/'),
+                CombatCsvRoundTrip.DefaultMovesFolder,
+                CombatCsvRoundTrip.DefaultMovesDatabasePath,
+                CombatMovesCsvParityAuditor.DefaultReportPath);
+            Debug.Log($"[Combat2DataImporter] {summary}");
+        }
+
         public static void RunImportSpeciesPoolsFromCSV()
         {
             GetWindow<Combat2DataImporter>().ImportSpeciesPoolsFromCSV();
+        }
+
+        public static async void QueueImportSpeciesPoolsFromCSV()
+        {
+            await System.Threading.Tasks.Task.Delay(10000);
+            RunImportSpeciesPoolsFromCSV();
         }
 
         public static void RunImportStatusesFromCSV()
@@ -1684,6 +1014,23 @@ namespace Chainbound.Combat.Editor
                         effect.hitBudget = ParseInt(p3);
                         break;
 
+                    case UtilityEffectType.BlockWindow:
+                        effect.magnitude = ParsePercentOrFloat(p1);
+                        effect.contactFilter = string.Equals(p2, "Melee", StringComparison.OrdinalIgnoreCase)
+                            ? UtilityContactFilter.Contact
+                            : string.Equals(p2, "Ranged", StringComparison.OrdinalIgnoreCase)
+                                ? UtilityContactFilter.Projectile
+                                : ParseEnum(p2, UtilityContactFilter.Any);
+                        effect.turnBudget = ParseInt(p3, 2);
+                        effect.hitBudget = 1;
+                        effect.stackKey = p4;
+                        break;
+
+                    case UtilityEffectType.BlockReflect:
+                        effect.reflectPercent = ParsePercentOrFloat(p1);
+                        effect.stackKey = p2;
+                        break;
+
                     case UtilityEffectType.GainApOnDamageIfSpeedHigher:
                         effect.apGain = ParseInt(p1, 1);
                         effect.turnBudget = ParseInt(p2, 1);
@@ -1740,6 +1087,51 @@ namespace Chainbound.Combat.Editor
                             ? MoveTargeting.SingleAlly
                             : ParseEnum(p3, MoveTargeting.SingleAlly);
                         effect.stackKey = p4;
+                        break;
+
+                    case UtilityEffectType.ApplyChemistryStatus:
+                        effect.statusId = ParseEnum(p1, StatusId.None);
+                        effect.statusDuration = ParseInt(p2, 1);
+                        effect.chance = string.IsNullOrWhiteSpace(p3) ? 1f : ParsePercentOrFloat(p3);
+                        effect.targetOverride = string.IsNullOrWhiteSpace(p4)
+                            ? MoveTargeting.SingleEnemy
+                            : ParseEnum(p4, MoveTargeting.SingleEnemy);
+                        effect.stackKey = parts.Length > 5 ? parts[5].Trim() : string.Empty;
+                        break;
+
+                    case UtilityEffectType.StripBuffs:
+                        effect.magnitude = ParseInt(p1, 1);
+                        effect.chance = string.IsNullOrWhiteSpace(p2) ? 1f : ParsePercentOrFloat(p2);
+                        effect.targetOverride = string.IsNullOrWhiteSpace(p3)
+                            ? MoveTargeting.SingleEnemy
+                            : ParseEnum(p3, MoveTargeting.SingleEnemy);
+                        effect.stackKey = p4;
+                        break;
+
+                    case UtilityEffectType.StripAllStatuses:
+                        effect.chance = string.IsNullOrWhiteSpace(p1) ? 1f : ParsePercentOrFloat(p1);
+                        effect.targetOverride = string.IsNullOrWhiteSpace(p2)
+                            ? MoveTargeting.SingleEnemy
+                            : ParseEnum(p2, MoveTargeting.SingleEnemy);
+                        effect.stackKey = p3;
+                        break;
+
+                    case UtilityEffectType.StripBuffsThenStage:
+                        effect.magnitude = ParseInt(p1, 1);
+                        effect.chance = string.IsNullOrWhiteSpace(p2) ? 1f : ParsePercentOrFloat(p2);
+                        effect.targetOverride = string.IsNullOrWhiteSpace(p3)
+                            ? MoveTargeting.SingleEnemy
+                            : ParseEnum(p3, MoveTargeting.SingleEnemy);
+                        effect.stageStat = ParseEnum(p4, CombatStageStat.MeleeAtk);
+                        effect.stageAmount = parts.Length > 5 ? ParseInt(parts[5].Trim(), 1) : 1;
+                        effect.stackKey = parts.Length > 6 ? parts[6].Trim() : string.Empty;
+                        break;
+
+                    case UtilityEffectType.HealSelfPerTargetDebuff:
+                        effect.magnitude = ParsePercentOrFloat(p1);
+                        effect.chance = string.IsNullOrWhiteSpace(p2) ? 1f : ParsePercentOrFloat(p2);
+                        effect.targetOverride = MoveTargeting.SingleEnemy;
+                        effect.stackKey = p3;
                         break;
 
                     case UtilityEffectType.BonusHealPercentIfSpeedHigher:
@@ -1843,6 +1235,16 @@ namespace Chainbound.Combat.Editor
                             : ParseEnum(p4, MoveTargeting.Self);
                         effect.stackKey = parts.Length > 5 ? parts[5].Trim() : string.Empty;
                         break;
+
+                    case UtilityEffectType.ExtendBuff:
+                        effect.stackKey = p1;
+                        effect.targetOverride = MoveTargeting.SingleAlly;
+                        break;
+
+                    case UtilityEffectType.RaiseLowestStage:
+                        effect.stackKey = p1;
+                        effect.affectAllAllies = true;
+                        break;
                 }
 
                 list.Add(effect);
@@ -1873,7 +1275,10 @@ namespace Chainbound.Combat.Editor
                     MoveConditionalEffectPolicy.LegacyAndResolveConditions),
                 resolveConditions = ParseResolveConditions(columns.Get(fields, "ResolveConditions")),
                 requireAllResolveConditions = string.IsNullOrWhiteSpace(requireAllRaw) || ParseBool(requireAllRaw, true),
+                moveEffectsOncePerTarget = ParseBool(columns.Get(fields, "MoveEffectsOncePerTarget")),
             };
+
+            ParseAccuracyTuning(columns.Get(fields, "AccuracyTuning"), profile.accuracy);
 
             profile.damage.powerMultiplier = ParseFloat(columns.Get(fields, "DamagePowerMultiplier"), 1f);
             profile.damage.preMitigationDamageMultiplier = ParseFloat(columns.Get(fields, "DamagePreMitigationMultiplier"), 1f);
@@ -1899,6 +1304,43 @@ namespace Chainbound.Combat.Editor
                 ParseFloatList(columns.Get(fields, "RandomDamageMultipliers"));
             MoveResolveProfileUtility.EnsureNestedDefaults(profile);
             return profile;
+        }
+
+        private static void ParseAccuracyTuning(string raw, MoveAccuracyTuning tuning)
+        {
+            if (tuning == null || string.IsNullOrWhiteSpace(raw))
+                return;
+
+            string[] tokens = raw.Split('|');
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                string token = tokens[i].Trim();
+                if (string.IsNullOrEmpty(token))
+                    continue;
+                if (string.Equals(token, "SureHit", StringComparison.OrdinalIgnoreCase))
+                {
+                    tuning.ignoreEvasionStages = Math.Max(tuning.ignoreEvasionStages, 6);
+                    tuning.minHitChance = Math.Max(tuning.minHitChance, 0.95f);
+                    continue;
+                }
+                if (string.Equals(token, "ForceHit", StringComparison.OrdinalIgnoreCase))
+                {
+                    tuning.forceHit = true;
+                    continue;
+                }
+
+                string[] parts = token.Split(':');
+                string key = parts[0].Trim();
+                string value = parts.Length > 1 ? parts[1].Trim() : string.Empty;
+                if (string.Equals(key, "Bonus", StringComparison.OrdinalIgnoreCase))
+                    tuning.accuracyBonusPercent = ParseFloat(value);
+                else if (string.Equals(key, "IgnoreEva", StringComparison.OrdinalIgnoreCase))
+                    tuning.ignoreEvasionStages = ParseInt(value);
+                else if (string.Equals(key, "MinHit", StringComparison.OrdinalIgnoreCase))
+                    tuning.minHitChance = ParsePercentOrFloat(value);
+                else if (string.Equals(key, "MaxHit", StringComparison.OrdinalIgnoreCase))
+                    tuning.maxHitChance = ParsePercentOrFloat(value);
+            }
         }
 
         private static List<MoveResolveCondition> ParseResolveConditions(string raw)
@@ -2488,6 +1930,12 @@ namespace Chainbound.Combat.Editor
             var moveLookup = BuildMoveLookup(moveDb);
             int imported = 0;
 
+            if (!ValidateSpeciesPoolRows(lines, moveLookup))
+            {
+                _logOutput += "\nERROR: Species pool import aborted; no species assets were changed.\n";
+                return;
+            }
+
             for (int row = 1; row < lines.Length; row++)
             {
                 string line = lines[row].Trim();
@@ -2589,6 +2037,57 @@ namespace Chainbound.Combat.Editor
 
             if (!_dryRun) { AssetDatabase.SaveAssets(); AssetDatabase.Refresh(); }
             _logOutput += $"\n{(_dryRun ? "[DRY RUN] " : "")}Imported {imported} species pools.\n";
+        }
+
+        private bool ValidateSpeciesPoolRows(
+            string[] lines,
+            Dictionary<string, MoveDefinitionSO> moveLookup)
+        {
+            bool valid = true;
+            for (int row = 1; row < lines.Length; row++)
+            {
+                string line = lines[row].Trim();
+                if (string.IsNullOrEmpty(line) || line.StartsWith("#", StringComparison.Ordinal))
+                    continue;
+
+                string[] fields = ParseCSVLine(line);
+                string speciesId = GetField(fields, 0);
+                var poolIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string id in SplitPipe(GetField(fields, 1)))
+                    poolIds.Add(id.Trim());
+                foreach (string id in SplitPipe(GetField(fields, 2)))
+                    poolIds.Add(id.Trim());
+
+                for (int column = 1; column <= 5; column++)
+                {
+                    foreach (string rawId in SplitPipe(GetField(fields, column)))
+                    {
+                        string moveId = rawId.Trim();
+                        MoveDefinitionSO move = FindMoveById(moveLookup, moveId);
+                        if (move != null && MoveAvailability.IsBossOnly(move))
+                        {
+                            _logOutput += $"  ERROR: {speciesId} references boss-only move '{moveId}' in column {column + 1}.\n";
+                            valid = false;
+                        }
+                    }
+                }
+
+                foreach (string rawId in SplitPipe(GetField(fields, 4)))
+                {
+                    string moveId = rawId.Trim();
+                    if (!moveLookup.ContainsKey(moveId))
+                    {
+                        _logOutput += $"  ERROR: Initial move '{moveId}' was not found for {speciesId}.\n";
+                        valid = false;
+                    }
+                    else if (!poolIds.Contains(moveId))
+                    {
+                        _logOutput += $"  ERROR: Initial move '{moveId}' is not in {speciesId}'s learnable or exclusive pool.\n";
+                        valid = false;
+                    }
+                }
+            }
+            return valid;
         }
 
         // ———— Import All From Data ————

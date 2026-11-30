@@ -1,9 +1,7 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.TestTools;
 
 namespace Chainbound.Combat.Tests
 {
@@ -41,8 +39,8 @@ namespace Chainbound.Combat.Tests
             Assert.AreSame(sound, config.phaseStartSound);
         }
 
-        [UnityTest]
-        public IEnumerator SoundOnlyPhaseHonorsSpawnDelay()
+        [Test]
+        public void SoundOnlyPhaseHonorsSpawnDelay()
         {
             var sound = CreateAsset<SoundEventSO>();
             var entry = new CombatVFXLibrary.VFXEntry
@@ -60,6 +58,8 @@ namespace Chainbound.Combat.Tests
             var bridge = presenterObject.AddComponent<RecordingMonoAudioBridge>();
             SetPrivateField(presenter, "combatAudioBridgeBehaviour", bridge);
             SetPrivateField(presenter, "autoDiscoverCombatAudioBridge", false);
+            var clock = new ManualDelayClock();
+            presenter.SetPhaseSpawnDelayScheduler(clock.Schedule);
 
             MethodInfo method = null;
             MethodInfo[] methods = typeof(Combat2BattlefieldPresenter).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic);
@@ -84,9 +84,9 @@ namespace Chainbound.Combat.Tests
             });
 
             Assert.AreEqual(0, bridge.PlayCount);
-            yield return new WaitForSeconds(0.02f);
+            clock.Advance(0.02f);
             Assert.AreEqual(0, bridge.PlayCount);
-            yield return new WaitForSeconds(0.06f);
+            clock.Advance(0.06f);
             Assert.AreEqual(1, bridge.PlayCount);
             Assert.AreSame(sound, bridge.LastSound);
         }
@@ -183,6 +183,42 @@ namespace Chainbound.Combat.Tests
             var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(field, $"Field '{fieldName}' was not found.");
             field.SetValue(target, value);
+        }
+
+        // MonoBehaviour coroutines never tick in EditMode, so delayed spawns run on this clock instead.
+        private sealed class ManualDelayClock
+        {
+            private readonly List<KeyValuePair<float, System.Action>> _pending = new List<KeyValuePair<float, System.Action>>();
+            private float _now;
+
+            public void Schedule(float delaySeconds, System.Action action)
+            {
+                _pending.Add(new KeyValuePair<float, System.Action>(_now + delaySeconds, action));
+            }
+
+            public void Advance(float seconds)
+            {
+                float target = _now + seconds;
+                while (true)
+                {
+                    int next = -1;
+                    for (int i = 0; i < _pending.Count; i++)
+                    {
+                        if (_pending[i].Key <= target && (next < 0 || _pending[i].Key < _pending[next].Key))
+                            next = i;
+                    }
+
+                    if (next < 0)
+                        break;
+
+                    KeyValuePair<float, System.Action> due = _pending[next];
+                    _pending.RemoveAt(next);
+                    _now = due.Key;
+                    due.Value();
+                }
+
+                _now = target;
+            }
         }
 
         private sealed class RecordingMonoAudioBridge : MonoBehaviour, ICombatAudioBridge

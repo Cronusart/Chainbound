@@ -8,22 +8,31 @@ import {
 } from "./matchmaking_config.ts";
 import {
   applyDeadlineMisses,
+  isServiceRoleRequest,
+  MAX_LOGGED_REJECTION_ACTIONS,
+  MAX_REJECTIONS_PER_MATCH_PROFILE,
   pairingCompatible,
   type PairingIdentity,
   partyLockError,
+  rejectionLogAllowed,
+  restActions,
+  resultSubmissionError,
   settleHashes,
   settleResultWindow,
+  turnAfterResultError,
+  turnRejectionRecord,
   validateTurnActions,
+  visibleForensicHashes,
 } from "./pvp_rules.ts";
 
 Deno.test("matchmaking config hash is stable sha256 of the canonical lever string", async () => {
   const canonical = matchmakingCanonical();
   assertEquals(
     canonical,
-    "matchmaking|v=1|casual=1|ranked=0|walletCasual=0|walletRanked=1|queueTimeout=120|forfeitMisses=2|turnLimit=60|versionSkew=0|ruleset=pvp_casual|rematch=30|lobbyMax=16|ratingStart=100|widen=1|bandCap=400|resultWindow=45|lockDeadline=30",
+    "matchmaking|v=1|casual=1|ranked=0|walletCasual=0|walletRanked=1|queueTimeout=120|forfeitMisses=3|turnLimit=60|versionSkew=0|ruleset=pvp_casual|rematch=30|lobbyMax=16|ratingStart=100|widen=1|bandCap=400|resultWindow=45|lockDeadline=30",
   );
   const hash = await hashMatchmakingConfig();
-  assertEquals(hash, "f7354f292abebd03a5a1fee545d2f967ae8945339cf11bb78ad330a535800a43");
+  assertEquals(hash, "cba2e8806029769710320bbea5e1a985cf40e899f43ae19cbce9a57e5d61886c");
   assertEquals(await hashMatchmakingConfig(MATCHMAKING_CONFIG), hash);
 });
 
@@ -76,7 +85,7 @@ Deno.test("pairing requires equal pins and refuses the same auth user", () => {
   assertEquals(pairingCompatible(left, { ...left, authUserId: "user-b", appVersion: "2" }, 0), false);
 });
 
-Deno.test("turn validation checks the acting chainling, AP, and swaps", () => {
+Deno.test("turn validation checks moves, AP, seats, and swap range", () => {
   const party = [{ moveIds: ["baseline_jab"], moveApCosts: [1] }];
   assertEquals(validateTurnActions("a", party, [{ actionType: 0, moveIndex: 0, teamIndex: 0 }]), null);
   assertEquals(validateTurnActions("a", party, [{ actionType: 0, moveIndex: 1, teamIndex: 0 }]), "move_illegal");
@@ -91,7 +100,7 @@ Deno.test("turn validation checks the acting chainling, AP, and swaps", () => {
   );
   assertEquals(validateTurnActions("a", party, [{ actionType: 3, teamIndex: 0 }]), "action_type");
   assertEquals(validateTurnActions("b", party, [{ actionType: 2, teamIndex: 0 }]), "seat_mismatch");
-  assertEquals(validateTurnActions("a", party, [{ actionType: 1, swapTargetIndex: 0, teamIndex: 0 }]), "swap_illegal");
+  assertEquals(validateTurnActions("a", party, [{ actionType: 1, swapTargetIndex: 1, teamIndex: 0 }]), "swap_illegal");
   assertEquals(validateTurnActions("a", party, []), "action_count");
 
   const bench = [
@@ -101,14 +110,14 @@ Deno.test("turn validation checks the acting chainling, AP, and swaps", () => {
   ];
   assertEquals(
     validateTurnActions("a", bench, [
-      { actionType: 1, swapTargetIndex: 2, teamIndex: 0 },
+      { actionType: 1, swapTargetIndex: 3, teamIndex: 0 },
       { actionType: 2, teamIndex: 0 },
     ]),
     "swap_illegal",
   );
   assertEquals(
     validateTurnActions("a", bench, [
-      { actionType: 1, swapTargetIndex: 1, teamIndex: 0 },
+      { actionType: 1, swapTargetIndex: -1, teamIndex: 0 },
       { actionType: 2, teamIndex: 0 },
     ]),
     "swap_illegal",
@@ -150,6 +159,142 @@ Deno.test("turn validation checks the acting chainling, AP, and swaps", () => {
     null,
   );
 });
+Deno.test("swaps are not checked against a server active-slot model (B2)", () => {
+  const roster = [
+    { moveIds: ["baseline_jab"], moveApCosts: [1] },
+    { moveIds: ["baseline_jab"], moveApCosts: [1] },
+    { moveIds: ["baseline_jab"], moveApCosts: [1] },
+  ];
+  // The old model thought slots held roster 0 and 1, so these were "already active" or
+  // "fainted". After an auto-swap or a swap that resolved as Pass, the client can legally
+  // pick them. Any in-range target passes; the dual resolver and forensic hash decide.
+  assertEquals(
+    validateTurnActions("a", roster, [
+      { actionType: 1, swapTargetIndex: 0, teamIndex: 0 },
+      { actionType: 2, teamIndex: 0 },
+    ]),
+    null,
+  );
+  assertEquals(
+    validateTurnActions("a", roster, [
+      { actionType: 2, teamIndex: 0 },
+      { actionType: 1, swapTargetIndex: 1, teamIndex: 0 },
+    ]),
+    null,
+  );
+  assertEquals(
+    validateTurnActions("a", [...roster.slice(0, 2), { ...roster[2], fainted: true }], [
+      { actionType: 1, swapTargetIndex: 2, teamIndex: 0 },
+      { actionType: 2, teamIndex: 0 },
+    ]),
+    null,
+  );
+  // A swap followed by a swap back, then another swap, is fine on every turn.
+  for (const target of [2, 0, 2]) {
+    assertEquals(
+      validateTurnActions("b", roster, [
+        { actionType: 1, swapTargetIndex: target, teamIndex: 1 },
+        { actionType: 0, moveIndex: 0, teamIndex: 1 },
+      ]),
+      null,
+    );
+  }
+  assertEquals(validateTurnActions("a", roster, [{ actionType: 2, teamIndex: 0 }]), "action_count");
+});
+
+Deno.test("turn validation rejects only certain duplicate block targets", () => {
+  const certain = [
+    { moveIds: ["ember_wall", "guard_posture"], moveApCosts: [2, 1] },
+    { moveIds: ["ember_wall", "guard_posture"], moveApCosts: [2, 1] },
+  ];
+  const target = { targetTeamIndex: 0, targetSlotIndex: 0 };
+  assertEquals(
+    validateTurnActions("a", certain, [
+      { actionType: 0, moveIndex: 0, teamIndex: 0, ...target },
+      { actionType: 0, moveIndex: 0, teamIndex: 0, ...target },
+    ]),
+    "block_target_duplicate",
+  );
+  assertEquals(
+    validateTurnActions("a", certain, [
+      { actionType: 0, moveIndex: 0, teamIndex: 0, targetTeamIndex: 0, targetSlotIndex: 0 },
+      { actionType: 0, moveIndex: 0, teamIndex: 0 },
+    ]),
+    "block_target_duplicate",
+  );
+  assertEquals(
+    validateTurnActions("a", certain, [
+      { actionType: 0, moveIndex: 0, teamIndex: 0, targetTeamIndex: 0, targetSlotIndex: 0 },
+      { actionType: 0, moveIndex: 0, teamIndex: 0 },
+    ]),
+    "block_target_duplicate",
+  );
+  assertEquals(
+    validateTurnActions("a", certain, [
+      { actionType: 0, moveIndex: 0, teamIndex: 0, ...target },
+      { actionType: 0, moveIndex: 1, teamIndex: 0, ...target },
+    ]),
+    null,
+  );
+
+  const uncertain = [
+    { moveIds: ["ember_wall"], moveApCosts: [2] },
+    { moveIds: ["barrier_wall"], moveApCosts: [1] },
+  ];
+  assertEquals(
+    validateTurnActions("a", uncertain, [
+      { actionType: 0, moveIndex: 0, teamIndex: 0, ...target },
+      { actionType: 0, moveIndex: 0, teamIndex: 0, ...target },
+    ]),
+    null,
+  );
+});
+
+Deno.test("rejected turns map to a pvp_turn_rejections row (B6)", async () => {
+  const actions = [{ actionType: 1, swapTargetIndex: 7, teamIndex: 0 }];
+  assertEquals(
+    turnRejectionRecord({
+      matchId: "00000000-0000-0000-0000-000000000001",
+      profileId: "00000000-0000-0000-0000-000000000002",
+      seat: "a",
+      turnIndex: 3,
+      reason: "swap_illegal",
+      actions,
+    }),
+    {
+      match_id: "00000000-0000-0000-0000-000000000001",
+      profile_id: "00000000-0000-0000-0000-000000000002",
+      seat: "a",
+      turn_index: 3,
+      reason: "swap_illegal",
+      action_json: { actions },
+    },
+  );
+  const long = turnRejectionRecord({
+    matchId: "m",
+    profileId: "p",
+    seat: "b",
+    turnIndex: 1,
+    reason: "x".repeat(80),
+    actions: [],
+  });
+  assertEquals((long.reason as string).length, 64);
+
+  const migration = await Deno.readTextFile(
+    new URL("../../migrations/20261106120000_pvp_turn_rejections.sql", import.meta.url),
+  );
+  assertEquals(migration.includes("CREATE TABLE IF NOT EXISTS public.pvp_turn_rejections"), true);
+  assertEquals(migration.includes("ENABLE ROW LEVEL SECURITY"), true);
+  assertEquals(
+    migration.includes("REVOKE ALL ON TABLE public.pvp_turn_rejections FROM PUBLIC, anon, authenticated"),
+    true,
+  );
+  assertEquals(migration.includes("char_length(reason) BETWEEN 1 AND 64"), true);
+
+  const edge = await Deno.readTextFile(new URL("./pvp_edge.ts", import.meta.url));
+  assertEquals(edge.includes('.from("pvp_turn_rejections").insert('), true);
+  assertEquals(edge.includes("priorActionsForSeat"), false);
+});
 
 Deno.test("party lock rejects an oversized or all-fainted roster", () => {
   assertEquals(partyLockError([{ currentHp: -1 }]), null);
@@ -162,9 +307,10 @@ Deno.test("party lock rejects an oversized or all-fainted roster", () => {
   );
 });
 
-Deno.test("one forensic hash at the result window is disputed and misses stop", () => {
+Deno.test("one forensic hash stands at the window end and misses stop", () => {
   assertEquals(settleResultWindow("abc", "", 0, null, false), { state: "pending", winnerSeat: null });
-  assertEquals(settleResultWindow("abc", "", 0, null, true), { state: "disputed", winnerSeat: null });
+  assertEquals(settleResultWindow("abc", "", 0, null, true), { state: "completed", winnerSeat: "a" });
+  assertEquals(settleResultWindow("", "abc", null, -2, true), { state: "completed", winnerSeat: "draw" });
   assertEquals(settleResultWindow("abc", "abc", 1, 1, false), { state: "completed", winnerSeat: "b" });
   assertEquals(settleResultWindow("abc", "abc", 0, 1, false), { state: "disputed", winnerSeat: null });
   assertEquals(settleResultWindow("abc", "def", 0, 0, false), { state: "disputed", winnerSeat: null });
@@ -177,11 +323,19 @@ Deno.test("equal forensic hashes complete and mismatches dispute", () => {
   assertEquals(settleHashes("abc", "def"), "disputed");
 });
 
-Deno.test("missed turns forfeit the absent seat and cancel when both miss", () => {
-  assertEquals(applyDeadlineMisses(0, 0, true, false, 2), { missesA: 0, missesB: 1, state: "continue" });
-  assertEquals(applyDeadlineMisses(1, 0, true, false, 2), { missesA: 1, missesB: 1, state: "continue" });
-  assertEquals(applyDeadlineMisses(0, 1, true, false, 2), { missesA: 0, missesB: 2, state: "forfeit_b" });
-  assertEquals(applyDeadlineMisses(1, 1, false, false, 2), { missesA: 2, missesB: 2, state: "cancelled" });
+Deno.test("timed-out turns rest, and three in a row forfeit or cancel", () => {
+  assertEquals(MATCHMAKING_CONFIG.turnForfeitMissedTurns, 3);
+  assertEquals(applyDeadlineMisses(0, 0, true, false, 3), { missesA: 0, missesB: 1, state: "continue" });
+  assertEquals(applyDeadlineMisses(1, 0, true, false, 3), { missesA: 0, missesB: 1, state: "continue" });
+  assertEquals(applyDeadlineMisses(0, 1, true, false, 3), { missesA: 0, missesB: 2, state: "continue" });
+  assertEquals(applyDeadlineMisses(0, 2, true, false, 3), { missesA: 0, missesB: 3, state: "forfeit_b" });
+  assertEquals(applyDeadlineMisses(2, 2, false, false, 3), { missesA: 3, missesB: 3, state: "cancelled" });
+  assertEquals(restActions("b", 3), [
+    { actionType: 2, moveIndex: 0, swapTargetIndex: 0, teamIndex: 1, targetTeamIndex: -1, targetSlotIndex: -1 },
+    { actionType: 2, moveIndex: 0, swapTargetIndex: 0, teamIndex: 1, targetTeamIndex: -1, targetSlotIndex: -1 },
+  ]);
+  assertEquals(restActions("a", 1).length, 1);
+  assertEquals(validateTurnActions("b", [{ moveIds: ["x"] }, { moveIds: ["x"] }, { moveIds: ["x"] }], restActions("b", 3)), null);
 });
 
 Deno.test("migration keeps pvp tables service-role only and pairs with skip locked", async () => {
@@ -225,4 +379,82 @@ Deno.test("migration keeps pvp tables service-role only and pairs with skip lock
     }
   }
   assertEquals(snapshotFix, true);
+});
+
+Deno.test("results need a committed turn and contest an opponent who played on (P0)", () => {
+  assertEquals(resultSubmissionError(0, false, false), "result_too_early");
+  assertEquals(resultSubmissionError(3, true, false), "turn_pending");
+  assertEquals(resultSubmissionError(3, false, true), "result_contested");
+  assertEquals(resultSubmissionError(3, false, false), null);
+  assertEquals(turnAfterResultError(true, false), "result_already_submitted");
+  assertEquals(turnAfterResultError(false, true), "result_contested");
+  assertEquals(turnAfterResultError(false, false), null);
+});
+
+Deno.test("the opponent's forensic hash stays hidden until the match is terminal (P0)", () => {
+  assertEquals(visibleForensicHashes("in_progress", "a", "own", "theirs"), { a: "own", b: "" });
+  assertEquals(visibleForensicHashes("locked", "b", "theirs", "own"), { a: "", b: "own" });
+  assertEquals(visibleForensicHashes("completed", "a", "h1", "h2"), { a: "h1", b: "h2" });
+  assertEquals(visibleForensicHashes("disputed", "b", "h1", "h2"), { a: "h1", b: "h2" });
+});
+
+Deno.test("rejection logging is capped per match and trims actions (P0)", () => {
+  assertEquals(rejectionLogAllowed(0), true);
+  assertEquals(rejectionLogAllowed(MAX_REJECTIONS_PER_MATCH_PROFILE - 1), true);
+  assertEquals(rejectionLogAllowed(MAX_REJECTIONS_PER_MATCH_PROFILE), false);
+  const flood = Array.from({ length: 50 }, () => ({ actionType: 2, teamIndex: 0 }));
+  const record = turnRejectionRecord({
+    matchId: "m",
+    profileId: "p",
+    seat: "a",
+    turnIndex: 1,
+    reason: "action_count",
+    actions: flood,
+  });
+  assertEquals((record.action_json as { actions: unknown[] }).actions.length, MAX_LOGGED_REJECTION_ACTIONS);
+});
+
+Deno.test("the global matchmaker sweep needs the service-role key (P0)", async () => {
+  const withAuth = (value: string | null) =>
+    new Request("https://example.test/pvp_matchmaker", {
+      method: "POST",
+      headers: value === null ? {} : { Authorization: value },
+    });
+  assertEquals(isServiceRoleRequest(withAuth("Bearer service-key"), "service-key"), true);
+  assertEquals(isServiceRoleRequest(withAuth("Bearer player-jwt"), "service-key"), false);
+  assertEquals(isServiceRoleRequest(withAuth("Bearer service-ke"), "service-key"), false);
+  assertEquals(isServiceRoleRequest(withAuth(null), "service-key"), false);
+  assertEquals(isServiceRoleRequest(withAuth("Bearer "), ""), false);
+
+  const edge = await Deno.readTextFile(new URL("./pvp_edge.ts", import.meta.url));
+  assertEquals(edge.includes("sweepCreatedMatches"), false);
+  assertEquals(edge.includes("isServiceRoleRequest(req, SERVICE_ROLE_KEY)"), true);
+  assertEquals(edge.includes("rejectionLogAllowed("), true);
+});
+
+Deno.test("result integrity migration keeps functions service-role only (P0)", async () => {
+  const sql = await Deno.readTextFile(
+    new URL("../../migrations/20261106130000_pvp_result_integrity.sql", import.meta.url),
+  );
+  for (
+    const fn of [
+      "pvp_apply_result_window(uuid)",
+      "pvp_mark_result_contested(uuid)",
+      "pvp_submit_turn_service(uuid, uuid, integer, jsonb)",
+      "pvp_submit_result_service(uuid, uuid, text, integer)",
+      "pvp_snapshot_core(uuid)",
+      "pvp_snapshot_service(uuid)",
+    ]
+  ) {
+    assertEquals(sql.includes(`REVOKE ALL ON FUNCTION public.${fn} FROM PUBLIC, anon, authenticated`), true, fn);
+    assertEquals(sql.includes(`GRANT EXECUTE ON FUNCTION public.${fn} TO service_role`), true, fn);
+  }
+  for (const code of ["result_too_early", "turn_pending", "result_contested", "result_already_submitted"]) {
+    assertEquals(sql.includes(`'${code}'`), true, code);
+  }
+  assertEquals(sql.includes("RENAME TO pvp_snapshot_core"), true);
+  const definers = (sql.match(/SECURITY DEFINER/g) ?? []).length;
+  assertEquals((sql.match(/SECURITY DEFINER\s+SET search_path = ''/g) ?? []).length, definers);
+  assertEquals(sql.includes("'single_report'"), true);
+  assertEquals(sql.includes("auto_rest"), true);
 });

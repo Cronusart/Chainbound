@@ -14,18 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: ap_router
   displayName: AP Router
-  description: Move up to 2 AP between any two allies.
+  description: Give an ally +2 AP. 1-turn recharge.
   category: 3
   baseType: 1
-  rarity: 0
+  rarity: 1
   targeting: 2
   contactType: 2
   power: 0
-  apCost: 2
+  apCost: 1
   accuracy: 0
   hitCountMin: 1
   hitCountMax: 1
-  rechargeTurns: 0
+  rechargeTurns: 2
   statusEffects: []
   stageChanges: []
   tags:
@@ -34,7 +34,28 @@ MonoBehaviour:
   selectionPolicy: 0
   activeConditionType: 0
   activeConditionThresholdPercent: 0
-  utilityEffects: []
+  utilityEffects:
+  - effectType: 6
+    magnitude: 0
+    turnBudget: 0
+    hitBudget: 0
+    apGain: 2
+    stackKey: ap_router
+    statusId: 0
+    statusDuration: 0
+    targetOverride: 2
+    chance: 1
+    reflectPercent: 0
+    stageStat: 0
+    stageAmount: 0
+    stageAmountMax: 0
+    stageCap: 0
+    threshold: 0
+    armedTrigger: 0
+    healPercentMaxHP: 0
+    counterDamagePercentMaxHP: 0
+    affectAllAllies: 0
+    contactFilter: 0
   resolveProfile:
     primaryTiming: 1
     utilityExecutionTiming: 0
@@ -44,6 +65,7 @@ MonoBehaviour:
     applyStatusEffectsOnMiss: 0
     applyStageChangesOnMiss: 0
     applyHealingOnDamagingMoves: 0
+    moveEffectsOncePerTarget: 0
     hitCount:
       forceMinimumHits: 0
       forceMaximumHits: 0

@@ -14,22 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: wildcard_swap
   displayName: Wildcard Swap
-  description: Randomly swap one of your stage changes with target.
-  category: 2
+  description: An unpredictable melee attack that may shift either fighter's speed.
+  category: 0
   baseType: 14
   rarity: 0
   targeting: 0
-  contactType: 2
-  power: 0
+  contactType: 0
+  power: 33
   apCost: 2
-  accuracy: 0
+  accuracy: 95
   hitCountMin: 1
   hitCountMax: 1
   rechargeTurns: 0
   statusEffects: []
-  stageChanges: []
+  stageChanges:
+  - stat: 5
+    stages: -1
+    chance: 0.15
+    targetsSelf: 0
+  - stat: 5
+    stages: 1
+    chance: 0.15
+    targetsSelf: 1
   tags:
-  - UTIL
+  - DMG
   selectionPolicy: 0
   activeConditionType: 0
   activeConditionThresholdPercent: 0
@@ -43,6 +51,7 @@ MonoBehaviour:
     applyStatusEffectsOnMiss: 0
     applyStageChangesOnMiss: 0
     applyHealingOnDamagingMoves: 0
+    moveEffectsOncePerTarget: 1
     hitCount:
       forceMinimumHits: 0
       forceMaximumHits: 0

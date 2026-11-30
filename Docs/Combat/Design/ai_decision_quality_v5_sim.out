@@ -1,0 +1,148 @@
+PLAYABLE 17 lo=102 hi=168
+CELL greedy 1v1 early k2=104/272 by2=0.3824 pub=104 mean=2.9118 med=3.0 past7=0.0
+CELL greedy 2v2 early k2=240/272 by2=0.8824 pub=240 mean=1.7941 med=2.0 past7=0.0
+CELL greedy 1v1 mid k2=90/272 by2=0.3309 pub=90 mean=3.1471 med=3.0 past7=0.0074
+CELL greedy 2v2 mid k2=232/272 by2=0.8529 pub=232 mean=1.8603 med=2.0 past7=0.0
+CELL greedy 1v1 late k2=52/272 by2=0.1912 pub=52 mean=3.6471 med=3.0 past7=0.0147
+CELL greedy 2v2 late k2=202/272 by2=0.7426 pub=202 mean=2.1176 med=2.0 past7=0.0
+GRID greedy seconds=0.2
+S01 published_match=True
+CELL printed 1v1 early k2=104/272 by2=0.3824 pub=104 mean=2.9191 med=3.0 past7=0.0
+CELL printed 2v2 early k2=238/272 by2=0.8750 pub=240 mean=1.8088 med=2.0 past7=0.0
+CELL printed 1v1 mid k2=88/272 by2=0.3235 pub=90 mean=3.1618 med=3.0 past7=0.0074
+CELL printed 2v2 mid k2=232/272 by2=0.8529 pub=232 mean=1.8676 med=2.0 past7=0.0
+CELL printed 1v1 late k2=50/272 by2=0.1838 pub=52 mean=3.7206 med=3.5 past7=0.0221
+CELL printed 2v2 late k2=202/272 by2=0.7426 pub=202 mean=2.1397 med=2.0 past7=0.0
+GRID printed seconds=0.2
+GATE printed 1v1 early k2=104 ceiling=104 delta=0 mean_delta=+0.0073 over=False
+GATE printed 1v1 mid k2=88 ceiling=90 delta=-2 mean_delta=+0.0147 over=False
+GATE printed 1v1 late k2=50 ceiling=52 delta=-2 mean_delta=+0.0735 over=False
+GATE printed 2v2 early k2=238 ceiling=240 delta=-2 mean_delta=+0.0147 over=False
+GATE printed 2v2 mid k2=232 ceiling=232 delta=0 mean_delta=+0.0073 over=False
+GATE printed 2v2 late k2=202 ceiling=202 delta=0 mean_delta=+0.0221 over=False
+CELL effective 1v1 early k2=104/272 by2=0.3824 pub=104 mean=2.9191 med=3.0 past7=0.0074
+CELL effective 2v2 early k2=238/272 by2=0.8750 pub=240 mean=1.8015 med=2.0 past7=0.0
+CELL effective 1v1 mid k2=90/272 by2=0.3309 pub=90 mean=3.1544 med=3.0 past7=0.0147
+CELL effective 2v2 mid k2=232/272 by2=0.8529 pub=232 mean=1.8603 med=2.0 past7=0.0
+CELL effective 1v1 late k2=52/272 by2=0.1912 pub=52 mean=3.6618 med=3.0 past7=0.0221
+CELL effective 2v2 late k2=202/272 by2=0.7426 pub=202 mean=2.1471 med=2.0 past7=0.0
+GRID effective seconds=0.2
+GATE effective 1v1 early k2=104 ceiling=104 delta=0 mean_delta=+0.0073 over=False
+GATE effective 1v1 mid k2=90 ceiling=90 delta=0 mean_delta=+0.0073 over=False
+GATE effective 1v1 late k2=52 ceiling=52 delta=0 mean_delta=+0.0147 over=False
+GATE effective 2v2 early k2=238 ceiling=240 delta=-2 mean_delta=+0.0074 over=False
+GATE effective 2v2 mid k2=232 ceiling=232 delta=0 mean_delta=+0.0000 over=False
+GATE effective 2v2 late k2=202 ceiling=202 delta=0 mean_delta=+0.0295 over=False
+CELL lookahead 1v1 early k2=100/272 by2=0.3676 pub=104 mean=2.9265 med=3.0 past7=0.0
+CELL lookahead 2v2 early k2=244/272 by2=0.8971 pub=240 mean=1.7868 med=2.0 past7=0.0
+CELL lookahead 1v1 mid k2=88/272 by2=0.3235 pub=90 mean=3.1176 med=3.0 past7=0.0074
+CELL lookahead 2v2 mid k2=238/272 by2=0.8750 pub=232 mean=1.8529 med=2.0 past7=0.0
+CELL lookahead 1v1 late k2=48/272 by2=0.1765 pub=52 mean=3.6103 med=3.0 past7=0.0147
+CELL lookahead 2v2 late k2=206/272 by2=0.7574 pub=202 mean=2.1029 med=2.0 past7=0.0
+GRID lookahead seconds=0.4
+GATE lookahead 1v1 early k2=100 ceiling=104 delta=-4 mean_delta=+0.0147 over=False
+GATE lookahead 1v1 mid k2=88 ceiling=90 delta=-2 mean_delta=-0.0295 over=False
+GATE lookahead 1v1 late k2=48 ceiling=52 delta=-4 mean_delta=-0.0368 over=False
+GATE lookahead 2v2 early k2=244 ceiling=240 delta=4 mean_delta=-0.0073 over=True
+GATE lookahead 2v2 mid k2=238 ceiling=232 delta=6 mean_delta=-0.0074 over=True
+GATE lookahead 2v2 late k2=206 ceiling=202 delta=4 mean_delta=-0.0147 over=True
+CELL random 1v1 early k2=64/272 by2=0.2353 pub=104 mean=3.364 med=3.0 past7=0.0074
+CELL random 2v2 early k2=222/272 by2=0.8162 pub=240 mean=2.0074 med=2.0 past7=0.0
+CELL random 1v1 mid k2=54/272 by2=0.1985 pub=90 mean=3.5956 med=3.0 past7=0.0221
+CELL random 2v2 mid k2=207/272 by2=0.7610 pub=232 mean=2.1103 med=2.0 past7=0.0
+CELL random 1v1 late k2=10/272 by2=0.0368 pub=52 mean=4.2831 med=4.0 past7=0.0368
+CELL random 2v2 late k2=172/272 by2=0.6324 pub=202 mean=2.4044 med=2.0 past7=0.0
+GRID random seconds=0.1
+GATE random 1v1 early k2=64 ceiling=104 delta=-40 mean_delta=+0.4522 over=False
+GATE random 1v1 mid k2=54 ceiling=90 delta=-36 mean_delta=+0.4485 over=False
+GATE random 1v1 late k2=10 ceiling=52 delta=-42 mean_delta=+0.6360 over=False
+GATE random 2v2 early k2=222 ceiling=240 delta=-18 mean_delta=+0.2133 over=False
+GATE random 2v2 mid k2=207 ceiling=232 delta=-25 mean_delta=+0.2500 over=False
+GATE random 2v2 late k2=172 ceiling=202 delta=-30 mean_delta=+0.2868 over=False
+CELL priority 1v1 mid k2=88/272 by2=0.3235 pub=90 mean=3.1618 med=3.0 past7=0.0074
+CELL priority 2v2 mid k2=232/272 by2=0.8529 pub=232 mean=1.8676 med=2.0 past7=0.0
+CELL priority 1v1 late k2=50/272 by2=0.1838 pub=52 mean=3.7206 med=3.5 past7=0.0221
+CELL priority 2v2 late k2=202/272 by2=0.7426 pub=202 mean=2.1397 med=2.0 past7=0.0
+GRID priority seconds=0.1
+GATE priority 1v1 mid k2=88 ceiling=90 delta=-2 mean_delta=+0.0147 over=False
+GATE priority 1v1 late k2=50 ceiling=52 delta=-2 mean_delta=+0.0735 over=False
+GATE priority 2v2 mid k2=232 ceiling=232 delta=0 mean_delta=+0.0073 over=False
+GATE priority 2v2 late k2=202 ceiling=202 delta=0 mean_delta=+0.0221 over=False
+PROBE opening
+S10 disagree=19/272 ties=0 typeless_over_typed=1 typed_strictly_better=0 leftover_waste=0 ap1_pass=224
+DISAGREE forkrook vs minefolk click=fork_spray total=chain_fork click_hit=24.7 total_hit=25.65
+DISAGREE humpacked vs balloom click=lean_hit total=zipped_strikes click_hit=23.75 total_hit=34.2
+DISAGREE humpacked vs blockwyrm click=lean_hit total=zipped_strikes click_hit=9.5 total_hit=15.2
+DISAGREE humpacked vs cinislug click=lean_hit total=zipped_strikes click_hit=12.35 total_hit=20.9
+DISAGREE humpacked vs crackett click=lean_hit total=zipped_strikes click_hit=14.25 total_hit=20.9
+DISAGREE humpacked vs deghoul click=lean_hit total=zipped_strikes click_hit=22.8 total_hit=32.3
+DISAGREE humpacked vs forkrook click=lean_hit total=zipped_strikes click_hit=19.0 total_hit=24.7
+DISAGREE humpacked vs gilarime click=lean_hit total=zipped_strikes click_hit=14.25 total_hit=22.8
+DISAGREE humpacked vs hopoch click=lean_hit total=zipped_strikes click_hit=11.4 total_hit=17.1
+DISAGREE humpacked vs keyper click=lean_hit total=zipped_strikes click_hit=24.7 total_hit=28.5
+DISAGREE humpacked vs kitsauto click=lean_hit total=zipped_strikes click_hit=15.2 total_hit=22.8
+DISAGREE humpacked vs kodiax click=lean_hit total=zipped_strikes click_hit=16.15 total_hit=22.8
+DISAGREE humpacked vs marrowhead click=lean_hit total=zipped_strikes click_hit=15.2 total_hit=20.9
+DISAGREE humpacked vs minefolk click=lean_hit total=zipped_strikes click_hit=16.15 total_hit=22.8
+DISAGREE humpacked vs rattlestake click=lean_hit total=zipped_strikes click_hit=11.4 total_hit=17.1
+DISAGREE humpacked vs validape click=lean_hit total=zipped_strikes click_hit=11.4 total_hit=15.2
+DISAGREE kitsauto vs humpacked click=refined_striker total=blade_flurry click_hit=36.9 total_hit=37.05
+DISAGREE marrowhead vs blockwyrm click=partition_shot total=precision_strike click_hit=28.5 total_hit=33.0
+DISAGREE marrowhead vs gilarime click=partition_shot total=precision_strike click_hit=42.75 total_hit=49.0
+OPEN2 balloom {'gas_bump': 16}
+OPEN2 blockwyrm {'stone_barrage': 16}
+OPEN2 cinislug {'baseline_shot': 16}
+OPEN2 crackett {'seam_cut': 16}
+OPEN2 deghoul {'gas_bump': 16}
+OPEN2 forkrook {'fork_spray': 14, 'chain_fork': 2}
+OPEN2 gilarime {'frost_shot': 16}
+OPEN2 hopoch {'yield_spike': 16}
+OPEN2 humpacked {'lean_hit': 15, 'zipped_strikes': 1}
+OPEN2 keyper {'cipher_shot': 16}
+OPEN2 kitsauto {'refined_striker': 14, 'multi_thread_shot': 2}
+OPEN2 kodiax {'ore_strike': 16}
+OPEN2 kreechank {'bug_payoff': 16}
+OPEN2 marrowhead {'partition_shot': 16}
+OPEN2 minefolk {'deep_reap': 16}
+OPEN2 rattlestake {'baseline_shot': 16}
+OPEN2 validape {'baseline_striker': 16}
+BAR 2 balloom:gas_bump=16 | blockwyrm:stone_barrage=16 | cinislug:baseline_shot=16 | crackett:seam_cut=16 | deghoul:gas_bump=16 | forkrook:fork_spray=14,chain_fork=2 | gilarime:frost_shot=16 | hopoch:yield_spike=16 | humpacked:lean_hit=15,zipped_strikes=1 | keyper:cipher_shot=16 | kitsauto:refined_striker=14,multi_thread_shot=2 | kodiax:ore_strike=16 | kreechank:bug_payoff=16 | marrowhead:partition_shot=16 | minefolk:deep_reap=16 | rattlestake:baseline_shot=16 | validape:baseline_striker=16
+BAR 4 balloom:gas_bump=16 | blockwyrm:bulwark_blow=16 | cinislug:cinder_burst=16 | crackett:seam_cut=16 | deghoul:gas_bump=16 | forkrook:fork_split=16 | gilarime:cryo_ray=16 | hopoch:yield_spike=16 | humpacked:lean_hit=15,zipped_strikes=1 | keyper:cipher_shot=16 | kitsauto:refined_striker=14,multi_thread_shot=2 | kodiax:ore_strike=16 | kreechank:bug_payoff=16 | marrowhead:partition_shot=16 | minefolk:deep_reap=16 | rattlestake:baseline_shot=16 | validape:hammer_sync=16
+BAR 6 balloom:gas_bump=16 | blockwyrm:bulwark_blow=16 | cinislug:cinder_burst=16 | crackett:seam_cut=16 | deghoul:gas_bump=16 | forkrook:fork_split=16 | gilarime:cryo_ray=16 | hopoch:yield_spike=16 | humpacked:lean_hit=15,zipped_strikes=1 | keyper:cipher_shot=16 | kitsauto:refined_striker=14,multi_thread_shot=2 | kodiax:ore_strike=16 | kreechank:bug_payoff=16 | marrowhead:partition_shot=16 | minefolk:deep_reap=16 | rattlestake:baseline_shot=16 | validape:hammer_sync=16
+BAR 10 balloom:gas_bump=16 | blockwyrm:bulwark_blow=16 | cinislug:cinder_burst=16 | crackett:seam_cut=16 | deghoul:gas_bump=16 | forkrook:fork_split=16 | gilarime:cryo_ray=16 | hopoch:yield_spike=16 | humpacked:lean_hit=15,zipped_strikes=1 | keyper:cipher_shot=16 | kitsauto:refined_striker=14,multi_thread_shot=2 | kodiax:ore_strike=16 | kreechank:bug_payoff=16 | marrowhead:partition_shot=16 | minefolk:deep_reap=16 | rattlestake:baseline_shot=16 | validape:hammer_sync=16
+AP1 clicks={'baseline_jab': 32, 'lean_hit': 15, 'zipped_strikes': 1} pass=224
+DEAD balloom:['volatile_shot', 'baseline_slam'] || cinislug:['cinder_burst'] || crackett:['baseline_jab'] || deghoul:['volatile_shot', 'baseline_striker'] || forkrook:['fork_split', 'chain_arc', 'split_volley'] || gilarime:['frost_shards', 'cryo_ray'] || hopoch:['stake_strike', 'baseline_striker'] || keyper:['cipher_burst'] || kitsauto:['script_loop', 'blade_flurry'] || kodiax:['pickaxe_flurry', 'baseline_slam'] || kreechank:['baseline_striker'] || marrowhead:['precision_strike', 'baseline_snipe'] || minefolk:['extraction_hit', 'baseline_shot', 'pickaxe_flurry'] || rattlestake:['baseline_thrust']
+ALWAYS balloom:gas_bump:503 | cinislug:baseline_shot:590 | crackett:seam_cut:450 | deghoul:gas_bump:552 | gilarime:frost_shot:672 | hopoch:yield_spike:550 | keyper:cipher_shot:534 | kreechank:bug_payoff:472 | marrowhead:partition_shot:460 | minefolk:deep_reap:436
+CASTS baseline_shot:1152 | gas_bump:1055 | frost_shot:672 | lean_hit:638 | refined_striker:600 | yield_spike:550 | cipher_shot:534 | bulwark_blow:518 | baseline_striker:510 | fork_spray:480 | bug_payoff:472 | ore_strike:470 | partition_shot:460 | seam_cut:450 | deep_reap:436 | stone_barrage:318 | chain_fork:166 | hammer_sync:124 | __pass__:112 | multi_thread_shot:94 | baseline_jab:68 | zipped_strikes:42 | deep_dig:2
+PROBE humpacked [{'id': 'lean_hit', 'printed_ap': 1, 'charged': 1, 'hits': 1.0, 'power': 25, 'est': 21.488, 'printed_score': 229.476, 'effective_score': 229.476, 'clock_hit': 24.7}, {'id': 'zipped_strikes', 'printed_ap': 2, 'charged': 1, 'hits': 2.0, 'power': 17, 'est': 24.548, 'printed_score': 138.559, 'effective_score': 261.299, 'clock_hit': 28.5}]
+PROBE priority full_hp_checked=0 full_hp_misses=0 low_hp_checked=8 low_hp_misses=8
+PRIOR_MISS {'att': 'rattlestake', 'foe': 'crackett', 'prior': 'baseline_jab', 'click': 'baseline_shot', 'att_hp': 47.5, 'foe_hp': 11.4, 'att_spd': 59.0, 'foe_spd': 94.0}
+PRIOR_MISS {'att': 'rattlestake', 'foe': 'deghoul', 'prior': 'baseline_jab', 'click': 'baseline_shot', 'att_hp': 59.85, 'foe_hp': 9.5, 'att_spd': 59.0, 'foe_spd': 74.0}
+PRIOR_MISS {'att': 'rattlestake', 'foe': 'forkrook', 'prior': 'baseline_jab', 'click': 'baseline_shot', 'att_hp': 51.3, 'foe_hp': 12.35, 'att_spd': 59.0, 'foe_spd': 90.0}
+PRIOR_MISS {'att': 'rattlestake', 'foe': 'hopoch', 'prior': 'baseline_jab', 'click': 'baseline_shot', 'att_hp': 60.8, 'foe_hp': 7.6, 'att_spd': 59.0, 'foe_spd': 60.0}
+PRIOR_MISS {'att': 'rattlestake', 'foe': 'keyper', 'prior': 'baseline_jab', 'click': 'baseline_shot', 'att_hp': 49.88, 'foe_hp': 10.45, 'att_spd': 59.0, 'foe_spd': 70.0}
+PRIOR_MISS {'att': 'rattlestake', 'foe': 'kitsauto', 'prior': 'baseline_jab', 'click': 'baseline_shot', 'att_hp': 52.2, 'foe_hp': 6.65, 'att_spd': 59.0, 'foe_spd': 84.0}
+PROBE pressure {'move': 'refined_striker', 'equal_chem0': 12.382, 'equal_chem1': 12.382, 'slot0_wins_tie': True, 'low_slot': 1, 'vulnerable_is_slot': 1, 'score_slot0': 221.927, 'score_slot1': 221.927, 'keeps_slot0': True, 'est_on_vulnerable': 31.91, 'clock_on_slot1': 28.8, 'clock_on_slot0': 28.8}
+PROBE deny_prior {'faster_than_prior_holder': 8, 'misread': 8, 'examples': [('crackett', 94.0, 'rattlestake', 59.0, 'baseline_jab'), ('deghoul', 74.0, 'rattlestake', 59.0, 'baseline_jab'), ('forkrook', 90.0, 'rattlestake', 59.0, 'baseline_jab'), ('hopoch', 60.0, 'rattlestake', 59.0, 'baseline_jab'), ('keyper', 70.0, 'rattlestake', 59.0, 'baseline_jab'), ('kitsauto', 84.0, 'rattlestake', 59.0, 'baseline_jab')]}
+PROBE wall {'move': 'baseline_shot', 'estimate': 21.696, 'estimate_into_50_wall': 10.848, 'clock_hit': 12.35, 'estimate_changes_when_wall_is_up': False}
+PROBE defensive {'bulwark_legacy_dpa': 13.2, 'bulwark_target_dpa': 21.29, 'stone_legacy_dpa': 9.262, 'stone_target_dpa': 14.94, 'bulwark_est_target': 63.871, 'stone_est_target': 29.879, 'foe': 'validape', 'note': 'FindBestAttack calls the no-target overload, so both moves are divided by 100'}
+PROBE bench {'aggressive_swap': 0.05, 'aggressive_chip_floor': 'DamagePerAP * 10, far above 0.05 while any damaging move is legal', 'utility_swap': 1.0, 'utility_pass': 0.0, 'utility_bank': 0.0, 'bank_loses_to_swap': True}
+QUIET deghoul A=['gas_bump', 'gas_bump', 'gas_bump', 'gas_bump', 'gas_bump', 'gas_bump', 'gas_bump', 'gas_bump'] U=['gas_bump', 'gas_bump', 'gas_bump', 'gas_bump', 'gas_bump', 'gas_bump', 'gas_bump', 'gas_bump']
+QUIET keyper A=['cipher_shot', 'cipher_shot', 'cipher_shot', 'cipher_shot', 'cipher_shot', 'cipher_shot', 'cipher_shot', 'cipher_shot'] U=['cipher_shot', 'cipher_shot', 'cipher_shot', 'cipher_shot', 'cipher_shot', 'cipher_shot', 'cipher_shot', 'cipher_shot']
+QUIET rattlestake A=['baseline_shot', 'baseline_shot', 'baseline_shot', 'baseline_shot', 'baseline_shot', 'baseline_shot', 'baseline_shot', 'baseline_shot'] U=['baseline_shot', 'baseline_shot', 'baseline_shot', 'baseline_shot', 'baseline_shot', 'baseline_shot', 'baseline_shot', 'baseline_shot']
+QUIET kitsauto A=['refined_striker', 'refined_striker', 'refined_striker', 'refined_striker', 'refined_striker', 'refined_striker', 'refined_striker', 'refined_striker'] U=['refined_striker', 'refined_striker', 'refined_striker', 'refined_striker', 'refined_striker', 'refined_striker', 'refined_striker', 'refined_striker']
+UTIL {'id': 'tax_mirror', 'utility_tax': 3.0, 'utility_gas': 64.6, 'gas_est': 66.6, 'acts_first': False}
+UTIL {'id': 'tax_faster_blank', 'utility_tax': 65.6, 'utility_gas': 64.6, 'foe_ap': 2, 'acts_first': True}
+UTIL {'id': 'tax_faster_carry', 'utility_tax': 3.0, 'utility_gas': 64.6, 'foe_ap': 6}
+UTIL {'id': 'tax_empty', 'utility_tax': -1.0, 'utility_gas': 64.6}
+UTIL {'id': 'leak_mirror', 'utility_leak': 38.0, 'utility_cipher': 52.72, 'cipher_est': 54.72, 'leak_reads_recharge': False}
+UTIL {'id': 'leak_vs_blockwyrm', 'utility_leak': 38.0, 'utility_cipher': 34.973, 'cipher_est': 36.973}
+UTIL {'id': 'reserve_vs_chip', 'utility_reserve': 0.0, 'utility_chip': 24.072, 'chip': 'baseline_shot', 'swap_score': 1.0, 'reserve_loses_to_swap': True}
+UTIL {'id': 'feint_vs_striker', 'utility_feint': 39.0, 'utility_striker': 48.143, 'striker_est': 50.143}
+UTIL {'id': 'focus_ungated', 'utility_focus': 40.0, 'utility_gas': 64.6}
+UTIL {'id': 'spark_vs_trickle', 'aggressive_spark': 17.002, 'spark_est': 27.505, 'utility_trickle': 24.548, 'utility_spark_damage_term': 0.0, 'non_damage_floor': 0.1, 'swap': 0.05}
+UTIL {'id': 'router_no_speed_test', 'note': "TransferAP scores the ally's current AP plus the gift with no speed test", 'check': 'C16'}
+UTIL {'id': 'meme_vs_inherit', 'foe': 'blockwyrm', 'gas_score': 155.547, 'gas_chem': 11.752, 'wildcard_score': 131.812, 'wildcard_chem': 0.0, 'typeless_inherit_chem': 11.752, 'wildcard_type': 14}
+UTIL {'id': 'sip_vs_beam_ap2', 'utility_sip': 4.472, 'utility_beam': 3.472, 'beam_est': 5.472, 'grind_est': 41.04, 'note': 'UnlockValue treats the +1 as spendable this turn, so Sip beats Beam while Grind is still out of reach'}
+UTIL {'id': 'sip_vs_beam_ap4', 'utility_sip': 34.568, 'utility_beam': 3.472}
+DONE seconds=1.3

@@ -1,0 +1,97 @@
+TALLY pass=64 fail=0 claims=64
+PASS C01 Passive rows=30 Moves.csv
+PASS C02 rarity Common:0 Uncommon:2 Rare:18 Epic:3 Legendary:5 Mythic:2
+PASS C03 every passive APCost is 0
+PASS C04 pooled=['immutable_ledger', 'kindling', 'parallel_passive', 'patience_passive', 'status_resistance', 'streamlined_flow', 'uplink']
+PASS C05 no pooled passive: ['balloom', 'deghoul', 'forkrook', 'gilarime', 'keyper', 'kitsauto', 'kodiax', 'kreechank', 'marrowhead', 'minefolk', 'rattlestake']
+PASS C06 secondaryType nonzero=[]
+PASS C07 MoveLoadoutSlotRules.cs:12
+PASS C08 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1964
+PASS C09 sustainAnchor: 0 (Core) CombatResolverConfig_Default.asset
+PASS C10 cyclePickHpPercent: 0.03
+PASS C11 apPerTurn 2 apCap 10
+PASS C12 absent from Moves.csv: ['double_spend_guard', 'dry_fire', 'script_cap', 'escrow_seal', 'cold_wallet', 'pending_tx', 'spark_post', 'chip_post', 'ledger_floor', 'keepalive']
+PASS C13 no engine symbol for Double-Spend Guard
+PASS C14 no species designNotes name a fragile shell
+PASS C20 EoT passives Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:529 then status Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:542
+PASS C21 bench recharge Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:568
+PASS C22 turn-start triggers Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:490 then Fee Collector Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:491
+PASS C23 hit order chemistry 2346 mitigation 2389 damage 2404 kindling 2530
+PASS C24 kindling only if the foe lived Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2529
+PASS C30 both heal 3% Core text identical, neither pooled
+PASS C31 OnDodge call Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2327 indent 24 equals the isDodge line Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2314, so a miss that is not a dodge still pings
+PASS C32 card says dodge; trigger OnDodge; unpooled
+PASS C33 ApplyMemeStage sets the stage with no Cipher Lock gate Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:5283
+PASS C34 passive stageChanges go through BuffGate Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:4637; desperation and gecko use that column
+PASS C35 kindling card: Passive - a damaging hit that leaves a foe alive applies Burn: 6% max HP at end of turn.
+PASS C36 engine applies Kindled for 1 turn Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:5750
+PASS C37 Kindled chip is 6% of EffectiveMaxHP Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:122 via Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:47
+PASS C38 unstable_code utility RandomStageChange:1:2:100%:Self:6:unstable_code
+PASS C39 discount and def drop are one OnAction trigger; 1 AP floor Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:379
+PASS C40 low AP pair gates at 2 after regen and stays out of every pool
+PASS C41 automated_pressure OnTargeted DrainAP:1:100%:SingleEnemy:automated_pressure
+PASS C42 Fee Collector is a special turn-start drain Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7254 gate Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7278
+PASS C43 gecko_guard once, Def +2 and Speed +1 below 50% HP, not in Gilarime's pool
+PASS C44 patience Def cap 6, idle heal 5% of the sustain anchor Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:5314
+PASS C45 Spite Counter call sites [4115]; chemistry does not call it
+PASS C46 double_or_nothing 60% gain Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:4784
+PASS C47 ledger mitigation reads the hit count Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:5359; AP grant Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2408
+PASS C48 precision focus refunds the attacker who missed Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2326
+PASS C49 Meme attacker cells in TypeChemistryMatrix.asset: 0
+PASS C50 a passive with a utility payload skips the hardcoded id branch Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:4696
+PASS C51 status resistance cleanses the longest debuff UtilityEffectExecutor.cs:759
+PASS C52 Cipher Screen is the Encrypted projectile mitigation passive and it is unpooled
+PASS C53 kindling holder cinislug
+PASS C54 parallel holder crackett
+PASS C55 streamlined holder humpacked
+PASS C56 uplink holder validape
+PASS C57 turn_start_ap_gain is +1 AP every turn start, Epic, typeless, unpooled
+PASS C58 defensive reflex mitigates every hit and taxes the first hit; unpooled
+PASS C59 conductive counter is contact, once a turn Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:4770
+PASS C60 uplink pays an ally for a buff status Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:4113 or a positive stage Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:4399
+PASS C61 missing Move_ assets: []
+PASS C62 wild band failures: []
+PASS C63 starter top-rarity failures: []
+PASS C64 Hopoch.asset designNotes still call Patience the signature; SpeciesMovePools.csv flagship is yield_spike
+PASS C65 Kitsauto signature stays Fox Feint; Automated Pressure stays out of that pool
+PASS C66 heals read CoreMaxHP unless the board is set to Max
+PASS C67 CoreMaxHP Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:336
+PASS C68 inventory lines 30
+PASS C69 r47/r52 passive proposals are still unbuilt
+PASS C70 meme momentum's card already states the miss drain; the move is unpooled
+PASS C71 doc missing check ids: []
+PASS C72 doc missing 0 sim lines
+PASS C73 doc missing 0 INV lines
+PASS C74 analysis labels proposals
+INV_COUNT 30
+INV turn_start_ap_gain | Turn Start AP Gain | None | Epic | TurnStart | - | GainAP:1:100%:Self:turn_start_ap_gain
+INV on_hit_momentum | On Hit Momentum | None | Rare | OnHit | - | ChangeStage:MeleeAtk:1:25%:Self:3:false:on_hit_momentum
+INV on_crit_bonus | On Crit Bonus | None | Rare | OnCrit | - | GainAP:1:100%:Self:on_crit_bonus
+INV defensive_reflex | Defensive Reflex | None | Legendary | OnDamageTaken | - | IncomingDamageMitigation:20%:Any:defensive_reflex/NextMoveAPSurcharge:1:100%:SingleEnemy:defensive_reflex_tax
+INV sustain_regen | Sustain Regen | None | Rare | EndOfTurn | - | heal3
+INV deep_sustain | Deep Sustain | None | Rare | EndOfTurn | - | heal3
+INV status_resistance | Status Resistance | None | Rare | EndOfTurn | hopoch | Cleanse:1:50%:Self:status_resistance
+INV emergency_recovery | Emergency Recovery | None | Rare | HPBelowThreshold | - | heal15
+INV precision_focus | Precision Focus | None | Rare | OnMiss | - | RefundAP:1:75%:Self:precision_focus
+INV reactive_ping | Reactive Ping | None | Rare | OnDodge | - | engine-id
+INV low_ap_surge | Low AP Surge | None | Rare | TurnStart | - | ChangeStage:Speed:1:100%:Self:6:false:low_ap_surge
+INV low_ap_burst | Low AP Burst | None | Rare | TurnStart | - | GainAP:1:100%:Self:low_ap_burst
+INV spite_counter | Spite Counter | None | Rare | None | - | engine-id
+INV desperation_surge | Desperation Surge | None | Epic | HPBelowThreshold | - | GainAP:1:100%:Self:desperation_surge
+INV fee_collector | Fee Collector | Gas | Rare | None | - | engine-id
+INV immutable_ledger | Immutable Ledger | Block | Legendary | OnDamageTaken | blockwyrm | engine-id
+INV firewall_passive | Cipher Screen | Encrypted | Rare | OnDamageTaken | - | IncomingDamageMitigation:25%:Projectile:firewall_passive
+INV conductive_counter | Conductive Counter | Forked | Legendary | OnDamageTaken | - | engine-id
+INV patience_passive | Patience Passive | Staked | Rare | EndOfTurn | hopoch | ChangeStage:MeleeDef:1:100%:Self:6:false:patience_def
+INV stake_refund | Stake Refund | Staked | Epic | OnBuffExpired | - | GainAP:1:100%:Self:stake_refund
+INV streamlined_flow | Streamlined Flow | Compressed | Legendary | OnAction | humpacked | MoveAPDiscountWhileHPAbove:1:70:streamlined_discount/ChangeStage:MeleeDef:-1:100%:Self:-6:false:streamlined_def
+INV automated_pressure | Automated Pressure | Bot | Rare | OnTargeted | - | DrainAP:1:100%:SingleEnemy:automated_pressure
+INV unstable_code | Unstable Code | Glitched | Rare | TurnStart | - | RandomStageChange:1:2:100%:Self:6:unstable_code
+INV parallel_passive | Parallel Passive | Shard | Rare | OnAllyHit | crackett | ChangeStage:Speed:1:25%:Self:2:false:parallel_passive
+INV shattered_armor | Shattered Armor | Shard | Rare | OnHit | - | engine-id
+INV double_or_nothing | Double-or-Nothing | Meme | Mythic | EndOfTurn | - | engine-id
+INV meme_momentum | Meme Momentum | Meme | Mythic | EndOfTurn | - | engine-id
+INV gecko_guard | Gecko Guard | Frozen | Legendary | HPBelowThreshold | - | MeleeDef:2:1.0:true/Speed:1:1.0:true
+INV uplink | Uplink | Node | Uncommon | OnAction | validape | engine-id
+INV kindling | Kindling | Burned | Uncommon | OnHit | cinislug | engine-id
+SIM_LINES 254

@@ -15,6 +15,7 @@ namespace Chainbound.Combat
         public int rebirthCount;
         public int evolutionStage;
         public string[] moveIds;
+        public string[] moveAcquisitions;
         public string[] modifier1SectionIds;
         public string[] modifier2SectionIds;
         public int[] ivs;
@@ -79,6 +80,13 @@ namespace Chainbound.Combat
         public string hp_policy;
         public string pending_actions_json;
         public bool paired;
+        public int turn_seconds_remaining = -1;
+        public int timeouts_a;
+        public int timeouts_b;
+        public int timeout_limit;
+        /// <summary>team_ineligible only: the eligibility reason and the failing team slot.</summary>
+        public string reason;
+        public int chainling_index = -1;
     }
 
     public static class PvpPartyMapper
@@ -171,6 +179,20 @@ namespace Chainbound.Combat
                    state == "forfeit_a" ||
                    state == "forfeit_b" ||
                    state == "cancelled";
+        }
+
+        /// <summary>
+        /// True once this seat's forensic hash is on the server. The match stays in progress
+        /// through the result window, but the local battle has already ended.
+        /// </summary>
+        public static bool HasSubmittedOwnResult(PvpEdgeResponse response)
+        {
+            if (response == null)
+                return false;
+            string ownHash = string.Equals(response.seat, "b", StringComparison.OrdinalIgnoreCase)
+                ? response.forensic_hash_b
+                : response.forensic_hash_a;
+            return !string.IsNullOrWhiteSpace(ownHash);
         }
 
         public static int WinnerForForfeit(string state)
@@ -267,6 +289,7 @@ namespace Chainbound.Combat
                 ivs = Pad(source.ivs),
                 rebirthIvBonuses = Pad(source.rebirthIvBonuses),
                 moveIds = ToList(source.moveIds),
+                moveAcquisitions = ToList(source.moveAcquisitions),
                 modifier1SectionIds = ToList(source.modifier1SectionIds),
                 modifier2SectionIds = ToList(source.modifier2SectionIds),
             };

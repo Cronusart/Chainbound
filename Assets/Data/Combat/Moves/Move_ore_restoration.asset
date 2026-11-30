@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: ore_restoration
   displayName: Ore Restoration
-  description: Heal ally 20% MaxHP and cleanse up to 1 General debuff.
+  description: Heal ally 20% of Core HP and cleanse up to 1 General debuff.
   category: 3
   baseType: 8
   rarity: 1
@@ -64,6 +64,7 @@ MonoBehaviour:
     applyStatusEffectsOnMiss: 0
     applyStageChangesOnMiss: 0
     applyHealingOnDamagingMoves: 0
+    moveEffectsOncePerTarget: 0
     hitCount:
       forceMinimumHits: 0
       forceMaximumHits: 0

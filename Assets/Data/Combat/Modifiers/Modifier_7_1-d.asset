@@ -20,7 +20,8 @@ MonoBehaviour:
   minimumRarity: 3
   effectMin: 0
   effectMax: 0
-  allowedCategories: 02000000
+  weight: 1
+  allowedCategories: 02000000i
   forbiddenCombinations: []
   slotCostIncrease: 0
   powerCap: 0

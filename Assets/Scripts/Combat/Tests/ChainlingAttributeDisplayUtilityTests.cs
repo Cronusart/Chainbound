@@ -57,8 +57,8 @@ namespace Chainbound.Combat.Tests
             };
             SpeciesDefinitionSO species = CreateSpecies("a", 20, 18, 15, 14, 22);
 
-            // 100 + 0 + auto 5% + pick 5% = 110
-            Assert.AreEqual(110, ChainlingAttributeDisplayUtility.BuildMaxHp(snapshot, species));
+            // 100 + 0 + auto 5% + pick 3% = 108
+            Assert.AreEqual(108, ChainlingAttributeDisplayUtility.BuildMaxHp(snapshot, species));
         }
 
         [Test]

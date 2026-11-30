@@ -775,6 +775,53 @@ public sealed class CandyMachineAuthoringTests
     }
 
     [Test]
+    public void MultiRoll_LabelCostAndHeadline()
+    {
+        Assert.That(CandyMachineScreen.ResolveRollPrimaryLabel(true, 10), Is.EqualTo("ROLL X10"));
+        Assert.That(CandyMachineScreen.ResolveRollPrimaryLabel(false, 10), Is.EqualTo("INSUFFICIENT RAM"));
+        Assert.That(CandyMachineScreen.FormatRollCost(5, 10), Is.EqualTo("50 RAM"));
+        Assert.That(CandyMachineScreen.FormatRollCost(0, 10), Is.EqualTo("FREE"));
+        Assert.That(CandyMachineScreen.PullCountOptions, Has.All.InRange(1, OwnershipSpineService.MaxKnownBundlePulls),
+            "Bundles must fit ownership_roll_known's pull_count cap.");
+
+        var batch = new System.Collections.Generic.List<CandyMachineRevealData>
+        {
+            Reveal("A", RarityTier.Rare),
+            Reveal("B", RarityTier.Epic),
+            Reveal("C", RarityTier.Epic),
+        };
+        Assert.That(CandyMachineBatchSummaryView.ResolveHeadlineIndex(batch), Is.EqualTo(1), "Earliest of the top rarity wins.");
+        Assert.That(CandyMachineScreen.FormatBatchBody(batch), Is.EqualTo("BEST  B (EPIC)\nEPIC 2 | RARE 1"));
+    }
+
+    [Test]
+    public void Prefab_AuthorsMultiRollChipsAndBatchSummary()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CandyMachineAuthoring.PrefabPath);
+        SerializedObject serialized = new SerializedObject(prefab.GetComponent<CandyMachineScreen>());
+        SerializedProperty chips = serialized.FindProperty("pullCountButtons");
+        Assert.That(chips.arraySize, Is.EqualTo(CandyMachineScreen.PullCountOptions.Length));
+        for (int i = 0; i < chips.arraySize; i++)
+        {
+            Button chip = chips.GetArrayElementAtIndex(i).objectReferenceValue as Button;
+            Assert.That(chip, Is.Not.Null);
+            Assert.That(chip.name, Is.EqualTo($"PullX{CandyMachineScreen.PullCountOptions[i]}"));
+            Assert.That(chip.transform.parent.name, Is.EqualTo("PullCountRow"));
+            Assert.That(chip.GetComponent<PlayerMenuChromeButtonVisual>(), Is.Not.Null);
+        }
+
+        Object summary = serialized.FindProperty("batchSummaryView").objectReferenceValue;
+        Assert.That(summary, Is.Not.Null);
+        Assert.That(prefab.transform.Find($"{ResultPath}/BatchSummary").gameObject.activeSelf, Is.False);
+        Assert.That(prefab.transform.Find($"{ResultPath}/BatchSummary/TileTemplate").gameObject.activeSelf, Is.False);
+    }
+
+    private static CandyMachineRevealData Reveal(string name, RarityTier rarity) =>
+        new CandyMachineRevealData(
+            CandyMachineMode.GetKnown, "TYPE", "MEME", "RARITY", rarity.ToString(), "KNOWN MOVE", name,
+            string.Empty, moveRarity: rarity);
+
+    [Test]
     public void Screen_RollWithNoRamGraysPrimary()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CandyMachineAuthoring.PrefabPath);

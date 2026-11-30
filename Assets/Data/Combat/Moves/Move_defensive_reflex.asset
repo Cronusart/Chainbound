@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: defensive_reflex
   displayName: Defensive Reflex
-  description: Passive - hits deal 20% less damage. Lose 1 AP at end of turn.
+  description: Passive - hits deal 20% less damage. The first foe to hit this Chainling each turn is Taxed (+1 AP on its next move).
   category: 4
   baseType: 0
-  rarity: 3
+  rarity: 4
   targeting: 4
   contactType: 2
   power: 0
@@ -57,15 +57,15 @@ MonoBehaviour:
     counterDamagePercentMaxHP: 0
     affectAllAllies: 0
     contactFilter: 0
-  - effectType: 4
+  - effectType: 8
     magnitude: 0
     turnBudget: 0
     hitBudget: 0
     apGain: 1
-    stackKey: defensive_reflex_ap
+    stackKey: defensive_reflex_tax
     statusId: 0
     statusDuration: 0
-    targetOverride: 4
+    targetOverride: 0
     chance: 1
     reflectPercent: 0
     stageStat: 0
@@ -82,11 +82,18 @@ MonoBehaviour:
     primaryTiming: 1
     utilityExecutionTiming: 0
     conditionalEffectPolicy: 0
-    resolveConditions: []
+    resolveConditions:
+    - subject: 0
+      conditionType: 25
+      threshold: 1
+      statusId: 0
+      stat: 1
+      comparisonStat: 1
     requireAllResolveConditions: 1
     applyStatusEffectsOnMiss: 0
     applyStageChangesOnMiss: 0
     applyHealingOnDamagingMoves: 0
+    moveEffectsOncePerTarget: 0
     hitCount:
       forceMinimumHits: 0
       forceMaximumHits: 0
@@ -152,7 +159,7 @@ MonoBehaviour:
       bonusMultiplierPerCount: 0
       maxMultiplier: 0
       randomMultipliers: []
-  triggerCondition: 6
+  triggerCondition: 2
   hpThresholdPercent: 0
   triggerOncePerBattle: 0
   healPercentMaxHP: 0

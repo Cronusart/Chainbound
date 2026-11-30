@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   statusId: 302
   displayName: Broadcast
-  effectSummary: Next move hits all foes
+  effectSummary: Next damaging move hits all foes. Holds through the next turn if unused.
   statusClass: 3
   origin: 1
-  defaultDuration: 2
+  defaultDuration: 1
   counterThreshold: 0
   stageEffects: []
   isParameterized: 0

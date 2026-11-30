@@ -1,6 +1,4 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
-import * as bs58Module from "https://esm.sh/bs58@5.0.0";
-import * as naclModule from "https://esm.sh/tweetnacl@1.0.3";
 import {
   editorMockWalletAllowed,
   ensureRamLedgerAccount,
@@ -20,6 +18,7 @@ import {
   str,
   supabaseAdmin,
 } from "../_shared/account_helpers.ts";
+import { checkWalletChallenge, verifyEd25519Signature } from "../_shared/wallet_proof.ts";
 
 const DEFAULT_PROOF_TTL_SECONDS = 15 * 60;
 const EDITOR_MOCK_SIGNATURE_PREFIX = "editor_mock_signature:";
@@ -72,30 +71,17 @@ serve(async (req: Request) => {
     if (challengeError) throw challengeError;
     if (!challenge) return jsonResponse({ success: false, error: "challenge_not_found" }, 404);
 
-    const challengeStatus = str(challenge.verification_status);
     const challengeWallet = str(challenge.wallet_public_key);
-    const challengeMessage = str(challenge.message);
     const requestedProfileId = authenticatedProfile.player_profile_id;
     if (str(challenge.player_profile_id) !== requestedProfileId) {
       await markChallenge(supabase, nonceId, "rejected", "challenge_profile_mismatch");
       return jsonResponse({ success: false, error: "challenge_profile_mismatch" }, 401);
     }
-    const expiresAt = new Date(str(challenge.expires_at));
 
-    if (challengeStatus !== "issued" || challenge.consumed_at) {
-      return jsonResponse({ success: false, error: "challenge_already_used" }, 409);
-    }
-    if (!Number.isFinite(expiresAt.getTime()) || expiresAt.getTime() < now.getTime()) {
-      await markChallenge(supabase, nonceId, "expired", "challenge_expired");
-      return jsonResponse({ success: false, error: "challenge_expired" }, 401);
-    }
-    if (challengeWallet !== walletPublicKey) {
-      await markChallenge(supabase, nonceId, "rejected", "challenge_wallet_mismatch");
-      return jsonResponse({ success: false, error: "challenge_wallet_mismatch" }, 401);
-    }
-    if (challengeMessage !== signedMessage || str(challenge.message_hash) !== await sha256Hex(signedMessage)) {
-      await markChallenge(supabase, nonceId, "rejected", "challenge_message_mismatch");
-      return jsonResponse({ success: false, error: "challenge_message_mismatch" }, 401);
+    const check = await checkWalletChallenge(challenge, walletPublicKey, signedMessage, now, sha256Hex);
+    if (!check.ok) {
+      if (check.mark) await markChallenge(supabase, nonceId, check.mark, check.error);
+      return jsonResponse({ success: false, error: check.error }, check.status);
     }
 
     const verification = verifyEd25519Signature(walletPublicKey, signedMessage, signature);
@@ -110,13 +96,18 @@ serve(async (req: Request) => {
       return jsonResponse({ success: false, error: "beta_not_allowlisted" }, 403);
     }
 
-    const { data: consumedChallenge, error: consumeError } = await supabase
+    const consumeQuery = supabase
       .from("wallet_auth_challenges")
       .update({
         consumed_at: nowIso,
         verification_status: "consumed",
         verification_error: null,
+        // A one-approval SIWS row learns its wallet here, from the proven message.
+        wallet_public_key: walletPublicKey,
+        message: signedMessage,
+        message_hash: await sha256Hex(signedMessage),
         metadata_json: {
+          ...((challenge.metadata_json ?? {}) as JsonMap),
           source: "wallet_connect_verified",
           signature_verified: verified,
           dev_bypass: devBypass,
@@ -124,7 +115,10 @@ serve(async (req: Request) => {
       })
       .eq("nonce_id", nonceId)
       .eq("verification_status", "issued")
-      .is("consumed_at", null)
+      .is("consumed_at", null);
+    const { data: consumedChallenge, error: consumeError } = await (challengeWallet
+      ? consumeQuery.eq("wallet_public_key", walletPublicKey)
+      : consumeQuery.is("wallet_public_key", null))
       .select("nonce_id")
       .maybeSingle();
     if (consumeError) throw consumeError;
@@ -227,11 +221,6 @@ async function markChallenge(
     .eq("nonce_id", nonceId);
 }
 
-type SignatureVerificationResult = {
-  verified: boolean;
-  error: string;
-};
-
 function normalizeMode(value: unknown): "resolve" | "link" | "create" | null {
   const mode = str(value).toLowerCase() || "link";
   return mode === "resolve" || mode === "link" || mode === "create" ? mode : null;
@@ -247,84 +236,6 @@ function stableBindingError(value: string): string {
     ].includes(value)
     ? value
     : "wallet_binding_conflict";
-}
-
-function verifyEd25519Signature(
-  walletPublicKey: string,
-  message: string,
-  signatureText: string,
-): SignatureVerificationResult {
-  let publicKey: Uint8Array;
-  let signature: Uint8Array;
-
-  try {
-    publicKey = bs58Decode(walletPublicKey);
-  } catch {
-    return { verified: false, error: "invalid_wallet_public_key_decode" };
-  }
-
-  try {
-    signature = decodeSignature(signatureText);
-  } catch {
-    return { verified: false, error: "invalid_signature_decode" };
-  }
-
-  if (publicKey.length !== 32) {
-    return { verified: false, error: `invalid_wallet_public_key_length:${publicKey.length}` };
-  }
-  if (signature.length !== 64) {
-    return { verified: false, error: `invalid_signature_length:${signature.length}` };
-  }
-
-  const detached = naclDetachedVerify();
-  if (!detached) {
-    return { verified: false, error: "nacl_detached_verify_unavailable" };
-  }
-
-  try {
-    const verified = detached(new TextEncoder().encode(message), signature, publicKey);
-    return { verified, error: verified ? "" : "invalid_wallet_signature" };
-  } catch {
-    return { verified: false, error: "nacl_detached_verify_failed" };
-  }
-}
-
-function decodeSignature(value: string): Uint8Array {
-  try {
-    const bytes = Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
-    if (bytes.length === 64) return bytes;
-  } catch {
-    // Try base58 below.
-  }
-
-  try {
-    const bytes = bs58Decode(value);
-    if (bytes.length === 64) return bytes;
-  } catch {
-    // Fall through.
-  }
-
-  throw new Error("signature decode unavailable");
-}
-
-function bs58Decode(value: string): Uint8Array {
-  const moduleShape = bs58Module as unknown as {
-    decode?: (input: string) => Uint8Array;
-    default?: { decode?: (input: string) => Uint8Array };
-  };
-  const decode = moduleShape.decode ?? moduleShape.default?.decode;
-  if (!decode) throw new Error("bs58 decode unavailable");
-  return decode(value);
-}
-
-function naclDetachedVerify(): ((message: Uint8Array, signature: Uint8Array, publicKey: Uint8Array) => boolean) | null {
-  const moduleShape = naclModule as unknown as {
-    sign?: { detached?: { verify?: (message: Uint8Array, signature: Uint8Array, publicKey: Uint8Array) => boolean } };
-    default?: {
-      sign?: { detached?: { verify?: (message: Uint8Array, signature: Uint8Array, publicKey: Uint8Array) => boolean } };
-    };
-  };
-  return moduleShape.sign?.detached?.verify ?? moduleShape.default?.sign?.detached?.verify ?? null;
 }
 
 function isEditorMockSignature(value: string): boolean {

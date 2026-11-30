@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StatusDef_HypedTypeCoating
   m_EditorClassIdentifier: 
   statusId: 123
-  displayName: Hyped [Type] Coating
+  displayName: 'Hyped [Type] Coating [Deprecated]'
   effectSummary: Universal type override
   statusClass: 0
   origin: 0

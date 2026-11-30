@@ -281,8 +281,8 @@ namespace Chainbound.Combat.Tests
                 battleSeed: 1,
                 rng: new CombatRng(1));
 
-            // base 100 + auto 5% + pick 5% = 110
-            Assert.AreEqual(110, team.chainlings[0].EffectiveMaxHP);
+            // base 100 + auto 5% + pick 3% = 108
+            Assert.AreEqual(108, team.chainlings[0].EffectiveMaxHP);
         }
 
         private SpeciesDatabaseSO CreateSpeciesDb(string speciesId, int baseMaxHp)

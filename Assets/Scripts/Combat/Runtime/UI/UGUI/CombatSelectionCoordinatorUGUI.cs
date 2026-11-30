@@ -65,20 +65,35 @@ namespace Chainbound.Combat
         private TeamState _actingTeam;
         private TeamState _opposingTeam;
         private ChainlingInstance _actor;
+        private int _projectedGiftAp;
         private int _actingTeamIndex;
+        private int _actingSlotIndex;
+        private IReadOnlyDictionary<int, CombatAction> _queuedActionsBySlot;
 
         private readonly List<MoveEntry> _moves = new List<MoveEntry>(10);
         private readonly List<SwapEntry> _swaps = new List<SwapEntry>(4);
         private readonly List<CombatBattleController.HudSlotRef> _targetCandidates = new List<CombatBattleController.HudSlotRef>(4);
         private readonly List<CombatBattleController.HudSlotRef> _previewTargets = new List<CombatBattleController.HudSlotRef>(4);
+        private readonly List<CombatBattleController.HudSlotRef> _lockedBlockTargets = new List<CombatBattleController.HudSlotRef>(4);
         private readonly List<CombatMoveInfoPanelUGUI.ChemistryRowData> _chemistryRows = new List<CombatMoveInfoPanelUGUI.ChemistryRowData>(16);
         private readonly List<CombatMoveSelectPanelUGUI.ModifierOverviewRowData> _modifierOverviewRows = new List<CombatMoveSelectPanelUGUI.ModifierOverviewRowData>(4);
         private readonly HashSet<int> _reservedSwapBenchIndices = new HashSet<int>();
+        private readonly HashSet<string> _invalidBlockTargetIds = new HashSet<string>(StringComparer.Ordinal);
         private readonly CombatActionEligibilityService _eligibilityService = new CombatActionEligibilityService();
+        private readonly Dictionary<string, string> _chemistryPreviewPills = new Dictionary<string, string>(4);
+        private readonly Dictionary<string, ChemistryPreviewResult> _matchupByFoe = new Dictionary<string, ChemistryPreviewResult>(4);
+        private readonly List<CombatTargetIndicatorRequest> _targetIndicatorRequests = new List<CombatTargetIndicatorRequest>(4);
+        private readonly List<CombatBattleController.HudSlotRef> _indicatorTargets = new List<CombatBattleController.HudSlotRef>(4);
+        private bool _previewTargetsMulti;
+        private ChemistryResolver _previewResolver;
+        private TypeChemistryMatrixSO _previewResolverMatrix;
+        private StatusCatalogSO _previewResolverCatalog;
 
         private int _moveCursor;
+        private int _passiveCount;
         private int _swapCursor;
         private int _targetCursor;
+        private int _libraryCardDirection;
 
         private Action<CombatAction> _commitAction;
         private Action _cancelToWallet;
@@ -112,6 +127,7 @@ namespace Chainbound.Combat
             HideTargetingPrompt();
             hudController?.ClearSelectionActiveSlot();
             hudController?.ClearPreviewTargets();
+            hudController?.SetSelectionLockedTargets(null);
             battlefieldPresenter?.ClearSelectionPreview();
         }
 
@@ -140,18 +156,26 @@ namespace Chainbound.Combat
             HidePanels();
         }
 
-        public bool BeginMoveSelection(CombatState state, int teamIndex, int slotIndex, ChainlingInstance actor, Action<CombatAction> onCommit, Action onCancel)
+        public bool BeginMoveSelection(
+            CombatState state,
+            int teamIndex,
+            int slotIndex,
+            ChainlingInstance actor,
+            Action<CombatAction> onCommit,
+            Action onCancel,
+            int projectedGiftAp = 0,
+            IReadOnlyDictionary<int, CombatAction> queuedActionsBySlot = null)
         {
             ResolveFallbacks();
             if (state == null || actor == null || hudController == null || moveSelectPanel == null)
                 return false;
 
+            _projectedGiftAp = Math.Max(0, projectedGiftAp);
+            _queuedActionsBySlot = queuedActionsBySlot;
             SetContext(state, teamIndex, slotIndex, actor, onCommit, onCancel);
             _reservedSwapBenchIndices.Clear();
             BuildMoveEntries();
-            _moveCursor = FirstUsableMoveIndex();
-            if (_moveCursor < 0)
-                _moveCursor = GetMoveListRowCount() > 0 ? _moves.Count : 0;
+            _moveCursor = MoveListNav.DefaultCursor(_moves, entry => entry.usable);
             _targetCursor = 0;
             _mode = Mode.MoveSelect;
 
@@ -174,6 +198,7 @@ namespace Chainbound.Combat
             if (state == null || hudController == null || swapSelectPanel == null)
                 return false;
 
+            _queuedActionsBySlot = null;
             SetContext(state, teamIndex, slotIndex, actor, onCommit, onCancel);
             _reservedSwapBenchIndices.Clear();
             if (reservedBenchIndices != null)
@@ -188,13 +213,15 @@ namespace Chainbound.Combat
             ShowSwapPanel();
             RefreshSwapUI();
             hudController.ClearPreviewTargets();
+            ClearChemistryPreviewVisuals();
             battlefieldPresenter?.ClearSelectionPreview();
             return true;
         }
 
         /// <summary>
         /// Opens the combat-native slot targeter for a non-move command. Eligible instance IDs
-        /// keep command-specific rules outside the shared presentation layer.
+        /// keep command-specific rules outside the shared presentation layer. The move-select
+        /// frame stays closed; capture uses the battlefield targeter only.
         /// </summary>
         public bool BeginTargetSelection(
             CombatState state,
@@ -203,13 +230,13 @@ namespace Chainbound.Combat
             ChainlingInstance actor,
             IReadOnlyCollection<string> eligibleInstanceIds,
             Action<string> onConfirm,
-            Action onCancel,
-            string prompt = null)
+            Action onCancel)
         {
             ResolveFallbacks();
             if (state == null || hudController == null || onConfirm == null || eligibleInstanceIds == null)
                 return false;
 
+            _queuedActionsBySlot = null;
             SetContext(state, actingTeamIndex, actingSlotIndex, actor, null, onCancel);
             _externalTargetCommit = onConfirm;
             _targetCandidates.Clear();
@@ -238,11 +265,12 @@ namespace Chainbound.Combat
             }
 
             _targetCursor = 0;
-            _activeTargetingPromptMessage = string.IsNullOrWhiteSpace(prompt) ? null : prompt;
+            _activeTargetingPromptMessage = null;
             _mode = Mode.ExternalTargetSelect;
+            HideTargetingPrompt();
+            moveSelectPanel?.SetVisible(false);
             swapSelectPanel?.SetVisible(false);
             moveInfoPanel?.SetVisible(false);
-            ShowTargetingPrompt();
             RefreshPreviewTargets();
             return true;
         }
@@ -259,7 +287,8 @@ namespace Chainbound.Combat
 
             if (_mode == Mode.MoveSelect && GetMoveListRowCount() > 0)
             {
-                _moveCursor = Wrap(_moveCursor + step, GetMoveListRowCount());
+                _libraryCardDirection = step;
+                _moveCursor = MoveListNav.Step(_moveCursor, step, _passiveCount, _moves.Count);
                 RefreshMoveUI();
                 RefreshPreviewTargets();
                 PlayUiCue(CombatUiSfxCue.Navigate);
@@ -272,7 +301,7 @@ namespace Chainbound.Combat
             }
             else if (_mode == Mode.TargetSelect && _targetCandidates.Count > 0)
             {
-                _targetCursor = Wrap(_targetCursor + step, _targetCandidates.Count);
+                _targetCursor = FindNextValidTargetIndex(_targetCursor, step);
                 RefreshMoveUI();
                 RefreshPreviewTargets();
                 PlayUiCue(CombatUiSfxCue.TargetChanged);
@@ -310,17 +339,39 @@ namespace Chainbound.Combat
                     return;
 
                 var entry = _moves[_moveCursor];
-                if (!entry.usable)
+                if (entry.move != null && entry.move.category == MoveCategory.Passive)
                 {
                     moveSelectPanel?.PlayUnavailableMoveFeedback();
                     return;
                 }
 
+                if (!entry.usable)
+                {
+                    moveSelectPanel?.PlayUnavailableMoveFeedback();
+                    if (entry.blockReason == "AllTargetsBlocked")
+                    {
+                        _activeTargetingPromptMessage = "Every target already has a block.";
+                        ShowTargetingPrompt();
+                        PlayUiCue(CombatUiSfxCue.Invalid);
+                    }
+                    return;
+                }
+
                 BuildTargetsForMove(entry.move, out bool requiresTargetSelect, out bool isMulti);
+                if (CombatWallStateUtility.MovePlacesBlock(entry.move) &&
+                    _targetCandidates.Count > 0 &&
+                    _invalidBlockTargetIds.Count >= _targetCandidates.Count)
+                {
+                    _activeTargetingPromptMessage = "Every target already has a block.";
+                    ShowTargetingPrompt();
+                    moveSelectPanel?.PlayUnavailableMoveFeedback();
+                    PlayUiCue(CombatUiSfxCue.Invalid);
+                    return;
+                }
                 if (requiresTargetSelect && _targetCandidates.Count > 1)
                 {
                     _mode = Mode.TargetSelect;
-                    _targetCursor = Mathf.Clamp(_targetCursor, 0, _targetCandidates.Count - 1);
+                    _targetCursor = FindNextValidTargetIndex(-1, 1);
                     _activeTargetingPromptMessage = null;
                     ShowTargetingPrompt();
                     RefreshMoveUI();
@@ -335,6 +386,7 @@ namespace Chainbound.Combat
 
                 if (_previewTargets.Count > 0)
                     hudController?.FlashPreviewTargets(_previewTargets);
+                battlefieldPresenter?.ConfirmTargetIndicators();
                 PlayUiCue(CombatUiSfxCue.Confirm);
                 BeginAutoCommit(action);
                 return;
@@ -347,6 +399,7 @@ namespace Chainbound.Combat
                     var action = BuildMoveAction(_moves[_moveCursor].moveIndex, isMulti: false, useCursorTarget: true);
                     if (action != null)
                     {
+                        battlefieldPresenter?.ConfirmTargetIndicators();
                         PlayUiCue(CombatUiSfxCue.Confirm);
                         Commit(action);
                     }
@@ -446,15 +499,21 @@ namespace Chainbound.Combat
             _actingTeam = null;
             _opposingTeam = null;
             _actor = null;
+            _queuedActionsBySlot = null;
+            _actingSlotIndex = -1;
             _commitAction = null;
             _cancelToWallet = null;
             _externalTargetCommit = null;
             _activeTargetingPromptMessage = null;
 
             _moves.Clear();
+            _passiveCount = 0;
             _swaps.Clear();
             _targetCandidates.Clear();
             _previewTargets.Clear();
+            _invalidBlockTargetIds.Clear();
+            _lockedBlockTargets.Clear();
+            hudController?.SetSelectionLockedTargets(null);
             _reservedSwapBenchIndices.Clear();
 
             HidePanels();
@@ -463,6 +522,7 @@ namespace Chainbound.Combat
                 hudController.ClearSelectionActiveSlot();
                 hudController.ClearPreviewTargets();
             }
+            ClearChemistryPreviewVisuals();
             battlefieldPresenter?.ClearSelectionPreview();
         }
 
@@ -473,18 +533,27 @@ namespace Chainbound.Combat
             _actingTeam = state.GetTeam(teamIndex);
             _opposingTeam = state.GetOpposingTeam(teamIndex);
             _actor = actor;
+            _actingSlotIndex = slotIndex;
             _commitAction = onCommit;
             _cancelToWallet = onCancel;
             _targetCursor = 0;
             hudController?.SetSelectionActiveSlot(teamIndex, slotIndex);
         }
 
+        private int ProjectedCurrentAp()
+        {
+            int current = _actor != null ? _actor.currentAP : 0;
+            return current + Math.Max(0, _projectedGiftAp);
+        }
+
         private void BuildMoveEntries()
         {
             _moves.Clear();
+            _passiveCount = 0;
             if (_actor == null || _actor.moves == null)
                 return;
 
+            var equippedEntries = new List<MoveEntry>(_actor.moves.Count);
             for (int i = 0; i < _actor.moves.Count; i++)
             {
                 var move = _actor.moves[i];
@@ -493,8 +562,14 @@ namespace Chainbound.Combat
                 bool isPassive = move.category == MoveCategory.Passive;
                 MoveSelectionEvaluation evaluation = isPassive
                     ? new MoveSelectionEvaluation(false, true, "PassiveMove")
-                    : _eligibilityService.EvaluateMoveSelection(_actor, move, _state);
-                _moves.Add(new MoveEntry
+                    : _eligibilityService.EvaluateMoveSelection(
+                        _actor,
+                        move,
+                        _state,
+                        extraAvailableAp: _projectedGiftAp,
+                        queuedBySlot: _queuedActionsBySlot,
+                        actorSlot: _actingSlotIndex);
+                equippedEntries.Add(new MoveEntry
                 {
                     move = move,
                     moveIndex = i,
@@ -505,6 +580,11 @@ namespace Chainbound.Combat
                         : PassiveDisplayState.Active,
                 });
             }
+
+            _moves.AddRange(MoveListOrdering.PassivesFirst(
+                equippedEntries,
+                entry => entry.move != null && entry.move.category == MoveCategory.Passive,
+                out _passiveCount));
         }
 
         private void BuildSwapEntries()
@@ -542,6 +622,7 @@ namespace Chainbound.Combat
                     label = entry.move.displayName,
                     typeIcon = ResolveMoveIconByType(resolvedType),
                     isUsable = entry.usable,
+                    isPassive = entry.move.category == MoveCategory.Passive,
                     hasPriority = MoveSelectDisplayUtility.HasPriorityTag(entry.move),
                 });
             }
@@ -552,6 +633,7 @@ namespace Chainbound.Combat
             moveSelectPanel.SetTitle(_mode == Mode.TargetSelect ? "Target Select" : "Move Select");
             moveSelectPanel.SetMoveRows(rows, _moveCursor);
             moveSelectPanel.SetSelectedDetails(BuildMoveDetailData());
+            moveSelectPanel.SetLibraryCard(BuildLibraryCardPresentation());
             moveSelectPanel.SetFooterPrompt(_mode == Mode.TargetSelect
                 ? "Navigate=Target   Confirm=Commit   Cancel=Back   Info=Details"
                 : "Navigate=Move   Confirm=Choose   Cancel=Back   Info=Details");
@@ -593,6 +675,8 @@ namespace Chainbound.Combat
             var entry = _moves[_moveCursor];
             var move = entry.move;
             var resolvedType = ResolveMoveType(move);
+            MoveSelectDisplayUtility.ReadableStatValues readable =
+                MoveSelectDisplayUtility.FormatReadableStats(move, resolvedType);
             var def = FindDefinition(move);
             string shortDesc = def != null && !string.IsNullOrEmpty(def.description) ? def.description : "No description available.";
             if (shortDesc.Length > 180) shortDesc = shortDesc.Substring(0, 180).TrimEnd() + "...";
@@ -610,7 +694,7 @@ namespace Chainbound.Combat
                 moveName = move.displayName,
                 apText = move.category == MoveCategory.Passive
                     ? $"Passive {entry.passiveState.ToString().ToUpperInvariant()}"
-                    : MoveSelectDisplayUtility.FormatApCostLine(move.apCost, _actor.currentAP),
+                    : FormatEffectiveApCostLine(move),
                 powerText = MoveSelectDisplayUtility.FormatPowerOrEffectLabel(move),
                 accuracyText = MoveSelectDisplayUtility.FormatAccuracyLine(move),
                 targetingText = MoveSelectDisplayUtility.FormatTargetingLine(move.targeting),
@@ -620,13 +704,108 @@ namespace Chainbound.Combat
                 roleTextColor = roleColor,
                 hasRoleTextColor = true,
                 isUsable = entry.usable,
+                isPassive = move.category == MoveCategory.Passive,
                 insufficientAp = !entry.usable && entry.blockReason == MoveSelectDisplayUtility.InsufficientApReason,
                 hasPriority = MoveSelectDisplayUtility.HasPriorityTag(move),
                 modifierSummary = BuildModifierSummary(move),
                 modifierRows = BuildModifierOverviewRows(move),
                 shortDescription = shortDesc,
+                readableTypeValue = readable.typeValue,
+                readablePowerValue = readable.powerValue,
+                readableAccuracyValue = readable.accuracyValue,
                 typeIcon = ResolveMoveIconByType(resolvedType),
             };
+        }
+
+        private CombatMoveLibraryCardView.Presentation BuildLibraryCardPresentation()
+        {
+            int direction = ConsumeLibraryCardDirection();
+            if (IsRestRowSelected() || (_mode != Mode.ExternalTargetSelect && !IndexValid(_moveCursor, _moves.Count)))
+            {
+                CombatMoveLibraryCardView.Presentation blank = CombatMoveLibraryCardView.Presentation.Blank();
+                blank.direction = direction;
+                blank.roleLabel = IsRestRowSelected() ? "Rest" : string.Empty;
+                return blank;
+            }
+
+            MoveInstance move = _moves[_moveCursor].move;
+            if (move == null)
+            {
+                CombatMoveLibraryCardView.Presentation blank = CombatMoveLibraryCardView.Presentation.Blank();
+                blank.direction = direction;
+                return blank;
+            }
+
+            MoveDefinitionSO definition = FindDefinition(move);
+            var presentation = new CombatMoveLibraryCardView.Presentation
+            {
+                hasMove = true,
+                learnedFace = LibraryCardFaces.IsLearned(move.acquisition),
+                moveName = move.displayName,
+                statsInk = definition != null
+                    ? LibraryCardLayout.FormatStatsInk(definition, definition.description)
+                    : string.Empty,
+                typeIcon = ResolveMoveIconByType(ResolveMoveType(move)),
+                moveRarity = move.rarity,
+                apCost = move.category == MoveCategory.Passive
+                    ? move.apCost
+                    : _eligibilityService.GetEffectiveApCost(_actor, move),
+                currentAp = ProjectedCurrentAp(),
+                isPassive = move.category == MoveCategory.Passive,
+                roleLabel = ResolveLibraryCardRoleLabel(move),
+                direction = direction,
+            };
+
+            var sectionIds = MoveSelectDisplayUtility.CollectAttachedModifierSectionIds(move);
+            if (sectionIds.Count > 0)
+                FillLibraryCardMod(ref presentation, move, sectionIds[0], first: true);
+            if (sectionIds.Count > 1)
+                FillLibraryCardMod(ref presentation, move, sectionIds[1], first: false);
+            return presentation;
+        }
+
+        private static string ResolveLibraryCardRoleLabel(MoveInstance move)
+        {
+            string defenseBadge = CombatWallPopupLabelUtility.FormatDefenseCardBadge(move);
+            return !string.IsNullOrWhiteSpace(defenseBadge)
+                ? defenseBadge
+                : MoveSelectDisplayUtility.FormatRoleLabel(move.category);
+        }
+
+        private int ConsumeLibraryCardDirection()
+        {
+            int direction = _libraryCardDirection;
+            _libraryCardDirection = 0;
+            return direction;
+        }
+
+        private void FillLibraryCardMod(
+            ref CombatMoveLibraryCardView.Presentation presentation,
+            MoveInstance move,
+            string sectionId,
+            bool first)
+        {
+            ModifierInstance runtime = MoveSelectDisplayUtility.FindRuntimeModifier(move, sectionId);
+            ModifierDefinitionSO definition = modifierCatalog != null
+                ? modifierCatalog.GetBySectionId(sectionId)
+                : null;
+            string name = definition != null ? definition.GetDisplayName() : sectionId;
+            string effect = definition != null ? definition.effectDescription : string.Empty;
+            RarityTier rarity = MoveSelectDisplayUtility.ResolveModifierDisplayRarity(runtime, definition);
+            if (first)
+            {
+                presentation.hasMod1 = !string.IsNullOrWhiteSpace(name);
+                presentation.mod1Name = name;
+                presentation.mod1Effect = effect;
+                presentation.mod1Rarity = rarity;
+            }
+            else
+            {
+                presentation.hasMod2 = !string.IsNullOrWhiteSpace(name);
+                presentation.mod2Name = name;
+                presentation.mod2Effect = effect;
+                presentation.mod2Rarity = rarity;
+            }
         }
 
         private IReadOnlyList<CombatMoveSelectPanelUGUI.ModifierOverviewRowData> BuildModifierOverviewRows(MoveInstance move)
@@ -669,7 +848,7 @@ namespace Chainbound.Combat
                     availableCount++;
                 rows.Add(new CombatSwapSelectPanelUGUI.SwapRowData
                 {
-                    label = $"{c.displayName}  ★{c.stars}  HP {c.currentHP}/{c.EffectiveMaxHP}",
+                    label = $"{c.displayName}  ★{c.stars}  HP {c.currentHP}/{c.EffectiveMaxHP}  Core {c.CoreMaxHP}",
                     typeIcon = ResolveChainlingIcon(c),
                     isAvailable = available,
                 });
@@ -690,6 +869,15 @@ namespace Chainbound.Combat
         }
 
         private void RefreshPreviewTargets()
+        {
+            _previewTargetsMulti = false;
+            RefreshPreviewTargetsCore();
+            // After the target list is current, so the pill lands on the focused target.
+            RefreshChemistryPreviews();
+            RefreshTargetIndicators();
+        }
+
+        private void RefreshPreviewTargetsCore()
         {
             if (hudController == null || _mode == Mode.None || _mode == Mode.SwapSelect || _mode == Mode.InfoModal)
             {
@@ -733,6 +921,7 @@ namespace Chainbound.Combat
             // supplies its already-filtered candidates and only moves the cursor over them.
             if (_mode == Mode.TargetSelect)
                 BuildTargetsForMove(_moves[_moveCursor].move, out _, out isMulti);
+            _previewTargetsMulti = isMulti;
             if (_targetCandidates.Count > 0)
             {
                 _previewTargets.Clear();
@@ -755,22 +944,290 @@ namespace Chainbound.Combat
             }
         }
 
+        /// <summary>
+        /// Effects v2 target preview. While a damaging move is hovered, records each foe's matchup for the
+        /// strong/weak mark over its targeting arrow. While a target is being picked, that target's card
+        /// also shows the text pill: factor and the reaction this hit would apply.
+        /// </summary>
+        private void RefreshChemistryPreviews()
+        {
+            _matchupByFoe.Clear();
+            if (hudController == null)
+                return;
+
+            _chemistryPreviewPills.Clear();
+            bool selecting = _mode == Mode.MoveSelect || _mode == Mode.TargetSelect;
+            MoveInstance move = selecting && !IsRestRowSelected() && IndexValid(_moveCursor, _moves.Count)
+                ? _moves[_moveCursor].move
+                : null;
+            bool damaging = move != null &&
+                            (move.category == MoveCategory.DamagingMelee || move.category == MoveCategory.DamagingRanged);
+            ChemistryResolver resolver = damaging && _actor != null && _opposingTeam != null
+                ? EnsurePreviewResolver()
+                : null;
+            if (resolver == null)
+            {
+                hudController.ClearChemistryPreviews();
+                return;
+            }
+
+            ChainlingType attackType = ResolveMoveType(move);
+            ChainlingInstance ally = FindActiveAlly();
+            List<ChainlingInstance> foes = _opposingTeam.GetActiveChainlings();
+            for (int i = 0; i < foes.Count; i++)
+            {
+                ChainlingInstance foe = foes[i];
+                if (foe == null || !foe.isAlive || string.IsNullOrEmpty(foe.instanceId))
+                    continue;
+                ChemistryPreviewResult preview = resolver.PreviewReaction(attackType, _actor, foe, ally);
+                _matchupByFoe[foe.instanceId] = preview;
+                if (_mode == Mode.TargetSelect && IsPreviewTarget(foe))
+                    _chemistryPreviewPills[foe.instanceId] = CombatEffectChipFormatter.FormatPreviewPill(preview);
+            }
+
+            hudController.SetChemistryPreviews(_chemistryPreviewPills);
+        }
+
+        /// <summary>
+        /// Targeting arrows over the battlefield, coloured by what the move does to each target. Target
+        /// select: the cursor target, plus ghost arrows on foes a Focus spread or a bounce also hits. Move
+        /// select: only moves that need no pick (spread, self, all allies, field, or one possible target)
+        /// show arrows, so the player sees who gets hit before confirming.
+        /// </summary>
+        private void RefreshTargetIndicators()
+        {
+            if (battlefieldPresenter == null)
+                return;
+
+            _targetIndicatorRequests.Clear();
+            bool selecting = _mode == Mode.MoveSelect || _mode == Mode.TargetSelect;
+            MoveInstance move = selecting && !IsRestRowSelected() && IndexValid(_moveCursor, _moves.Count)
+                ? _moves[_moveCursor].move
+                : null;
+            if (move == null || move.category == MoveCategory.Passive)
+            {
+                battlefieldPresenter.ClearTargetIndicators();
+                return;
+            }
+
+            CombatTargetIntent intent = CombatTargetIndicatorRules.ResolveIntent(move);
+            if (_mode == Mode.TargetSelect)
+            {
+                for (int i = 0; i < _previewTargets.Count; i++)
+                    AddTargetIndicator(_previewTargets[i].instanceId, intent);
+            }
+            else if (_moves[_moveCursor].usable && TryCollectAutoTargets(move, _indicatorTargets))
+            {
+                for (int i = 0; i < _indicatorTargets.Count; i++)
+                    AddTargetIndicator(_indicatorTargets[i].instanceId, intent);
+            }
+
+            if (_targetIndicatorRequests.Count == 1)
+                AddSplashIndicators(move);
+            battlefieldPresenter.SetTargetIndicators(_targetIndicatorRequests);
+        }
+
+        private void AddTargetIndicator(string instanceId, CombatTargetIntent intent)
+        {
+            if (string.IsNullOrEmpty(instanceId))
+                return;
+            for (int i = 0; i < _targetIndicatorRequests.Count; i++)
+            {
+                if (_targetIndicatorRequests[i].instanceId == instanceId)
+                    return;
+            }
+
+            var request = new CombatTargetIndicatorRequest { instanceId = instanceId, intent = intent };
+            bool damage = intent == CombatTargetIntent.Damage || intent == CombatTargetIntent.Splash;
+            if (damage && _matchupByFoe.TryGetValue(instanceId, out ChemistryPreviewResult preview))
+                request.relation = preview.relation;
+            _targetIndicatorRequests.Add(request);
+        }
+
+        /// <summary>
+        /// Ghost arrows on foes hit without being picked: the rest of a spread move when Focus picks one
+        /// foe, or the foe beside the target when the move carries the bounce modifier.
+        /// </summary>
+        private void AddSplashIndicators(MoveInstance move)
+        {
+            if (!CombatTargetIndicatorRules.IsDamaging(move) || _opposingTeam == null)
+                return;
+
+            bool anchored = HasStatus(_actor, StatusId.Anchored);
+            bool focusSpread = move.targeting == MoveTargeting.AllEnemies && !anchored &&
+                               HasStatus(_actor, StatusId.Splinter);
+            bool bounce = CombatTargetIndicatorRules.HasBounce(move);
+            if (!focusSpread && !bounce)
+                return;
+
+            string primaryId = _targetIndicatorRequests[0].instanceId;
+            List<ChainlingInstance> foes = _opposingTeam.GetActiveChainlings();
+            bool primaryIsFoe = false;
+            for (int i = 0; i < foes.Count; i++)
+                primaryIsFoe |= foes[i] != null && foes[i].instanceId == primaryId;
+            if (!primaryIsFoe)
+                return;
+
+            // In 2v2 the "adjacent" foe of a bounce is the other active foe, same as every foe of a spread.
+            for (int i = 0; i < foes.Count; i++)
+            {
+                if (foes[i] != null && foes[i].instanceId != primaryId)
+                    AddTargetIndicator(foes[i].instanceId, CombatTargetIntent.Splash);
+            }
+        }
+
+        /// <summary>
+        /// Targets of a move that needs no pick, without touching the selection lists. False when the
+        /// player will choose in target select (the arrows wait for that).
+        /// </summary>
+        private bool TryCollectAutoTargets(MoveInstance move, List<CombatBattleController.HudSlotRef> output)
+        {
+            output.Clear();
+            bool isDamaging = CombatTargetIndicatorRules.IsDamaging(move);
+            bool anchored = HasStatus(_actor, StatusId.Anchored);
+            bool hasSplinter = HasStatus(_actor, StatusId.Splinter);
+            if (isDamaging && !anchored && HasStatus(_actor, StatusId.Broadcast))
+            {
+                AddActiveTargets(_opposingTeam, output);
+                return true;
+            }
+
+            switch (move.targeting)
+            {
+                case MoveTargeting.AllEnemies:
+                    AddActiveTargets(_opposingTeam, output);
+                    // Anchored or Focus narrows the spread to a picked foe when there are two.
+                    return !(isDamaging && (anchored || hasSplinter)) || output.Count <= 1;
+                case MoveTargeting.AllAllies:
+                    AddActiveTargets(_actingTeam, output);
+                    return true;
+                case MoveTargeting.Field:
+                    AddActiveTargets(_actingTeam, output);
+                    AddActiveTargets(_opposingTeam, output);
+                    return true;
+                case MoveTargeting.Self:
+                    TryAddTarget(_actingTeam, _actor, output);
+                    return true;
+                case MoveTargeting.SingleAlly:
+                    AddActiveTargets(_actingTeam, output);
+                    break;
+                default:
+                    AddActiveTargets(_opposingTeam, output);
+                    break;
+            }
+
+            if (CombatWallStateUtility.MovePlacesBlock(move))
+            {
+                for (int i = output.Count - 1; i >= 0; i--)
+                {
+                    ChainlingInstance target = _actingTeam?.GetActiveInSlot(output[i].slotIndex);
+                    if (!_eligibilityService.EvaluateBlockTarget(
+                            _actor, move, target, _state, _queuedActionsBySlot, _actingSlotIndex).canTarget)
+                        output.RemoveAt(i);
+                }
+            }
+            return output.Count == 1;
+        }
+
+        private void ClearChemistryPreviewVisuals()
+        {
+            hudController?.ClearChemistryPreviews();
+            battlefieldPresenter?.ClearTargetIndicators();
+        }
+
+        private bool IsPreviewTarget(ChainlingInstance foe)
+        {
+            if (_previewTargetsMulti)
+                return true;
+            for (int i = 0; i < _previewTargets.Count; i++)
+            {
+                if (_previewTargets[i].instanceId == foe.instanceId)
+                    return true;
+            }
+            return false;
+        }
+
+        private ChemistryResolver EnsurePreviewResolver()
+        {
+            StatusCatalogSO catalog = battleController != null ? battleController.StatusCatalog : null;
+            if (typeChemistryMatrix == null || catalog == null)
+                return null;
+            if (_previewResolver == null || _previewResolverMatrix != typeChemistryMatrix || _previewResolverCatalog != catalog)
+            {
+                _previewResolver = new ChemistryResolver(
+                    typeChemistryMatrix, catalog, new CombatEventLog(0), strictMode: false,
+                    resolverConfig: BalanceConfigRuntime.ResolverConfig);
+                _previewResolverMatrix = typeChemistryMatrix;
+                _previewResolverCatalog = catalog;
+            }
+            return _previewResolver;
+        }
+
+        private ChainlingInstance FindActiveAlly()
+        {
+            if (_actingTeam == null || _actor == null)
+                return null;
+            List<ChainlingInstance> actives = _actingTeam.GetActiveChainlings();
+            for (int i = 0; i < actives.Count; i++)
+            {
+                if (actives[i] != null && actives[i] != _actor && actives[i].isAlive)
+                    return actives[i];
+            }
+            return null;
+        }
+
+        /// <summary>"AP Cost 3 (Current 2) (+1 Taxed)": the cost the resolver will charge, with the reason.</summary>
+        private string FormatEffectiveApCostLine(MoveInstance move)
+        {
+            int effective = _eligibilityService.GetEffectiveApCost(_actor, move);
+            string line = MoveSelectDisplayUtility.FormatApCostLine(effective, ProjectedCurrentAp());
+            if (_actor == null || move == null)
+                return line;
+
+            var notes = new List<string>(2);
+            if (_actor.nextMoveApSurcharge > 0)
+                notes.Add($"+{_actor.nextMoveApSurcharge} Taxed");
+            int discount = CombatActionEligibilityService.ResolveNextMoveApDiscount(_actor, move);
+            if (discount > 0)
+                notes.Add($"-{discount} Discount");
+            int unexplained = effective - move.apCost - Math.Max(0, _actor.nextMoveApSurcharge) + discount;
+            if (unexplained < 0)
+                notes.Add($"{unexplained} passive");
+            return notes.Count == 0 ? line : $"{line} ({string.Join(", ", notes)})";
+        }
+
         private void BuildTargetsForMove(MoveInstance move, out bool requiresTargetSelect, out bool isMulti)
         {
             requiresTargetSelect = false;
             isMulti = false;
             _targetCandidates.Clear();
             _previewTargets.Clear();
+            _invalidBlockTargetIds.Clear();
+            _lockedBlockTargets.Clear();
+            hudController?.SetSelectionLockedTargets(null);
             if (move == null) return;
 
             bool isDamaging = move.category == MoveCategory.DamagingMelee || move.category == MoveCategory.DamagingRanged;
-            bool spreadDamage = isDamaging && !HasStatus(_actor, StatusId.Anchored) &&
-                                (HasStatus(_actor, StatusId.Broadcast) || HasStatus(_actor, StatusId.Splinter));
+            bool anchored = HasStatus(_actor, StatusId.Anchored);
+            bool hasSplinter = HasStatus(_actor, StatusId.Splinter);
+            bool spreadDamage = isDamaging && !anchored && HasStatus(_actor, StatusId.Broadcast);
             if (spreadDamage)
             {
                 AddActiveTargets(_opposingTeam, _previewTargets);
                 _targetCandidates.AddRange(_previewTargets);
                 isMulti = true;
+                return;
+            }
+
+            // An Anchored spread move hits one foe, and Focus boosts one foe of a spread move:
+            // either way the player picks which foe instead of the resolver defaulting to slot 0.
+            bool spreadMove = isDamaging && move.targeting == MoveTargeting.AllEnemies;
+            if (spreadMove && (anchored || hasSplinter))
+            {
+                AddActiveTargets(_opposingTeam, _targetCandidates);
+                if (_targetCandidates.Count > 0)
+                    _previewTargets.Add(_targetCandidates[Mathf.Clamp(_targetCursor, 0, _targetCandidates.Count - 1)]);
+                requiresTargetSelect = _targetCandidates.Count > 1;
                 return;
             }
 
@@ -782,9 +1239,31 @@ namespace Chainbound.Combat
             else { AddActiveTargets(_opposingTeam, _targetCandidates); }
 
             if (!isMulti && _targetCandidates.Count > 0)
+            {
+                if (CombatWallStateUtility.MovePlacesBlock(move))
+                {
+                    for (int i = 0; i < _targetCandidates.Count; i++)
+                    {
+                        CombatBattleController.HudSlotRef candidate = _targetCandidates[i];
+                        ChainlingInstance target = _actingTeam?.GetActiveInSlot(candidate.slotIndex);
+                        BlockTargetEvaluation evaluation = _eligibilityService.EvaluateBlockTarget(
+                            _actor, move, target, _state, _queuedActionsBySlot, _actingSlotIndex);
+                        if (!evaluation.canTarget && !string.IsNullOrEmpty(candidate.instanceId))
+                        {
+                            _invalidBlockTargetIds.Add(candidate.instanceId);
+                            _lockedBlockTargets.Add(candidate);
+                        }
+                    }
+                    hudController?.SetSelectionLockedTargets(_lockedBlockTargets);
+                    _targetCursor = FindNextValidTargetIndex(_targetCursor - 1, 1);
+                }
                 _previewTargets.Add(_targetCandidates[Mathf.Clamp(_targetCursor, 0, _targetCandidates.Count - 1)]);
+            }
 
-            requiresTargetSelect = !isMulti && _targetCandidates.Count > 1;
+            int selectableCount = _targetCandidates.Count - _invalidBlockTargetIds.Count;
+            requiresTargetSelect = !isMulti && (CombatWallStateUtility.MovePlacesBlock(move)
+                ? selectableCount > 1
+                : _targetCandidates.Count > 1);
         }
 
         private void AddActiveTargets(TeamState team, List<CombatBattleController.HudSlotRef> output)
@@ -857,7 +1336,12 @@ namespace Chainbound.Combat
         {
             hudController?.SetBottomActionPanelVisible(true);
             var label = EnsureTargetingPromptLabel();
-            moveSelectPanel?.HoldOpenForTargetingPrompt(label != null ? label.gameObject : null);
+            // During target selection the whole move panel, frame included, stays hidden; the slot circles
+            // and HUD cards are the target indicators. Other prompts (e.g. "already has a block" in move
+            // select) keep the frame so the message still sits on the panel.
+            moveSelectPanel?.HoldOpenForTargetingPrompt(
+                label != null ? label.gameObject : null,
+                hidePanelFrame: _mode == Mode.TargetSelect);
             if (label == null) return;
 
             label.text = !string.IsNullOrWhiteSpace(_activeTargetingPromptMessage)
@@ -933,7 +1417,8 @@ namespace Chainbound.Combat
             moveInfoPanel?.SetVisible(false);
             _mode = _returnModeAfterInfo;
             _returnModeAfterInfo = Mode.None;
-            if (_mode == Mode.MoveSelect || _mode == Mode.TargetSelect) { ShowMovePanel(); RefreshMoveUI(); RefreshPreviewTargets(); }
+            if (_mode == Mode.MoveSelect) { ShowMovePanel(); RefreshMoveUI(); RefreshPreviewTargets(); }
+            else if (_mode == Mode.TargetSelect) { ShowTargetingPrompt(); RefreshMoveUI(); RefreshPreviewTargets(); }
             else if (_mode == Mode.SwapSelect) { ShowSwapPanel(); RefreshSwapUI(); }
             else HidePanels();
         }
@@ -944,7 +1429,25 @@ namespace Chainbound.Combat
                 return CombatAction.UseMove(_actingTeamIndex, moveIndex);
 
             if (TryGetSelectedTarget(useCursorTarget, out var target))
+            {
+                MoveInstance move = IndexValid(_moveCursor, _moves.Count) ? _moves[_moveCursor].move : null;
+                if (CombatWallStateUtility.MovePlacesBlock(move) && _invalidBlockTargetIds.Contains(target.instanceId))
+                {
+                    ChainlingInstance targetChainling = _actingTeam?.GetActiveInSlot(target.slotIndex);
+                    BlockTargetEvaluation evaluation = _eligibilityService.EvaluateBlockTarget(
+                        _actor, move, targetChainling, _state, _queuedActionsBySlot, _actingSlotIndex);
+                    string targetName = targetChainling != null && !string.IsNullOrWhiteSpace(targetChainling.displayName)
+                        ? targetChainling.displayName
+                        : "That Chainling";
+                    _activeTargetingPromptMessage = evaluation.reason == "BlockAlreadyQueued"
+                        ? $"{targetName} is already getting a block."
+                        : $"{targetName} already has a block.";
+                    ShowTargetingPrompt();
+                    PlayUiCue(CombatUiSfxCue.Invalid);
+                    return null;
+                }
                 return CombatAction.UseMove(_actingTeamIndex, moveIndex, target.teamIndex, target.slotIndex);
+            }
 
             return CombatAction.UseMove(_actingTeamIndex, moveIndex);
         }
@@ -955,7 +1458,9 @@ namespace Chainbound.Combat
 
             if (_targetCandidates.Count > 0)
             {
-                int index = useCursorTarget ? Mathf.Clamp(_targetCursor, 0, _targetCandidates.Count - 1) : 0;
+                MoveInstance selectedMove = IndexValid(_moveCursor, _moves.Count) ? _moves[_moveCursor].move : null;
+                bool honorCursor = useCursorTarget || CombatWallStateUtility.MovePlacesBlock(selectedMove);
+                int index = honorCursor ? Mathf.Clamp(_targetCursor, 0, _targetCandidates.Count - 1) : 0;
                 target = _targetCandidates[index];
                 return true;
             }
@@ -967,6 +1472,22 @@ namespace Chainbound.Combat
             }
 
             return false;
+        }
+
+        private int FindNextValidTargetIndex(int startIndex, int step)
+        {
+            if (_targetCandidates.Count == 0)
+                return 0;
+            int direction = step < 0 ? -1 : 1;
+            int index = Mathf.Clamp(startIndex, -1, _targetCandidates.Count - 1);
+            for (int attempts = 0; attempts < _targetCandidates.Count; attempts++)
+            {
+                index = Wrap(index + direction, _targetCandidates.Count);
+                string instanceId = _targetCandidates[index].instanceId;
+                if (!_invalidBlockTargetIds.Contains(instanceId))
+                    return index;
+            }
+            return Mathf.Clamp(startIndex, 0, _targetCandidates.Count - 1);
         }
 
         private void BeginAutoCommit(CombatAction action)
@@ -1134,14 +1655,18 @@ namespace Chainbound.Combat
                 if (defenderType == ChainlingType.None)
                     continue;
 
-                if (!typeChemistryMatrix.TryGetReaction(attackerType, defenderType, out ChemistryOutput output))
+                if (!typeChemistryMatrix.TryGetReaction(
+                        attackerType, defenderType,
+                        out ChemistryOutput output, out ChemistryRuleException exception))
                     continue;
 
                 _chemistryRows.Add(new CombatMoveInfoPanelUGUI.ChemistryRowData
                 {
                     defenderIcon = ResolveMoveIconByType(defenderType),
                     defenderLabel = defenderType.ToString(),
-                    reactionSummary = BuildChemistryOutputSummary(output),
+                    reactionSummary = exception == ChemistryRuleException.Retired
+                        ? "Advantage damage only"
+                        : BuildChemistryOutputSummary(output),
                 });
             }
 
@@ -1157,7 +1682,9 @@ namespace Chainbound.Combat
             sb.Append(FormatStatusName(output.statusId));
             if (output.parameterType != ChainlingType.None)
                 sb.Append(" (").Append(output.parameterType).Append(')');
-            sb.Append(output.recipient == ChemistryRecipient.Attacker ? " → Self" : " → Foe");
+            sb.Append(output.recipient == ChemistryRecipient.Attacker
+                ? " → Self"
+                : output.recipient == ChemistryRecipient.AttackerAlly ? " → Ally" : " → Foe");
 
             return sb.ToString();
         }
@@ -1196,18 +1723,6 @@ namespace Chainbound.Combat
             if (uiAnimTuning == null && hudController != null) uiAnimTuning = hudController.GetComponentInParent<CombatUiAnimTuning>(true);
             if (uiAnimTuning == null) uiAnimTuning = FindObjectOfType<CombatUiAnimTuning>(true);
             if (battlefieldPresenter == null) battlefieldPresenter = FindObjectOfType<Combat2BattlefieldPresenter>(true);
-        }
-
-        private int FirstUsableMoveIndex()
-        {
-            for (int i = 0; i < _moves.Count; i++)
-            {
-                if (_moves[i].usable)
-                    return i;
-            }
-
-            // No affordable/legal moves: let the caller land on Rest.
-            return -1;
         }
 
         private bool AllEquippedMovesUnusableForAp()

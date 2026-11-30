@@ -1,0 +1,75 @@
+PASS C01 Moves.csv rows=214 unique=214 file Docs/Specs/Combat/Data/Moves.csv
+PASS C02 damaging power>0 = 82; passive = 30
+PASS C03 non-passive AP census 0:4, 1:54, 2:89, 3:28, 4:8, 6:1
+PASS C04 rarity census Common:63, Uncommon:44, Rare:44, Epic:30, Legendary:22, Mythic:11
+PASS C10 move asset vs CSV mismatches=0 missing_assets=0 []
+PASS C06 4 AP non-passive (8): all_in, automation_burst, deep_dig, ember_shower, fork_split, recoil_strike, shard_scatter, volatile_shot
+PASS C07 5 AP non-passive count=0 []
+PASS C08 6 AP non-passive=['grind_tax']
+PASS C-HP-N playable tapered base matches +18% at 102 to +14% at 168; mismatches=0 []
+PASS C-HP-ANCHOR keyper 120/102 blockwyrm 192/168 cofi 168 ghost 0
+PASS C-HP-LATE keyper late effective 157 core 151; blockwyrm late 249 core 239
+PASS C-PICK-3 cyclePickHpPercent 0.03 ProgressionConfig_Default.asset:27
+PASS C-AUTO-5 cycleAutoHpPercent 0.05 ProgressionConfig_Default.asset:25
+PASS C-STAB-OFF enableStab 0 CombatResolverConfig_Default.asset:24
+PASS C-CORE sustainAnchor field CombatResolverConfig_Default.asset:32
+PASS C11 regen +2 cap 10 CombatConstants.cs:10,11
+PASS C-PICK-CONST CYCLE_PICK_HP_PERCENT CombatConstants.cs:61
+PASS C-CRIT base crit 0.0625 DamageCalculator.cs:356
+PASS C-STAB-GATE STAB gated on enableStab DamageCalculator.cs:397
+PASS C-INHERIT typeless move inherits primaryType DamageCalculator.cs:548
+PASS C-ZERO-TAX 0-cost still adds Taxed before the floor CombatActionEligibilityService.cs:378; floor 379
+PASS C-ZERO-GATE-ABSENT SelfStartedTurnAtZeroAp in eligibility: None
+PASS C12 recharge stamps turnsRemaining=rechargeTurns CombatResolver.cs:1989; player-facing skip is recharge-1 :598
+PASS C-DPA-PRINTED DamagePerAP divides by printed apCost and returns 0 when apCost<=0 AIHelpers.cs:259,260
+PASS C-EST-ZERO EstimateDamage returns 0 when power is 0 AIHelpers.cs:243
+PASS C-AGG Aggressive scores DamagePerAP times 10 AggressiveAI.cs:53
+PASS C-WP8-ABSENT WP8 ids in catalog or assets: none
+PASS C-LOWBURST low_ap_burst line 57 ap=0 power=0 recharge=0 utility=GainAP:1:100%:Self:low_ap_burst stages=
+PASS C-CRYSTAL crystal_focus line 116 ap=0 power=0 recharge=0 utility= stages=Speed:1:1.0:true
+PASS C-TAX transaction_tax line 71 ap=1 power=0 recharge=0 utility=DrainAP:1:100%:SingleEnemy:transaction_tax stages=
+PASS C-CRYO cryo_ray line 203 ap=3 power=80 recharge=0 utility= stages=Speed:-2:1.0:false
+PASS C-BULWARK bulwark_blow line 209 ap=3 power=50 recharge=0 utility= stages=
+PASS C-DEEP deep_dig line 136 ap=4 power=72 recharge=0 utility= stages=MeleeDef:1:1.0:true
+PASS C-HAMMER hammer_sync line 201 ap=3 power=80 recharge=0 utility= stages=
+PASS C-GASWAR volatile_shot line 72 ap=4 power=72 recharge=0 utility=NextMoveAPSurcharge:1:100%:Self:gas_war stages=
+PASS C-FORK fork_split line 118 ap=4 power=56 recharge=0 utility= stages=
+PASS C-CINDER cinder_burst line 107 ap=3 power=15 recharge=0 utility= stages=MeleeAtk:-1:0.2:false
+PASS C-LEAK memory_leak line 95 ap=2 power=0 recharge=2 utility=ArmUtilityWindow:OwnerTurnStart:1:1:-2:0%:MeleeAtk:0:SingleEnemy:0%:false:0:memo stages=Speed:2:1.0:true
+PASS C-ROUTER ap_router line 63 ap=1 power=0 recharge=2 utility=TransferAP:2:100%:SingleAlly:ap_router stages=
+PASS C-CIPHER cipher_burst line 97 ap=3 power=17 recharge=0 utility= stages=
+PASS C-JAB baseline_jab line 4 ap=1 power=16 recharge=0 utility= stages=
+PASS C-RAPID rapid_strike line 117 ap=1 power=24 recharge=0 utility= stages=
+PASS C-LEAN lean_hit line 156 ap=1 power=25 recharge=0 utility= stages=
+PASS C-CLOUD gas_cloud line 74 ap=2 power=0 recharge=0 utility=ChangeStage:Accuracy:-1:100%:SingleEnemy:-6:false:gas_cloud_acc|ChangeStage:Evas stages=
+PASS C-RESET system_reset line 94 ap=3 power=0 recharge=2 utility=StripAllStatuses:100%:SingleEnemy:system_reset stages=
+PASS C-RESET-CARD system_reset line 94 still says the user skips the next action
+PASS C-GRIND-CARD grind_tax line 215 recharge=2 desc mentions recharge
+PASS C-CRYSTAL-UNGATED crystal_focus line 116 card says at 0 AP and the utility/gate columns are empty
+PASS C38 learn-pool rarity-tier breaks=0 []
+PASS C-PLAY playable non-boss non-ghost=17
+PASS C-DUAL secondary type non-zero: none
+PASS C-CELLS advantage cells in TypeChemistryMatrix.asset: 57
+PASS C-MEME Meme cells=0
+PASS C-EMPTY csv-blank non-passive=6 no-engine=0 ['position_swap', 'ap_donation', 'damage_intercept', 'effect_relay', 'ap_redistribution', 'relay_packet']
+PASS C-NO-STUB empty damaging stubs=none
+PASS C-SPARKS-NOW damaging 1 AP now: baseline_jab:None:Common:p16, rapid_strike:Forked:Rare:p24, lean_hit:Compressed:Rare:p25
+PASS C-KITS kitsauto members=['multi_thread_shot', 'script_loop', 'refined_striker', 'fox_feint', 'blade_flurry']
+PASS C-SKIM-OUT packet_skim pools=[]
+PASS C-PRESSURE-OUT automated_pressure pools=[]
+PASS C-LOWBURST-OUT low_ap_burst pools=[]
+PASS C-RAPID-OUT rapid_strike pools=[]
+PASS C-LEAN-IN lean_hit pools=['humpacked']
+PASS C-JAB-IN baseline_jab pools=['rattlestake', 'crackett']
+PASS C-BOARD-MID mid median board hp 157 core 157 ma 60 md 54 ra 56 rd 50 spd 59
+PASS C-BOARD-LATE late median board hp 188 core 181 ma 70 md 63 ra 64 rd 59 spd 67
+PASS C-CHIP learnable 2 AP single chip mid=37.83 R=18.91 late chip=37.83 R=18.91
+PASS C-FIT typed learnable mid tempo-VPA with priority by rarity Common:17.79(n=12), Uncommon:20.58(n=5), Rare:23.91(n=8), Epic:20.45(n=2), Legendary:28.68(n=5), Mythic:None(n=0)
+PASS C-TYPED same-rarity same-AP typeless singles above the typed floor: 0 []
+PASS C50 same-type per-AP rivals n=5
+PASS C-GAP types with no catalog 1 AP hit and no decided candy spark: ['Node', 'Gas', 'Block', 'Encrypted', 'Frozen', 'Bot', 'Glitched', 'Meme']
+PASS C-V4-OPEN system_reset card still says the user skips the next action; recharge 2 locks only this move | low_ap_burst D-28 payload is now on the row (v4 had Speed +3); not still open | crystal_focus gate still absent | WP8 candy rows still absent
+PASS C-TAX-TABLE taxed costs live/decided {'0': {'live': 1, 'decided': 0}, '1': {'live': 2, 'decided': 2}, '2': {'live': 3, 'decided': 3}, '3': {'live': 4, 'decided': 4}}
+PASS C-STARTERS isStarter playable=['gilarime', 'kitsauto', 'validape']
+PASS C-DOC analysis anchors=81 missing=[] failed=[]
+TALLY pass=74 fail=0 claims=74

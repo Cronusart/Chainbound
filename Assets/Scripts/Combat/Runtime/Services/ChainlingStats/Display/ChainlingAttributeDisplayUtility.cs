@@ -120,7 +120,27 @@ namespace Chainbound.Combat
 
         public static int BuildMaxHp(ChainlingSnapshot snapshot, SpeciesDefinitionSO species)
         {
-            return ComputeProgressed(snapshot, species != null ? species.baseMaxHP : 0, CoreStat.MaxHP, 0);
+            if (snapshot == null || species == null)
+                return 1;
+
+            int progressionBase = species.ProgressionBaseMaxHP;
+            int iv = GetIv(snapshot.ivs, 0);
+            int autoHp = ChainlingProgressionUtility.GetCycleAutoFlat(
+                CoreStat.MaxHP, snapshot.rebirthCount, progressionBase);
+            int pickHp = ChainlingProgressionUtility.GetCyclePickFlat(
+                CoreStat.MaxHP, snapshot.rebirthIvBonuses, progressionBase);
+            return Mathf.Max(1, species.baseMaxHP + iv + autoHp + pickHp);
+        }
+
+        public static int BuildCoreMaxHp(ChainlingSnapshot snapshot, SpeciesDefinitionSO species)
+        {
+            if (snapshot == null || species == null)
+                return 1;
+
+            int iv = GetIv(snapshot.ivs, 0);
+            int autoHp = ChainlingProgressionUtility.GetCycleAutoFlat(
+                CoreStat.MaxHP, snapshot.rebirthCount, species.ProgressionBaseMaxHP);
+            return Mathf.Max(1, species.baseMaxHP + iv + autoHp);
         }
 
         public static IReadOnlyList<ChainlingAttributeStatValue> BuildPartyStatValues(
@@ -290,8 +310,8 @@ namespace Chainbound.Combat
             int rebirth = ChainlingProgressionUtility.NormalizeRebirthCount(snapshot.rebirthCount);
             IReadOnlyList<ChainlingAttributeStatValue> partyStats = BuildPartyStatValues(snapshot, species);
             return
-                $"Cycle flats +{rebirth} combat / +{ChainlingProgressionUtility.GetCycleAutoFlat(CoreStat.MaxHP, rebirth, species.baseMaxHP)} MaxHP auto\n" +
-                $"HP {BuildMaxHp(snapshot, species)}   " +
+                $"Cycle flats +{rebirth} combat / +{ChainlingProgressionUtility.GetCycleAutoFlat(CoreStat.MaxHP, rebirth, species.ProgressionBaseMaxHP)} MaxHP auto\n" +
+                $"Core HP {BuildCoreMaxHp(snapshot, species)}   Max HP {BuildMaxHp(snapshot, species)}   " +
                 $"MATK {partyStats[0].Total}   MDEF {partyStats[1].Total}\n" +
                 $"RATK {partyStats[2].Total}   RDEF {partyStats[3].Total}   SPD {partyStats[4].Total}";
         }

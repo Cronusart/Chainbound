@@ -14,36 +14,57 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: extraction_hit
   displayName: Extraction Hit
-  description: Passive - hits can raise Atk; at Atk +3 also gain Speed.
-  category: 4
+  description: A precise ranged strike that can improve the user's ranged attack.
+  category: 1
   baseType: 8
-  rarity: 0
-  targeting: 4
-  contactType: 2
-  power: 0
-  apCost: 0
-  accuracy: 0
+  rarity: 2
+  targeting: 0
+  contactType: 1
+  power: 46
+  apCost: 2
+  accuracy: 95
   hitCountMin: 1
   hitCountMax: 1
   rechargeTurns: 0
   statusEffects: []
   stageChanges: []
   tags:
-  - PAS
-  - TRIG
+  - DMG
   selectionPolicy: 0
   activeConditionType: 0
   activeConditionThresholdPercent: 0
-  utilityEffects: []
+  utilityEffects:
+  - effectType: 15
+    magnitude: 0
+    turnBudget: 0
+    hitBudget: 0
+    apGain: 0
+    stackKey: extraction_hit
+    statusId: 0
+    statusDuration: 0
+    targetOverride: 4
+    chance: 0.15
+    reflectPercent: 0
+    stageStat: 2
+    stageAmount: 1
+    stageAmountMax: 0
+    stageCap: 2
+    threshold: 0
+    armedTrigger: 0
+    healPercentMaxHP: 0
+    counterDamagePercentMaxHP: 0
+    affectAllAllies: 0
+    contactFilter: 0
   resolveProfile:
     primaryTiming: 1
-    utilityExecutionTiming: 0
+    utilityExecutionTiming: 3
     conditionalEffectPolicy: 0
     resolveConditions: []
     requireAllResolveConditions: 1
     applyStatusEffectsOnMiss: 0
     applyStageChangesOnMiss: 0
     applyHealingOnDamagingMoves: 0
+    moveEffectsOncePerTarget: 0
     hitCount:
       forceMinimumHits: 0
       forceMaximumHits: 0

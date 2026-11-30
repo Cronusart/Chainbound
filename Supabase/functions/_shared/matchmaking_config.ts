@@ -30,7 +30,7 @@ export const MATCHMAKING_CONFIG: MatchmakingLevers = {
   requireWalletForCasual: false,
   requireWalletForRanked: true,
   queueTimeoutSeconds: 120,
-  turnForfeitMissedTurns: 2,
+  turnForfeitMissedTurns: 3,
   turnActionTimeLimitSeconds: 60,
   maxAppVersionSkew: 0,
   defaultCasualRulesetId: "pvp_casual",
@@ -96,6 +96,8 @@ export interface EnqueueCheck {
   rulesetHash: string;
   buildStamp: string;
   walletLinked: boolean;
+  /** The queued mode's ruleset. Defaults to the casual ruleset. */
+  expectedRulesetId?: string;
 }
 
 export function rejectEnqueue(cfg: MatchmakingLevers, serverHash: string, request: EnqueueCheck): string | null {
@@ -106,7 +108,8 @@ export function rejectEnqueue(cfg: MatchmakingLevers, serverHash: string, reques
   if (queueType !== "casual") return "queue_type_rejected";
   if (!cfg.casualEnabled) return "casual_disabled";
   if (cfg.requireWalletForCasual && !request.walletLinked) return "wallet_required";
-  if (!request.rulesetId || request.rulesetId !== cfg.defaultCasualRulesetId) return "ruleset_rejected";
+  const expectedRuleset = request.expectedRulesetId || cfg.defaultCasualRulesetId;
+  if (!request.rulesetId || request.rulesetId !== expectedRuleset) return "ruleset_rejected";
   if (!request.configHash || request.configHash !== serverHash) return "config_mismatch";
   if (!request.appVersion || !request.appVersion.trim()) return "app_version_required";
   if (!request.resolverHash || !request.resolverHash.trim()) return "resolver_hash_required";

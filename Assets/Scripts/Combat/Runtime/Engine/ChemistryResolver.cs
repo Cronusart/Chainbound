@@ -42,8 +42,14 @@ namespace Chainbound.Combat
             bool captureDetails,
             out ChemistryResolvedPayload forensicPayload,
             bool allowAttackerReaction = true,
-            bool allowDefenderReaction = true)
+            bool allowDefenderReaction = true,
+            ChainlingInstance attackerAlly = null)
         {
+            // Presentation tag: statuses this reaction builds remember the attack type (HUD arrow tint).
+            using CombatEffectSource.Scope sourceScope = CombatEffectSource.Push(attackType);
+            // Narration tag: everything this reaction logs names the attacker's type as its cause.
+            using CombatEventLog.CauseScope chemistryCause = _log.PushCause(
+                CombatCauseKind.Chemistry, attackType.ToString(), attacker != null ? attacker.instanceId : string.Empty);
             var result = new ChemistryResult
             {
                 advantageFactor = _resolverConfig.chemistryAdvantageFactor,
@@ -73,48 +79,39 @@ namespace Chainbound.Combat
                 };
             }
 
-            int relationScore = 0;
-            bool hasSelectedReaction = false;
-            ChemistryOutput selectedOutput = default;
-            ChainlingType selectedDefenderType = ChainlingType.None;
+            result.relation = EvaluateRelation(
+                attackType,
+                defenderTypes,
+                out bool hasSelectedReaction,
+                out ChemistryOutput selectedOutput,
+                out ChainlingType selectedDefenderType,
+                out ChemistryRuleException selectedException);
 
-            // Primary type is evaluated first, so it deterministically owns the
-            // reaction when both defender types are weak to the attack type.
-            for (int t = 0; t < defenderTypes.Length; t++)
+            if (result.relation == ChemistryRelation.Advantage && hasSelectedReaction &&
+                selectedException == ChemistryRuleException.Retired)
             {
-                ChainlingType defenderType = defenderTypes[t];
-                if (_matrix != null && _matrix.TryGetReaction(attackType, defenderType, out ChemistryOutput forwardOutput))
+                // Retired cells (Backlash) keep their advantage damage and apply nothing.
+                if (forensicPayload != null)
                 {
-                    relationScore++;
-                    if (!hasSelectedReaction)
+                    forensicPayload.reactions.Add(new ChemistryReactionDecisionPayload
                     {
-                        selectedOutput = forwardOutput;
-                        selectedDefenderType = defenderType;
-                        hasSelectedReaction = true;
-                    }
-                    continue;
+                        attackType = attackType,
+                        targetType = selectedDefenderType,
+                        statusId = selectedOutput.statusId,
+                        parameterType = selectedOutput.parameterType,
+                        recipient = selectedOutput.recipient,
+                        applied = false,
+                        blockedReason = "RetiredReaction",
+                    });
                 }
-
-                if (_matrix != null && _matrix.TryGetReaction(defenderType, attackType, out _))
-                    relationScore--;
             }
-
-            result.relation = relationScore > 0
-                ? ChemistryRelation.Advantage
-                : relationScore < 0
-                    ? ChemistryRelation.Resisted
-                    : ChemistryRelation.Neutral;
-
-            if (result.relation == ChemistryRelation.Advantage && hasSelectedReaction)
+            else if (result.relation == ChemistryRelation.Advantage && hasSelectedReaction)
             {
-                bool allowed = selectedOutput.recipient == ChemistryRecipient.Attacker
-                    ? allowAttackerReaction
-                    : allowDefenderReaction;
+                bool attackerSide = ChemistryStatusRules.IsAttackerSideRecipient(selectedOutput.recipient);
+                bool allowed = attackerSide ? allowAttackerReaction : allowDefenderReaction;
                 if (allowed)
                 {
-                    ChainlingInstance recipient = selectedOutput.recipient == ChemistryRecipient.Attacker
-                        ? attacker
-                        : defender;
+                    ChainlingInstance recipient = ResolveRecipient(selectedOutput.recipient, attacker, defender, attackerAlly);
                     ProcessOutput(
                         attackType,
                         selectedDefenderType,
@@ -151,6 +148,136 @@ namespace Chainbound.Combat
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Shared by <see cref="Resolve"/> and <see cref="PreviewReaction"/> so the preview cannot drift.
+        /// The primary defender type is evaluated first and owns the reaction when both types are weak.
+        /// </summary>
+        private ChemistryRelation EvaluateRelation(
+            ChainlingType attackType,
+            ChainlingType[] defenderTypes,
+            out bool hasSelectedReaction,
+            out ChemistryOutput selectedOutput,
+            out ChainlingType selectedDefenderType,
+            out ChemistryRuleException selectedException)
+        {
+            int relationScore = 0;
+            hasSelectedReaction = false;
+            selectedOutput = default;
+            selectedDefenderType = ChainlingType.None;
+            selectedException = ChemistryRuleException.None;
+
+            for (int t = 0; defenderTypes != null && t < defenderTypes.Length; t++)
+            {
+                ChainlingType defenderType = defenderTypes[t];
+                if (_matrix != null && _matrix.TryGetReaction(
+                        attackType, defenderType, out ChemistryOutput forwardOutput, out ChemistryRuleException exception))
+                {
+                    relationScore++;
+                    if (!hasSelectedReaction)
+                    {
+                        selectedOutput = forwardOutput;
+                        selectedDefenderType = defenderType;
+                        selectedException = exception;
+                        hasSelectedReaction = true;
+                    }
+                    continue;
+                }
+
+                if (_matrix != null && _matrix.TryGetReaction(defenderType, attackType, out _))
+                    relationScore--;
+            }
+
+            return relationScore > 0
+                ? ChemistryRelation.Advantage
+                : relationScore < 0
+                    ? ChemistryRelation.Resisted
+                    : ChemistryRelation.Neutral;
+        }
+
+        private static ChainlingInstance ResolveRecipient(
+            ChemistryRecipient recipient,
+            ChainlingInstance attacker,
+            ChainlingInstance defender,
+            ChainlingInstance attackerAlly)
+        {
+            switch (recipient)
+            {
+                case ChemistryRecipient.Attacker:
+                    return attacker;
+                case ChemistryRecipient.AttackerAlly:
+                    return attackerAlly != null && attackerAlly != attacker && attackerAlly.isAlive
+                        ? attackerAlly
+                        : attacker;
+                default:
+                    return defender;
+            }
+        }
+
+        /// <summary>
+        /// Read-only target preview (V3 Invariant 2): what this hit would do, without applying,
+        /// refreshing, or logging anything. The AI and the target-select pill share it.
+        /// </summary>
+        public ChemistryPreviewResult PreviewReaction(
+            ChainlingType attackType,
+            ChainlingInstance attacker,
+            ChainlingInstance defender,
+            ChainlingInstance attackerAlly = null)
+        {
+            var preview = new ChemistryPreviewResult
+            {
+                relation = ChemistryRelation.Neutral,
+                damageMultiplier = 1f,
+            };
+            if (defender == null)
+                return preview;
+
+            var result = new ChemistryResult
+            {
+                advantageFactor = _resolverConfig.chemistryAdvantageFactor,
+                disadvantageFactor = _resolverConfig.chemistryDisadvantageFactor,
+            };
+            result.relation = EvaluateRelation(
+                attackType,
+                defender.GetResolvedTypes(),
+                out bool hasReaction,
+                out ChemistryOutput output,
+                out _,
+                out ChemistryRuleException exception);
+            preview.relation = result.relation;
+            preview.damageMultiplier = result.DamageMultiplier;
+            preview.wouldSurge = _resolverConfig.enableChainMarks &&
+                                 CombatResolver.CanDetonateChainPrime(attacker, defender, attackType, result.relation, int.MinValue);
+            if (result.relation != ChemistryRelation.Advantage || !hasReaction)
+                return preview;
+
+            preview.exception = exception;
+            if (exception == ChemistryRuleException.Retired)
+                return preview;
+
+            preview.hasReaction = true;
+            preview.statusId = output.statusId;
+            preview.recipientKind = output.recipient;
+            preview.recipient = ResolveRecipient(output.recipient, attacker, defender, attackerAlly);
+            StatusDefinitionSO def = _statusCatalog != null ? _statusCatalog.Get(output.statusId) : null;
+            preview.duration = output.durationOverride > 0
+                ? output.durationOverride
+                : def != null ? def.defaultDuration : 0;
+
+            ChainlingInstance recipient = preview.recipient;
+            if (def != null && def.isDebuff && FindActiveStatus(recipient, StatusId.EncryptedSeal) != null)
+                preview.blockedReason = ChemistryPreviewBlock.Sealed;
+            else if (def != null && def.isBuff && BuffGate.IsCipherLocked(recipient))
+                preview.blockedReason = ChemistryPreviewBlock.Locked;
+            else if (output.statusId == StatusId.Taxed && recipient != null && recipient.nextMoveApSurcharge >= 1)
+                preview.blockedReason = ChemistryPreviewBlock.AlreadyTaxed;
+            return preview;
+        }
+
+        private int ResolveOutputDuration(ChemistryOutput output, StatusDefinitionSO statusDef)
+        {
+            return output.durationOverride > 0 ? output.durationOverride : statusDef.defaultDuration;
         }
 
         private void ProcessOutput(
@@ -268,17 +395,28 @@ namespace Chainbound.Combat
                 return;
             }
 
+            if (!BuffGate.AllowsBuffStatus(recipient, statusDef, attackerId, turn))
+            {
+                _log.LogMessage(
+                    CombatEventType.BuffBlocked,
+                    $"Cipher Lock blocked {statusDef.displayName} on {recipient.displayName}.",
+                    turn);
+                BlockDecision(decision, forensicPayload, "CipherLocked");
+                return;
+            }
+
             // Every matrix cell applies exactly one reaction.
+            int duration = ResolveOutputDuration(output, statusDef);
             if (output.statusId == StatusId.TypeCoating || output.statusId == StatusId.HypedTypeCoating)
             {
-                ApplyCoating(recipient, output.parameterType, statusDef.defaultDuration, turn, attackerId);
+                ApplyCoating(recipient, output.parameterType, duration, turn, attackerId);
                 MarkApplied(decision, forensicPayload, output.recipient, ref result);
                 return;
             }
 
             if (statusDef.statusClass == StatusClass.Instant)
             {
-                ApplyInstantChemistry(output.statusId, recipient, statusDef, turn, attackerId);
+                ApplyInstantChemistry(output.statusId, recipient, statusDef, turn, attackerId, duration);
                 MarkApplied(decision, forensicPayload, output.recipient, ref result);
                 return;
             }
@@ -296,11 +434,14 @@ namespace Chainbound.Combat
                 if (rugged != null)
                 {
                     int beforeCounter = Math.Max(1, rugged.counterValue);
-                    rugged.turnsRemaining = Math.Max(rugged.turnsRemaining, statusDef.defaultDuration);
+                    rugged.turnsRemaining = duration;
+                    rugged.StampSourceType();
+                    // Burn: a re-hit refreshes both ticks and steps to tier II, capped (D12).
+                    rugged.counterValue = Math.Min(CombatConstants.SIGNATURE_BURN_MAX_TIER, beforeCounter + 1);
                     if (decision != null)
                     {
                         decision.counterBefore = beforeCounter;
-                        decision.counterAfter = beforeCounter;
+                        decision.counterAfter = Math.Max(1, rugged.counterValue);
                     }
                     _log.LogStatus(turn, CombatEventType.StatusRefreshed,
                         recipient.instanceId, output.statusId, rugged.turnsRemaining, attackerId);
@@ -308,7 +449,7 @@ namespace Chainbound.Combat
                 else
                 {
                     var newRugged = new StatusInstance(output.statusId, statusDef.statusClass,
-                        StatusOrigin.ChemistryOnly, statusDef.defaultDuration, attackerId)
+                        StatusOrigin.ChemistryOnly, duration, attackerId)
                     {
                         counterValue = 1,
                     };
@@ -319,7 +460,7 @@ namespace Chainbound.Combat
                         decision.counterAfter = 1;
                     }
                     _log.LogStatus(turn, CombatEventType.ChemistryStatusApplied,
-                        recipient.instanceId, output.statusId, statusDef.defaultDuration, attackerId);
+                        recipient.instanceId, output.statusId, duration, attackerId);
                 }
                 MarkApplied(decision, forensicPayload, output.recipient, ref result);
                 return;
@@ -329,12 +470,14 @@ namespace Chainbound.Combat
                 output.statusId,
                 statusDef.statusClass,
                 StatusOrigin.ChemistryOnly,
-                statusDef.defaultDuration,
+                duration,
                 attackerId)
             {
                 parameterType = output.parameterType,
             };
-            if (StatusInstance.IsNextActionStatus(output.statusId))
+            bool holdThroughGrant = StatusClock.ShouldHoldThroughGrant(
+                output.statusId, statusDef, statusDef.statusClass, duration, recipient);
+            if (holdThroughGrant)
                 instance.HoldThroughGrantTurn(turn);
 
             bool refreshed = false;
@@ -343,12 +486,13 @@ namespace Chainbound.Combat
                 if (recipient.statuses[s].statusId == output.statusId && !recipient.statuses[s].IsExpired)
                 {
                     int before = recipient.statuses[s].turnsRemaining;
-                    recipient.statuses[s].turnsRemaining = statusDef.defaultDuration;
-                    if (StatusInstance.IsNextActionStatus(output.statusId))
+                    recipient.statuses[s].turnsRemaining = duration;
+                    recipient.statuses[s].StampSourceType();
+                    if (holdThroughGrant)
                         recipient.statuses[s].HoldThroughGrantTurn(turn);
                     refreshed = true;
                     _log.LogStatus(turn, CombatEventType.StatusRefreshed,
-                        recipient.instanceId, output.statusId, statusDef.defaultDuration, attackerId);
+                        recipient.instanceId, output.statusId, duration, attackerId);
                     _log.LogForensic(
                         CombatForensicEventType.StatusRefreshed,
                         new StatusEventPayload
@@ -357,7 +501,7 @@ namespace Chainbound.Combat
                             statusId = output.statusId.ToString(),
                             origin = StatusOrigin.ChemistryOnly.ToString(),
                             durationBefore = before,
-                            durationAfter = statusDef.defaultDuration,
+                            durationAfter = duration,
                             blockReason = string.Empty,
                             sourceId = attackerId,
                         },
@@ -372,7 +516,7 @@ namespace Chainbound.Combat
             {
                 recipient.statuses.Add(instance);
                 _log.LogStatus(turn, CombatEventType.ChemistryStatusApplied,
-                    recipient.instanceId, output.statusId, statusDef.defaultDuration, attackerId);
+                    recipient.instanceId, output.statusId, duration, attackerId);
                 _log.LogForensic(
                     CombatForensicEventType.StatusApplied,
                     new StatusEventPayload
@@ -381,7 +525,7 @@ namespace Chainbound.Combat
                         statusId = output.statusId.ToString(),
                         origin = StatusOrigin.ChemistryOnly.ToString(),
                         durationBefore = 0,
-                        durationAfter = statusDef.defaultDuration,
+                        durationAfter = duration,
                         blockReason = string.Empty,
                         sourceId = attackerId,
                     },
@@ -389,21 +533,7 @@ namespace Chainbound.Combat
                     new List<string> { recipient.instanceId },
                     turn);
 
-                if (statusDef.stageEffects != null)
-                {
-                    for (int e = 0; e < statusDef.stageEffects.Length; e++)
-                    {
-                        var eff = statusDef.stageEffects[e];
-                        if (!eff.applyOnce)
-                            continue;
-                        int appliedDelta = instance.ApplyOwnedStage(recipient, eff.stat, eff.stages);
-                        if (appliedDelta != 0)
-                        {
-                            _log.LogStageChange(turn, recipient.instanceId, eff.stat,
-                                appliedDelta, recipient.GetStage(eff.stat));
-                        }
-                    }
-                }
+                StatusProcessor.ApplyApplyOnceStages(recipient, instance, statusDef, _log, turn);
             }
 
             if (output.statusId == StatusId.Firewall && !refreshed)
@@ -430,6 +560,12 @@ namespace Chainbound.Combat
                     recipient.GetStage(CoreStat.Speed) - oldSpeed, recipient.GetStage(CoreStat.Speed));
             }
 
+            // Taxed and Discount ride the next-move AP fields; the status is the visible record.
+            if (output.statusId == StatusId.Taxed)
+                recipient.GrantNextMoveApSurcharge(1, turn);
+            else if (output.statusId == StatusId.Discount)
+                recipient.GrantNextMoveApDiscount(1, turn);
+
             MarkApplied(decision, forensicPayload, output.recipient, ref result);
         }
 
@@ -451,7 +587,7 @@ namespace Chainbound.Combat
             ChemistryRecipient recipient,
             ref ChemistryResult result)
         {
-            if (recipient == ChemistryRecipient.Attacker)
+            if (ChemistryStatusRules.IsAttackerSideRecipient(recipient))
                 result.attackerReactionApplied = true;
             else
                 result.defenderReactionApplied = true;
@@ -477,12 +613,19 @@ namespace Chainbound.Combat
                 parameterType = coatType
             });
 
-            _log.LogMessage(CombatEventType.CoatingApplied,
-                $"{defender.instanceId} coated to {coatType}", turn);
+            _log.Log(new CombatEvent
+            {
+                eventType = CombatEventType.CoatingApplied,
+                turn = turn,
+                sourceId = sourceId ?? string.Empty,
+                targetId = defender.instanceId,
+                chainlingType = coatType,
+                message = $"{defender.displayName} was coated {coatType}.",
+            });
         }
 
         private void ApplyInstantChemistry(StatusId id, ChainlingInstance defender,
-            StatusDefinitionSO def, int turn, string sourceId)
+            StatusDefinitionSO def, int turn, string sourceId, int duration)
         {
             switch (id)
             {
@@ -490,12 +633,38 @@ namespace Chainbound.Combat
                     int requestedHpLoss = Math.Max(1, (int)(defender.currentHP * _resolverConfig.shatteredCurrentHpDamage));
                     int hpLoss = Math.Min(Math.Max(0, defender.currentHP - 1), requestedHpLoss);
                     defender.currentHP -= hpLoss;
-                    _log.LogMessage(CombatEventType.HPDotDamage,
-                        $"Shattered: {defender.instanceId} lost {hpLoss} HP", turn);
+                    _log.Log(new CombatEvent
+                    {
+                        eventType = CombatEventType.HPDotDamage,
+                        turn = turn,
+                        sourceId = sourceId ?? string.Empty,
+                        targetId = defender.instanceId,
+                        statusId = StatusId.Shattered,
+                        intValue = hpLoss,
+                        message = $"Shattered: {defender.displayName} lost {hpLoss} HP",
+                    });
+
+                    // R05 fix: the Def drop refreshes for 1 turn and never stacks.
+                    int shatteredTurns = Math.Max(1, duration);
+                    StatusInstance existingStage = FindActiveStatus(defender, StatusId.Shattered);
+                    if (existingStage != null)
+                    {
+                        existingStage.turnsRemaining = shatteredTurns;
+                        existingStage.StampSourceType();
+                        existingStage.HoldThroughGrantTurn(turn);
+                        _log.LogStatus(turn, CombatEventType.StatusRefreshed,
+                            defender.instanceId, StatusId.Shattered, shatteredTurns, sourceId);
+                        break;
+                    }
+
+                    var shatteredStage = new StatusInstance(
+                        StatusId.Shattered, StatusClass.Duration, StatusOrigin.ChemistryOnly, shatteredTurns, sourceId);
+                    shatteredStage.HoldThroughGrantTurn(turn);
+                    defender.statuses.Add(shatteredStage);
                     int oldDef = defender.GetStage(CoreStat.MeleeDef);
-                    defender.SetStage(CoreStat.MeleeDef, oldDef + _resolverConfig.shatteredDefenseStages);
+                    shatteredStage.ApplyOwnedStage(defender, CoreStat.MeleeDef, _resolverConfig.shatteredDefenseStages);
                     _log.LogStageChange(turn, defender.instanceId, CoreStat.MeleeDef,
-                        defender.GetStage(CoreStat.MeleeDef) - oldDef, defender.GetStage(CoreStat.MeleeDef));
+                        defender.GetStage(CoreStat.MeleeDef) - oldDef, defender.GetStage(CoreStat.MeleeDef), sourceId);
                     break;
 
                 case StatusId.Defueled:
@@ -532,7 +701,7 @@ namespace Chainbound.Combat
 
                 default:
                     _log.LogMessage(CombatEventType.SystemMessage,
-                        $"Instant chemistry status {id} applied to {defender.instanceId}", turn);
+                        $"Instant chemistry status {id} applied to {defender.displayName}", turn);
                     break;
             }
         }
@@ -554,17 +723,25 @@ namespace Chainbound.Combat
                     }
                     if (triggered)
                     {
-                        // Cascade Failure: KO on 3rd apply
+                        // Cascade Failure: the third application deals 25% MaxHP and can KO only if HP reaches 0.
                         if (id == StatusId.CascadeFailure)
                         {
                             int damage = Math.Max(1, (int)(defender.EffectiveMaxHP * _resolverConfig.cascadeFailureMaxHpDamage));
                             defender.currentHP = Math.Max(0, defender.currentHP - damage);
-                            _log.LogMessage(CombatEventType.HPDotDamage,
-                                $"Cascade Failure: {defender.instanceId} lost {damage} HP", turn);
+                            _log.Log(new CombatEvent
+                            {
+                                eventType = CombatEventType.HPDotDamage,
+                                turn = turn,
+                                sourceId = sourceId ?? string.Empty,
+                                targetId = defender.instanceId,
+                                statusId = StatusId.CascadeFailure,
+                                intValue = damage,
+                                message = $"Cascade Failure: {defender.displayName} lost {damage} HP",
+                            });
                             if (defender.currentHP <= 0)
                             {
                                 defender.isAlive = false;
-                                _log.LogKO(turn, defender.instanceId);
+                                _log.LogKO(turn, defender.instanceId, sourceId ?? string.Empty);
                             }
                         }
                         defender.statuses.RemoveAt(i);
@@ -604,6 +781,33 @@ namespace Chainbound.Combat
             }
             return null;
         }
+    }
+
+    /// <summary>Why a previewed reaction would not land, or would add nothing.</summary>
+    public enum ChemistryPreviewBlock
+    {
+        None = 0,
+        Sealed = 1,
+        Locked = 2,
+        AlreadyTaxed = 3,
+    }
+
+    /// <summary>Side-effect-free answer to "what does this hit do to that target".</summary>
+    public struct ChemistryPreviewResult
+    {
+        public ChemistryRelation relation;
+        public float damageMultiplier;
+        public bool hasReaction;
+        public StatusId statusId;
+        public ChemistryRecipient recipientKind;
+        public ChainlingInstance recipient;
+        public int duration;
+        public ChemistryRuleException exception;
+        public ChemistryPreviewBlock blockedReason;
+        /// <summary>Harness-only: this hit would spend the target's prime for +1 AP.</summary>
+        public bool wouldSurge;
+
+        public bool WouldApply => hasReaction && blockedReason == ChemistryPreviewBlock.None;
     }
 
     /// <summary>

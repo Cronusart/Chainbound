@@ -22,6 +22,7 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
+        [Ignore("Signature-only chemistry never outputs Firewall, so this ChemistryResolver handler is unreachable. Kept per SIGNATURE_LIVE_HANDOFF_PROMPT; retire with the handler.")]
         public void FirewallMitigatesProjectileButNotMeleeAndKeepsChemistryApplication()
         {
             CombatResolverConfigSO config = CreateConfig();
@@ -91,55 +92,56 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void ShatteredUsesCurrentHpChipMinimumOneAndDoesNotExecute()
+        public void Shattered_RefreshesForOneTurnAndDoesNotStack()
         {
             CombatResolverConfigSO config = CreateConfig();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Shattered, StatusClass.Instant, 0));
             TypeChemistryMatrixSO matrix = CreateMatrix(
-                ChainlingType.Mined, ChainlingType.Block, StatusId.Shattered);
+                ChainlingType.Shard, ChainlingType.Block, StatusId.Shattered);
             ChainlingInstance target = CreateChainling("target", ChainlingType.Block);
-            ChainlingInstance attacker = CreateChainling("attacker", ChainlingType.Mined);
+            ChainlingInstance attacker = CreateChainling("attacker", ChainlingType.Shard);
             target.currentHP = 5;
             target.stageMeleeDef = 0;
             ChemistryResolver chemistry = new ChemistryResolver(matrix, catalog, new CombatEventLog(13), true, config);
+            StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(13), resolverConfig: config);
 
-            chemistry.Resolve(ChainlingType.Mined, attacker, target, 1, new CombatRng(13), true, out _);
-
+            chemistry.Resolve(ChainlingType.Shard, attacker, target, 1, new CombatRng(13), true, out _);
             Assert.AreEqual(4, target.currentHP);
             Assert.AreEqual(-1, target.stageMeleeDef);
             Assert.IsTrue(target.isAlive);
+            Assert.IsTrue(HasStatus(target, StatusId.Shattered));
+
+            // The drop covers the next turn, then ends.
+            processor.ProcessEndOfTurn(target, 1);
+            Assert.AreEqual(-1, target.stageMeleeDef);
+            Assert.IsTrue(HasStatus(target, StatusId.Shattered));
+
+            // A second application refreshes the one turn instead of stacking to -2.
+            chemistry.Resolve(ChainlingType.Shard, attacker, target, 2, new CombatRng(13), true, out _);
+            Assert.AreEqual(-1, target.stageMeleeDef);
+            Assert.AreEqual(1, target.statuses.Count(s => s.statusId == StatusId.Shattered && !s.IsExpired));
+            processor.ProcessEndOfTurn(target, 2);
+            Assert.AreEqual(-1, target.stageMeleeDef);
+            processor.ProcessEndOfTurn(target, 3);
+            Assert.AreEqual(0, target.stageMeleeDef);
             Assert.IsFalse(HasStatus(target, StatusId.Shattered));
 
             ChainlingInstance oneHpTarget = CreateChainling("one_hp", ChainlingType.Block);
             oneHpTarget.currentHP = 1;
-            chemistry.Resolve(ChainlingType.Mined, attacker, oneHpTarget, 1, new CombatRng(13), true, out _);
+            chemistry.Resolve(ChainlingType.Shard, attacker, oneHpTarget, 1, new CombatRng(13), true, out _);
             Assert.AreEqual(1, oneHpTarget.currentHP);
             Assert.IsTrue(oneHpTarget.isAlive);
         }
 
         [Test]
-        public void RuggedEscalatesAndCapsWhileDripAndFomoTickOnce()
+        public void DripAndFomoTickOnce()
         {
             CombatResolverConfigSO config = CreateConfig();
             StatusCatalogSO catalog = CreateCatalog(
-                Status(StatusId.Rugged, StatusClass.Duration, 3, eotDamage: 0.0625f),
                 Status(StatusId.Drip, StatusClass.Duration, 3),
                 Status(StatusId.FOMO, StatusClass.Duration, 3, eotDamage: 0.0625f));
             CombatEventLog log = new CombatEventLog(17);
             StatusProcessor processor = new StatusProcessor(catalog, log, resolverConfig: config);
-            ChainlingInstance rugged = CreateChainling("rugged", ChainlingType.Burned);
-            rugged.currentHP = 100;
-            rugged.statuses.Add(new StatusInstance(StatusId.Rugged, StatusClass.Duration,
-                StatusOrigin.ChemistryOnly, 3, "test") { counterValue = 14 });
-
-            processor.ProcessEndOfTurn(rugged, 1);
-            Assert.AreEqual(13, rugged.currentHP);
-            Assert.AreEqual(15, rugged.statuses[0].counterValue);
-            ChainlingInstance cappedRugged = CreateChainling("capped_rugged", ChainlingType.Burned, 1000);
-            cappedRugged.statuses.Add(new StatusInstance(StatusId.Rugged, StatusClass.Duration,
-                StatusOrigin.ChemistryOnly, 3, "test") { counterValue = 15 });
-            processor.ProcessEndOfTurn(cappedRugged, 2);
-            Assert.AreEqual(15, cappedRugged.statuses[0].counterValue);
 
             ChainlingInstance drip = CreateChainling("drip", ChainlingType.Gas);
             drip.currentHP = 50;
@@ -161,6 +163,7 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
+        [Ignore("Signature-only chemistry never outputs CascadeFailure, so this ChemistryResolver handler is unreachable. Kept per SIGNATURE_LIVE_HANDOFF_PROMPT; retire with the handler.")]
         public void CascadeTriggersAtThreeAndForensicPayloadTracksCounterReset()
         {
             CombatResolverConfigSO config = CreateConfig();
@@ -187,9 +190,8 @@ namespace Chainbound.Combat.Tests
         public void DualTypeChemistryCollapsesToFlatRelationAndPrimaryReaction()
         {
             CombatResolverConfigSO config = CreateConfig();
-            StatusCatalogSO catalog = CreateCatalog(
-                Status(StatusId.Dusted, StatusClass.Duration, 2),
-                Status(StatusId.Jammed, StatusClass.Duration, 2));
+            StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Shattered, StatusClass.Instant, 0));
+            // Cell outputs are historical data; both advantages read Shard's signature (Shattered).
             TypeChemistryMatrixSO matrix = CreateAsset<TypeChemistryMatrixSO>();
             matrix.reactions.Add(new ChemistryReaction
             {
@@ -214,34 +216,13 @@ namespace Chainbound.Combat.Tests
 
             Assert.AreEqual(ChemistryRelation.Advantage, result.relation);
             Assert.AreEqual(1.2f, result.DamageMultiplier, 0.0001f);
-            Assert.IsTrue(HasStatus(defender, StatusId.Dusted));
-            Assert.IsFalse(HasStatus(defender, StatusId.Jammed));
-            Assert.AreEqual(StatusId.Dusted, payload.reactions.Single().statusId);
+            Assert.IsTrue(HasStatus(defender, StatusId.Shattered));
+            Assert.AreEqual(1, defender.statuses.Count(s => s.statusId == StatusId.Shattered));
+            Assert.AreEqual(StatusId.Shattered, payload.reactions.Single().statusId);
         }
 
         [Test]
-        public void RuggedReapplicationRefreshesWithoutIncreasingSeverity()
-        {
-            CombatResolverConfigSO config = CreateConfig();
-            StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Rugged, StatusClass.Duration, 3, eotDamage: 0.0625f));
-            TypeChemistryMatrixSO matrix = CreateMatrix(
-                ChainlingType.Burned, ChainlingType.Gas, StatusId.Rugged);
-            ChainlingInstance attacker = CreateChainling("attacker", ChainlingType.Burned);
-            ChainlingInstance defender = CreateChainling("defender", ChainlingType.Gas);
-            var chemistry = new ChemistryResolver(matrix, catalog, new CombatEventLog(21), true, config);
-
-            chemistry.Resolve(ChainlingType.Burned, attacker, defender, 1, new CombatRng(21), true, out _);
-            defender.statuses.Single(s => s.statusId == StatusId.Rugged).turnsRemaining = 1;
-            chemistry.Resolve(ChainlingType.Burned, attacker, defender, 1, new CombatRng(21), true, out ChemistryResolvedPayload payload);
-
-            StatusInstance rugged = defender.statuses.Single(s => s.statusId == StatusId.Rugged);
-            Assert.AreEqual(1, rugged.counterValue);
-            Assert.AreEqual(3, rugged.turnsRemaining);
-            Assert.AreEqual(1, payload.reactions.Single().counterBefore);
-            Assert.AreEqual(1, payload.reactions.Single().counterAfter);
-        }
-
-        [Test]
+        [Ignore("Signature-only chemistry never outputs Defueled, so this ChemistryResolver handler is unreachable. Kept per SIGNATURE_LIVE_HANDOFF_PROMPT; retire with the handler.")]
         public void DefueledRemovesOneHarmfulChemistryStatusFromSelf()
         {
             CombatResolverConfigSO config = CreateConfig();
@@ -266,64 +247,65 @@ namespace Chainbound.Combat.Tests
         public void SuppressedRepeatReactionStillReturnsDamageRelation()
         {
             CombatResolverConfigSO config = CreateConfig();
-            StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Dusted, StatusClass.Duration, 3));
+            StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Jammed, StatusClass.Duration, 3));
             TypeChemistryMatrixSO matrix = CreateMatrix(
-                ChainlingType.Shard, ChainlingType.Node, StatusId.Dusted);
-            ChainlingInstance attacker = CreateChainling("attacker", ChainlingType.Shard);
+                ChainlingType.Encrypted, ChainlingType.Node, StatusId.Jammed);
+            ChainlingInstance attacker = CreateChainling("attacker", ChainlingType.Encrypted);
             ChainlingInstance defender = CreateChainling("defender", ChainlingType.Node);
             var chemistry = new ChemistryResolver(matrix, catalog, new CombatEventLog(23), true, config);
 
-            chemistry.Resolve(ChainlingType.Shard, attacker, defender, 1, new CombatRng(23), true, out _);
-            defender.statuses.Single(s => s.statusId == StatusId.Dusted).turnsRemaining = 1;
+            chemistry.Resolve(ChainlingType.Encrypted, attacker, defender, 1, new CombatRng(23), true, out _);
+            defender.statuses.Single(s => s.statusId == StatusId.Jammed).turnsRemaining = 1;
             ChemistryResult second = chemistry.Resolve(
-                ChainlingType.Shard, attacker, defender, 1, new CombatRng(23), true,
+                ChainlingType.Encrypted, attacker, defender, 1, new CombatRng(23), true,
                 out ChemistryResolvedPayload payload, allowDefenderReaction: false);
 
             Assert.AreEqual(ChemistryRelation.Advantage, second.relation);
             Assert.AreEqual(1.2f, second.DamageMultiplier, 0.0001f);
-            Assert.AreEqual(1, defender.statuses.Single(s => s.statusId == StatusId.Dusted).turnsRemaining);
+            Assert.AreEqual(1, defender.statuses.Single(s => s.statusId == StatusId.Jammed).turnsRemaining);
             Assert.AreEqual("OncePerActionLimit", payload.reactions.Single().blockedReason);
         }
 
         [Test]
-        public void SplinterSpreadsAtSixtyFivePercentAndIsConsumed()
+        public void Focus_SpreadPrimaryTakesFifteen_OthersDoNot()
         {
             CombatResolverConfigSO config = CreateConfig();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Splinter, StatusClass.Consumed, 1));
-            CombatResolver resolver = new CombatResolver(
-                CreateAsset<TypeChemistryMatrixSO>(), catalog, 23, true, resolverConfig: config);
+
             ChainlingInstance attacker = CreateChainling("attacker", ChainlingType.Forked);
             attacker.statuses.Add(new StatusInstance(StatusId.Splinter, StatusClass.Consumed,
                 StatusOrigin.ChemistryOnly, 1, "test"));
-            attacker.moves.Add(CreateMove("strike", MoveCategory.DamagingMelee, ContactType.Contact, 20));
-            ChainlingInstance first = CreateChainling("first", ChainlingType.Gas);
-            ChainlingInstance second = CreateChainling("second", ChainlingType.Gas);
-            CombatState state = resolver.InitializeBattle(
-                CreateTeam(0, attacker), CreateTeam(1, first, second));
-
+            attacker.moves.Add(SpreadMove());
+            ChainlingInstance primary = CreateChainling("primary", ChainlingType.Gas);
+            ChainlingInstance other = CreateChainling("other", ChainlingType.Gas);
+            CombatResolver resolver = new CombatResolver(
+                CreateAsset<TypeChemistryMatrixSO>(), catalog, 23, true, resolverConfig: config);
+            CombatState state = resolver.InitializeBattle(CreateTeam(0, attacker), CreateTeam(1, primary, other));
             resolver.ExecuteTurn(state, CombatAction.UseMove(0, 0, 1, 0), CombatAction.Pass(1));
 
-            Assert.Less(first.currentHP, first.EffectiveMaxHP);
-            Assert.Less(second.currentHP, second.EffectiveMaxHP);
-            Assert.IsFalse(HasStatus(attacker, StatusId.Splinter));
-
+            ChainlingInstance baselineAttacker = CreateChainling("baseline_attacker", ChainlingType.Forked);
+            baselineAttacker.moves.Add(SpreadMove());
+            ChainlingInstance baselineFirst = CreateChainling("baseline_first", ChainlingType.Gas);
+            ChainlingInstance baselineSecond = CreateChainling("baseline_second", ChainlingType.Gas);
             CombatResolver baselineResolver = new CombatResolver(
                 CreateAsset<TypeChemistryMatrixSO>(), catalog, 23, true, resolverConfig: CreateConfig());
-            ChainlingInstance baselineAttacker = CreateChainling("baseline_attacker", ChainlingType.Forked);
-            baselineAttacker.moves.Add(CreateMove("strike", MoveCategory.DamagingMelee, ContactType.Contact, 20));
-            ChainlingInstance baselineTarget = CreateChainling("baseline_target", ChainlingType.Gas);
             CombatState baselineState = baselineResolver.InitializeBattle(
-                CreateTeam(0, baselineAttacker), CreateTeam(1, baselineTarget));
+                CreateTeam(0, baselineAttacker), CreateTeam(1, baselineFirst, baselineSecond));
             baselineResolver.ExecuteTurn(baselineState, CombatAction.UseMove(0, 0, 1, 0), CombatAction.Pass(1));
 
-            int spreadDamage = first.EffectiveMaxHP - first.currentHP;
-            int baselineDamage = baselineTarget.EffectiveMaxHP - baselineTarget.currentHP;
-            int expectedSpreadDamage = (int)(baselineDamage * config.splinterDamageMultiplier);
-            Assert.That(spreadDamage, Is.InRange(expectedSpreadDamage - 1, expectedSpreadDamage + 1));
+            int primaryDamage = primary.EffectiveMaxHP - primary.currentHP;
+            int otherDamage = other.EffectiveMaxHP - other.currentHP;
+            int baselineDamage = baselineSecond.EffectiveMaxHP - baselineSecond.currentHP;
+            Assert.Greater(otherDamage, 0);
+            Assert.That(otherDamage, Is.InRange(baselineDamage - 1, baselineDamage + 1),
+                "The other foe takes a normal spread hit, not 65%.");
+            int expectedPrimary = (int)(otherDamage * config.splinterSingleTargetDamageMultiplier);
+            Assert.That(primaryDamage, Is.InRange(expectedPrimary - 1, expectedPrimary + 1));
+            Assert.IsFalse(HasStatus(attacker, StatusId.Splinter));
         }
 
         [Test]
-        public void SplinterSingleTargetFallbackDealsFifteenPercentMoreAndIsConsumed()
+        public void Focus_SingleTargetDoesNotGainLegacyFifteen()
         {
             CombatResolverConfigSO config = CreateConfig();
             StatusCatalogSO catalog = CreateCatalog(Status(StatusId.Splinter, StatusClass.Consumed, 1));
@@ -331,6 +313,7 @@ namespace Chainbound.Combat.Tests
             attacker.statuses.Add(new StatusInstance(StatusId.Splinter, StatusClass.Consumed,
                 StatusOrigin.ChemistryOnly, 1, "test"));
             attacker.moves.Add(CreateMove("strike", MoveCategory.DamagingMelee, ContactType.Contact, 20));
+            attacker.statuses[0].turnsRemaining = 3;
             ChainlingInstance target = CreateChainling("target", ChainlingType.Gas);
             CombatResolver resolver = new CombatResolver(
                 CreateAsset<TypeChemistryMatrixSO>(), catalog, 31, true, resolverConfig: config);
@@ -348,9 +331,9 @@ namespace Chainbound.Combat.Tests
 
             int splinterDamage = target.EffectiveMaxHP - target.currentHP;
             int baselineDamage = baselineTarget.EffectiveMaxHP - baselineTarget.currentHP;
-            int expectedSplinterDamage = (int)(baselineDamage * config.splinterSingleTargetDamageMultiplier);
-            Assert.That(splinterDamage, Is.InRange(expectedSplinterDamage - 1, expectedSplinterDamage + 1));
-            Assert.IsFalse(HasStatus(attacker, StatusId.Splinter));
+            Assert.Greater(baselineDamage, 0);
+            Assert.AreEqual(baselineDamage, splinterDamage);
+            Assert.IsTrue(HasStatus(attacker, StatusId.Splinter), "Focus waits for a spread move.");
         }
 
         [Test]
@@ -374,7 +357,7 @@ namespace Chainbound.Combat.Tests
 
             Assert.AreEqual(50, partner.currentHP);
             Assert.IsTrue(resolver.Log.Events.Any(e =>
-                e.eventType == CombatEventType.StatusImmune && e.statusId == StatusId.Isolated));
+                e.eventType == CombatEventType.BuffBlocked && e.statusId == StatusId.Isolated));
         }
 
         [Test]
@@ -489,6 +472,13 @@ namespace Chainbound.Combat.Tests
             };
             chainling.SyncDisplayVitals();
             return chainling;
+        }
+
+        private MoveInstance SpreadMove()
+        {
+            MoveInstance move = CreateMove("sweep", MoveCategory.DamagingMelee, ContactType.Contact, 20);
+            move.targeting = MoveTargeting.AllEnemies;
+            return move;
         }
 
         private MoveInstance CreateMove(string id, MoveCategory category, ContactType contactType, int power)

@@ -1,0 +1,259 @@
+PASS GT-01 no Docs/GameTheory in the snapshot; not read
+PASS INV-01 Statuses.csv rows=61 file=Docs/Specs/Combat/Data/Statuses.csv
+PASS INV-02 StatusId members including None=69 Assets/Scripts/Combat/Runtime/Data/StatusId.cs
+PASS INV-03 enum-only BridgedOut,CompressedData,DustStorm,ForkedChain,MemeSurge,NodeRelay,Reinforced
+PASS INV-04 csv ids missing from enum: 
+PASS INV-05 status assets=61 csv=61
+PASS SIG-01 Node signature ('Pumped', 'AttackerAlly', 1) Assets/Scripts/Combat/Runtime/ScriptableObjects/TypeChemistryMatrixSO.cs
+PASS SIG-02 Bot signature ('Drained', 'Defender', 1)
+PASS SIG-03 Glitched signature ('Exposed', 'Defender', 1)
+PASS SIG-04 Shard signature ('Shattered', 'Defender', 1)
+PASS SIG-05 Gas signature ('Taxed', 'Defender', 1)
+PASS SIG-06 signature count=13 meme_has_none=True
+PASS MAT-01 matrix non-zero statusId fields=57 of which BacklashType=2; the fight lookup does not apply those cells
+PASS MAT-02 BacklashType cells=2
+PASS MAT-03 fight lookup overwrites the cell with the signature Assets/Scripts/Combat/Runtime/ScriptableObjects/TypeChemistryMatrixSO.cs:283
+PASS DEP-01 deprecated includes Rekt, Offline, Unsealed, Relay; n=17
+PASS DEP-02 signature-superseded chemistry Leaked,Defueled,FOMO,Siphoned,Dusted,Corroded,CascadeFailure,Isolated,Firewall
+PASS POOL-01 Kitsauto-adjacent denial stays out of every learn list
+PASS POOL-02 kitsauto flagship=fox_feint members=multi_thread_shot|script_loop|refined_striker|fox_feint|blade_flurry
+PASS POOL-03 balloom flagship=gas_cloud fuel_surge_in_pool=False
+PASS POOL-04 hopoch flagship=yield_spike
+PASS POOL-05 Frozen Assets granted producer is marrowhead partition_shot; lock_assets unpooled
+PASS POOL-06 hype_train, crash_routine, bot_swarm are in no learn list
+PASS HP-01 keyper raw=102 base=120
+PASS HP-02 blockwyrm raw=168 base=192
+PASS HP-03 only primary-type Meme species is ghost, baseMaxHP=0
+PASS HP-04 cyclePickHpPercent 0.03 Assets/Data/Combat/Config/ProgressionConfig_Default.asset:27
+PASS HP-05 sustainAnchor 0=Core Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:32
+PASS MEV-01 MEV is a regen cut Assets/Scripts/Combat/Runtime/Engine/StatusClock.cs:41
+PASS MEV-02 end-step AP skips regen-cut ids Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:212
+PASS MEV-03 regen cut amount is the shared constant of 1
+PASS MEV-04 move text says end step; token MEVExtracted:2; The foe loses 1 AP at each end step for 2 turns. You do not gain it.
+PASS MEV-05 catalog summary=Drain 1 AP per turn
+PASS MEV-06 chip says regen cut Assets/Scripts/Combat/Runtime/Presentation/CombatEffectChipFormatter.cs:179
+PASS DRN-01 Drained duration=1 eot=0 summary=Next turn AP regen is reduced by 1.
+PASS HODL-01 yield_spike token HODLed:3:1.0:Self
+PASS HODL-02 yield_spike description mentions up to +2
+PASS HODL-03 catalog Melee Def +1 at each end step (max +2)
+PASS HODL-04 StatusProcessor has no HODLed special case; the repeating stage is the body
+PASS HODL-05 stage write line 236 is before duration tick line 261; the expiring tick reverts in that same end
+PASS BOT-01 debuff_script stages=MeleeAtk:-1:1.0:false|MeleeDef:-1:1.0:false status empty
+PASS BOT-02 bot_swarm Epic Bot BotSwarm:1:1.0:
+PASS BOT-03 debuff_script is Bot Common and in no learn list
+PASS HYPE-01 hype_train type=Meme rarity=Legendary power=52 status empty
+PASS GAP-01 FOMO has no signature and no move producer
+PASS GAP-02 Splinter is Forked's signature, not a dormant row
+PASS GAP-03 HODLed learn producers yield_spike
+PASS GAP-04 Yield producers are unpooled: rally_cry,refinery,yield_cycle
+PASS GAP-05 GlitchedMind producer crash_routine:unpooled
+PASS GAP-06 GasSpike producer fuel_surge pool=unpooled
+PASS GAP-07 FrozenAssets reaches through partition_shot
+PASS GAP-08 Bot's three profile keys are candy-only
+PASS GAP-09 Surging learn producers none; modifier 6.2-c and unpooled risk_spike
+PASS BAND-01 wild/starter band violations: none
+PASS EMPTY-01 hype_train has power so it is not an empty row; empty count=6
+EMPTY position_swap:None:Common:unpooled; ap_donation:None:Uncommon:unpooled; damage_intercept:None:Uncommon:unpooled; effect_relay:None:Uncommon:unpooled; ap_redistribution:None:Uncommon:unpooled; relay_packet:Node:Uncommon:unpooled
+PASS PROF-01 type profile file present Docs/Specs/Combat/COMBAT_TypeProfiles.md
+PROFILE_GAPS Node:HODLed; Node:Immovable; Gas:GasSpike; Gas:MEVExtracted; Block:HODLed; Block:FiftyOnePercentAttacked; Encrypted:EncryptedSeal; Encrypted:MEVExtracted; Burned:BurnedTokens; Burned:FUD; Frozen:FrozenAssets; Frozen:HODLed; Mined:FOMO; Staked:Yield; Bot:BotSwarm; Bot:MEVExtracted; Bot:ThreadLock; Glitched:GlitchedMind; Glitched:ExploitMark; Meme:Staggered; Meme:Surging
+PASS PROF-02 profile keys with no on-type learn producer include FOMO, BotSwarm, Surging
+PASS ASSET-01 yield_spike asset effects=[(204, 3)]
+PASS ASSET-02 bot_swarm asset effects=[(212, 1)]
+PASS CON-01 GlitchedMind read Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1538
+PASS CON-02 ExploitMark and Exposed share the damage read Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:165
+PASS CON-03 Burned Tokens heals burn ticks Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:122
+PASS CON-04 Rest cleanse Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1606
+PASS CON-05 Broadcast, Anchored, Taxed hold through the grant Assets/Scripts/Combat/Runtime/Data/StatusInstance.cs:169
+PASS ENG-01 CSV-empty rows still run by move id Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2882
+PASS ENG-02 position_swap is an engine swap, not a status Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2841
+PASS HELD-01 combat runtime held-item status appliers: 
+INVENTORY status class learn_producers move_types modifiers
+ROW Pumped learn-reachable learn=signature:Node,signature:Mined types=- mod=-
+ROW Drained learn-reachable learn=signature:Bot types=- mod=-
+ROW Rugged learn-reachable learn=signature:Burned types=- mod=-
+ROW Overclocked deprecated learn=- types=- mod=-
+ROW Leaked dormant-chemistry learn=- types=- mod=-
+ROW Defueled dormant-chemistry learn=- types=- mod=-
+ROW Bridged deprecated learn=- types=- mod=-
+ROW Firewalled deprecated learn=- types=- mod=-
+ROW Jammed learn-reachable learn=signature:Encrypted types=- mod=-
+ROW Halted deprecated learn=- types=- mod=-
+ROW Crashed deprecated learn=- types=- mod=-
+ROW FOMO dormant-chemistry learn=- types=- mod=-
+ROW Siphoned dormant-chemistry learn=- types=- mod=-
+ROW Evasive deprecated learn=- types=- mod=-
+ROW Anchored learn-reachable learn=isolation_tool,signature:Block types=Shard mod=-
+ROW Amplified deprecated learn=- types=- mod=-
+ROW Dusted dormant-chemistry learn=- types=- mod=-
+ROW Narrowcast deprecated learn=- types=- mod=-
+ROW BacklashType deprecated learn=- types=- mod=-
+ROW Corroded dormant-chemistry learn=- types=- mod=-
+ROW LiquidityPump deprecated learn=- types=- mod=-
+ROW TypeCoating deprecated learn=- types=- mod=-
+ROW HypedTypeCoating deprecated learn=- types=- mod=-
+ROW CascadeFailure dormant-chemistry learn=- types=- mod=-
+ROW Isolated dormant-chemistry learn=- types=- mod=-
+ROW Firewall dormant-chemistry learn=- types=- mod=-
+ROW Slowed learn-reachable learn=signature:Frozen types=- mod=6.6-a
+ROW Shattered learn-reachable learn=signature:Shard types=- mod=-
+ROW Drip learn-reachable learn=signature:Staked types=- mod=-
+ROW Splinter learn-reachable learn=signature:Forked types=- mod=-
+ROW Exposed learn-reachable learn=signature:Glitched types=- mod=-
+ROW Taxed learn-reachable learn=signature:Gas types=- mod=-
+ROW Discount learn-reachable learn=signature:Compressed types=- mod=-
+ROW Rekt deprecated learn=- types=- mod=-
+ROW Offline deprecated learn=- types=- mod=-
+ROW GlitchedMind candy-or-unpooled learn=- types=Glitched mod=-
+ROW FUD candy-or-unpooled learn=- types=Encrypted mod=-
+ROW HODLed learn-reachable learn=yield_spike types=Staked mod=-
+ROW FiftyOnePercentAttacked candy-or-unpooled learn=- types=Block mod=-
+ROW MEVExtracted candy-or-unpooled learn=- types=Bot mod=-
+ROW Overleveraged deprecated learn=- types=- mod=-
+ROW BotSwarm candy-or-unpooled learn=- types=Bot mod=-
+ROW ShardPartition learn-reachable learn=shard_partition types=Shard mod=-
+ROW EncryptedSeal candy-or-unpooled learn=- types=Encrypted mod=-
+ROW BurnedTokens candy-or-unpooled learn=- types=Burned mod=-
+ROW FrozenAssets learn-reachable learn=partition_shot types=Frozen,Shard mod=-
+ROW GasSpike candy-or-unpooled learn=- types=Gas mod=-
+ROW ThreadLock candy-or-unpooled learn=- types=Bot mod=-
+ROW ExploitMark learn-reachable learn=exploit_window types=Mined mod=-
+ROW Broadcast candy-or-unpooled learn=- types=- mod=-
+ROW Yield candy-or-unpooled learn=- types=Mined,Staked mod=-
+ROW Immovable learn-reachable learn=immovable_stance types=Block mod=-
+ROW Staggered learn-reachable learn=bug_fix types=Glitched mod=6.1-c
+ROW Surging candy-or-unpooled learn=- types=Forked mod=6.2-c
+ROW Unsealed deprecated learn=- types=- mod=-
+ROW Relay deprecated learn=- types=- mod=-
+ROW DamageIntercept candy-or-unpooled learn=- types=Node mod=-
+ROW Recharging learn-reachable learn=barrier_wall,blockade,system_reset,memory_leak,ember_wall,ice_wall,compound_guard,fox_feint,bean_sip types=- mod=-
+ROW SearField candy-or-unpooled learn=- types=Burned mod=-
+ROW Kindled learn-reachable learn=kindling types=- mod=-
+ROW CipherLocked learn-reachable learn=cipher_shot types=Encrypted mod=-
+CLASS_COUNTS learn=21 candy=14 dormant=9 deprecated=17 noproducer=0
+PASS SIM-01 published package-N counts reproduced
+PASS SIM-02 cutting HODLed to duration 2 does not fail the gate; see the timing note before editing
+PASS SIM-03 a free FOMO on the attacker fails every gated cell
+PASS SIM-04 recommendation keeps HODLed duration 3
+SIMLINE BOARD mid keyper maxhp=130 core=130 matk=34 mdef=42 ratk=72 rdef=50 spd=70
+SIMLINE ANCHOR mid keyper kindled6=7 burn6=7 burn12=15 drip6core=8 drip_share_of_max=0.0615 fomo=8
+SIMLINE BOARD mid blockwyrm maxhp=209 core=209 matk=60 mdef=88 ratk=34 rdef=74 spd=26
+SIMLINE ANCHOR mid blockwyrm kindled6=12 burn6=12 burn12=25 drip6core=13 drip_share_of_max=0.0622 fomo=13
+SIMLINE BOARD mid hopoch maxhp=152 core=152 matk=74 mdef=60 ratk=38 rdef=54 spd=60
+SIMLINE ANCHOR mid hopoch kindled6=9 burn6=9 burn12=18 drip6core=9 drip_share_of_max=0.0592 fomo=9
+SIMLINE BOARD late keyper maxhp=157 core=151 matk=42 mdef=50 ratk=82 rdef=59 spd=78
+SIMLINE ANCHOR late keyper kindled6=9 burn6=9 burn12=18 drip6core=9 drip_share_of_max=0.0573 fomo=9
+SIMLINE BOARD late blockwyrm maxhp=249 core=239 matk=70 mdef=97 ratk=42 rdef=82 spd=34
+SIMLINE ANCHOR late blockwyrm kindled6=14 burn6=14 burn12=29 drip6core=14 drip_share_of_max=0.0562 fomo=15
+SIMLINE BOARD late hopoch maxhp=182 core=175 matk=84 mdef=69 ratk=46 rdef=62 spd=68
+SIMLINE ANCHOR late hopoch kindled6=10 burn6=10 burn12=21 drip6core=10 drip_share_of_max=0.0549 fomo=11
+SIMLINE VALUE mid keyper chip30=21.85 into_atk-1=14.25 into_def+1=14.25 into_def+2=11.40 surging_x1.25=27.31
+SIMLINE NCLK start
+SIMLINE NCLK 1v1 early k2=104/272 by2=0.3824 mean=2.912 med=3.000 past7=0.0000 ge3=0.6176 ge4=0.2059 published_k2=104 gap=+0
+SIMLINE NCLK 2v2 early k2=240/272 by2=0.8824 mean=1.794 med=2.000 past7=0.0000 ge3=0.1176 ge4=0.0074 published_k2=240 gap=+0
+SIMLINE NCLK 1v1 mid k2=90/272 by2=0.3309 mean=3.147 med=3.000 past7=0.0074 ge3=0.6691 ge4=0.2941 published_k2=90 gap=+0
+SIMLINE NCLK 2v2 mid k2=232/272 by2=0.8529 mean=1.860 med=2.000 past7=0.0000 ge3=0.1471 ge4=0.0221 published_k2=232 gap=+0
+SIMLINE NCLK 1v1 late k2=52/272 by2=0.1912 mean=3.647 med=3.000 past7=0.0147 ge3=0.8088 ge4=0.4853 published_k2=52 gap=+0
+SIMLINE NCLK 2v2 late k2=202/272 by2=0.7426 mean=2.118 med=2.000 past7=0.0000 ge3=0.2574 ge4=0.0368 published_k2=202 gap=+0
+SIMLINE NCLK_OK True
+SIMLINE PRIO start
+SIMLINE PRIO 1v1 early k2=98/272 by2=0.3603 mean=2.963 med=3.000 past7=0.0000 ge3=0.6397 ge4=0.2206 dBy2=-6 dMean=+0.051
+SIMLINE PRIO 2v2 early k2=240/272 by2=0.8824 mean=1.794 med=2.000 past7=0.0000 ge3=0.1176 ge4=0.0074 dBy2=+0 dMean=+0.000
+SIMLINE PRIO 1v1 mid k2=88/272 by2=0.3235 mean=3.169 med=3.000 past7=0.0000 ge3=0.6765 ge4=0.2941 dBy2=-2 dMean=+0.022
+SIMLINE PRIO 2v2 mid k2=226/272 by2=0.8309 mean=1.890 med=2.000 past7=0.0000 ge3=0.1691 ge4=0.0294 dBy2=-6 dMean=+0.029
+SIMLINE PRIO 1v1 late k2=52/272 by2=0.1912 mean=3.676 med=3.000 past7=0.0147 ge3=0.8088 ge4=0.4926 dBy2=+0 dMean=+0.029
+SIMLINE PRIO 2v2 late k2=200/272 by2=0.7353 mean=2.140 med=2.000 past7=0.0000 ge3=0.2647 ge4=0.0515 dBy2=-2 dMean=+0.022
+SIMLINE CASTS yield_spike=554 cipher_shot=514 partition_shot=398 stake_strike=0 baseline_striker=537 immovable_stance=0 exploit_window=0 script_loop=0
+SIMLINE HODL2 start
+SIMLINE HODL2 1v1 early k2=98/272 by2=0.3603 mean=2.963 med=3.000 past7=0.0000 ge3=0.6397 ge4=0.2206 dBy2=+0 dMean=+0.000
+SIMLINE HODL2 2v2 early k2=240/272 by2=0.8824 mean=1.794 med=2.000 past7=0.0000 ge3=0.1176 ge4=0.0074 dBy2=+0 dMean=+0.000
+SIMLINE HODL2 1v1 mid k2=88/272 by2=0.3235 mean=3.169 med=3.000 past7=0.0000 ge3=0.6765 ge4=0.2941 dBy2=+0 dMean=+0.000
+SIMLINE HODL2 2v2 mid k2=226/272 by2=0.8309 mean=1.890 med=2.000 past7=0.0000 ge3=0.1691 ge4=0.0294 dBy2=+0 dMean=+0.000
+SIMLINE HODL2 1v1 late k2=52/272 by2=0.1912 mean=3.676 med=3.000 past7=0.0147 ge3=0.8088 ge4=0.4926 dBy2=+0 dMean=+0.000
+SIMLINE HODL2 2v2 late k2=200/272 by2=0.7353 mean=2.140 med=2.000 past7=0.0000 ge3=0.2647 ge4=0.0515 dBy2=+0 dMean=+0.000
+SIMLINE HODL2_FAILS 0 
+SIMLINE MEV_TEXT dMean=0.000 dBy2=0 note=catalog_and_card_only
+SIMLINE DUSTED_FREE start
+SIMLINE DUSTED_FREE 1v1 early k2=99/272 by2=0.3640 mean=2.971 med=3.000 past7=0.0000 ge3=0.6360 ge4=0.2243 dBy2=+1 dMean=+0.007
+SIMLINE DUSTED_FREE 2v2 early k2=242/272 by2=0.8897 mean=1.783 med=2.000 past7=0.0000 ge3=0.1103 ge4=0.0074 dBy2=+2 dMean=-0.011
+SIMLINE DUSTED_FREE 1v1 mid k2=88/272 by2=0.3235 mean=3.158 med=3.000 past7=0.0000 ge3=0.6765 ge4=0.2868 dBy2=+0 dMean=-0.011
+SIMLINE DUSTED_FREE 2v2 mid k2=229/272 by2=0.8419 mean=1.875 med=2.000 past7=0.0000 ge3=0.1581 ge4=0.0294 dBy2=+3 dMean=-0.015
+SIMLINE DUSTED_FREE 1v1 late k2=51/272 by2=0.1875 mean=3.699 med=4.000 past7=0.0147 ge3=0.8125 ge4=0.5000 dBy2=-1 dMean=+0.022
+SIMLINE DUSTED_FREE 2v2 late k2=204/272 by2=0.7500 mean=2.121 med=2.000 past7=0.0000 ge3=0.2500 ge4=0.0478 dBy2=+4 dMean=-0.018
+SIMLINE DUSTED_FREE_FAILS 2
+SIMLINE FOMO_FREE start
+SIMLINE FOMO_FREE 1v1 early k2=149/272 by2=0.5478 mean=2.574 med=2.000 past7=0.0000 ge3=0.4522 ge4=0.1324 dBy2=+51 dMean=-0.390
+SIMLINE FOMO_FREE 2v2 early k2=259/272 by2=0.9522 mean=1.548 med=1.000 past7=0.0000 ge3=0.0478 ge4=0.0037 dBy2=+19 dMean=-0.246
+SIMLINE FOMO_FREE 1v1 mid k2=127/272 by2=0.4669 mean=2.739 med=3.000 past7=0.0000 ge3=0.5331 ge4=0.1728 dBy2=+39 dMean=-0.430
+SIMLINE FOMO_FREE 2v2 mid k2=253/272 by2=0.9301 mean=1.629 med=2.000 past7=0.0000 ge3=0.0699 ge4=0.0074 dBy2=+27 dMean=-0.261
+SIMLINE FOMO_FREE 1v1 late k2=79/272 by2=0.2904 mean=3.195 med=3.000 past7=0.0037 ge3=0.7096 ge4=0.2978 dBy2=+27 dMean=-0.482
+SIMLINE FOMO_FREE 2v2 late k2=230/272 by2=0.8456 mean=1.923 med=2.000 past7=0.0000 ge3=0.1544 ge4=0.0110 dBy2=+30 dMean=-0.217
+SIMLINE FOMO_FREE_FAILS 4
+SIMLINE BOTSWARM_FREE start
+SIMLINE BOTSWARM_FREE 1v1 early k2=120/272 by2=0.4412 mean=2.853 med=3.000 past7=0.0000 ge3=0.5588 ge4=0.2353 dBy2=+22 dMean=-0.110
+SIMLINE BOTSWARM_FREE 2v2 early k2=244/272 by2=0.8971 mean=1.669 med=2.000 past7=0.0000 ge3=0.1029 ge4=0.0110 dBy2=+4 dMean=-0.125
+SIMLINE BOTSWARM_FREE 1v1 mid k2=108/272 by2=0.3971 mean=3.022 med=3.000 past7=0.0000 ge3=0.6029 ge4=0.2794 dBy2=+20 dMean=-0.147
+SIMLINE BOTSWARM_FREE 2v2 mid k2=234/272 by2=0.8603 mean=1.757 med=2.000 past7=0.0000 ge3=0.1397 ge4=0.0184 dBy2=+8 dMean=-0.132
+SIMLINE BOTSWARM_FREE 1v1 late k2=54/272 by2=0.1985 mean=3.603 med=3.000 past7=0.0147 ge3=0.8015 ge4=0.4412 dBy2=+2 dMean=-0.074
+SIMLINE BOTSWARM_FREE 2v2 late k2=203/272 by2=0.7463 mean=2.114 med=2.000 past7=0.0000 ge3=0.2537 ge4=0.0404 dBy2=+3 dMean=-0.026
+SIMLINE BOTSWARM_FREE_FAILS 4
+SIMLINE UTILITY_OPEN start
+SIMLINE UTILITY_OPEN 1v1 early k2=63/272 by2=0.2316 mean=3.312 med=3.000 past7=0.0000 ge3=0.7684 ge4=0.3640 dBy2=-35 dMean=+0.349
+SIMLINE UTILITY_OPEN 2v2 early k2=231/272 by2=0.8493 mean=1.985 med=2.000 past7=0.0000 ge3=0.1507 ge4=0.0221 dBy2=-9 dMean=+0.191
+SIMLINE UTILITY_OPEN 1v1 mid k2=52/272 by2=0.1912 mean=3.496 med=3.000 past7=0.0074 ge3=0.8088 ge4=0.4044 dBy2=-36 dMean=+0.327
+SIMLINE UTILITY_OPEN 2v2 mid k2=218/272 by2=0.8015 mean=2.074 med=2.000 past7=0.0000 ge3=0.1985 ge4=0.0404 dBy2=-8 dMean=+0.184
+SIMLINE UTILITY_OPEN 1v1 late k2=25/272 by2=0.0919 mean=4.099 med=4.000 past7=0.0257 ge3=0.9081 ge4=0.6213 dBy2=-27 dMean=+0.423
+SIMLINE UTILITY_OPEN 2v2 late k2=177/272 by2=0.6507 mean=2.338 med=2.000 past7=0.0000 ge3=0.3493 ge4=0.0735 dBy2=-23 dMean=+0.199
+SIMLINE UTILITY_OPEN_FAILS 0
+SIMLINE BOT_TIMED_OPEN start
+SIMLINE BOT_TIMED_OPEN 1v1 early k2=70/272 by2=0.2574 mean=3.301 med=3.000 past7=0.0000 ge3=0.7426 ge4=0.3713 dBy2=-28 dMean=+0.338
+SIMLINE BOT_TIMED_OPEN 2v2 early k2=230/272 by2=0.8456 mean=1.967 med=2.000 past7=0.0000 ge3=0.1544 ge4=0.0184 dBy2=-10 dMean=+0.173
+SIMLINE BOT_TIMED_OPEN 1v1 mid k2=53/272 by2=0.1949 mean=3.515 med=3.000 past7=0.0037 ge3=0.8051 ge4=0.4301 dBy2=-35 dMean=+0.346
+SIMLINE BOT_TIMED_OPEN 2v2 mid k2=221/272 by2=0.8125 mean=2.059 med=2.000 past7=0.0000 ge3=0.1875 ge4=0.0331 dBy2=-5 dMean=+0.169
+SIMLINE BOT_TIMED_OPEN 1v1 late k2=20/272 by2=0.0735 mean=4.088 med=4.000 past7=0.0257 ge3=0.9265 ge4=0.6176 dBy2=-32 dMean=+0.412
+SIMLINE BOT_TIMED_OPEN 2v2 late k2=180/272 by2=0.6618 mean=2.342 med=2.000 past7=0.0000 ge3=0.3382 ge4=0.0662 dBy2=-20 dMean=+0.202
+SIMLINE BOT_TIMED_OPEN_FAILS 0
+SIMLINE BOT_PERM_OPEN start
+SIMLINE BOT_PERM_OPEN 1v1 early k2=70/272 by2=0.2574 mean=3.294 med=3.000 past7=0.0037 ge3=0.7426 ge4=0.3529 dBy2=-28 dMean=+0.331
+SIMLINE BOT_PERM_OPEN 2v2 early k2=230/272 by2=0.8456 mean=1.974 med=2.000 past7=0.0000 ge3=0.1544 ge4=0.0221 dBy2=-10 dMean=+0.180
+SIMLINE BOT_PERM_OPEN 1v1 mid k2=53/272 by2=0.1949 mean=3.489 med=3.000 past7=0.0110 ge3=0.8051 ge4=0.3934 dBy2=-35 dMean=+0.320
+SIMLINE BOT_PERM_OPEN 2v2 mid k2=221/272 by2=0.8125 mean=2.062 med=2.000 past7=0.0000 ge3=0.1875 ge4=0.0331 dBy2=-5 dMean=+0.173
+SIMLINE BOT_PERM_OPEN 1v1 late k2=20/272 by2=0.0735 mean=4.059 med=4.000 past7=0.0257 ge3=0.9265 ge4=0.5809 dBy2=-32 dMean=+0.382
+SIMLINE BOT_PERM_OPEN 2v2 late k2=180/272 by2=0.6618 mean=2.342 med=2.000 past7=0.0000 ge3=0.3382 ge4=0.0625 dBy2=-20 dMean=+0.202
+SIMLINE BOT_PERM_OPEN_FAILS 0
+SIMLINE HYPE_OFF 1v1 early k2=124/272 by2=0.4559 mean=2.676 med=3.000 past7=0.0000 ge3=0.5441 ge4=0.1103 dBy2=+26 dMean=-0.287
+SIMLINE HYPE_SURGE 1v1 early k2=118/272 by2=0.4338 mean=2.699 med=3.000 past7=0.0000 ge3=0.5662 ge4=0.1103 dBy2=-6 dMean=+0.022
+SIMLINE HYPE_SURGE_RECHARGE 1v1 early k2=96/272 by2=0.3529 mean=2.875 med=3.000 past7=0.0000 ge3=0.6471 ge4=0.1838 dBy2=-28 dMean=+0.199
+SIMLINE HYPE_OFF 2v2 early k2=260/272 by2=0.9559 mean=1.529 med=1.000 past7=0.0000 ge3=0.0441 ge4=0.0000 dBy2=+20 dMean=-0.265
+SIMLINE HYPE_SURGE 2v2 early k2=260/272 by2=0.9559 mean=1.529 med=1.000 past7=0.0000 ge3=0.0441 ge4=0.0000 dBy2=+0 dMean=+0.000
+SIMLINE HYPE_SURGE_RECHARGE 2v2 early k2=254/272 by2=0.9338 mean=1.551 med=1.000 past7=0.0000 ge3=0.0662 ge4=0.0000 dBy2=-6 dMean=+0.022
+SIMLINE HYPE_OFF 1v1 mid k2=108/272 by2=0.3971 mean=2.846 med=3.000 past7=0.0000 ge3=0.6029 ge4=0.1838 dBy2=+20 dMean=-0.324
+SIMLINE HYPE_SURGE 1v1 mid k2=104/272 by2=0.3824 mean=2.853 med=3.000 past7=0.0000 ge3=0.6176 ge4=0.1691 dBy2=-4 dMean=+0.007
+SIMLINE HYPE_SURGE_RECHARGE 1v1 mid k2=88/272 by2=0.3235 mean=3.037 med=3.000 past7=0.0000 ge3=0.6765 ge4=0.2647 dBy2=-20 dMean=+0.191
+SIMLINE HYPE_OFF 2v2 mid k2=256/272 by2=0.9412 mean=1.647 med=2.000 past7=0.0000 ge3=0.0588 ge4=0.0074 dBy2=+30 dMean=-0.243
+SIMLINE HYPE_SURGE 2v2 mid k2=256/272 by2=0.9412 mean=1.647 med=2.000 past7=0.0000 ge3=0.0588 ge4=0.0074 dBy2=+0 dMean=+0.000
+SIMLINE HYPE_SURGE_RECHARGE 2v2 mid k2=246/272 by2=0.9044 mean=1.691 med=2.000 past7=0.0000 ge3=0.0956 ge4=0.0147 dBy2=-10 dMean=+0.044
+SIMLINE HYPE_OFF 1v1 late k2=56/272 by2=0.2059 mean=3.338 med=3.000 past7=0.0000 ge3=0.7941 ge4=0.3971 dBy2=+4 dMean=-0.338
+SIMLINE HYPE_SURGE 1v1 late k2=54/272 by2=0.1985 mean=3.346 med=3.000 past7=0.0000 ge3=0.8015 ge4=0.3897 dBy2=-2 dMean=+0.007
+SIMLINE HYPE_SURGE_RECHARGE 1v1 late k2=50/272 by2=0.1838 mean=3.574 med=4.000 past7=0.0074 ge3=0.8162 ge4=0.5000 dBy2=-6 dMean=+0.235
+SIMLINE HYPE_OFF 2v2 late k2=238/272 by2=0.8750 mean=1.941 med=2.000 past7=0.0000 ge3=0.1250 ge4=0.0221 dBy2=+38 dMean=-0.199
+SIMLINE HYPE_SURGE 2v2 late k2=234/272 by2=0.8603 mean=1.956 med=2.000 past7=0.0000 ge3=0.1397 ge4=0.0221 dBy2=-4 dMean=+0.015
+SIMLINE HYPE_SURGE_RECHARGE 2v2 late k2=214/272 by2=0.7868 mean=2.044 med=2.000 past7=0.0000 ge3=0.2132 ge4=0.0368 dBy2=-24 dMean=+0.103
+SIMLINE HYPE_SURGE_FAILS 0
+SIMLINE HYPE_RECHARGE_FAILS 0
+SIMLINE JITTER start
+SIMLINE JITTER seed=20261103 factor=1.00 arm=HODL2 fails=0 1v1 88/88 dMean=+0.000 2v2 226/226 dMean=+0.000
+SIMLINE JITTER seed=20261103 factor=1.00 arm=HYPE_SURGE fails=0 1v1 104/108 dMean=+0.007 2v2 256/256 dMean=+0.000
+SIMLINE JITTER seed=20261103 factor=1.00 arm=BOT_TIMED_OPEN fails=0 1v1 53/88 dMean=+0.346 2v2 221/226 dMean=+0.169
+SIMLINE JITTER seed=20261104 factor=0.97 arm=HODL2 fails=0 1v1 84/84 dMean=+0.000 2v2 226/226 dMean=+0.000
+SIMLINE JITTER seed=20261104 factor=0.97 arm=HYPE_SURGE fails=0 1v1 100/102 dMean=-0.007 2v2 250/250 dMean=+0.000
+SIMLINE JITTER seed=20261104 factor=0.97 arm=BOT_TIMED_OPEN fails=0 1v1 45/84 dMean=+0.386 2v2 218/226 dMean=+0.188
+SIMLINE JITTER seed=20261105 factor=1.03 arm=HODL2 fails=0 1v1 94/94 dMean=+0.000 2v2 230/230 dMean=+0.000
+SIMLINE JITTER seed=20261105 factor=1.03 arm=HYPE_SURGE fails=0 1v1 110/114 dMean=+0.029 2v2 258/258 dMean=+0.000
+SIMLINE JITTER seed=20261105 factor=1.03 arm=BOT_TIMED_OPEN fails=0 1v1 59/94 dMean=+0.357 2v2 225/230 dMean=+0.165
+SIMLINE JITTER seed=20261106 factor=0.99 arm=HODL2 fails=0 1v1 86/86 dMean=+0.000 2v2 226/226 dMean=+0.000
+SIMLINE JITTER seed=20261106 factor=0.99 arm=HYPE_SURGE fails=0 1v1 100/106 dMean=+0.007 2v2 254/254 dMean=+0.000
+SIMLINE JITTER seed=20261106 factor=0.99 arm=BOT_TIMED_OPEN fails=0 1v1 50/86 dMean=+0.368 2v2 221/226 dMean=+0.165
+SIMLINE JITTER_FAIL_ARMS 0/12
+SIMLINE REC hodl=HODL_KEEP_3 hype=HYPE_SURGE
+SIMLINE PLAYABLE 17 PAIRS 272
+TALLY 71 PASS / 0 FAIL / 71 claims

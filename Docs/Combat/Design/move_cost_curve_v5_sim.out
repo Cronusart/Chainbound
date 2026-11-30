@@ -1,0 +1,157 @@
+PREP playable=17 lo=102 hi=168 seed=20261105
+CELL baseline 1v1 early k2=104/272 by2=0.3824 mean=2.9118 med=3.0
+CELL baseline 2v2 early k2=240/272 by2=0.8824 mean=1.7941 med=2.0
+CELL baseline 1v1 mid k2=90/272 by2=0.3309 mean=3.1471 med=3.0
+CELL baseline 2v2 mid k2=232/272 by2=0.8529 mean=1.8603 med=2.0
+CELL baseline 1v1 late k2=52/272 by2=0.1912 mean=3.6471 med=3.0
+CELL baseline 2v2 late k2=202/272 by2=0.7426 mean=2.1176 med=2.0
+GRID baseline seconds=0.2
+NCLK 1v1 early k2=104/272 published=104/272 share=0.382 mean=2.9118 match=True
+NCLK 1v1 mid k2=90/272 published=90/272 share=0.331 mean=3.1471 match=True
+NCLK 1v1 late k2=52/272 published=52/272 share=0.191 mean=3.6471 match=True
+NCLK 2v2 early k2=240/272 published=240/272 share=0.882 mean=1.7941 match=True
+NCLK 2v2 mid k2=232/272 published=232/272 share=0.853 mean=1.8603 match=True
+NCLK 2v2 late k2=202/272 published=202/272 share=0.743 mean=2.1176 match=True
+NCLK_MATCH yes
+PICKBAR 2 gas_bump:32, baseline_shot:32, stone_barrage:16, seam_cut:16, frost_shot:16, yield_spike:16, cipher_shot:16, ore_strike:16
+PICKBAR 4 gas_bump:32, bulwark_blow:16, cinder_burst:16, seam_cut:16, fork_split:16, cryo_ray:16, yield_spike:16, cipher_shot:16
+PICKBAR 6 gas_bump:32, bulwark_blow:16, cinder_burst:16, seam_cut:16, fork_split:16, cryo_ray:16, yield_spike:16, cipher_shot:16
+PICKBAR 10 gas_bump:32, bulwark_blow:16, cinder_burst:16, seam_cut:16, fork_split:16, cryo_ray:16, yield_spike:16, cipher_shot:16
+PICKOPEN dpa_printed gas_bump:32, baseline_shot:32, stone_barrage:16, seam_cut:16, frost_shot:16, yield_spike:16
+PICKOPEN dpa_effective gas_bump:32, baseline_shot:32, stone_barrage:16, seam_cut:16, frost_shot:16, yield_spike:16
+PICKOPEN total gas_bump:32, baseline_shot:32, stone_barrage:16, seam_cut:16, frost_shot:16, yield_spike:16
+FLIP humpacked dpa=lean_hit total=zipped_strikes n=15
+FLIP marrowhead dpa=partition_shot total=precision_strike n=2
+FLIP forkrook dpa=fork_spray total=chain_fork n=1
+FLIP kitsauto dpa=refined_striker total=blade_flurry n=1
+FLIP pairs=19 of 272
+PICKAP1 __pass__:224, baseline_jab:32, lean_hit:15, zipped_strikes:1
+ALWAYS balloom gas_bump 16/16
+ALWAYS blockwyrm stone_barrage 16/16
+ALWAYS cinislug baseline_shot 16/16
+ALWAYS crackett seam_cut 16/16
+ALWAYS deghoul gas_bump 16/16
+MIX forkrook fork_spray:14, chain_fork:2
+ALWAYS gilarime frost_shot 16/16
+ALWAYS hopoch yield_spike 16/16
+MIX humpacked lean_hit:15, zipped_strikes:1
+ALWAYS keyper cipher_shot 16/16
+MIX kitsauto refined_striker:14, multi_thread_shot:2
+ALWAYS kodiax ore_strike 16/16
+ALWAYS kreechank bug_payoff 16/16
+ALWAYS marrowhead partition_shot 16/16
+ALWAYS minefolk deep_reap 16/16
+ALWAYS rattlestake baseline_shot 16/16
+ALWAYS validape baseline_striker 16/16
+TEMPO balloom chip gas_bump ap=2 vs blockwyrm stone_barrage t=5 defender
+TEMPO balloom heavy volatile_shot ap=4 vs blockwyrm stone_barrage t=5 defender
+TEMPO blockwyrm chip stone_barrage ap=2 vs cinislug baseline_shot t=5 attacker
+TEMPO blockwyrm heavy bulwark_blow ap=3 vs cinislug baseline_shot t=4 attacker
+TEMPO cinislug chip baseline_shot ap=2 vs crackett baseline_jab t=3 attacker
+TEMPO cinislug heavy cinder_burst ap=3 vs crackett baseline_jab t=3 attacker
+TEMPO crackett chip baseline_jab ap=1 vs deghoul gas_bump t=3 defender
+TEMPO crackett heavy seam_cut ap=2 vs deghoul gas_bump t=2 attacker
+TEMPO deghoul chip gas_bump ap=2 vs forkrook fork_spray t=3 attacker
+TEMPO deghoul heavy volatile_shot ap=4 vs forkrook fork_spray t=5 defender
+TEMPO forkrook chip fork_spray ap=2 vs gilarime frost_shot t=3 defender
+TEMPO forkrook heavy fork_split ap=4 vs gilarime frost_shot t=3 defender
+TEMPO gilarime chip frost_shot ap=2 vs hopoch yield_spike t=3 attacker
+TEMPO gilarime heavy cryo_ray ap=3 vs hopoch yield_spike t=3 attacker
+TEMPO humpacked chip lean_hit ap=1 vs keyper cipher_shot t=6 defender
+TEMPO humpacked heavy zipped_strikes ap=2 vs keyper cipher_shot t=5 attacker
+TEMPO keyper chip cipher_shot ap=2 vs kitsauto refined_striker t=3 attacker
+TEMPO keyper heavy cipher_burst ap=3 vs kitsauto refined_striker t=3 defender
+TEMPO kodiax chip ore_strike ap=2 vs kreechank bug_payoff t=3 defender
+TEMPO kodiax heavy deep_dig ap=4 vs kreechank bug_payoff t=4 defender
+TEMPO minefolk chip deep_reap ap=2 vs rattlestake baseline_jab t=2 attacker
+TEMPO minefolk heavy pickaxe_flurry ap=3 vs rattlestake baseline_jab t=6 attacker
+TEMPO rattlestake chip baseline_jab ap=1 vs validape baseline_striker t=5 defender
+TEMPO rattlestake heavy baseline_thrust ap=2 vs validape baseline_striker t=5 defender
+TEMPO validape chip baseline_striker ap=2 vs balloom gas_bump t=5 defender
+TEMPO validape heavy hammer_sync ap=3 vs balloom gas_bump t=4 attacker
+CELL dpa_printed 1v1 early k2=104/272 by2=0.3824 mean=2.9191 med=3.0
+CELL dpa_printed 2v2 early k2=238/272 by2=0.8750 mean=1.8088 med=2.0
+CELL dpa_printed 1v1 mid k2=88/272 by2=0.3235 mean=3.1618 med=3.0
+CELL dpa_printed 2v2 mid k2=232/272 by2=0.8529 mean=1.8676 med=2.0
+CELL dpa_printed 1v1 late k2=50/272 by2=0.1838 mean=3.7206 med=3.5
+CELL dpa_printed 2v2 late k2=202/272 by2=0.7426 mean=2.1397 med=2.0
+GRID dpa_printed seconds=0.2
+GATE 1v1 early k2=104 ceiling=104 delta=0 mean_delta=+0.0073 over=False
+GATE 1v1 mid k2=88 ceiling=90 delta=-2 mean_delta=+0.0147 over=False
+GATE 1v1 late k2=50 ceiling=52 delta=-2 mean_delta=+0.0735 over=False
+GATE 2v2 early k2=238 ceiling=240 delta=-2 mean_delta=+0.0147 over=False
+GATE 2v2 mid k2=232 ceiling=232 delta=0 mean_delta=+0.0073 over=False
+GATE 2v2 late k2=202 ceiling=202 delta=0 mean_delta=+0.0221 over=False
+CELL dpa_effective 1v1 early k2=104/272 by2=0.3824 mean=2.9191 med=3.0
+CELL dpa_effective 2v2 early k2=238/272 by2=0.8750 mean=1.8015 med=2.0
+CELL dpa_effective 1v1 mid k2=90/272 by2=0.3309 mean=3.1544 med=3.0
+CELL dpa_effective 2v2 mid k2=232/272 by2=0.8529 mean=1.8603 med=2.0
+CELL dpa_effective 1v1 late k2=52/272 by2=0.1912 mean=3.6618 med=3.0
+CELL dpa_effective 2v2 late k2=202/272 by2=0.7426 mean=2.1471 med=2.0
+GRID dpa_effective seconds=0.2
+GATE 1v1 early k2=104 ceiling=104 delta=0 mean_delta=+0.0073 over=False
+GATE 1v1 mid k2=90 ceiling=90 delta=0 mean_delta=+0.0073 over=False
+GATE 1v1 late k2=52 ceiling=52 delta=0 mean_delta=+0.0147 over=False
+GATE 2v2 early k2=238 ceiling=240 delta=-2 mean_delta=+0.0074 over=False
+GATE 2v2 mid k2=232 ceiling=232 delta=0 mean_delta=+0.0000 over=False
+GATE 2v2 late k2=202 ceiling=202 delta=0 mean_delta=+0.0295 over=False
+CELL lean_hit_ap2_greedy 1v1 early k2=104/272 by2=0.3824 mean=2.9118 med=3.0
+CELL lean_hit_ap2_greedy 2v2 early k2=240/272 by2=0.8824 mean=1.7941 med=2.0
+CELL lean_hit_ap2_greedy 1v1 mid k2=90/272 by2=0.3309 mean=3.1471 med=3.0
+CELL lean_hit_ap2_greedy 2v2 mid k2=232/272 by2=0.8529 mean=1.8603 med=2.0
+CELL lean_hit_ap2_greedy 1v1 late k2=52/272 by2=0.1912 mean=3.6471 med=3.0
+CELL lean_hit_ap2_greedy 2v2 late k2=202/272 by2=0.7426 mean=2.1176 med=2.0
+GRID lean_hit_ap2_greedy seconds=0.2
+GATE 1v1 early k2=104 ceiling=104 delta=0 mean_delta=+0.0000 over=False
+GATE 1v1 mid k2=90 ceiling=90 delta=0 mean_delta=+0.0000 over=False
+GATE 1v1 late k2=52 ceiling=52 delta=0 mean_delta=+0.0000 over=False
+GATE 2v2 early k2=240 ceiling=240 delta=0 mean_delta=+0.0000 over=False
+GATE 2v2 mid k2=232 ceiling=232 delta=0 mean_delta=+0.0000 over=False
+GATE 2v2 late k2=202 ceiling=202 delta=0 mean_delta=+0.0000 over=False
+CELL lean_hit_ap2_dpa 1v1 early k2=104/272 by2=0.3824 mean=2.9118 med=3.0
+CELL lean_hit_ap2_dpa 2v2 early k2=240/272 by2=0.8824 mean=1.7941 med=2.0
+CELL lean_hit_ap2_dpa 1v1 mid k2=90/272 by2=0.3309 mean=3.1544 med=3.0
+CELL lean_hit_ap2_dpa 2v2 mid k2=232/272 by2=0.8529 mean=1.8603 med=2.0
+CELL lean_hit_ap2_dpa 1v1 late k2=52/272 by2=0.1912 mean=3.6618 med=3.0
+CELL lean_hit_ap2_dpa 2v2 late k2=202/272 by2=0.7426 mean=2.1397 med=2.0
+GRID lean_hit_ap2_dpa seconds=0.2
+GATE 1v1 early k2=104 ceiling=104 delta=0 mean_delta=+0.0000 over=False
+GATE 1v1 mid k2=90 ceiling=90 delta=0 mean_delta=+0.0073 over=False
+GATE 1v1 late k2=52 ceiling=52 delta=0 mean_delta=+0.0147 over=False
+GATE 2v2 early k2=240 ceiling=240 delta=0 mean_delta=+0.0000 over=False
+GATE 2v2 mid k2=232 ceiling=232 delta=0 mean_delta=+0.0000 over=False
+GATE 2v2 late k2=202 ceiling=202 delta=0 mean_delta=+0.0221 over=False
+GAP species=balloom,blockwyrm,cinislug,deghoul,forkrook,gilarime,hopoch,keyper,kitsauto,kodiax,kreechank,marrowhead,minefolk,validape n=14
+CELL gap_spark_p16 1v1 early k2=104/272 by2=0.3824 mean=2.9485 med=3.0
+CELL gap_spark_p16 2v2 early k2=242/272 by2=0.8897 mean=1.7868 med=2.0
+CELL gap_spark_p16 1v1 mid k2=90/272 by2=0.3309 mean=3.1765 med=3.0
+CELL gap_spark_p16 2v2 mid k2=230/272 by2=0.8456 mean=1.8676 med=2.0
+CELL gap_spark_p16 1v1 late k2=52/272 by2=0.1912 mean=3.7132 med=3.0
+CELL gap_spark_p16 2v2 late k2=202/272 by2=0.7426 mean=2.1176 med=2.0
+GRID gap_spark_p16 seconds=0.2
+GATE 1v1 early k2=104 ceiling=104 delta=0 mean_delta=+0.0367 over=False
+GATE 1v1 mid k2=90 ceiling=90 delta=0 mean_delta=+0.0294 over=False
+GATE 1v1 late k2=52 ceiling=52 delta=0 mean_delta=+0.0661 over=False
+GATE 2v2 early k2=242 ceiling=240 delta=2 mean_delta=-0.0073 over=True
+GATE 2v2 mid k2=230 ceiling=232 delta=-2 mean_delta=+0.0073 over=False
+GATE 2v2 late k2=202 ceiling=202 delta=0 mean_delta=+0.0000 over=False
+JITTER lean_hit_ap2_dpa seed=20261105 k2=90 mean=3.1507 over_point=False
+JITTER lean_hit_ap2_dpa seed=20261106 k2=90 mean=3.1507 over_point=False
+JITTER lean_hit_ap2_dpa seed=20261107 k2=90 mean=3.1544 over_point=False
+JITTER lean_hit_ap2_dpa seed=20261108 k2=90 mean=3.1471 over_point=False
+JITTER gap_spark_p16 seed=20261105 k2=91 mean=3.1728 over_point=True
+JITTER gap_spark_p16 seed=20261106 k2=91 mean=3.1728 over_point=True
+JITTER gap_spark_p16 seed=20261107 k2=90 mean=3.1801 over_point=False
+JITTER gap_spark_p16 seed=20261108 k2=90 mean=3.1654 over_point=False
+JITTER baseline seed=20261105 k2=91 mean=3.1397 over_point=True
+JITTER baseline seed=20261106 k2=91 mean=3.1397 over_point=True
+JITTER baseline seed=20261107 k2=90 mean=3.1434 over_point=False
+JITTER baseline seed=20261108 k2=90 mean=3.1324 over_point=False
+S01 NCLK_MATCH yes 1v1 104/90/52 2v2 240/232/202
+S02 dpa_printed fail_m6=False shorten_mean=False 1v1 early 104/272 d=+0 m=+0.0073; 1v1 mid 88/272 d=-2 m=+0.0147; 1v1 late 50/272 d=-2 m=+0.0735; 2v2 early 238/272 d=-2 m=+0.0147; 2v2 mid 232/272 d=+0 m=+0.0073; 2v2 late 202/272 d=+0 m=+0.0221
+S03 dpa_effective fail_m6=False shorten_mean=False 1v1 early 104/272 d=+0 m=+0.0073; 1v1 mid 90/272 d=+0 m=+0.0073; 1v1 late 52/272 d=+0 m=+0.0147; 2v2 early 238/272 d=-2 m=+0.0074; 2v2 mid 232/272 d=+0 m=+0.0000; 2v2 late 202/272 d=+0 m=+0.0295
+S04 lean_hit_ap2_greedy fail_m6=False shorten_mean=False 1v1 early 104/272 d=+0 m=+0.0000; 1v1 mid 90/272 d=+0 m=+0.0000; 1v1 late 52/272 d=+0 m=+0.0000; 2v2 early 240/272 d=+0 m=+0.0000; 2v2 mid 232/272 d=+0 m=+0.0000; 2v2 late 202/272 d=+0 m=+0.0000
+S05 lean_hit_ap2_dpa fail_m6=False shorten_mean=False 1v1 early 104/272 d=+0 m=+0.0000; 1v1 mid 90/272 d=+0 m=+0.0073; 1v1 late 52/272 d=+0 m=+0.0147; 2v2 early 240/272 d=+0 m=+0.0000; 2v2 mid 232/272 d=+0 m=+0.0000; 2v2 late 202/272 d=+0 m=+0.0221
+S06 gap_spark_p16 fail_m6=False shorten_mean=False 1v1 early 104/272 d=+0 m=+0.0367; 1v1 mid 90/272 d=+0 m=+0.0294; 1v1 late 52/272 d=+0 m=+0.0661; 2v2 early 242/272 d=+2 m=-0.0073; 2v2 mid 230/272 d=-2 m=+0.0073; 2v2 late 202/272 d=+0 m=+0.0000 species=14
+S07 opening flips=19 always=14 ap1_pass=224
+DONE seconds=1.5 nclk_match=True

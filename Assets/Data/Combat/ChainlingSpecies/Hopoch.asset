@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speciesId: hopoch
   displayName: Hopoch
-  description: Staked melee striker. A naginata duelist that stays on one target
-    and leeches.
+  description: Staked melee striker. A naginata duelist that stays on one target and leeches.
   primaryType: 9
   secondaryType: 0
-  baseMaxHP: 120
+  rawBaseMaxHP: 120
+  baseMaxHP: 140
   baseMeleeAtk: 72
   baseMeleeDef: 58
   baseRangedAtk: 36
@@ -28,18 +28,18 @@ MonoBehaviour:
   offTypeMoveExceptions:
   - {fileID: 11400000, guid: 3f4b63353209ed54090eada861357e09, type: 2}
   learnableMoves:
-  - {fileID: 11400000, guid: 13aca51cf10e14d448312f3ae955f983, type: 2}
   - {fileID: 11400000, guid: cf4f56ebb1698694a8778c9964ceceb9, type: 2}
+  - {fileID: 11400000, guid: 13aca51cf10e14d448312f3ae955f983, type: 2}
   - {fileID: 11400000, guid: 72cced2bf963ad9428082b8d9eb73a91, type: 2}
-  - {fileID: 11400000, guid: c206ddbfa6226004b9e175fc51b9eb73, type: 2}
-  - {fileID: 11400000, guid: 9a098dcd2dece13429ce3dd20174b5e3, type: 2}
-  learnLevels: 0100000001000000010000000100000001000000
+  - {fileID: 11400000, guid: 571ae388a3d818749b57712d9391564e, type: 2}
+  - {fileID: 11400000, guid: f4591433121edbb4e9c271381b390c19, type: 2}
+  learnLevels: 0100000001000000010000000100000001000000i
   exclusiveMoves: []
-  flagshipMove: {fileID: 11400000, guid: 13aca51cf10e14d448312f3ae955f983, type: 2}
+  flagshipMove: {fileID: 11400000, guid: cf4f56ebb1698694a8778c9964ceceb9, type: 2}
   initialMoves:
   - {fileID: 11400000, guid: 72cced2bf963ad9428082b8d9eb73a91, type: 2}
   progressionMovePool:
-  - move: {fileID: 11400000, guid: 13aca51cf10e14d448312f3ae955f983, type: 2}
+  - move: {fileID: 11400000, guid: cf4f56ebb1698694a8778c9964ceceb9, type: 2}
     weight: 8
     useWeightAtStarFive: 1
     weightAtStarFive: 24
@@ -48,7 +48,7 @@ MonoBehaviour:
     minStar: 0
     maxStar: 5
     excludeIfOwned: 0
-  - move: {fileID: 11400000, guid: cf4f56ebb1698694a8778c9964ceceb9, type: 2}
+  - move: {fileID: 11400000, guid: 13aca51cf10e14d448312f3ae955f983, type: 2}
     weight: 23
     useWeightAtStarFive: 0
     weightAtStarFive: 23
@@ -66,7 +66,7 @@ MonoBehaviour:
     minStar: 0
     maxStar: 5
     excludeIfOwned: 0
-  - move: {fileID: 11400000, guid: c206ddbfa6226004b9e175fc51b9eb73, type: 2}
+  - move: {fileID: 11400000, guid: 571ae388a3d818749b57712d9391564e, type: 2}
     weight: 23
     useWeightAtStarFive: 0
     weightAtStarFive: 23
@@ -75,7 +75,7 @@ MonoBehaviour:
     minStar: 0
     maxStar: 5
     excludeIfOwned: 0
-  - move: {fileID: 11400000, guid: 9a098dcd2dece13429ce3dd20174b5e3, type: 2}
+  - move: {fileID: 11400000, guid: f4591433121edbb4e9c271381b390c19, type: 2}
     weight: 23
     useWeightAtStarFive: 0
     weightAtStarFive: 23
@@ -88,7 +88,4 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 2
   combatRoleOverride: 1
-  designNotes: Rare Staked melee striker. Net 396. Naginata 72, defenses 58/52, speed
-    58. Not a wall. Signature is Patience Passive. Progression pool is that passive,
-    Yield Spike, Stake Strike, Stake Heal, and Yield Cycle. Deep Reap is the
-    off-type equip exception.
+  designNotes: Rare Staked melee striker. Net 396. Naginata 72, defenses 58/52, speed 58. Not a wall. Signature is Patience Passive. Progression pool is that passive, Yield Spike, Stake Strike, Stake Heal, and Yield Cycle. Deep Reap is the off-type equip exception.

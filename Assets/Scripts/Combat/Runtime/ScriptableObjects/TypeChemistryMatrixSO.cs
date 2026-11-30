@@ -8,6 +8,16 @@ namespace Chainbound.Combat
     {
         Defender = 0,
         Attacker = 1,
+        /// <summary>The attacker's living active partner, or the attacker when it has none (Node's Synced).</summary>
+        AttackerAlly = 2,
+    }
+
+    /// <summary>Why a cell's output differs from the attacker's signature.</summary>
+    public enum ChemistryRuleException
+    {
+        None = 0,
+        /// <summary>The cell keeps its advantage but applies nothing (Backlash).</summary>
+        Retired = 3,
     }
 
     public enum ChemistryRelation
@@ -53,6 +63,8 @@ namespace Chainbound.Combat
                 case StatusId.Pumped:
                 case StatusId.Drained:
                 case StatusId.LiquidityPump:
+                case StatusId.Taxed:
+                case StatusId.Discount:
                     return ChemistryStatusFamily.Liquidity;
 
                 case StatusId.Rugged:
@@ -78,6 +90,8 @@ namespace Chainbound.Combat
 
                 case StatusId.BacklashType:
                 case StatusId.Leaked:
+                case StatusId.Kindled:
+                case StatusId.Exposed:
                     return ChemistryStatusFamily.Exposure;
 
                 case StatusId.Siphoned:
@@ -118,6 +132,7 @@ namespace Chainbound.Combat
                 case StatusId.Splinter:
                 case StatusId.Amplified:
                 case StatusId.Defueled:
+                case StatusId.Discount:
                     return ChemistryStatusPolarity.Beneficial;
 
                 case StatusId.FOMO:
@@ -134,7 +149,10 @@ namespace Chainbound.Combat
                 case StatusId.Anchored:
                 case StatusId.BacklashType:
                 case StatusId.Leaked:
+                case StatusId.Kindled:
                 case StatusId.CascadeFailure:
+                case StatusId.Exposed:
+                case StatusId.Taxed:
                     return ChemistryStatusPolarity.Harmful;
 
                 default:
@@ -151,11 +169,63 @@ namespace Chainbound.Combat
         public static bool IsRecipientValid(StatusId statusId, ChemistryRecipient recipient)
         {
             ChemistryStatusPolarity polarity = GetPolarity(statusId);
-            if (polarity == ChemistryStatusPolarity.Beneficial || polarity == ChemistryStatusPolarity.Hybrid)
+            if (polarity == ChemistryStatusPolarity.Beneficial)
+                return IsAttackerSideRecipient(recipient);
+            if (polarity == ChemistryStatusPolarity.Hybrid)
                 return recipient == ChemistryRecipient.Attacker;
             if (polarity == ChemistryStatusPolarity.Harmful)
                 return recipient == ChemistryRecipient.Defender;
             return false;
+        }
+
+        /// <summary>Attacker and AttackerAlly both land on the attacker's team and share its reaction cap.</summary>
+        public static bool IsAttackerSideRecipient(ChemistryRecipient recipient)
+        {
+            return recipient == ChemistryRecipient.Attacker || recipient == ChemistryRecipient.AttackerAlly;
+        }
+    }
+
+    /// <summary>
+    /// Signature chart: one attacking type, one reaction. The authored matrix still decides
+    /// whether a hit is Advantage; this table decides what that hit applies.
+    /// </summary>
+    public static class SignatureChemistryRules
+    {
+        /// <summary>
+        /// The attacker type's one reaction. Returns false for Meme and unknown types, which have no chemistry.
+        /// </summary>
+        public static bool TryGetSignature(ChainlingType attacker, out ChemistryOutput output)
+        {
+            switch (attacker)
+            {
+                case ChainlingType.Node: output = Output(StatusId.Pumped, ChemistryRecipient.AttackerAlly, 1); return true;
+                case ChainlingType.Gas: output = Output(StatusId.Taxed, ChemistryRecipient.Defender, 1); return true;
+                case ChainlingType.Block: output = Output(StatusId.Anchored, ChemistryRecipient.Defender, 1); return true;
+                case ChainlingType.Encrypted: output = Output(StatusId.Jammed, ChemistryRecipient.Defender, 1); return true;
+                case ChainlingType.Burned: output = Output(StatusId.Rugged, ChemistryRecipient.Defender, 2); return true;
+                case ChainlingType.Frozen: output = Output(StatusId.Slowed, ChemistryRecipient.Defender, 1); return true;
+                case ChainlingType.Forked: output = Output(StatusId.Splinter, ChemistryRecipient.Attacker, 1); return true;
+                case ChainlingType.Mined: output = Output(StatusId.Pumped, ChemistryRecipient.Attacker, 1); return true;
+                case ChainlingType.Staked: output = Output(StatusId.Drip, ChemistryRecipient.Attacker, 2); return true;
+                case ChainlingType.Compressed: output = Output(StatusId.Discount, ChemistryRecipient.Attacker, 1); return true;
+                case ChainlingType.Bot: output = Output(StatusId.Drained, ChemistryRecipient.Defender, 1); return true;
+                case ChainlingType.Glitched: output = Output(StatusId.Exposed, ChemistryRecipient.Defender, 1); return true;
+                case ChainlingType.Shard: output = Output(StatusId.Shattered, ChemistryRecipient.Defender, 1); return true;
+                default:
+                    output = default;
+                    return false;
+            }
+        }
+
+        private static ChemistryOutput Output(StatusId id, ChemistryRecipient recipient, int duration)
+        {
+            return new ChemistryOutput
+            {
+                statusId = id,
+                recipient = recipient,
+                parameterType = ChainlingType.None,
+                durationOverride = duration,
+            };
         }
     }
 
@@ -183,6 +253,36 @@ namespace Chainbound.Combat
             output = default;
             return false;
         }
+
+        /// <summary>
+        /// Returns true when the attacker has an advantage cell into the defender. <paramref name="output"/> is
+        /// the attacker's signature reaction. A Backlash cell returns true with
+        /// <see cref="ChemistryRuleException.Retired"/> and applies nothing; the cell's authored output is
+        /// otherwise not read.
+        /// </summary>
+        public bool TryGetReaction(
+            ChainlingType attacker,
+            ChainlingType defender,
+            out ChemistryOutput output,
+            out ChemistryRuleException exception)
+        {
+            exception = ChemistryRuleException.None;
+            if (!TryGetReaction(attacker, defender, out ChemistryOutput cell))
+            {
+                output = default;
+                return false;
+            }
+
+            if (cell.statusId == StatusId.BacklashType)
+            {
+                exception = ChemistryRuleException.Retired;
+                output = default;
+                return true;
+            }
+
+            SignatureChemistryRules.TryGetSignature(attacker, out output);
+            return true;
+        }
     }
 
     [Serializable]
@@ -203,5 +303,8 @@ namespace Chainbound.Combat
 
         [Tooltip("For parameterized statuses like TypeCoating and BacklashType.")]
         public ChainlingType parameterType;
+
+        [Tooltip("Turns (or end-step ticks) this output lasts. 0 uses the status catalog default.")]
+        public int durationOverride;
     }
 }

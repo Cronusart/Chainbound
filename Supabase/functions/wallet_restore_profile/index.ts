@@ -1,6 +1,4 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
-import * as bs58Module from "https://esm.sh/bs58@5.0.0";
-import * as naclModule from "https://esm.sh/tweetnacl@1.0.3";
 import {
   editorMockWalletAllowed,
   isApprovedBetaWallet,
@@ -18,6 +16,7 @@ import {
   str,
   supabaseAdmin,
 } from "../_shared/account_helpers.ts";
+import { checkWalletChallenge, verifyEd25519Signature } from "../_shared/wallet_proof.ts";
 
 const EDITOR_MOCK_SIGNATURE_PREFIX = "editor_mock_signature:";
 const DEFAULT_PROOF_TTL_SECONDS = 15 * 60;
@@ -56,17 +55,15 @@ serve(async (req: Request) => {
     if (!challenge || str(challenge.verification_status) !== "issued" || challenge.consumed_at) {
       return jsonResponse({ success: false, error: "challenge_not_available" }, 409);
     }
+    const challengeWallet = str(challenge.wallet_public_key);
     if (
       str(challenge.player_profile_id) !== current.player_profile_id ||
-      str(challenge.wallet_public_key) !== walletPublicKey ||
-      str(challenge.message) !== message ||
-      str(challenge.message_hash) !== await sha256Hex(message) ||
-      new Date(str(challenge.expires_at)).getTime() < Date.now()
+      !(await checkWalletChallenge(challenge, walletPublicKey, message, new Date(), sha256Hex)).ok
     ) {
       return jsonResponse({ success: false, error: "challenge_mismatch_or_expired" }, 401);
     }
 
-    const verified = verifySignature(walletPublicKey, message, signature);
+    const verified = verifyEd25519Signature(walletPublicKey, message, signature).verified;
     const devBypass = editorMockWalletAllowed() && isEditorMockSignature(signature);
     if (!verified && !devBypass) return jsonResponse({ success: false, error: "invalid_proof" }, 401);
 
@@ -78,15 +75,27 @@ serve(async (req: Request) => {
     const nowIso = now.toISOString();
     const proofTtlSeconds = positiveInt(Deno.env.get("CHAINBOUND_WALLET_PROOF_TTL_SECONDS"), DEFAULT_PROOF_TTL_SECONDS);
     const proofExpiresAt = new Date(now.getTime() + proofTtlSeconds * 1000).toISOString();
-    const { data: consumedChallenge, error: consumeError } = await supabase.from("wallet_auth_challenges").update({
+    const consumeQuery = supabase.from("wallet_auth_challenges").update({
       consumed_at: nowIso,
       verification_status: "consumed",
       verification_error: null,
-      metadata_json: { source: "wallet_restore_profile", signature_verified: verified, dev_bypass: devBypass },
+      // A one-approval SIWS row learns its wallet here, from the proven message.
+      wallet_public_key: walletPublicKey,
+      message,
+      message_hash: await sha256Hex(message),
+      metadata_json: {
+        ...((challenge.metadata_json ?? {}) as JsonMap),
+        source: "wallet_restore_profile",
+        signature_verified: verified,
+        dev_bypass: devBypass,
+      },
     })
       .eq("nonce_id", nonceId)
       .eq("verification_status", "issued")
-      .is("consumed_at", null)
+      .is("consumed_at", null);
+    const { data: consumedChallenge, error: consumeError } = await (challengeWallet
+      ? consumeQuery.eq("wallet_public_key", walletPublicKey)
+      : consumeQuery.is("wallet_public_key", null))
       .select("nonce_id")
       .maybeSingle();
     if (consumeError) throw consumeError;
@@ -153,32 +162,6 @@ serve(async (req: Request) => {
     return jsonResponse({ success: false, error: "wallet_restore_profile_failed" }, 500);
   }
 });
-
-function verifySignature(wallet: string, message: string, signatureText: string): boolean {
-  try {
-    const moduleShape = bs58Module as unknown as {
-      decode?: (value: string) => Uint8Array;
-      default?: { decode?: (value: string) => Uint8Array };
-    };
-    const decode = moduleShape.decode ?? moduleShape.default?.decode;
-    const publicKey = decode?.(wallet);
-    let signature: Uint8Array;
-    try {
-      signature = Uint8Array.from(atob(signatureText), (character) => character.charCodeAt(0));
-    } catch {
-      signature = decode?.(signatureText) ?? new Uint8Array();
-    }
-    const naclShape = naclModule as unknown as {
-      sign?: { detached?: { verify?: (m: Uint8Array, s: Uint8Array, p: Uint8Array) => boolean } };
-      default?: { sign?: { detached?: { verify?: (m: Uint8Array, s: Uint8Array, p: Uint8Array) => boolean } } };
-    };
-    const verify = naclShape.sign?.detached?.verify ?? naclShape.default?.sign?.detached?.verify;
-    return !!publicKey && publicKey.length === 32 && signature.length === 64 && !!verify &&
-      verify(new TextEncoder().encode(message), signature, publicKey);
-  } catch {
-    return false;
-  }
-}
 
 function isEditorMockSignature(value: string): boolean {
   if (value.startsWith(EDITOR_MOCK_SIGNATURE_PREFIX)) return true;

@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   serviceBaseUrl: https://chainbound-battle-devnet-1049191619203.us-central1.run.app
   authoritativePveCaptureEnabled: 1
-  gameplayManifestHash: a4d001c4df3875df4c22c98f826bdc0ee52bf6736da113c557ffafb8d423cd2c
+  gameplayManifestHash: a4ed6d970d9a1e6824bc42310997b6845a9042ee885bef1064fe8c64194e7b8b
   requestTimeoutSeconds: 12
   allowLocalPracticeInEditor: 0

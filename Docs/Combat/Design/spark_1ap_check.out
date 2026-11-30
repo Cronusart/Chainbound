@@ -1,0 +1,259 @@
+SNAP /tmp/chainbound_snap
+ENGINE formula DamageCalculator.cs:128 ok=True
+ENGINE crit_override DamageCalculator.cs:354 ok=True
+ENGINE crit_base DamageCalculator.cs:356 ok=True
+ENGINE regen CombatConstants.cs:10 ok=True
+ENGINE cap CombatConstants.cs:11 ok=True
+ENGINE crit_mult CombatConstants.cs:30 ok=True
+ENGINE drained_cut CombatConstants.cs:95 ok=True
+ENGINE roll_min CombatResolverConfig_Default.asset:18 ok=True
+ENGINE roll_max CombatResolverConfig_Default.asset:19 ok=True
+ENGINE stab CombatResolverConfig_Default.asset:24 ok=True
+ENGINE floor CombatResolverConfig_Default.asset:30 ok=True
+ENGINE chem_adv CombatResolverConfig_Default.asset:22 ok=True
+ENGINE drain_floor CombatApService.cs:107 ok=True
+ENGINE cost_floor CombatActionEligibilityService.cs:379 ok=True
+ENGINE phase_order CombatResolver.cs:1058 ok=True
+ENGINE speed_desc CombatResolver.cs:937 ok=True
+ENGINE stage_up ChainlingInstance.cs:487 ok=True
+ENGINE bench_recharge StatusProcessor.cs:320 ok=True
+ENGINE bot_sig TypeChemistryMatrixSO.cs:211 ok=True
+ENGINE meme_none TypeChemistryMatrixSO.cs:195 ok=True
+ENGINE mined_sig TypeChemistryMatrixSO.cs:208 ok=True
+ENGINE burned_sig TypeChemistryMatrixSO.cs:205 ok=True
+ENGINE gas_sig TypeChemistryMatrixSO.cs:202 ok=True
+ENGINE frozen_sig TypeChemistryMatrixSO.cs:206 ok=True
+ENGINE glitch_sig TypeChemistryMatrixSO.cs:212 ok=True
+ENGINE staked_sig TypeChemistryMatrixSO.cs:209 ok=True
+ENGINE compressed_sig TypeChemistryMatrixSO.cs:210 ok=True
+AUDIT moves=214 pools=18 species=19
+AUDIT ap0=34 ap1=54 damaging_1ap=3
+AUDIT_DMG1 L4 baseline_jab None Common pwr=16 acc=95 hits=1-1 PRIOR rattlestake:learn,crackett:learn
+AUDIT_DMG1 L156 lean_hit Compressed Rare pwr=25 acc=95 hits=1-1 no humpacked:learn
+AUDIT_DMG1 L117 rapid_strike Forked Rare pwr=24 acc=95 hits=1-1 PRIOR CANDY
+AUDIT_TYPE None ap0=15 ap1=16 damaging_1ap=1
+AUDIT_TYPE Node ap0=1 ap1=3 damaging_1ap=0
+AUDIT_TYPE Gas ap0=2 ap1=3 damaging_1ap=0
+AUDIT_TYPE Block ap0=1 ap1=4 damaging_1ap=0
+AUDIT_TYPE Encrypted ap0=1 ap1=2 damaging_1ap=0
+AUDIT_TYPE Burned ap0=1 ap1=1 damaging_1ap=0
+AUDIT_TYPE Frozen ap0=2 ap1=3 damaging_1ap=0
+AUDIT_TYPE Forked ap0=1 ap1=4 damaging_1ap=1
+AUDIT_TYPE Mined ap0=0 ap1=1 damaging_1ap=0
+AUDIT_TYPE Staked ap0=3 ap1=2 damaging_1ap=0
+AUDIT_TYPE Compressed ap0=1 ap1=5 damaging_1ap=1
+AUDIT_TYPE Bot ap0=1 ap1=4 damaging_1ap=0
+AUDIT_TYPE Glitched ap0=1 ap1=4 damaging_1ap=0
+AUDIT_TYPE Shard ap0=2 ap1=1 damaging_1ap=0
+AUDIT_TYPE Meme ap0=2 ap1=1 damaging_1ap=0
+AUDIT blank_payload=16 blank_damaging=0
+AUDIT_BLANK L127 conductive_counter Passive Forked Legendary ap=0 CANDY
+AUDIT_BLANK L196 double_or_nothing Passive Meme Mythic ap=0 CANDY
+AUDIT_BLANK L75 fee_collector Passive Gas Rare ap=0 CANDY
+AUDIT_BLANK L84 immutable_ledger Passive Block Legendary ap=0 blockwyrm:flag
+AUDIT_BLANK L212 kindling Passive Burned Uncommon ap=0 cinislug:learn
+AUDIT_BLANK L197 meme_momentum Passive Meme Mythic ap=0 CANDY
+AUDIT_BLANK L55 reactive_ping Passive None Rare ap=0 CANDY
+AUDIT_BLANK L187 shattered_armor Passive Shard Rare ap=0 CANDY
+AUDIT_BLANK L58 spite_counter Passive None Rare ap=0 CANDY
+AUDIT_BLANK L211 uplink Passive Node Uncommon ap=0 validape:learn
+AUDIT_BLANK L35 position_swap StatusUtility None Common ap=1 CANDY
+AUDIT_BLANK L40 ap_donation Support None Uncommon ap=2 CANDY
+AUDIT_BLANK L44 ap_redistribution Support None Uncommon ap=2 CANDY
+AUDIT_BLANK L41 damage_intercept Support None Uncommon ap=2 CANDY
+AUDIT_BLANK L43 effect_relay Support None Uncommon ap=2 CANDY
+AUDIT_BLANK L61 relay_packet Support Node Uncommon ap=2 CANDY
+BAND balloom type=Gas body=Common starter=0 n=5 flag=gas_cloud ok=True body=Common sig=Epic sig_ok=True low=3 step=['volatile_shot'] high=-
+POOL_DMG1 balloom has=False
+BAND blockwyrm type=Block body=Legendary starter=0 n=5 flag=immutable_ledger ok=True body=Legendary sig=Legendary sig_ok=True low=4 step=- high=-
+POOL_DMG1 blockwyrm has=False
+BAND cinislug type=Burned body=Common starter=0 n=5 flag=ember_wall ok=True body=Common sig=Legendary sig_ok=True low=3 step=['kindling'] high=-
+POOL_DMG1 cinislug has=False
+BAND cofi_lootwak type=Staked body=Common starter=0 n=4 flag=bean_sip ok=skip outside the band
+POOL_DMG1 cofi_lootwak has=False
+BAND crackett type=Shard body=Epic starter=0 n=5 flag=shard_partition ok=True body=Epic sig=Epic sig_ok=True low=4 step=- high=-
+POOL_DMG1 crackett has=True
+BAND deghoul type=Gas body=Common starter=0 n=5 flag=transaction_tax ok=True body=Common sig=Epic sig_ok=True low=3 step=['volatile_shot'] high=-
+POOL_DMG1 deghoul has=False
+BAND forkrook type=Forked body=Uncommon starter=0 n=5 flag=fork_split ok=True body=Uncommon sig=Legendary sig_ok=True low=3 step=['chain_arc'] high=-
+POOL_DMG1 forkrook has=False
+BAND gilarime type=Frozen body=Common starter=1 n=4 flag=cryo_ray ok=True starter unique-top flag=cryo_ray tops=['cryo_ray'] rank=Legendary
+POOL_DMG1 gilarime has=False
+BAND hopoch type=Staked body=Rare starter=0 n=5 flag=yield_spike ok=True body=Rare sig=Legendary sig_ok=True low=4 step=- high=-
+POOL_DMG1 hopoch has=False
+BAND humpacked type=Compressed body=Uncommon starter=0 n=5 flag=streamlined_flow ok=True body=Uncommon sig=Legendary sig_ok=True low=3 step=['lean_hit'] high=-
+POOL_DMG1 humpacked has=True
+BAND keyper type=Encrypted body=Common starter=0 n=5 flag=memory_leak ok=True body=Common sig=Legendary sig_ok=True low=3 step=['cipher_shot'] high=-
+POOL_DMG1 keyper has=False
+BAND kitsauto type=Bot body=Common starter=1 n=3 flag=fox_feint ok=True starter unique-top flag=fox_feint tops=['fox_feint'] rank=Epic
+POOL_DMG1 kitsauto has=False
+BAND kodiax type=Mined body=Uncommon starter=0 n=5 flag=ore_strike ok=True body=Uncommon sig=Rare sig_ok=True low=4 step=- high=-
+POOL_DMG1 kodiax has=False
+BAND kreechank type=Glitched body=Common starter=0 n=5 flag=bug_payoff ok=True body=Common sig=Epic sig_ok=True low=3 step=['error_correction'] high=-
+POOL_DMG1 kreechank has=False
+BAND marrowhead type=Shard body=Uncommon starter=0 n=5 flag=field_split ok=True body=Uncommon sig=Legendary sig_ok=True low=3 step=['partition_shot'] high=-
+BAND_OFFTYPE marrowhead precision_strike moveType=Compressed speciesType=Shard
+POOL_DMG1 marrowhead has=False
+BAND minefolk type=Mined body=Rare starter=0 n=5 flag=deep_reap ok=True body=Rare sig=Legendary sig_ok=True low=4 step=- high=-
+POOL_DMG1 minefolk has=False
+BAND rattlestake type=Staked body=Common starter=0 n=5 flag=ap_reserve ok=True body=Common sig=Legendary sig_ok=True low=3 step=['compound_guard'] high=-
+POOL_DMG1 rattlestake has=True
+BAND validape type=Node body=Common starter=1 n=3 flag=hammer_sync ok=True starter unique-top flag=hammer_sync tops=['hammer_sync'] rank=Legendary
+POOL_DMG1 validape has=False
+SWAP cinislug drop=baseline_shot add=ember_flick ok=True body=Common sig=Legendary sig_ok=True low=3 step=['kindling'] high=-
+SWAP rattlestake drop=baseline_thrust add=stake_tap ok=True body=Common sig=Legendary sig_ok=True low=3 step=['compound_guard'] high=-
+SWAP marrowhead drop=baseline_snipe add=splinter_shot ok=True body=Uncommon sig=Legendary sig_ok=True low=3 step=['partition_shot'] high=-
+SWAP humpacked drop=zipped_strikes add=packed_shot ok=True body=Uncommon sig=Legendary sig_ok=True low=3 step=['lean_hit'] high=-
+SWAP minefolk drop=baseline_shot add=core_drill ok=True body=Rare sig=Legendary sig_ok=True low=3 step=['core_drill'] high=-
+SWAP kodiax drop=baseline_slam add=core_drill ok=False body=Uncommon sig=Rare sig_ok=False low=3 step=- high=['core_drill']
+BOARD mid hp=157 core=157 ma=60 md=54 ra=56 rd=50 spd=59
+BOARD late hp=188 core=181 ma=70 md=63 ra=64 rd=59 spd=67
+PRICE_LIVE baseline_jab per_cast=16.62 gross=16.62 vpa=16.62 learn_typed=False atk=60 def=54
+PRICE_LIVE rapid_strike per_cast=24.69 gross=24.69 vpa=24.69 learn_typed=False atk=60 def=54
+PRICE_LIVE lean_hit per_cast=25.67 gross=25.67 vpa=25.67 learn_typed=True atk=60 def=54
+MEDIAN learnable_typed ap=1 vpa=25.672619047619047 n=1
+MEDIAN learnable_typed ap=2 vpa=19.66796875 n=21
+MEDIAN learnable_typed ap=3 vpa=19.137599206349208 n=8
+MEDIAN learnable_typed ap=4 vpa=18.396354166666665 n=3
+MEDIAN_2AP 19.66796875 n=21
+PRICE_SHIP packed_shot Compressed Uncommon per_cast=19.84 vpa=19.84 costed_vpa=16.72 vs_2ap=over_2ap_median atk=56 def=50
+PRICE_SHIP ember_flick Burned Common per_cast=17.78 vpa=17.78 costed_vpa=16.72 vs_2ap=at_or_under_2ap_median atk=56 def=50
+PRICE_SHIP splinter_shot Shard Uncommon per_cast=19.84 vpa=19.84 costed_vpa=16.72 vs_2ap=over_2ap_median atk=56 def=50
+PRICE_SHIP stake_tap Staked Common per_cast=17.65 vpa=17.65 costed_vpa=16.62 vs_2ap=at_or_under_2ap_median atk=60 def=54
+PRICE_SHIP quick_shot None Common per_cast=16.72 vpa=16.72 costed_vpa=16.72 vs_2ap=at_or_under_2ap_median atk=56 def=50
+PRICE_SHIP twin_tap None Common per_cast=17.02 vpa=17.02 costed_vpa=17.02 vs_2ap=at_or_under_2ap_median atk=60 def=54
+PRICE_SHIP core_drill pct=0.1 mid_hp=157 hit=16 expect=15.20 late_hp=188 hit=19 expect=18.05 ice40_expect=8.55 ember50_expect=7.60
+BODY keyper C2 hp=130 core=130 ma=34 md=42 ra=72 rd=50 spd=70 jab_cast=12.24 lean_cast=18.86 striker_cast=22.55 drill10_hit=13 drill10_expect=12.35
+BODY keyper late hp=157 core=151 ma=42 md=50 ra=82 rd=59 spd=78 jab_cast=12.70 lean_cast=19.56 striker_cast=23.34 drill10_hit=16 drill10_expect=15.20
+BODY blockwyrm C2 hp=209 core=209 ma=60 md=88 ra=34 rd=74 spd=26 jab_cast=10.37 lean_cast=15.92 striker_cast=19.05 drill10_hit=21 drill10_expect=19.95
+BODY blockwyrm late hp=249 core=239 ma=70 md=97 ra=42 rd=82 spd=34 jab_cast=10.98 lean_cast=16.85 striker_cast=20.17 drill10_hit=25 drill10_expect=23.75
+BODY humpacked C2 hp=162 core=162 ma=38 md=72 ra=38 rd=64 spd=46 jab_cast=8.22 lean_cast=12.47 striker_cast=14.85 drill10_hit=16 drill10_expect=15.20
+BODY humpacked late hp=194 core=186 ma=48 md=81 ra=46 rd=72 spd=54 jab_cast=9.15 lean_cast=13.92 striker_cast=16.62 drill10_hit=19 drill10_expect=18.05
+LADDER always_spark_end_ap 1 2 3 4 5 6 7 8 9 9
+LADDER note one_action regen=2 cost=1 cap=10 start=0 first_end=1
+LADDER taxed_on_1ap_cost=2 taxed_on_0ap_cost=1 decided_0ap_exemption_not_in_cost_line
+LADDER leak_full regen2_minus2=0 spark_needs_1 illegal
+LADDER leak_guard regen2_minus1=1 spark_legal
+LADDER faster_tax bar2_minus1=1 selected_spark_still_pays selected_2ap_fizzles
+SIM_BEGIN
+NCLK 1v1_early=0.3824/2.912 1v1_mid=0.3309/3.147 1v1_late=0.1912/3.647 2v2_early=0.8824/1.794 2v2_mid=0.8529/1.860 2v2_late=0.7426/2.118
+NCLK_GAP 1v1 early got=0.3824 published=0.382 abs=0.0004
+NCLK_GAP 2v2 early got=0.8824 published=0.882 abs=0.0004
+NCLK_GAP 1v1 mid got=0.3309 published=0.331 abs=0.0001
+NCLK_GAP 2v2 mid got=0.8529 published=0.853 abs=0.0001
+NCLK_GAP 1v1 late got=0.1912 published=0.191 abs=0.0002
+NCLK_GAP 2v2 late got=0.7426 published=0.743 abs=0.0004
+CELL baseline 1v1 early n=272 mean=3.390 dMean=+0.000 by2=0.2647 ceiling=0.38235294117647056 m6=pass zero=0.0130 starve=0.0228 passes=38 fizzle=70 drained=198 blocked=0
+CELL baseline 1v1 mid n=272 mean=3.596 dMean=+0.000 by2=0.2279 ceiling=0.33088235294117646 m6=pass zero=0.0123 starve=0.0225 passes=42 fizzle=70 drained=202 blocked=0
+CELL baseline 1v1 late n=272 mean=4.169 dMean=+0.000 by2=0.1176 ceiling=0.19117647058823528 m6=pass zero=0.0115 starve=0.0220 passes=48 fizzle=82 drained=234 blocked=0
+CELL baseline 2v2 early n=272 mean=2.037 dMean=+0.000 by2=0.7574 ceiling=0.8823529411764706 m6=pass zero=0.0090 starve=0.0117 passes=18 fizzle=86 drained=202 blocked=0
+CELL baseline 2v2 mid n=272 mean=2.118 dMean=+0.000 by2=0.7206 ceiling=0.8529411764705882 m6=pass zero=0.0087 starve=0.0130 passes=20 fizzle=86 drained=202 blocked=0
+CELL baseline 2v2 late n=272 mean=2.434 dMean=+0.000 by2=0.5956 ceiling=0.7426470588235294 m6=pass zero=0.0076 starve=0.0121 passes=28 fizzle=102 drained=238 blocked=0
+CHOICE baseline actions=13236 one_ap_rich=22 one_ap_poor=20 proposal_rich=0 proposal_poor=0 passes=224 tax_packet_skim=0 tax_transaction_tax=1100
+CASTS baseline 1v1 mid baseline_jab=10 baseline_shot=174 baseline_striker=74 blade_flurry=2 bug_payoff=74 bulwark_blow=94 chain_fork=26 cinder_burst=4 cipher_burst=2 cipher_shot=66 cryo_ray=2 deep_dig=8 deep_reap=74 ember_wall=32 fork_spray=70 frost_shot=102 gas_bump=83 hammer_sync=28 memory_leak=40 multi_thread_shot=22 ore_strike=72 partition_shot=64 precision_strike=8 refined_striker=84 seam_cut=70 stone_barrage=52 transaction_tax=152 yield_spike=92 zipped_strikes=124
+CELL sparks 1v1 early n=272 mean=3.404 dMean=+0.015 by2=0.2721 ceiling=0.38235294117647056 m6=pass zero=0.0130 starve=0.0130 passes=24 fizzle=70 drained=198 blocked=0
+CELL sparks 1v1 mid n=272 mean=3.603 dMean=+0.007 by2=0.2279 ceiling=0.33088235294117646 m6=pass zero=0.0122 starve=0.0122 passes=24 fizzle=70 drained=202 blocked=0
+CELL sparks 1v1 late n=272 mean=4.191 dMean=+0.022 by2=0.1176 ceiling=0.19117647058823528 m6=pass zero=0.0114 starve=0.0114 passes=26 fizzle=82 drained=234 blocked=0
+CELL sparks 2v2 early n=272 mean=2.029 dMean=-0.007 by2=0.7647 ceiling=0.8823529411764706 m6=pass zero=0.0091 starve=0.0082 passes=14 fizzle=86 drained=202 blocked=0
+CELL sparks 2v2 mid n=272 mean=2.118 dMean=+0.000 by2=0.7206 ceiling=0.8529411764705882 m6=pass zero=0.0087 starve=0.0078 passes=14 fizzle=86 drained=202 blocked=0
+CELL sparks 2v2 late n=272 mean=2.426 dMean=-0.007 by2=0.5956 ceiling=0.7426470588235294 m6=pass zero=0.0076 starve=0.0068 passes=18 fizzle=102 drained=238 blocked=0
+CHOICE sparks actions=13244 one_ap_rich=152 one_ap_poor=96 proposal_rich=152 proposal_poor=96 passes=128 tax_packet_skim=0 tax_transaction_tax=1100
+CASTS sparks 1v1 mid baseline_shot=174 baseline_striker=70 blade_flurry=2 bug_payoff=74 bulwark_blow=94 chain_fork=22 cinder_burst=4 cipher_burst=2 cipher_shot=66 cryo_ray=2 deep_dig=8 deep_reap=74 ember_wall=32 fork_spray=68 frost_shot=102 gas_bump=89 hammer_sync=24 memory_leak=40 multi_thread_shot=22 ore_strike=72 partition_shot=64 precision_strike=8 quick_shot=18 refined_striker=80 seam_cut=70 stake_tap=12 stone_barrage=52 transaction_tax=152 twin_tap=22 yield_spike=86 zipped_strikes=124
+CELL sparks_cost 1v1 early n=272 mean=3.404 dMean=+0.015 by2=0.2721 ceiling=0.38235294117647056 m6=pass zero=0.0130 starve=0.0130 passes=24 fizzle=70 drained=198 blocked=0
+CELL sparks_cost 1v1 mid n=272 mean=3.603 dMean=+0.007 by2=0.2279 ceiling=0.33088235294117646 m6=pass zero=0.0122 starve=0.0122 passes=24 fizzle=70 drained=202 blocked=0
+CELL sparks_cost 1v1 late n=272 mean=4.191 dMean=+0.022 by2=0.1176 ceiling=0.19117647058823528 m6=pass zero=0.0114 starve=0.0114 passes=26 fizzle=82 drained=234 blocked=0
+CELL sparks_cost 2v2 early n=272 mean=2.037 dMean=+0.000 by2=0.7574 ceiling=0.8823529411764706 m6=pass zero=0.0090 starve=0.0081 passes=14 fizzle=86 drained=202 blocked=0
+CELL sparks_cost 2v2 mid n=272 mean=2.118 dMean=+0.000 by2=0.7206 ceiling=0.8529411764705882 m6=pass zero=0.0087 starve=0.0078 passes=14 fizzle=86 drained=202 blocked=0
+CELL sparks_cost 2v2 late n=272 mean=2.434 dMean=+0.000 by2=0.5956 ceiling=0.7426470588235294 m6=pass zero=0.0076 starve=0.0068 passes=18 fizzle=102 drained=238 blocked=0
+CHOICE sparks_cost actions=13260 one_ap_rich=152 one_ap_poor=96 proposal_rich=152 proposal_poor=96 passes=128 tax_packet_skim=0 tax_transaction_tax=1100
+CASTS sparks_cost 1v1 mid baseline_shot=174 baseline_striker=70 blade_flurry=2 bug_payoff=74 bulwark_blow=94 chain_fork=22 cinder_burst=4 cipher_burst=2 cipher_shot=66 cryo_ray=2 deep_dig=8 deep_reap=74 ember_wall=32 fork_spray=68 frost_shot=102 gas_bump=89 hammer_sync=24 memory_leak=40 multi_thread_shot=22 ore_strike=72 partition_shot=64 precision_strike=8 quick_shot=32 refined_striker=80 seam_cut=70 stake_tap=20 stone_barrage=52 transaction_tax=152 yield_spike=86 zipped_strikes=124
+CELL priority 1v1 early n=272 mean=3.404 dMean=+0.015 by2=0.2721 ceiling=0.38235294117647056 m6=pass zero=0.0130 starve=0.0130 passes=24 fizzle=70 drained=198 blocked=0
+CELL priority 1v1 mid n=272 mean=3.603 dMean=+0.007 by2=0.2279 ceiling=0.33088235294117646 m6=pass zero=0.0122 starve=0.0122 passes=24 fizzle=70 drained=202 blocked=0
+CELL priority 1v1 late n=272 mean=4.191 dMean=+0.022 by2=0.1176 ceiling=0.19117647058823528 m6=pass zero=0.0114 starve=0.0114 passes=26 fizzle=82 drained=234 blocked=0
+CELL priority 2v2 early n=272 mean=2.029 dMean=-0.007 by2=0.7647 ceiling=0.8823529411764706 m6=pass zero=0.0091 starve=0.0082 passes=14 fizzle=86 drained=202 blocked=0
+CELL priority 2v2 mid n=272 mean=2.118 dMean=+0.000 by2=0.7206 ceiling=0.8529411764705882 m6=pass zero=0.0087 starve=0.0078 passes=14 fizzle=86 drained=202 blocked=0
+CELL priority 2v2 late n=272 mean=2.426 dMean=-0.007 by2=0.5956 ceiling=0.7426470588235294 m6=pass zero=0.0076 starve=0.0068 passes=18 fizzle=102 drained=238 blocked=0
+CHOICE priority actions=13244 one_ap_rich=152 one_ap_poor=96 proposal_rich=152 proposal_poor=96 passes=128 tax_packet_skim=0 tax_transaction_tax=1100
+CASTS priority 1v1 mid baseline_shot=174 baseline_striker=70 blade_flurry=2 bug_payoff=74 bulwark_blow=94 chain_fork=22 cinder_burst=4 cipher_burst=2 cipher_shot=66 cryo_ray=2 deep_dig=8 deep_reap=74 ember_wall=32 fork_spray=68 frost_shot=102 gas_bump=89 hammer_sync=24 memory_leak=40 multi_thread_shot=22 ore_strike=72 partition_shot=64 precision_strike=8 quick_shot=20 refined_striker=80 seam_cut=70 stake_tap=14 stone_barrage=52 transaction_tax=152 twin_tap=26 yield_spike=86 zipped_strikes=124
+CELL spam 1v1 early n=272 mean=6.191 dMean=+2.801 by2=0.0074 ceiling=0.38235294117647056 m6=pass zero=0.0006 starve=0.0006 passes=2 fizzle=4 drained=308 blocked=0
+CELL spam 1v1 mid n=272 mean=6.735 dMean=+3.140 by2=0.0000 ceiling=0.33088235294117646 m6=pass zero=0.0005 starve=0.0005 passes=2 fizzle=4 drained=348 blocked=0
+CELL spam 1v1 late n=272 mean=7.919 dMean=+3.750 by2=0.0000 ceiling=0.19117647058823528 m6=pass zero=0.0005 starve=0.0005 passes=2 fizzle=6 drained=444 blocked=0
+CELL spam 2v2 early n=272 mean=3.507 dMean=+1.471 by2=0.1397 ceiling=0.8823529411764706 m6=pass zero=0.0084 starve=0.0079 passes=30 fizzle=4 drained=322 blocked=0
+CELL spam 2v2 mid n=272 mean=3.831 dMean=+1.713 by2=0.0809 ceiling=0.8529411764705882 m6=pass zero=0.0082 starve=0.0077 passes=32 fizzle=4 drained=350 blocked=0
+CELL spam 2v2 late n=272 mean=4.485 dMean=+2.051 by2=0.0441 ceiling=0.7426470588235294 m6=pass zero=0.0070 starve=0.0066 passes=32 fizzle=8 drained=478 blocked=0
+CHOICE spam actions=24144 one_ap_rich=21714 one_ap_poor=120 proposal_rich=19876 proposal_poor=112 passes=100 tax_packet_skim=0 tax_transaction_tax=1204
+CASTS spam 1v1 mid baseline_jab=100 core_drill=122 ember_flick=146 ember_wall=32 lean_hit=174 memory_leak=92 packed_shot=20 quick_shot=1000 splinter_shot=162 stake_tap=234 transaction_tax=172 twin_tap=1253
+CELL full_types 1v1 early n=272 mean=3.404 dMean=+0.015 by2=0.2721 ceiling=0.38235294117647056 m6=pass zero=0.0130 starve=0.0130 passes=24 fizzle=70 drained=198 blocked=0
+CELL full_types 1v1 mid n=272 mean=3.603 dMean=+0.007 by2=0.2279 ceiling=0.33088235294117646 m6=pass zero=0.0122 starve=0.0122 passes=24 fizzle=70 drained=202 blocked=0
+CELL full_types 1v1 late n=272 mean=4.191 dMean=+0.022 by2=0.1176 ceiling=0.19117647058823528 m6=pass zero=0.0114 starve=0.0114 passes=26 fizzle=82 drained=234 blocked=0
+CELL full_types 2v2 early n=272 mean=2.029 dMean=-0.007 by2=0.7647 ceiling=0.8823529411764706 m6=pass zero=0.0091 starve=0.0082 passes=14 fizzle=86 drained=202 blocked=0
+CELL full_types 2v2 mid n=272 mean=2.118 dMean=+0.000 by2=0.7206 ceiling=0.8529411764705882 m6=pass zero=0.0087 starve=0.0078 passes=14 fizzle=86 drained=202 blocked=0
+CELL full_types 2v2 late n=272 mean=2.426 dMean=-0.007 by2=0.5956 ceiling=0.7426470588235294 m6=pass zero=0.0076 starve=0.0068 passes=18 fizzle=102 drained=238 blocked=0
+CHOICE full_types actions=13244 one_ap_rich=170 one_ap_poor=96 proposal_rich=170 proposal_poor=96 passes=128 tax_packet_skim=0 tax_transaction_tax=1100
+CASTS full_types 1v1 mid baseline_shot=174 baseline_striker=68 blade_flurry=2 bot_tap=6 bug_payoff=74 bulwark_blow=94 chain_fork=22 cinder_burst=4 cipher_burst=2 cipher_shot=66 cryo_ray=2 deep_dig=8 deep_reap=74 ember_wall=32 fork_spray=68 frost_shot=102 gas_bump=89 glitch_tap=2 hammer_sync=24 memory_leak=40 multi_thread_shot=22 node_tap=4 ore_strike=72 ore_tap=2 partition_shot=64 precision_strike=8 quick_shot=16 refined_striker=80 seam_cut=70 stake_tap=12 stone_barrage=52 transaction_tax=152 twin_tap=12 yield_spike=86 zipped_strikes=124
+CELL dsg 1v1 early n=272 mean=3.382 dMean=-0.007 by2=0.2794 ceiling=0.38235294117647056 m6=pass zero=0.0000 starve=0.0217 passes=36 fizzle=70 drained=172 blocked=42
+CELL dsg 1v1 mid n=272 mean=3.588 dMean=-0.007 by2=0.2426 ceiling=0.33088235294117646 m6=pass zero=0.0000 starve=0.0215 passes=40 fizzle=70 drained=176 blocked=42
+CELL dsg 1v1 late n=272 mean=4.169 dMean=+0.000 by2=0.1397 ceiling=0.19117647058823528 m6=pass zero=0.0000 starve=0.0212 passes=48 fizzle=82 drained=210 blocked=52
+CELL dsg 2v2 early n=272 mean=2.037 dMean=+0.000 by2=0.7574 ceiling=0.8823529411764706 m6=pass zero=0.0000 starve=0.0099 passes=16 fizzle=84 drained=176 blocked=60
+CELL dsg 2v2 mid n=272 mean=2.118 dMean=+0.000 by2=0.7206 ceiling=0.8529411764705882 m6=pass zero=0.0000 starve=0.0113 passes=18 fizzle=84 drained=176 blocked=60
+CELL dsg 2v2 late n=272 mean=2.434 dMean=+0.000 by2=0.5956 ceiling=0.7426470588235294 m6=pass zero=0.0000 starve=0.0113 passes=24 fizzle=100 drained=206 blocked=66
+CHOICE dsg actions=13228 one_ap_rich=22 one_ap_poor=34 proposal_rich=0 proposal_poor=0 passes=208 tax_packet_skim=0 tax_transaction_tax=1106
+CASTS dsg 1v1 mid baseline_jab=12 baseline_shot=172 baseline_striker=70 blade_flurry=2 bug_payoff=74 bulwark_blow=92 chain_fork=22 cinder_burst=6 cipher_burst=2 cipher_shot=52 cryo_ray=6 deep_dig=8 deep_reap=74 ember_wall=32 fork_spray=70 frost_shot=96 gas_bump=83 hammer_sync=30 memory_leak=50 multi_thread_shot=22 ore_strike=72 partition_shot=64 precision_strike=8 refined_striker=86 seam_cut=70 split_volley=4 stone_barrage=54 transaction_tax=152 yield_spike=92 zipped_strikes=124
+CELL decided 1v1 early n=272 mean=3.368 dMean=-0.022 by2=0.2941 ceiling=0.38235294117647056 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=70 drained=162 blocked=32
+CELL decided 1v1 mid n=272 mean=3.574 dMean=-0.022 by2=0.2500 ceiling=0.33088235294117646 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=70 drained=168 blocked=34
+CELL decided 1v1 late n=272 mean=4.154 dMean=-0.015 by2=0.1397 ceiling=0.19117647058823528 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=82 drained=196 blocked=38
+CELL decided 2v2 early n=272 mean=2.029 dMean=-0.007 by2=0.7647 ceiling=0.8823529411764706 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=84 drained=176 blocked=60
+CELL decided 2v2 mid n=272 mean=2.110 dMean=-0.007 by2=0.7279 ceiling=0.8529411764705882 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=84 drained=176 blocked=60
+CELL decided 2v2 late n=272 mean=2.419 dMean=-0.015 by2=0.5956 ceiling=0.7426470588235294 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=100 drained=204 blocked=60
+CHOICE decided actions=13172 one_ap_rich=138 one_ap_poor=176 proposal_rich=138 proposal_poor=176 passes=0 tax_packet_skim=0 tax_transaction_tax=1106
+CASTS decided 1v1 mid baseline_shot=174 baseline_striker=74 blade_flurry=2 bug_payoff=72 bulwark_blow=92 chain_fork=22 cinder_burst=4 cipher_burst=2 cipher_shot=64 cryo_ray=2 deep_dig=8 deep_reap=74 ember_flick=2 ember_wall=32 fork_spray=68 frost_shot=102 gas_bump=89 hammer_sync=22 keepalive=2 memory_leak=34 multi_thread_shot=20 ore_strike=72 partition_shot=64 precision_strike=8 quick_shot=20 refined_striker=82 seam_cut=70 splinter_shot=2 stake_tap=12 stone_barrage=52 transaction_tax=152 twin_tap=32 yield_spike=86 zipped_strikes=124
+CELL denial 1v1 early n=272 mean=3.971 dMean=+0.581 by2=0.2574 ceiling=0.38235294117647056 m6=pass zero=0.0102 starve=0.0158 passes=34 fizzle=178 drained=490 blocked=0
+CELL denial 1v1 mid n=272 mean=4.191 dMean=+0.596 by2=0.2279 ceiling=0.33088235294117646 m6=pass zero=0.0097 starve=0.0168 passes=38 fizzle=182 drained=508 blocked=0
+CELL denial 1v1 late n=272 mean=4.794 dMean=+0.625 by2=0.1176 ceiling=0.19117647058823528 m6=pass zero=0.0092 starve=0.0169 passes=44 fizzle=204 drained=578 blocked=0
+CELL denial 2v2 early n=272 mean=2.441 dMean=+0.404 by2=0.6691 ceiling=0.8823529411764706 m6=pass zero=0.0076 starve=0.0098 passes=26 fizzle=234 drained=600 blocked=0
+CELL denial 2v2 mid n=272 mean=2.559 dMean=+0.441 by2=0.6250 ceiling=0.8529411764705882 m6=pass zero=0.0072 starve=0.0101 passes=28 fizzle=246 drained=626 blocked=0
+CELL denial 2v2 late n=272 mean=2.868 dMean=+0.434 by2=0.5294 ceiling=0.7426470588235294 m6=pass zero=0.0064 starve=0.0096 passes=30 fizzle=258 drained=688 blocked=0
+CHOICE denial actions=15548 one_ap_rich=22 one_ap_poor=0 proposal_rich=0 proposal_poor=0 passes=200 tax_packet_skim=1914 tax_transaction_tax=1296
+CASTS denial 1v1 mid baseline_jab=6 baseline_shot=178 baseline_striker=76 bug_payoff=82 bulwark_blow=104 chain_fork=26 cinder_burst=10 cipher_burst=4 cipher_shot=64 cryo_ray=4 deep_dig=8 deep_reap=76 ember_wall=32 fork_spray=78 frost_shot=98 gas_bump=93 hammer_sync=28 memory_leak=42 ore_strike=78 packet_skim=260 partition_shot=66 precision_strike=8 seam_cut=70 stone_barrage=36 transaction_tax=172 yield_spike=96 zipped_strikes=132
+CELL denial_counter 1v1 early n=272 mean=3.934 dMean=+0.544 by2=0.2868 ceiling=0.38235294117647056 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=178 drained=444 blocked=156
+CELL denial_counter 1v1 mid n=272 mean=4.154 dMean=+0.559 by2=0.2500 ceiling=0.33088235294117646 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=182 drained=460 blocked=162
+CELL denial_counter 1v1 late n=272 mean=4.772 dMean=+0.603 by2=0.1397 ceiling=0.19117647058823528 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=204 drained=528 blocked=180
+CELL denial_counter 2v2 early n=272 mean=2.412 dMean=+0.375 by2=0.6765 ceiling=0.8823529411764706 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=224 drained=550 blocked=166
+CELL denial_counter 2v2 mid n=272 mean=2.522 dMean=+0.404 by2=0.6397 ceiling=0.8529411764705882 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=236 drained=574 blocked=172
+CELL denial_counter 2v2 late n=272 mean=2.853 dMean=+0.419 by2=0.5294 ceiling=0.7426470588235294 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=256 drained=630 blocked=184
+CHOICE denial_counter actions=15408 one_ap_rich=122 one_ap_poor=120 proposal_rich=122 proposal_poor=120 passes=0 tax_packet_skim=1920 tax_transaction_tax=1278
+CASTS denial_counter 1v1 mid baseline_shot=178 baseline_striker=70 bug_payoff=80 bulwark_blow=100 chain_fork=22 cinder_burst=10 cipher_burst=4 cipher_shot=62 cryo_ray=4 deep_dig=8 deep_reap=76 ember_flick=2 ember_wall=32 fork_spray=76 frost_shot=98 gas_bump=91 hammer_sync=28 memory_leak=36 ore_strike=78 packet_skim=260 partition_shot=66 precision_strike=8 quick_shot=20 seam_cut=70 splinter_shot=2 stake_tap=8 stone_barrage=36 transaction_tax=172 twin_tap=24 yield_spike=92 zipped_strikes=132
+CELL sparks_on_denial 1v1 early n=272 mean=3.971 dMean=+0.581 by2=0.2647 ceiling=0.38235294117647056 m6=pass zero=0.0102 starve=0.0102 passes=22 fizzle=178 drained=482 blocked=0
+CELL sparks_on_denial 1v1 mid n=272 mean=4.184 dMean=+0.588 by2=0.2279 ceiling=0.33088235294117646 m6=pass zero=0.0097 starve=0.0097 passes=22 fizzle=182 drained=496 blocked=0
+CELL sparks_on_denial 1v1 late n=272 mean=4.809 dMean=+0.640 by2=0.1176 ceiling=0.19117647058823528 m6=pass zero=0.0092 starve=0.0092 passes=24 fizzle=204 drained=570 blocked=0
+CELL sparks_on_denial 2v2 early n=272 mean=2.434 dMean=+0.397 by2=0.6765 ceiling=0.8823529411764706 m6=pass zero=0.0076 starve=0.0068 passes=18 fizzle=234 drained=594 blocked=0
+CELL sparks_on_denial 2v2 mid n=272 mean=2.559 dMean=+0.441 by2=0.6250 ceiling=0.8529411764705882 m6=pass zero=0.0072 starve=0.0065 passes=18 fizzle=246 drained=618 blocked=0
+CELL sparks_on_denial 2v2 late n=272 mean=2.860 dMean=+0.426 by2=0.5294 ceiling=0.7426470588235294 m6=pass zero=0.0064 starve=0.0058 passes=18 fizzle=258 drained=676 blocked=0
+CHOICE sparks_on_denial actions=15536 one_ap_rich=136 one_ap_poor=30 proposal_rich=136 proposal_poor=30 passes=122 tax_packet_skim=1914 tax_transaction_tax=1296
+CASTS sparks_on_denial 1v1 mid baseline_shot=178 baseline_striker=68 bug_payoff=82 bulwark_blow=102 chain_fork=22 cinder_burst=10 cipher_burst=4 cipher_shot=64 cryo_ray=4 deep_dig=8 deep_reap=76 ember_wall=32 fork_spray=76 frost_shot=98 gas_bump=91 hammer_sync=30 memory_leak=42 ore_strike=78 packet_skim=260 partition_shot=66 precision_strike=8 quick_shot=18 seam_cut=70 stake_tap=8 stone_barrage=36 transaction_tax=172 twin_tap=12 yield_spike=92 zipped_strikes=132
+CELL bot_with_skim 1v1 early n=272 mean=3.971 dMean=+0.581 by2=0.2574 ceiling=0.38235294117647056 m6=pass zero=0.0102 starve=0.0158 passes=34 fizzle=178 drained=490 blocked=0
+CELL bot_with_skim 1v1 mid n=272 mean=4.191 dMean=+0.596 by2=0.2279 ceiling=0.33088235294117646 m6=pass zero=0.0097 starve=0.0168 passes=38 fizzle=182 drained=508 blocked=0
+CELL bot_with_skim 1v1 late n=272 mean=4.794 dMean=+0.625 by2=0.1176 ceiling=0.19117647058823528 m6=pass zero=0.0092 starve=0.0169 passes=44 fizzle=204 drained=578 blocked=0
+CELL bot_with_skim 2v2 early n=272 mean=2.441 dMean=+0.404 by2=0.6691 ceiling=0.8823529411764706 m6=pass zero=0.0076 starve=0.0098 passes=26 fizzle=234 drained=600 blocked=0
+CELL bot_with_skim 2v2 mid n=272 mean=2.559 dMean=+0.441 by2=0.6250 ceiling=0.8529411764705882 m6=pass zero=0.0072 starve=0.0101 passes=28 fizzle=246 drained=626 blocked=0
+CELL bot_with_skim 2v2 late n=272 mean=2.868 dMean=+0.434 by2=0.5294 ceiling=0.7426470588235294 m6=pass zero=0.0064 starve=0.0096 passes=30 fizzle=258 drained=688 blocked=0
+CHOICE bot_with_skim actions=15548 one_ap_rich=22 one_ap_poor=0 proposal_rich=0 proposal_poor=0 passes=200 tax_packet_skim=1914 tax_transaction_tax=1296
+CASTS bot_with_skim 1v1 mid baseline_jab=6 baseline_shot=178 baseline_striker=76 bug_payoff=82 bulwark_blow=104 chain_fork=26 cinder_burst=10 cipher_burst=4 cipher_shot=64 cryo_ray=4 deep_dig=8 deep_reap=76 ember_wall=32 fork_spray=78 frost_shot=98 gas_bump=93 hammer_sync=28 memory_leak=42 ore_strike=78 packet_skim=260 partition_shot=66 precision_strike=8 seam_cut=70 stone_barrage=36 transaction_tax=172 yield_spike=96 zipped_strikes=132
+CELL bot_noskim 1v1 early n=272 mean=3.412 dMean=+0.022 by2=0.2647 ceiling=0.38235294117647056 m6=pass zero=0.0129 starve=0.0259 passes=44 fizzle=70 drained=238 blocked=0
+CELL bot_noskim 1v1 mid n=272 mean=3.625 dMean=+0.029 by2=0.2279 ceiling=0.33088235294117646 m6=pass zero=0.0122 starve=0.0284 passes=50 fizzle=70 drained=252 blocked=0
+CELL bot_noskim 1v1 late n=272 mean=4.206 dMean=+0.037 by2=0.1176 ceiling=0.19117647058823528 m6=pass zero=0.0114 starve=0.0271 passes=62 fizzle=82 drained=296 blocked=0
+CELL bot_noskim 2v2 early n=272 mean=2.059 dMean=+0.022 by2=0.7574 ceiling=0.8823529411764706 m6=pass zero=0.0089 starve=0.0143 passes=28 fizzle=94 drained=240 blocked=0
+CELL bot_noskim 2v2 mid n=272 mean=2.147 dMean=+0.029 by2=0.7132 ceiling=0.8529411764705882 m6=pass zero=0.0086 starve=0.0154 passes=30 fizzle=94 drained=244 blocked=0
+CELL bot_noskim 2v2 late n=272 mean=2.434 dMean=+0.000 by2=0.5956 ceiling=0.7426470588235294 m6=pass zero=0.0076 starve=0.0144 passes=34 fizzle=102 drained=278 blocked=0
+CHOICE bot_noskim actions=13340 one_ap_rich=50 one_ap_poor=20 proposal_rich=28 proposal_poor=0 passes=272 tax_packet_skim=0 tax_transaction_tax=1124
+CASTS bot_noskim 1v1 mid baseline_jab=10 baseline_shot=174 baseline_striker=78 blade_flurry=2 bot_tap=6 bug_payoff=74 bulwark_blow=100 chain_fork=26 cinder_burst=4 cipher_burst=2 cipher_shot=66 cryo_ray=2 deep_dig=8 deep_reap=74 ember_wall=32 fork_spray=70 frost_shot=102 gas_bump=93 hammer_sync=24 memory_leak=40 multi_thread_shot=22 ore_strike=72 partition_shot=64 precision_strike=8 refined_striker=84 seam_cut=70 stone_barrage=42 transaction_tax=152 yield_spike=92 zipped_strikes=124
+CELL pool 1v1 early n=272 mean=3.375 dMean=-0.015 by2=0.2647 ceiling=0.38235294117647056 m6=pass zero=0.0131 starve=0.0174 passes=30 fizzle=62 drained=192 blocked=0
+CELL pool 1v1 mid n=272 mean=3.566 dMean=-0.029 by2=0.2279 ceiling=0.33088235294117646 m6=pass zero=0.0124 starve=0.0175 passes=32 fizzle=62 drained=196 blocked=0
+CELL pool 1v1 late n=272 mean=4.184 dMean=+0.015 by2=0.1176 ceiling=0.19117647058823528 m6=pass zero=0.0123 starve=0.0176 passes=40 fizzle=74 drained=232 blocked=0
+CELL pool 2v2 early n=272 mean=2.029 dMean=-0.007 by2=0.7574 ceiling=0.8823529411764706 m6=pass zero=0.0091 starve=0.0109 passes=18 fizzle=78 drained=198 blocked=0
+CELL pool 2v2 mid n=272 mean=2.110 dMean=-0.007 by2=0.7206 ceiling=0.8529411764705882 m6=pass zero=0.0087 starve=0.0105 passes=18 fizzle=78 drained=198 blocked=0
+CELL pool 2v2 late n=272 mean=2.426 dMean=-0.007 by2=0.5956 ceiling=0.7426470588235294 m6=pass zero=0.0083 starve=0.0106 passes=26 fizzle=94 drained=238 blocked=0
+CHOICE pool actions=13196 one_ap_rich=456 one_ap_poor=68 proposal_rich=456 proposal_poor=68 passes=182 tax_packet_skim=0 tax_transaction_tax=1070
+CASTS pool 1v1 mid baseline_shot=100 baseline_striker=76 blade_flurry=2 bug_payoff=74 bulwark_blow=94 chain_fork=26 cinder_burst=28 cipher_burst=2 cipher_shot=66 cryo_ray=2 deep_dig=8 deep_reap=74 ember_flick=56 ember_wall=32 fork_spray=68 frost_shot=102 gas_bump=83 glitch_tap=2 hammer_sync=28 memory_leak=40 multi_thread_shot=22 ore_strike=72 ore_tap=4 partition_shot=64 precision_strike=8 refined_striker=84 seam_cut=70 stake_tap=20 stone_barrage=52 transaction_tax=146 yield_spike=86 zipped_strikes=122
+NEUTRAL_BAND report_only dMean>=-0.10 vs drain-aware baseline; M6 is the decided gate
+SIM_END

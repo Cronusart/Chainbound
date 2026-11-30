@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   statusId: 114
   displayName: Anchored
-  effectSummary: Next move must be single-target
+  effectSummary: Next damaging move hits one target. Holds through the next turn if unused.
   statusClass: 3
   origin: 0
-  defaultDuration: 3
+  defaultDuration: 1
   counterThreshold: 0
   stageEffects: []
   isParameterized: 0

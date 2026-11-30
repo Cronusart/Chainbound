@@ -38,6 +38,8 @@ namespace Chainbound.Combat
         public int reflectedDamage;
         public int attackerApDrained;
         public float wallReflectPercent;
+        /// <summary>Instance id of the Chainling that raised the wall, when known. Empty for old payloads.</summary>
+        public string wallCasterId;
 
         public WallInterceptMode Mode => ParseMode(interceptMode);
 

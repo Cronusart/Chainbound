@@ -149,6 +149,7 @@ public class MainMenuSequenceController2 : MonoBehaviour
     [SerializeField] private MainMenuObjectNavigator objectNavigator;
     [SerializeField] private MainMenuObjectHotspot pcDeskHotspot;
     [SerializeField] private MainMenuObjectHotspot bonkDogHotspot;
+    [SerializeField] private MainMenuObjectHotspot dailyGiftHotspot;
     [SerializeField] private MainMenuObjectHotspot xmasTreeHotspot;
     [SerializeField] private MainMenuObjectHotspot vinylHotspot;
 
@@ -328,6 +329,7 @@ public class MainMenuSequenceController2 : MonoBehaviour
 
     private void Awake()
     {
+        if (eventsPanel != null) eventsPanel.NavigationChanged += RefreshEventsNavigation;
         if (objectNavigator == null)
         {
             EnsureRestoreProfileButton();
@@ -414,8 +416,11 @@ public class MainMenuSequenceController2 : MonoBehaviour
             ApplyPrimaryActionSafeArea();
     }
 
+    private void RefreshEventsNavigation() => ConfigurePanelNavigation(eventsPanel);
+
     private void OnDestroy()
     {
+        if (eventsPanel != null) eventsPanel.NavigationChanged -= RefreshEventsNavigation;
         // Menu music is played by the persistent AudioService, so unloading the
         // menu scene does not destroy its AudioSource. This is the final safety
         // net for every route, including authored/test sequences that load a
@@ -787,6 +792,7 @@ public class MainMenuSequenceController2 : MonoBehaviour
         orchestrator.BootstrapProfile(session =>
         {
             CacheResolvedSession(session);
+            _ = Chainbound.Combat.DailyLoginRewardService.EnsureInstance().RefreshAsync();
             _bootstrapComplete = true;
         }, error =>
         {
@@ -886,7 +892,7 @@ public class MainMenuSequenceController2 : MonoBehaviour
 
     private MainMenuObjectHotspot[] GetObjectHotspots()
     {
-        return new[] { pcDeskHotspot, bonkDogHotspot, xmasTreeHotspot, vinylHotspot };
+        return new[] { pcDeskHotspot, bonkDogHotspot, xmasTreeHotspot, vinylHotspot, dailyGiftHotspot };
     }
 
     private void SetObjectFillsImmediate(float alpha, bool visible)
@@ -2698,7 +2704,7 @@ public class MainMenuSequenceController2 : MonoBehaviour
         label.fontSize = pressStartFontSize;
         label.alignment = TextAlignmentOptions.Center;
         label.color = Color.white;
-        label.enableWordWrapping = false;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
         label.overflowMode = TextOverflowModes.Overflow;
         label.raycastTarget = false;
 

@@ -796,6 +796,23 @@ namespace Chainbound.Combat
             return GetFPS(state);
         }
 
+        /// <summary>
+        /// World height of the top of the art in the first idle frame (not the frame's empty headroom).
+        /// The idle frame keeps the result steady while the idle loop bobs. False with no sprite or quad.
+        /// </summary>
+        public bool TryGetVisibleTopWorld(out float worldY)
+        {
+            worldY = 0f;
+            if (_meshRenderer == null || !_meshRenderer.enabled)
+                return false;
+            Sprite sprite = GetFrameSprite(CombatAnimState.Idle, 0);
+            if (!SpriteOpaqueBounds.TryGetTopFraction(sprite, out float topFraction))
+                return false;
+            Bounds bounds = _meshRenderer.bounds;
+            worldY = bounds.min.y + bounds.size.y * topFraction;
+            return true;
+        }
+
         public Sprite GetFrameSprite(CombatAnimState state, int frame)
         {
             var seq = GetSequence(state);

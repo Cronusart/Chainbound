@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -19,6 +20,22 @@ namespace Chainbound.Combat
         public bool ServerCasualEnabled { get; private set; } = true;
         public string LastError { get; private set; }
         public string ServerConfigHash { get; private set; }
+
+        /// <summary>
+        /// Modes the server lists (enabled and not ended), sorted. Outside the config hash, so a new cup
+        /// needs no app update. Falls back to Casual when the server sends none.
+        /// </summary>
+        public IReadOnlyList<PvpModeDefinition> Modes => modes;
+        public string ModesHash { get; private set; }
+
+        /// <summary>Server clock, for mode windows. Device clocks are not trusted for schedules.</summary>
+        public long ServerNowUnix => serverTimeUnix > 0
+            ? serverTimeUnix + (long)(Time.realtimeSinceStartup - serverTimeFetchedAt)
+            : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        private List<PvpModeDefinition> modes = new List<PvpModeDefinition>();
+        private long serverTimeUnix;
+        private float serverTimeFetchedAt;
 
         private void Awake()
         {
@@ -119,6 +136,7 @@ namespace Chainbound.Combat
                 }
 
                 ServerConfigHash = dto.config_hash;
+                ApplyModes(dto);
                 HasServerOverride = true;
                 if (BalanceConfigRuntime.Active != null)
                     BalanceConfigRuntime.Active.SetMatchmakingOverride(probe);
@@ -132,6 +150,42 @@ namespace Chainbound.Combat
                 Debug.LogWarning($"[PvPMatch] get_pvp_config failed: {ex.Message}");
                 return false;
             }
+        }
+
+        public PvpModeDefinition FindMode(string modeId)
+        {
+            string id = string.IsNullOrWhiteSpace(modeId) ? PvpModeDefinition.CasualModeId : modeId.Trim();
+            for (int i = 0; i < modes.Count; i++)
+            {
+                if (string.Equals(modes[i].modeId, id, StringComparison.OrdinalIgnoreCase))
+                    return modes[i];
+            }
+            return null;
+        }
+
+        private void ApplyModes(PvpConfigResponse dto)
+        {
+            var listed = new List<PvpModeDefinition>();
+            if (dto.modes != null)
+            {
+                for (int i = 0; i < dto.modes.Count; i++)
+                {
+                    PvpModeDefinition mode = dto.modes[i];
+                    if (mode == null || string.IsNullOrWhiteSpace(mode.modeId))
+                        continue;
+                    if (mode.eligibility == null)
+                        mode.eligibility = new List<PvpEligibilityRule>();
+                    listed.Add(mode);
+                }
+            }
+
+            // Servers from before modes send none; they only run Casual.
+            if (listed.Count == 0)
+                listed.Add(PvpModeDefinition.DefaultCasual(dto.default_casual_ruleset_id));
+            modes = listed;
+            ModesHash = dto.modes_hash ?? string.Empty;
+            serverTimeUnix = dto.server_time_unix;
+            serverTimeFetchedAt = Time.realtimeSinceStartup;
         }
 
         [Serializable]
@@ -156,6 +210,9 @@ namespace Chainbound.Combat
             public int band_cap;
             public int result_window_seconds;
             public int lock_deadline_seconds;
+            public long server_time_unix;
+            public string modes_hash;
+            public List<PvpModeDefinition> modes;
         }
     }
 }

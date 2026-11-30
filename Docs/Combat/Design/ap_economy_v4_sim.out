@@ -1,0 +1,168 @@
+SEED 20261105 snap=/tmp/cb_snap
+PLAYABLE 17 hp_lo=102 hp_hi=168
+MATCH_ONE engine=5 local=5 ok=True
+CAL passer_recharge zeros=0/8 longest=0 spent=0 path=T1:sel=2:d=0:pass:end=2 T2:sel=2:d=2:pass:end=2 T3:sel=4:d=0:pass:end=4 T4:sel=4:d=2:pass:end=4 T5:sel=6:d=0:pass:end=6 T6:sel=6:d=2:pass:end=6 T7:sel=8:d=0:pass:end=8 T8:sel=8:d=2:pass:end=8
+CAL spender_recharge zeros=4/8 longest=1 spent=8 path=T1:sel=2:d=0:spend2:end=0 T2:sel=0:d=2:pass:end=0 T3:sel=2:d=0:spend2:end=0 T4:sel=0:d=2:pass:end=0 T5:sel=2:d=0:spend2:end=0 T6:sel=0:d=2:pass:end=0 T7:sel=2:d=0:spend2:end=0 T8:sel=0:d=2:pass:end=0
+CAL spender_old_every zeros=7/8 longest=7 spent=2 path=T1:sel=2:d=0:spend2:end=0 T2:sel=0:d=2:pass:end=0 T3:sel=0:d=2:pass:end=0 T4:sel=0:d=2:pass:end=0 T5:sel=0:d=2:pass:end=0 T6:sel=0:d=2:pass:end=0 T7:sel=0:d=2:pass:end=0 T8:sel=0:d=2:pass:end=0
+CAL passer_old_every zeros=0/8 longest=0 spent=0 path=T1:sel=2:d=0:pass:end=2 T2:sel=2:d=2:pass:end=2 T3:sel=2:d=2:pass:end=2 T4:sel=2:d=2:pass:end=2 T5:sel=2:d=2:pass:end=2 T6:sel=2:d=2:pass:end=2 T7:sel=2:d=2:pass:end=2 T8:sel=2:d=2:pass:end=2
+CAL spender_recharge_guard zeros=0/8 longest=0 spent=12 path=T1:sel=2:d=0:spend2:end=0 T2:sel=1:d=1:spark:end=0 T3:sel=2:d=0:spend2:end=0 T4:sel=1:d=1:spark:end=0 T5:sel=2:d=0:spend2:end=0 T6:sel=1:d=1:spark:end=0 T7:sel=2:d=0:spend2:end=0 T8:sel=1:d=1:spark:end=0
+CAL spender_recharge_spark_noguard zeros=4/8 longest=1 spent=8 path=T1:sel=2:d=0:spend2:end=0 T2:sel=0:d=2:pass:end=0 T3:sel=2:d=0:spend2:end=0 T4:sel=0:d=2:pass:end=0 T5:sel=2:d=0:spend2:end=0 T6:sel=0:d=2:pass:end=0 T7:sel=2:d=0:spend2:end=0 T8:sel=0:d=2:pass:end=0
+CAL spender_recharge_lossless zeros=4/8 longest=1 spent=8 path=T1:sel=2:d=0:spend2:end=0 T2:sel=0:d=2:lossless:end=0 T3:sel=2:d=0:spend2:end=0 T4:sel=0:d=2:lossless:end=0 T5:sel=2:d=0:spend2:end=0 T6:sel=0:d=2:lossless:end=0 T7:sel=2:d=0:spend2:end=0 T8:sel=0:d=2:lossless:end=0
+CAL spender_recharge_guard_spark zeros=0/8 longest=0 spent=12 path=T1:sel=2:d=0:spend2:end=0 T2:sel=1:d=1:spark:end=0 T3:sel=2:d=0:spend2:end=0 T4:sel=1:d=1:spark:end=0 T5:sel=2:d=0:spend2:end=0 T6:sel=1:d=1:spark:end=0 T7:sel=2:d=0:spend2:end=0 T8:sel=1:d=1:spark:end=0
+CAL nodrain_spender zeros=0/8 longest=0 spent=16 path=T1:sel=2:d=0:spend2:end=0 T2:sel=2:d=0:spend2:end=0 T3:sel=2:d=0:spend2:end=0 T4:sel=2:d=0:spend2:end=0 T5:sel=2:d=0:spend2:end=0 T6:sel=2:d=0:spend2:end=0 T7:sel=2:d=0:spend2:end=0 T8:sel=2:d=0:spend2:end=0
+STACK carried=0 guard=False regen_cut=False before_drains=2 end_ap=0 parts=leak:2,fee:0,pressure:0,tax:0
+STACK carried=0 guard=False regen_cut=True before_drains=1 end_ap=0 parts=leak:1,fee:0,pressure:0,tax:0
+STACK carried=0 guard=True regen_cut=False before_drains=2 end_ap=1 parts=leak:1,fee:0,pressure:0,tax:0
+STACK carried=0 guard=True regen_cut=True before_drains=1 end_ap=0 parts=leak:1,fee:0,pressure:0,tax:0
+STACK carried=4 guard=False regen_cut=False before_drains=6 end_ap=1 parts=leak:2,fee:1,pressure:1,tax:1
+STACK carried=4 guard=False regen_cut=True before_drains=5 end_ap=0 parts=leak:2,fee:1,pressure:1,tax:1
+STACK carried=4 guard=True regen_cut=False before_drains=6 end_ap=5 parts=leak:1,fee:0,pressure:0,tax:0
+STACK carried=4 guard=True regen_cut=True before_drains=5 end_ap=4 parts=leak:1,fee:0,pressure:0,tax:0
+TAXED0 live effective=1 selectable_at_0=False
+TAXED0 exempt effective=0 selectable_at_0=True
+CELL base 1v1 early k2=104/272 by2=0.3824 mean=2.9118 med=3
+CELL base 2v2 early k2=240/272 by2=0.8824 mean=1.7941 med=2
+CELL base 1v1 mid k2=90/272 by2=0.3309 mean=3.1471 med=3
+CELL base 2v2 mid k2=232/272 by2=0.8529 mean=1.8603 med=2
+CELL base 1v1 late k2=52/272 by2=0.1912 mean=3.6471 med=3
+CELL base 2v2 late k2=202/272 by2=0.7426 mean=2.1176 med=2
+APSTAT base sel=11560 zero=0 zero_share=0.0000 longest_zero=0 mean_ap=2.111 passes=112 casts=9853 spark_casts=50 lossless=0 denial_clicks=0 mean_spent=2.034 mean_left=0.166 cap_events=0 regen_lost=0 drained=0 leak_lands=0 hist=1:112,2:10534,3:564,4:254,5:70,6:20,7:4,8:2
+GRID base seconds=0.2
+BASELINE_PUBLISHED_MATCH True
+GATE base 1v1 early k2=104 ceiling=104 delta=0 mean=2.9118 mean_delta=+0.0000 published=104 pub_delta=0 over=False
+GATE base 1v1 mid k2=90 ceiling=90 delta=0 mean=3.1471 mean_delta=+0.0000 published=90 pub_delta=0 over=False
+GATE base 1v1 late k2=52 ceiling=52 delta=0 mean=3.6471 mean_delta=+0.0000 published=52 pub_delta=0 over=False
+GATE base 2v2 early k2=240 ceiling=240 delta=0 mean=1.7941 mean_delta=+0.0000 published=240 pub_delta=0 over=False
+GATE base 2v2 mid k2=232 ceiling=232 delta=0 mean=1.8603 mean_delta=+0.0000 published=232 pub_delta=0 over=False
+GATE base 2v2 late k2=202 ceiling=202 delta=0 mean=2.1176 mean_delta=+0.0000 published=202 pub_delta=0 over=False
+GATE_RESULT base fail_m6=False
+JITTER base seed=20261105 k2=91/272 mean=3.1397 zero=0 passes=24
+JITTER base seed=20261122 k2=93/272 mean=3.136 zero=0 passes=24
+JITTER base seed=20261139 k2=93/272 mean=3.1176 zero=0 passes=24
+JITTER base seed=20261156 k2=93/272 mean=3.1287 zero=0 passes=24
+JITTER base seed=20261173 k2=91/272 mean=3.1397 zero=0 passes=24
+JITTER_SPAN base min=91 max=93 seeds=20261105+0,17,34,51,68
+ARM gap_spark bodies=14 balloom,blockwyrm,cinislug,deghoul,forkrook,gilarime,hopoch,keyper,kitsauto,kodiax,kreechank,marrowhead,minefolk,validape
+CELL gap_spark 1v1 early k2=104/272 by2=0.3824 mean=2.9485 med=3
+CELL gap_spark 2v2 early k2=242/272 by2=0.8897 mean=1.7868 med=2
+CELL gap_spark 1v1 mid k2=90/272 by2=0.3309 mean=3.1765 med=3
+CELL gap_spark 2v2 mid k2=230/272 by2=0.8456 mean=1.8676 med=2
+CELL gap_spark 1v1 late k2=52/272 by2=0.1912 mean=3.7132 med=3
+CELL gap_spark 2v2 late k2=202/272 by2=0.7426 mean=2.1176 med=2
+APSTAT gap_spark sel=11632 zero=0 zero_share=0.0000 longest_zero=0 mean_ap=2.095 passes=0 casts=10033 spark_casts=292 lossless=0 denial_clicks=0 mean_spent=2.017 mean_left=0.142 cap_events=0 regen_lost=0 drained=0 leak_lands=0 hist=1:132,2:10678,3:542,4:184,5:70,6:20,7:4,8:2
+GRID gap_spark seconds=0.2
+GATE gap_spark 1v1 early k2=104 ceiling=104 delta=0 mean=2.9485 mean_delta=+0.0367 published=104 pub_delta=0 over=False
+GATE gap_spark 1v1 mid k2=90 ceiling=90 delta=0 mean=3.1765 mean_delta=+0.0294 published=90 pub_delta=0 over=False
+GATE gap_spark 1v1 late k2=52 ceiling=52 delta=0 mean=3.7132 mean_delta=+0.0661 published=52 pub_delta=0 over=False
+GATE gap_spark 2v2 early k2=242 ceiling=240 delta=2 mean=1.7868 mean_delta=-0.0073 published=240 pub_delta=2 over=False
+GATE gap_spark 2v2 mid k2=230 ceiling=232 delta=-2 mean=1.8676 mean_delta=+0.0073 published=232 pub_delta=-2 over=False
+GATE gap_spark 2v2 late k2=202 ceiling=202 delta=0 mean=2.1176 mean_delta=+0.0000 published=202 pub_delta=0 over=False
+GATE_RESULT gap_spark fail_m6=False
+ARM quick_shot_all bodies=17
+CELL quick_shot_all 1v1 early k2=104/272 by2=0.3824 mean=2.9485 med=3
+CELL quick_shot_all 2v2 early k2=242/272 by2=0.8897 mean=1.7868 med=2
+CELL quick_shot_all 1v1 mid k2=90/272 by2=0.3309 mean=3.1765 med=3
+CELL quick_shot_all 2v2 mid k2=230/272 by2=0.8456 mean=1.8676 med=2
+CELL quick_shot_all 1v1 late k2=52/272 by2=0.1912 mean=3.7132 med=3
+CELL quick_shot_all 2v2 late k2=202/272 by2=0.7426 mean=2.1176 med=2
+APSTAT quick_shot_all sel=11632 zero=0 zero_share=0.0000 longest_zero=0 mean_ap=2.095 passes=0 casts=10033 spark_casts=292 lossless=0 denial_clicks=0 mean_spent=2.017 mean_left=0.142 cap_events=0 regen_lost=0 drained=0 leak_lands=0 hist=1:132,2:10678,3:542,4:184,5:70,6:20,7:4,8:2
+GRID quick_shot_all seconds=0.2
+GATE quick_shot_all 1v1 early k2=104 ceiling=104 delta=0 mean=2.9485 mean_delta=+0.0367 published=104 pub_delta=0 over=False
+GATE quick_shot_all 1v1 mid k2=90 ceiling=90 delta=0 mean=3.1765 mean_delta=+0.0294 published=90 pub_delta=0 over=False
+GATE quick_shot_all 1v1 late k2=52 ceiling=52 delta=0 mean=3.7132 mean_delta=+0.0661 published=52 pub_delta=0 over=False
+GATE quick_shot_all 2v2 early k2=242 ceiling=240 delta=2 mean=1.7868 mean_delta=-0.0073 published=240 pub_delta=2 over=False
+GATE quick_shot_all 2v2 mid k2=230 ceiling=232 delta=-2 mean=1.8676 mean_delta=+0.0073 published=232 pub_delta=-2 over=False
+GATE quick_shot_all 2v2 late k2=202 ceiling=202 delta=0 mean=2.1176 mean_delta=+0.0000 published=202 pub_delta=0 over=False
+GATE_RESULT quick_shot_all fail_m6=False
+CELL candy_roster 1v1 early k2=104/272 by2=0.3824 mean=2.9485 med=3
+CELL candy_roster 2v2 early k2=242/272 by2=0.8897 mean=1.7868 med=2
+CELL candy_roster 1v1 mid k2=90/272 by2=0.3309 mean=3.1765 med=3
+CELL candy_roster 2v2 mid k2=230/272 by2=0.8456 mean=1.8676 med=2
+CELL candy_roster 1v1 late k2=52/272 by2=0.1912 mean=3.7059 med=3
+CELL candy_roster 2v2 late k2=202/272 by2=0.7426 mean=2.1176 med=2
+APSTAT candy_roster sel=11628 zero=0 zero_share=0.0000 longest_zero=0 mean_ap=2.095 passes=0 casts=10031 spark_casts=292 lossless=0 denial_clicks=0 mean_spent=2.017 mean_left=0.142 cap_events=0 regen_lost=0 drained=0 leak_lands=0 hist=1:132,2:10674,3:542,4:184,5:70,6:20,7:4,8:2
+GRID candy_roster seconds=0.2
+GATE candy_roster 1v1 early k2=104 ceiling=104 delta=0 mean=2.9485 mean_delta=+0.0367 published=104 pub_delta=0 over=False
+GATE candy_roster 1v1 mid k2=90 ceiling=90 delta=0 mean=3.1765 mean_delta=+0.0294 published=90 pub_delta=0 over=False
+GATE candy_roster 1v1 late k2=52 ceiling=52 delta=0 mean=3.7059 mean_delta=+0.0588 published=52 pub_delta=0 over=False
+GATE candy_roster 2v2 early k2=242 ceiling=240 delta=2 mean=1.7868 mean_delta=-0.0073 published=240 pub_delta=2 over=False
+GATE candy_roster 2v2 mid k2=230 ceiling=232 delta=-2 mean=1.8676 mean_delta=+0.0073 published=232 pub_delta=-2 over=False
+GATE candy_roster 2v2 late k2=202 ceiling=202 delta=0 mean=2.1176 mean_delta=+0.0000 published=202 pub_delta=0 over=False
+GATE_RESULT candy_roster fail_m6=False
+CELL denial_click 1v1 early k2=78/272 by2=0.2868 mean=3.4265 med=3
+CELL denial_click 2v2 early k2=220/272 by2=0.8088 mean=1.9559 med=2
+CELL denial_click 1v1 mid k2=64/272 by2=0.2353 mean=3.6544 med=3
+CELL denial_click 2v2 mid k2=212/272 by2=0.7794 mean=2.0441 med=2
+CELL denial_click 1v1 late k2=32/272 by2=0.1176 mean=4.2426 med=4
+CELL denial_click 2v2 late k2=174/272 by2=0.6397 mean=2.375 med=2
+APSTAT denial_click sel=13072 zero=224 zero_share=0.0171 longest_zero=1 mean_ap=2.220 passes=690 casts=10853 spark_casts=106 lossless=0 denial_clicks=1518 mean_spent=1.914 mean_left=0.447 cap_events=20 regen_lost=20 drained=1532 leak_lands=294 hist=0:224,1:144,2:10890,3:1028,4:386,5:196,6:88,7:48,8:20,9:20,10:28
+GRID denial_click seconds=0.2
+GATE denial_click 1v1 early k2=78 ceiling=104 delta=-26 mean=3.4265 mean_delta=+0.5147 published=104 pub_delta=-26 over=False
+GATE denial_click 1v1 mid k2=64 ceiling=90 delta=-26 mean=3.6544 mean_delta=+0.5073 published=90 pub_delta=-26 over=False
+GATE denial_click 1v1 late k2=32 ceiling=52 delta=-20 mean=4.2426 mean_delta=+0.5955 published=52 pub_delta=-20 over=False
+GATE denial_click 2v2 early k2=220 ceiling=240 delta=-20 mean=1.9559 mean_delta=+0.1618 published=240 pub_delta=-20 over=False
+GATE denial_click 2v2 mid k2=212 ceiling=232 delta=-20 mean=2.0441 mean_delta=+0.1838 published=232 pub_delta=-20 over=False
+GATE denial_click 2v2 late k2=174 ceiling=202 delta=-28 mean=2.375 mean_delta=+0.2574 published=202 pub_delta=-28 over=False
+GATE_RESULT denial_click fail_m6=False
+CELL denial_guard 1v1 early k2=82/272 by2=0.3015 mean=3.3529 med=3
+CELL denial_guard 2v2 early k2=224/272 by2=0.8235 mean=1.9118 med=2
+CELL denial_guard 1v1 mid k2=68/272 by2=0.2500 mean=3.5882 med=3
+CELL denial_guard 2v2 mid k2=216/272 by2=0.7941 mean=1.9853 med=2
+CELL denial_guard 1v1 late k2=38/272 by2=0.1397 mean=4.1618 med=4
+CELL denial_guard 2v2 late k2=182/272 by2=0.6691 mean=2.2941 med=2
+APSTAT denial_guard sel=12752 zero=0 zero_share=0.0000 longest_zero=0 mean_ap=2.253 passes=452 casts=10731 spark_casts=150 lossless=0 denial_clicks=1398 mean_spent=1.922 mean_left=0.465 cap_events=20 regen_lost=20 drained=936 leak_lands=276 hist=1:292,2:10562,3:1144,4:380,5:170,6:72,7:58,8:26,9:20,10:28
+GRID denial_guard seconds=0.2
+GATE denial_guard 1v1 early k2=82 ceiling=104 delta=-22 mean=3.3529 mean_delta=+0.4411 published=104 pub_delta=-22 over=False
+GATE denial_guard 1v1 mid k2=68 ceiling=90 delta=-22 mean=3.5882 mean_delta=+0.4411 published=90 pub_delta=-22 over=False
+GATE denial_guard 1v1 late k2=38 ceiling=52 delta=-14 mean=4.1618 mean_delta=+0.5147 published=52 pub_delta=-14 over=False
+GATE denial_guard 2v2 early k2=224 ceiling=240 delta=-16 mean=1.9118 mean_delta=+0.1177 published=240 pub_delta=-16 over=False
+GATE denial_guard 2v2 mid k2=216 ceiling=232 delta=-16 mean=1.9853 mean_delta=+0.1250 published=232 pub_delta=-16 over=False
+GATE denial_guard 2v2 late k2=182 ceiling=202 delta=-20 mean=2.2941 mean_delta=+0.1765 published=202 pub_delta=-20 over=False
+GATE_RESULT denial_guard fail_m6=False
+ARM lossless holders=['humpacked']
+CELL denial_lossless 1v1 early k2=78/272 by2=0.2868 mean=3.4265 med=3
+CELL denial_lossless 2v2 early k2=220/272 by2=0.8088 mean=1.9559 med=2
+CELL denial_lossless 1v1 mid k2=64/272 by2=0.2353 mean=3.6544 med=3
+CELL denial_lossless 2v2 mid k2=212/272 by2=0.7794 mean=2.0441 med=2
+CELL denial_lossless 1v1 late k2=32/272 by2=0.1176 mean=4.2426 med=4
+CELL denial_lossless 2v2 late k2=174/272 by2=0.6397 mean=2.375 med=2
+APSTAT denial_lossless sel=13072 zero=224 zero_share=0.0171 longest_zero=1 mean_ap=2.220 passes=690 casts=10853 spark_casts=108 lossless=6 denial_clicks=1518 mean_spent=1.914 mean_left=0.447 cap_events=20 regen_lost=20 drained=1532 leak_lands=294 hist=0:224,1:144,2:10890,3:1028,4:386,5:196,6:88,7:48,8:20,9:20,10:28
+GRID denial_lossless seconds=0.2
+GATE denial_lossless 1v1 early k2=78 ceiling=104 delta=-26 mean=3.4265 mean_delta=+0.5147 published=104 pub_delta=-26 over=False
+GATE denial_lossless 1v1 mid k2=64 ceiling=90 delta=-26 mean=3.6544 mean_delta=+0.5073 published=90 pub_delta=-26 over=False
+GATE denial_lossless 1v1 late k2=32 ceiling=52 delta=-20 mean=4.2426 mean_delta=+0.5955 published=52 pub_delta=-20 over=False
+GATE denial_lossless 2v2 early k2=220 ceiling=240 delta=-20 mean=1.9559 mean_delta=+0.1618 published=240 pub_delta=-20 over=False
+GATE denial_lossless 2v2 mid k2=212 ceiling=232 delta=-20 mean=2.0441 mean_delta=+0.1838 published=232 pub_delta=-20 over=False
+GATE denial_lossless 2v2 late k2=174 ceiling=202 delta=-28 mean=2.375 mean_delta=+0.2574 published=202 pub_delta=-28 over=False
+GATE_RESULT denial_lossless fail_m6=False
+CELL denial_guard_lossless 1v1 early k2=82/272 by2=0.3015 mean=3.3529 med=3
+CELL denial_guard_lossless 2v2 early k2=224/272 by2=0.8235 mean=1.9118 med=2
+CELL denial_guard_lossless 1v1 mid k2=68/272 by2=0.2500 mean=3.5882 med=3
+CELL denial_guard_lossless 2v2 mid k2=216/272 by2=0.7941 mean=1.9853 med=2
+CELL denial_guard_lossless 1v1 late k2=38/272 by2=0.1397 mean=4.1618 med=4
+CELL denial_guard_lossless 2v2 late k2=182/272 by2=0.6691 mean=2.2941 med=2
+APSTAT denial_guard_lossless sel=12752 zero=0 zero_share=0.0000 longest_zero=0 mean_ap=2.253 passes=452 casts=10731 spark_casts=150 lossless=0 denial_clicks=1398 mean_spent=1.922 mean_left=0.465 cap_events=20 regen_lost=20 drained=936 leak_lands=276 hist=1:292,2:10562,3:1144,4:380,5:170,6:72,7:58,8:26,9:20,10:28
+GRID denial_guard_lossless seconds=0.2
+GATE denial_guard_lossless 1v1 early k2=82 ceiling=104 delta=-22 mean=3.3529 mean_delta=+0.4411 published=104 pub_delta=-22 over=False
+GATE denial_guard_lossless 1v1 mid k2=68 ceiling=90 delta=-22 mean=3.5882 mean_delta=+0.4411 published=90 pub_delta=-22 over=False
+GATE denial_guard_lossless 1v1 late k2=38 ceiling=52 delta=-14 mean=4.1618 mean_delta=+0.5147 published=52 pub_delta=-14 over=False
+GATE denial_guard_lossless 2v2 early k2=224 ceiling=240 delta=-16 mean=1.9118 mean_delta=+0.1177 published=240 pub_delta=-16 over=False
+GATE denial_guard_lossless 2v2 mid k2=216 ceiling=232 delta=-16 mean=1.9853 mean_delta=+0.1250 published=232 pub_delta=-16 over=False
+GATE denial_guard_lossless 2v2 late k2=182 ceiling=202 delta=-20 mean=2.2941 mean_delta=+0.1765 published=202 pub_delta=-20 over=False
+GATE_RESULT denial_guard_lossless fail_m6=False
+CELL guard_no_denial 1v1 early k2=104/272 by2=0.3824 mean=2.9118 med=3
+CELL guard_no_denial 2v2 early k2=240/272 by2=0.8824 mean=1.7941 med=2
+CELL guard_no_denial 1v1 mid k2=90/272 by2=0.3309 mean=3.1471 med=3
+CELL guard_no_denial 2v2 mid k2=232/272 by2=0.8529 mean=1.8603 med=2
+CELL guard_no_denial 1v1 late k2=52/272 by2=0.1912 mean=3.6471 med=3
+CELL guard_no_denial 2v2 late k2=202/272 by2=0.7426 mean=2.1176 med=2
+APSTAT guard_no_denial sel=11560 zero=0 zero_share=0.0000 longest_zero=0 mean_ap=2.111 passes=112 casts=9853 spark_casts=50 lossless=0 denial_clicks=0 mean_spent=2.034 mean_left=0.166 cap_events=0 regen_lost=0 drained=0 leak_lands=0 hist=1:112,2:10534,3:564,4:254,5:70,6:20,7:4,8:2
+GRID guard_no_denial seconds=0.2
+GATE guard_no_denial 1v1 early k2=104 ceiling=104 delta=0 mean=2.9118 mean_delta=+0.0000 published=104 pub_delta=0 over=False
+GATE guard_no_denial 1v1 mid k2=90 ceiling=90 delta=0 mean=3.1471 mean_delta=+0.0000 published=90 pub_delta=0 over=False
+GATE guard_no_denial 1v1 late k2=52 ceiling=52 delta=0 mean=3.6471 mean_delta=+0.0000 published=52 pub_delta=0 over=False
+GATE guard_no_denial 2v2 early k2=240 ceiling=240 delta=0 mean=1.7941 mean_delta=+0.0000 published=240 pub_delta=0 over=False
+GATE guard_no_denial 2v2 mid k2=232 ceiling=232 delta=0 mean=1.8603 mean_delta=+0.0000 published=232 pub_delta=0 over=False
+GATE guard_no_denial 2v2 late k2=202 ceiling=202 delta=0 mean=2.1176 mean_delta=+0.0000 published=202 pub_delta=0 over=False
+GATE_RESULT guard_no_denial fail_m6=False
+DONE seconds=2.1

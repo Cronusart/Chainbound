@@ -30,7 +30,7 @@ MonoBehaviour:
   stageChanges:
   - stat: 5
     stages: -1
-    chance: 1
+    chance: 0.75
     targetsSelf: 0
   tags:
   - DMG
@@ -49,6 +49,7 @@ MonoBehaviour:
     applyStatusEffectsOnMiss: 0
     applyStageChangesOnMiss: 0
     applyHealingOnDamagingMoves: 0
+    moveEffectsOncePerTarget: 0
     hitCount:
       forceMinimumHits: 0
       forceMaximumHits: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: meme_magic
   displayName: Meme Magic
-  description: Heal ally 20% MaxHP with unreliable meme energy.
+  description: Heal ally 20% of Core HP with unreliable meme energy.
   category: 3
   baseType: 14
   rarity: 1
@@ -43,6 +43,7 @@ MonoBehaviour:
     applyStatusEffectsOnMiss: 0
     applyStageChangesOnMiss: 0
     applyHealingOnDamagingMoves: 0
+    moveEffectsOncePerTarget: 0
     hitCount:
       forceMinimumHits: 0
       forceMaximumHits: 0

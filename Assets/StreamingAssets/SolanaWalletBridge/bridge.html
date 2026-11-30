@@ -266,13 +266,59 @@
         }
 
         /* ── Connect Wallet ────────────────────────────────────────── */
+        function bytesToBase64(bytes) {
+            var raw = '';
+            var view = new Uint8Array(bytes);
+            for (var i = 0; i < view.length; i++) raw += String.fromCharCode(view[i]);
+            return btoa(raw);
+        }
+
+        /* Sign-In With Solana: one approval connects and proves ownership.
+           Returns the public key, or null when the game did not ask for sign-in
+           or this wallet has no signIn (the game then asks for a signature). */
+        async function trySignIn(wallet) {
+            var input;
+            try { input = await apiGet('/api/sign-in-input'); } catch (e) { return null; }
+            if (!input || !input.domain || !input.nonce) return null;
+            if (typeof wallet.provider.signIn !== 'function') {
+                log(wallet.name + ' has no Sign-In With Solana; using connect + sign.', 'warn');
+                return null;
+            }
+
+            setStatus('Approve sign-in in ' + wallet.name + '...', 'signing');
+            log('Requesting Sign-In With Solana from ' + wallet.name + '...');
+            var output;
+            try {
+                output = await wallet.provider.signIn(input);
+            } catch (err) {
+                // Tell the game so it stops waiting; it reports the cancel to the player.
+                try { await apiPost('/api/sign-in', { error: err.message || 'Sign-in rejected' }); } catch (e) {}
+                throw err;
+            }
+            var account = output.account || {};
+            var address = output.address || account.address || account.publicKey || wallet.provider.publicKey;
+            var publicKey = address ? address.toString() : '';
+            if (!publicKey) throw new Error('Wallet returned no sign-in address');
+
+            await apiPost('/api/sign-in', {
+                publicKey: publicKey,
+                walletName: wallet.name,
+                signedMessage: bytesToBase64(output.signedMessage),
+                signature: bytesToBase64(output.signature)
+            });
+            return publicKey;
+        }
+
         async function connectWallet(wallet) {
             try {
                 setStatus('Connecting to ' + wallet.name + '...', 'connecting');
-                log('Requesting connection to ' + wallet.name + '...');
-
-                var resp = await wallet.provider.connect();
-                var publicKey = resp.publicKey.toString();
+                var publicKey = await trySignIn(wallet);
+                var signedIn = !!publicKey;
+                if (!signedIn) {
+                    log('Requesting connection to ' + wallet.name + '...');
+                    var resp = await wallet.provider.connect();
+                    publicKey = resp.publicKey.toString();
+                }
 
                 connectedWallet = wallet;
                 connectedProvider = wallet.provider;
@@ -285,8 +331,8 @@
                 document.getElementById('wallet-name').textContent = wallet.name;
                 document.getElementById('connected-pubkey').textContent = publicKey;
 
-                await apiPost('/api/connect', { publicKey: publicKey, walletName: wallet.name });
-                log('Game notified.', 'success');
+                if (!signedIn) await apiPost('/api/connect', { publicKey: publicKey, walletName: wallet.name });
+                log(signedIn ? 'Signed in; game notified.' : 'Game notified.', 'success');
 
                 startPolling();
             } catch (err) {
@@ -344,6 +390,8 @@
                 var msg = await apiGet('/api/pending');
                 if (msg.type === 'sign_transaction') {
                     await handleSignTransaction(msg);
+                } else if (msg.type === 'sign_and_send_transaction') {
+                    await handleSignAndSendTransaction(msg);
                 } else if (msg.type === 'sign_message') {
                     await handleSignMessage(msg);
                 }
@@ -386,6 +434,49 @@
                 });
                 setStatus('Connected via ' + connectedWallet.name, 'connected');
                 log('Sign rejected: ' + err.message, 'error');
+            }
+        }
+
+        /* ── Sign and Send Transaction ─────────────────────────────── */
+        /* The wallet submits through its own RPC, like MWA on Android. */
+        async function handleSignAndSendTransaction(msg) {
+            try {
+                if (typeof connectedProvider.signAndSendTransaction !== 'function') {
+                    throw new Error(connectedWallet.name + ' does not support signAndSendTransaction');
+                }
+                setStatus('Approve transaction in ' + connectedWallet.name + '...', 'signing');
+                log('Sign and send request (id: ' + msg.id + ')');
+
+                var raw = Uint8Array.from(atob(msg.payload), function(c) { return c.charCodeAt(0); });
+                var tx;
+                if (raw[0] & 0x80) {
+                    tx = solanaWeb3.VersionedTransaction.deserialize(raw);
+                } else {
+                    tx = solanaWeb3.Transaction.from(raw);
+                }
+
+                var result = await connectedProvider.signAndSendTransaction(tx);
+                var signature = (result && result.signature) || result;
+                if (typeof signature !== 'string' || signature.length < 64) {
+                    throw new Error('Wallet returned no base58 transaction signature');
+                }
+
+                await apiPost('/api/sign-result', {
+                    id: msg.id,
+                    type: 'transaction_sent',
+                    signature: signature
+                });
+
+                setStatus('Connected via ' + connectedWallet.name, 'connected');
+                log('Transaction sent: ' + signature, 'success');
+            } catch (err) {
+                await apiPost('/api/sign-result', {
+                    id: msg.id,
+                    type: 'error',
+                    message: err.message
+                });
+                setStatus('Connected via ' + connectedWallet.name, 'connected');
+                log('Send rejected: ' + err.message, 'error');
             }
         }
 

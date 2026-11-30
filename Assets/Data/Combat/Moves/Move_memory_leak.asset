@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveId: memory_leak
   displayName: Memory Leak
-  description: Target loses 2 AP next turn; user gains Speed +2.
+  description: Target loses 2 AP next turn; user gains Speed +2. 1-turn recharge.
   category: 2
   baseType: 4
-  rarity: 2
+  rarity: 4
   targeting: 0
   contactType: 2
   power: 0
@@ -25,7 +25,7 @@ MonoBehaviour:
   accuracy: 0
   hitCountMin: 1
   hitCountMax: 1
-  rechargeTurns: 0
+  rechargeTurns: 2
   statusEffects: []
   stageChanges:
   - stat: 5
@@ -69,6 +69,7 @@ MonoBehaviour:
     applyStatusEffectsOnMiss: 0
     applyStageChangesOnMiss: 0
     applyHealingOnDamagingMoves: 0
+    moveEffectsOncePerTarget: 0
     hitCount:
       forceMinimumHits: 0
       forceMaximumHits: 0

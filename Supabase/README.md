@@ -9,6 +9,8 @@ This folder contains the lightweight backend pieces used for profile-oriented ga
   - Authenticated profile bootstrap, session, identity, and wallet-link flows.
 - `functions/profile_*/`
   - Authenticated profile reads and gameplay/narrative mutations.
+- `functions/profile_equipment/` serves the signed-in profile’s recipes, material balances, item instances, equipped slots and battle drops. Base crafting works with a wallet-free profile.
+- `functions/profile_equipment_chain/` prepares or confirms an individual modifier craft using that same profile and its active linked wallet. Reopening a pending craft reuses its roll and request ID.
 - `functions/solana_rpc_proxy/`
   - Authenticated, rate-limited JSON-RPC proxy for the Unity client. It exposes only the reviewed read/simulation/confirmation methods and keeps the provider URL server-side. Mobile Wallet Adapter remains responsible for player transaction submission.
 - `migrations/`
@@ -33,6 +35,8 @@ The edge functions expect server-side secrets from environment variables:
 - `CHAINBOUND_OWNERSHIP_STAMP_RAM_COST`
 - `CHAINBOUND_OWNERSHIP_BIND_RAM_COST`
 - `CHAINBOUND_OWNERSHIP_TICKET_TTL_SECONDS`
+- `CHAINBOUND_EQUIPMENT_CORE_ENABLED` defaults to disabled. Set it to `true` for the Devnet modifier pilot after initializing the program’s equipment collection.
+- `CHAINBOUND_EQUIPMENT_METADATA_BASE` is the HTTPS metadata base for that collection’s items. The pilot also uses the configured Devnet RPC and result authority.
 - `BATTLE_REWARD_MODE` (optional outer restriction: `off`, `shadow`, or `grant`; unset/`grant` passes through to the database authority)
 - `BATTLE_REWARD_SERVICE_SECRET` (shared only with the hosted BattleService)
 - `BATTLE_REWARD_DEVNET_PROFILE_ALLOWLIST` (optional outer restriction; when set, a JSON array of exact profile UUIDs)

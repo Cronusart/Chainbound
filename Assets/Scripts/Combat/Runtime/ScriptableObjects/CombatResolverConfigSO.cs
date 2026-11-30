@@ -2,6 +2,12 @@ using UnityEngine;
 
 namespace Chainbound.Combat
 {
+    public enum SustainAnchor
+    {
+        Core = 0,
+        Max = 1,
+    }
+
     /// <summary>
     /// Lever board for combat-result formulas: AP, damage, stages, mitigation, status procs.
     /// Selected via <see cref="CombatRulesetSO"/>. One board owns these values — do not duplicate.
@@ -38,7 +44,10 @@ namespace Chainbound.Combat
         [Range(0f, 1f)] public float mitigationSingleSourceCap = CombatConstants.MITIGATION_SINGLE_SOURCE_CAP;
         [Range(0f, 1f)] public float mitigationFloor = CombatConstants.MITIGATION_FLOOR;
         public bool exclusiveBarriersAndWalls = CombatConstants.EXCLUSIVE_BARRIERS_AND_WALLS;
-        [Range(0f, 2f)] public float maxPassiveMaxHpBonusPercent = CombatConstants.MAX_PASSIVE_MAX_HP_BONUS_PERCENT;
+
+        [Header("Sustain")]
+        [Tooltip("HP pool used to scale owner heals, regeneration, and barriers.")]
+        public SustainAnchor sustainAnchor = SustainAnchor.Core;
 
         [Header("Status Proc Chances")]
         [Range(0f, 1f)] public float rektLoseActionChance = CombatConstants.REKT_LOSE_ACTION_CHANCE;
@@ -57,6 +66,10 @@ namespace Chainbound.Combat
         [Min(0f)] public float splinterSingleTargetDamageMultiplier = CombatConstants.SPLINTER_SINGLE_TARGET_DAMAGE_MULTIPLIER;
         public int ruggedTickCap = CombatConstants.RUGGED_TICK_CAP;
         [Range(0f, 1f)] public float fomoSelfDotPercent = CombatConstants.FOMO_SELF_DOT_HP;
+
+        [Header("Chain Marks")]
+        [Tooltip("Harness-only Prime and Surge prototype (V3 §8). Off everywhere that ships.")]
+        public bool enableChainMarks = false;
 
         [Header("Turn Timer")]
         [Tooltip("Seconds for player action selection. 0 = disabled (no in-battle timer today).")]
@@ -91,7 +104,7 @@ namespace Chainbound.Combat
             mitigationSingleSourceCap = CombatConstants.MITIGATION_SINGLE_SOURCE_CAP;
             mitigationFloor = CombatConstants.MITIGATION_FLOOR;
             exclusiveBarriersAndWalls = CombatConstants.EXCLUSIVE_BARRIERS_AND_WALLS;
-            maxPassiveMaxHpBonusPercent = CombatConstants.MAX_PASSIVE_MAX_HP_BONUS_PERCENT;
+            sustainAnchor = SustainAnchor.Core;
             rektLoseActionChance = CombatConstants.REKT_LOSE_ACTION_CHANCE;
             glitchedMindMisactChance = CombatConstants.GLITCHED_MIND_MISACT_CHANCE;
             slowedLoseActionChance = CombatConstants.SLOWED_LOSE_ACTION_CHANCE;
@@ -105,6 +118,7 @@ namespace Chainbound.Combat
             splinterSingleTargetDamageMultiplier = CombatConstants.SPLINTER_SINGLE_TARGET_DAMAGE_MULTIPLIER;
             ruggedTickCap = CombatConstants.RUGGED_TICK_CAP;
             fomoSelfDotPercent = CombatConstants.FOMO_SELF_DOT_HP;
+            enableChainMarks = false;
             turnActionTimeLimitSeconds = 0f;
         }
 
@@ -125,7 +139,6 @@ namespace Chainbound.Combat
             stageActiveChangeCap = Mathf.Max(0, stageActiveChangeCap);
             mitigationSingleSourceCap = Mathf.Clamp01(mitigationSingleSourceCap);
             mitigationFloor = Mathf.Clamp01(mitigationFloor);
-            maxPassiveMaxHpBonusPercent = Mathf.Max(0f, maxPassiveMaxHpBonusPercent);
             rektLoseActionChance = Mathf.Clamp01(rektLoseActionChance);
             glitchedMindMisactChance = Mathf.Clamp01(glitchedMindMisactChance);
             slowedLoseActionChance = Mathf.Clamp01(slowedLoseActionChance);

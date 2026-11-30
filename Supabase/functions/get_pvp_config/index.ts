@@ -1,6 +1,8 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { jsonResponse, readJsonBody, requirePost } from "../_shared/account_helpers.ts";
 import { hashMatchmakingConfig, MATCHMAKING_CONFIG } from "../_shared/matchmaking_config.ts";
+import { listedModes, nowUnixSeconds } from "../_shared/pvp_modes.ts";
+import { PVP_MODES_CONTENT_HASH } from "../_shared/pvp_modes.generated.ts";
 
 serve(async (req: Request) => {
   const early = requirePost(req);
@@ -9,6 +11,7 @@ serve(async (req: Request) => {
 
   const cfg = MATCHMAKING_CONFIG;
   const configHash = await hashMatchmakingConfig(cfg);
+  const now = nowUnixSeconds();
   return jsonResponse({
     success: true,
     config_version: cfg.configVersion,
@@ -29,5 +32,9 @@ serve(async (req: Request) => {
     band_cap: cfg.bandCap,
     result_window_seconds: cfg.resultWindowSeconds,
     lock_deadline_seconds: cfg.lockDeadlineSeconds,
+    // Modes are outside config_hash: a new cup or rule change needs no app update.
+    server_time_unix: now,
+    modes_hash: PVP_MODES_CONTENT_HASH,
+    modes: listedModes(now),
   });
 });

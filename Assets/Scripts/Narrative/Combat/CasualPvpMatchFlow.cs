@@ -16,6 +16,8 @@ namespace SignalJam.Narrative.Combat
     public sealed class CasualPvpMatchFlow : MonoBehaviour
     {
         public const string BattleSceneName = "Combat2_TestHarness";
+        private const float AccountWaitSeconds = 30f;
+        private const float AccountPollSeconds = 0.5f;
 
         [SerializeField] private SupabaseMatchmakingService matchmaking;
 
@@ -157,6 +159,21 @@ namespace SignalJam.Narrative.Combat
         private IEnumerator RejoinWhenReady()
         {
             yield return null;
+
+            // On a cold start the account session restores asynchronously. Rejoining before it
+            // has a profile sends an unauthenticated request that fails silently.
+            float waited = 0f;
+            while (!SupabaseMatchmakingService.HasAccountProfile && waited < AccountWaitSeconds)
+            {
+                yield return new WaitForSecondsRealtime(AccountPollSeconds);
+                waited += AccountPollSeconds;
+            }
+            if (!SupabaseMatchmakingService.HasAccountProfile)
+            {
+                Debug.Log("[PvPMatch] Rejoin skipped: no account session.");
+                yield break;
+            }
+
             if (matchmaking == null)
                 matchmaking = GetComponent<SupabaseMatchmakingService>();
             if (matchmaking == null || matchmaking.IsSearching)

@@ -206,6 +206,20 @@ namespace Chainbound.Combat
         public event Action<CombatState, int> OnPlayerTurnWaiting;
 
         /// <summary>
+        /// Casual PvP: the turn timer ran out before the local seat chose, so the server rested it
+        /// and the turn resolves without local input. The UI should close its selection.
+        /// Parameter: the turn index that timed out.
+        /// </summary>
+        public event Action<int> OnCasualTurnTimedOut;
+
+        /// <summary>
+        /// Casual PvP turn timer, refreshed from each server poll while the local seat chooses.
+        /// Parameters: (seconds remaining, local timeouts in a row, opponent timeouts in a row,
+        /// timeouts in a row that forfeit).
+        /// </summary>
+        public event Action<float, int, int, int> OnCasualTurnTimerUpdated;
+
+        /// <summary>
         /// Fired when the battle ends and replay data is fully populated.
         /// Consumers can serialize this for later replay or analysis.
         /// </summary>
@@ -322,8 +336,12 @@ namespace Chainbound.Combat
         private List<CombatAction> _pendingPlayerActions;
         private bool _playerActionsReady;
         private bool _isWaitingForPlayerActions;
+        private float _casualTurnDeadline = -1f;
         private bool _waitingForBattleIntro;
         private bool _resumeAutoRunAfterIntro;
+        private int _battleStartNarrationFrom;
+        private int _battleStartNarrationTo;
+        private bool _battleStartNarrationQueued;
 
         // Replay recording (passive â€” does not affect gameplay)
         private CombatReplayData _replayData;
@@ -358,6 +376,11 @@ namespace Chainbound.Combat
 
         /// <summary>True while battle flow is paused waiting for manual player action selection.</summary>
         public bool IsWaitingForPlayerActions => _isWaitingForPlayerActions;
+
+        /// <summary>Casual PvP: seconds left to choose this turn, or -1 when unknown or not a timed turn.</summary>
+        public float CasualTurnSecondsRemaining => _casualTurnDeadline < 0f
+            ? -1f
+            : Mathf.Max(0f, _casualTurnDeadline - Time.realtimeSinceStartup);
 
         /// <summary>True while battle flow is paused waiting for the intro sequence to complete.</summary>
         public bool IsBattleIntroPending => _waitingForBattleIntro;
@@ -441,6 +464,7 @@ namespace Chainbound.Combat
                 modifierCatalog,
                 resolverConfig,
                 activeRuleset);
+            _resolver.EmitTurnStateDigest = _casualPvp != null;
 
             // Resolve providers
             var playerParty = ResolvePlayerParty();
@@ -497,7 +521,9 @@ namespace Chainbound.Combat
                 }
             }
 
-            // Create AIs
+            // Create AIs. The CPU reads the same chemistry target preview the player does.
+            if (_resolver.Chemistry != null)
+                AIChemistryContext.Set(_resolver.Chemistry);
             _playerAI = CreateAI(playerAI);
 
             // Encounter may override AI personality
@@ -505,10 +531,18 @@ namespace Chainbound.Combat
             _cpuAI = CreateAI(cpuPersonality);
 
             // Initialize battle
-            _state = _resolver.InitializeBattle(team0, team1);
+            _battleStartNarrationFrom = _resolver.Log != null ? _resolver.Log.EventCount : 0;
+            _state = _resolver.InitializeBattle(
+                team0,
+                team1,
+                encounter != null && encounter.difficulty == EncounterDifficulty.Boss);
+            _battleStartNarrationTo = _resolver.Log != null ? _resolver.Log.EventCount : _battleStartNarrationFrom;
+            _battleStartNarrationQueued = false;
+            ResetNarrationMemory(_state);
             if (_casualPvp == null && authoritativeState != null && authoritativeState.vitals != null && authoritativeState.vitals.Count > 0)
                 ApplyAuthoritativeCheckpoint(authoritativeState, authoritativeState.hasActionCheckpoint);
             _battleStarted = true;
+            ChainlingDexRecords.RecordWildEncounter(encounter, IsPvP || IsCasualPvpSession);
             _turnCount = authoritativeState != null && authoritativeState.hasActionCheckpoint
                 ? Mathf.Max(1, authoritativeState.turnNumber)
                 : 0;
@@ -549,6 +583,8 @@ namespace Chainbound.Combat
 
             OnBattleStarted?.Invoke(_state);
             EmitVitalsChangedIfNeeded(forceEmitAll: true);
+            if (!shouldWaitForIntro)
+                QueueBattleStartNarrationOnce();
 
             if (usePlayerInput && !autoRunTurns)
             {
@@ -827,6 +863,11 @@ namespace Chainbound.Combat
                 ClearBattleIntroState();
                 presenter?.AbortQueuedPresentation();
 
+                bool authorityClosed = false;
+                yield return CommitAuthoritativeFlee(success => authorityClosed = success);
+                if (!authorityClosed)
+                    yield break;
+
                 _state.isActive = false;
                 _state.currentPhase = TurnPhase.BattleOver;
                 _state.winnerTeamIndex = 1;
@@ -919,6 +960,64 @@ namespace Chainbound.Combat
             }
         }
 
+        private IEnumerator CommitAuthoritativeFlee(Action<bool> completed)
+        {
+            CombatSessionEnvelope current = AuthoritativeBattleLaunchContext.Current;
+            if (current == null || !current.IsResumable || string.IsNullOrWhiteSpace(current.BattleId))
+            {
+                completed?.Invoke(true);
+                yield break;
+            }
+
+            ICombatSessionService service = SolanaServiceBridge.Instance != null
+                ? SolanaServiceBridge.Instance.CombatSessionService
+                : null;
+            if (service == null)
+            {
+                BlockOnAuthorityFailure("Battle authority is unavailable; flee was not committed.");
+                completed?.Invoke(false);
+                yield break;
+            }
+
+            CombatTeamCommand command = BuildAuthoritativeFleeCommand(current, _state, _turnCount);
+            Task<CombatSessionEnvelope> commit = service.SubmitTeamCommandAsync(current.BattleId, command);
+            while (!commit.IsCompleted)
+                yield return null;
+
+            if (commit.IsFaulted || commit.IsCanceled || commit.Result == null)
+            {
+                string detail = commit.Exception != null
+                    ? commit.Exception.GetBaseException().Message
+                    : "The flee checkpoint was not acknowledged.";
+                BlockOnAuthorityFailure(detail);
+                completed?.Invoke(false);
+                yield break;
+            }
+
+            AuthoritativeBattleLaunchContext.Publish(commit.Result);
+            completed?.Invoke(true);
+        }
+
+        private static CombatTeamCommand BuildAuthoritativeFleeCommand(
+            CombatSessionEnvelope current,
+            CombatState state,
+            int turnCount)
+        {
+            return new CombatTeamCommand
+            {
+                CommandId = string.Concat(current.BattleId, ":", current.Version.ToString(), ":flee"),
+                ExpectedVersion = current.Version,
+                Kind = "action_step",
+                ActionId = "flee",
+                TurnNumber = Mathf.Max(1, turnCount),
+                StepIndex = 0,
+                BattleActive = false,
+                WinnerTeamIndex = -1,
+                EndReason = "Flee",
+                Vitals = BuildAuthorityVitals(state),
+            };
+        }
+
         private void TryPlayFleeSound(Vector3 worldPosition)
         {
             if (fleeSound == null)
@@ -986,6 +1085,7 @@ namespace Chainbound.Combat
             _battleStarted = false;
             _state = null;
             _resolver = null;
+            AIChemistryContext.Clear();
             _playerAI = null;
             _cpuAI = null;
             _turnCount = 0;
@@ -1000,6 +1100,9 @@ namespace Chainbound.Combat
             _pendingPlayerActions = null;
             _playerActionsReady = false;
             _isWaitingForPlayerActions = false;
+            _battleStartNarrationFrom = 0;
+            _battleStartNarrationTo = 0;
+            _battleStartNarrationQueued = false;
             ClearBattleIntroState();
             _replayData = null;
         }
@@ -1022,6 +1125,7 @@ namespace Chainbound.Combat
             _waitingForBattleIntro = false;
             bool resumeAutoRun = _resumeAutoRunAfterIntro;
             _resumeAutoRunAfterIntro = false;
+            QueueBattleStartNarrationOnce();
 
             if (resumeAutoRun && autoRunTurns && _battleStarted && _state != null && _state.isActive)
                 StartAutoRunCoroutine();
@@ -1168,6 +1272,9 @@ namespace Chainbound.Combat
 
         private void RecordSuccessfulCapture(ChainlingInstance target, CaptureOutcome outcome)
         {
+            if (target != null)
+                ChainlingDexRecords.RecordCaught(target.speciesId);
+
             float duration = outcome != null ? outcome.DurationSeconds : 0f;
             if (duration <= 0f && outcome != null && outcome.ElapsedTicks > 0)
                 duration = outcome.ElapsedTicks / 30f;
@@ -1334,6 +1441,7 @@ namespace Chainbound.Combat
             }
 
             // â”€â”€ Begin Turn â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            int turnStartEventStart = _resolver.Log.EventCount;
             if (_skipNextBeginTurn)
             {
                 _skipNextBeginTurn = false;
@@ -1344,6 +1452,7 @@ namespace Chainbound.Combat
                 _resolver.BeginTurn(_state);
                 _turnCount++;
             }
+            int turnStartEventEnd = _resolver.Log.EventCount;
             EmitVitalsChangedIfNeeded();
 
             // â”€â”€ Generate actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -1410,6 +1519,9 @@ namespace Chainbound.Combat
             var actionQueue = _resolver.BuildActionQueueForCurrentTurn(_state, actions0, actions1);
 
             OnTurnBegan?.Invoke(_turnCount, actionQueue);
+
+            // Turn-start causes (regen cuts, turn-start passives) play once actions are locked in.
+            ComposeAndQueueTurnStartNarration(turnStartEventStart, turnStartEventEnd);
 
             // â”€â”€ Execute steps one at a time â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             int prevEventCount = _resolver.Log.EventCount;
@@ -1632,9 +1744,14 @@ namespace Chainbound.Combat
 
         private List<CombatVitalSnapshot> BuildAuthorityVitals()
         {
+            return BuildAuthorityVitals(_state);
+        }
+
+        private static List<CombatVitalSnapshot> BuildAuthorityVitals(CombatState state)
+        {
             var result = new List<CombatVitalSnapshot>();
-            AppendTeamVitals(result, _state?.team0, 0);
-            AppendTeamVitals(result, _state?.team1, 1);
+            AppendTeamVitals(result, state?.team0, 0);
+            AppendTeamVitals(result, state?.team1, 1);
             return result;
         }
 
@@ -2122,10 +2239,12 @@ namespace Chainbound.Combat
                     _playerActionsReady = false;
                     _pendingPlayerActions = null;
                     _isWaitingForPlayerActions = true;
+                    _casualTurnDeadline = -1f;
                     Debug.Log($"[PvPTurn] Waiting for seat {_casualPvp.Seat} turn {_turnCount}.");
                     OnPlayerTurnWaiting?.Invoke(_state, LocalControlledTeamIndex);
 
-                    float pollIn = 0f;
+                    // Poll at once so the turn timer shows from the start of the turn.
+                    float pollIn = 1f;
                     while (!_playerActionsReady)
                     {
                         if (_state == null || !_state.isActive)
@@ -2139,12 +2258,37 @@ namespace Chainbound.Combat
                         if (pollIn >= 1f && _pvpTurnBridge != null)
                         {
                             pollIn = 0f;
-                            Task<PvpTurnCommit> poll = _pvpTurnBridge.PollMatchAsync(_casualPvp.MatchId, CancellationToken.None);
+                            Task<PvpTurnCommit> poll = _pvpTurnBridge.PollMatchAsync(_casualPvp.MatchId, _turnCount, CancellationToken.None);
                             yield return new WaitUntil(() => poll.IsCompleted);
-                            if (poll.Status == TaskStatus.RanToCompletion && poll.Result != null && poll.Result.Forfeited)
+                            PvpTurnCommit polled = poll.Status == TaskStatus.RanToCompletion ? poll.Result : null;
+                            if (polled != null && polled.Forfeited)
                             {
-                                EndCasualFromServer(poll.Result.State);
+                                EndCasualFromServer(polled.State);
                                 yield break;
+                            }
+
+                            if (polled != null && polled.Committed)
+                            {
+                                // Time ran out: the server rested this seat and committed the turn.
+                                _isWaitingForPlayerActions = false;
+                                _playerActionsReady = false;
+                                _pendingPlayerActions = null;
+                                _casualTurnDeadline = -1f;
+                                _casualActions0 = polled.ActionsA;
+                                _casualActions1 = polled.ActionsB;
+                                Debug.Log($"[PvPTurn] Turn {_turnCount} timed out. Seat {_casualPvp.Seat} rested ({polled.LocalTimeouts}/{polled.TimeoutLimit}).");
+                                OnCasualTurnTimedOut?.Invoke(_turnCount);
+                                yield break;
+                            }
+
+                            if (polled != null && polled.SecondsRemaining >= 0)
+                            {
+                                _casualTurnDeadline = Time.realtimeSinceStartup + polled.SecondsRemaining;
+                                OnCasualTurnTimerUpdated?.Invoke(
+                                    polled.SecondsRemaining,
+                                    polled.LocalTimeouts,
+                                    polled.OpponentTimeouts,
+                                    polled.TimeoutLimit);
                             }
                         }
 
@@ -2152,6 +2296,7 @@ namespace Chainbound.Combat
                     }
 
                     _isWaitingForPlayerActions = false;
+                    _casualTurnDeadline = -1f;
                     localActions = _pendingPlayerActions ?? new List<CombatAction>();
                     _pendingPlayerActions = null;
                     _playerActionsReady = false;

@@ -98,7 +98,7 @@ namespace Chainbound.Combat
             return Gain(target, amount, turn, source, CombatEventType.APRefunded, false, CombatApMutationSource.Refund);
         }
 
-        public int Drain(ChainlingInstance target, int amount, int turn, string source)
+        public int Drain(ChainlingInstance target, int amount, int turn, string source, string apMutationSource = null)
         {
             if (target == null || amount <= 0)
                 return 0;
@@ -109,7 +109,8 @@ namespace Chainbound.Combat
             int drained = before - target.currentAP;
 
             if (drained > 0)
-                _log?.LogAP(turn, CombatEventType.APSpent, target.instanceId, -drained, target.currentAP, CombatApMutationSource.Drain);
+                _log?.LogAP(turn, CombatEventType.APSpent, target.instanceId, -drained, target.currentAP,
+                    apMutationSource ?? CombatApMutationSource.Drain);
             LogApChanged(target, before, target.currentAP, source, turn);
             return drained;
         }
@@ -131,10 +132,16 @@ namespace Chainbound.Combat
             int granted = Gain(target, paidCost, turn, mutationSource, CombatEventType.APGained, false, CombatApMutationSource.Transfer);
             if (granted > 0)
             {
-                _log?.LogMessage(
-                    CombatEventType.ActionSelected,
-                    $"{source.displayName} transferred {granted} AP to {target.displayName}",
-                    turn);
+                _log?.Log(new CombatEvent
+                {
+                    eventType = CombatEventType.APTransferred,
+                    turn = turn,
+                    sourceId = source.instanceId,
+                    targetId = target.instanceId,
+                    intValue = granted,
+                    intValue2 = target.currentAP,
+                    message = $"{source.displayName} transferred {granted} AP to {target.displayName}",
+                });
             }
 
             return granted;

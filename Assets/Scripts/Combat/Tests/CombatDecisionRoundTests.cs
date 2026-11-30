@@ -152,9 +152,12 @@ namespace Chainbound.Combat.Tests
             Assert.AreEqual(0, gas.stageMeleeAtk);
             Assert.AreEqual(0, gas.stageMeleeDef);
 
+            // Effects v2 clock: a 1-turn status covers the rest of the grant turn and the next turn.
             processor.ApplyStatus(sear, StatusId.SearField, 1, "sear_field", 1);
             Assert.AreEqual(-1, sear.stageMeleeAtk);
             processor.ProcessEndOfTurn(sear, 1);
+            Assert.AreEqual(-1, sear.stageMeleeAtk);
+            processor.ProcessEndOfTurn(sear, 2);
             Assert.AreEqual(0, sear.statuses.Count);
             Assert.AreEqual(0, sear.stageMeleeAtk);
 
@@ -172,11 +175,9 @@ namespace Chainbound.Combat.Tests
         public void RepeatingStagesRevertWhenTheStatusExpires()
         {
             StatusCatalogSO catalog = CreateCatalog(
-                StageStatus(StatusId.Corroded, 2, true, false, Stage(CoreStat.MeleeDef, -1, false)),
-                StageStatus(StatusId.HODLed, 3, false, true, Stage(CoreStat.MeleeDef, 1, false)));
+                StageStatus(StatusId.Corroded, 2, true, false, Stage(CoreStat.MeleeDef, -1, false)));
             StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(31));
             ChainlingInstance corroded = CreateChainling("corroded", 0, 10);
-            ChainlingInstance hodl = CreateChainling("hodl", 0, 10);
 
             processor.ApplyStatus(corroded, StatusId.Corroded, 2, "chem", 1, bypassChemistryCheck: true);
             Assert.AreEqual(0, corroded.stageMeleeDef);
@@ -186,16 +187,213 @@ namespace Chainbound.Combat.Tests
             processor.ProcessEndOfTurn(corroded, 2);
             Assert.AreEqual(0, corroded.statuses.Count);
             Assert.AreEqual(0, corroded.stageMeleeDef);
+        }
 
-            processor.ApplyStatus(hodl, StatusId.HODLed, 3, "catalog", 1);
+        [Test]
+        public void YieldSpike_HODLedPeaksAtPlus2_AndReverts()
+        {
+            CombatEventLog log = new CombatEventLog(32);
+            StatusCatalogSO catalog = CreateCatalog(
+                StageStatus(StatusId.HODLed, 2, false, true, Stage(CoreStat.MeleeDef, 1, false)));
+            StatusProcessor processor = new StatusProcessor(catalog, log);
+            ChainlingInstance hodl = CreateChainling("hodl", 0, 10);
+
+            processor.ApplyStatus(hodl, StatusId.HODLed, 2, "yield_spike", 1);
             Assert.AreEqual(0, hodl.stageMeleeDef);
+            hodl.SetStage(CoreStat.MeleeDef, -1);
+            Assert.AreEqual(-1, hodl.stageMeleeDef, "HODLed must not grant stage-drop immunity");
+
             processor.ProcessEndOfTurn(hodl, 1);
-            Assert.AreEqual(2, hodl.stageMeleeDef);
-            processor.ProcessEndOfTurn(hodl, 2);
-            Assert.AreEqual(3, hodl.stageMeleeDef);
-            processor.ProcessEndOfTurn(hodl, 3);
-            Assert.AreEqual(0, hodl.statuses.Count);
             Assert.AreEqual(0, hodl.stageMeleeDef);
+            processor.ProcessEndOfTurn(hodl, 2);
+            Assert.AreEqual(0, hodl.statuses.Count);
+            Assert.AreEqual(-1, hodl.stageMeleeDef);
+            Assert.IsTrue(log.Events.Any(e =>
+                e.eventType == CombatEventType.StageChanged &&
+                e.targetId == hodl.instanceId &&
+                e.coreStat == CoreStat.MeleeDef &&
+                e.intValue2 == 1), "The second HODLed tick must reach a +2 owned peak before expiry reverts it");
+        }
+
+        [Test]
+        public void StatusResistance_CleansesLongestGeneralDebuffBeforeKindledTick()
+        {
+            StatusDefinitionSO fud = StageStatus(
+                StatusId.FUD, 2, true, false, Stage(CoreStat.MeleeAtk, -1));
+            StatusDefinitionSO kindled = PlainStatus(StatusId.Kindled);
+            kindled.defaultDuration = 3;
+            kindled.isDebuff = true;
+            StatusDefinitionSO chemistry = PlainStatus(StatusId.Dusted);
+            chemistry.defaultDuration = 5;
+            chemistry.isDebuff = true;
+            chemistry.origin = StatusOrigin.ChemistryOnly;
+            StatusCatalogSO catalog = CreateCatalog(fud, kindled, chemistry);
+            CombatEventLog log = new CombatEventLog(33);
+            StatusProcessor processor = new StatusProcessor(catalog, log);
+            UtilityEffectExecutor executor = new UtilityEffectExecutor(log, statusProcessor: processor);
+            ChainlingInstance target = CreateChainling("resistant", 0, 10);
+            ChainlingInstance clean = CreateChainling("clean", 0, 10);
+
+            Assert.AreEqual(0, processor.CleanseLongestRemaining(clean, 1, 1));
+            Assert.IsTrue(processor.ApplyStatus(target, StatusId.FUD, 2, "fud", 1));
+            Assert.IsTrue(processor.ApplyStatus(target, StatusId.Kindled, 3, "kindling", 1));
+            target.statuses.Add(new StatusInstance(
+                StatusId.Dusted, StatusClass.Duration, StatusOrigin.ChemistryOnly, 5, "chemistry"));
+            Assert.AreEqual(-1, target.stageMeleeAtk);
+
+            MoveInstance passive = CreateMove(
+                "status_resistance", "Status Resistance", MoveCategory.Passive, MoveTargeting.Self, 0, 0);
+            passive.utilityEffects.Add(new UtilityEffectPayload
+            {
+                effectType = UtilityEffectType.Cleanse,
+                magnitude = 1,
+                chance = 1f,
+                targetOverride = MoveTargeting.Self,
+            });
+            executor.Execute(target, target, passive, 1, true, new CombatRng(33), context:
+                new UtilityEffectExecutionContext { origin = UtilityEffectExecutionOrigin.Passive });
+
+            Assert.IsFalse(target.statuses.Any(s => s.statusId == StatusId.Kindled));
+            Assert.IsTrue(target.statuses.Any(s => s.statusId == StatusId.FUD));
+            Assert.IsTrue(target.statuses.Any(s => s.statusId == StatusId.Dusted));
+            Assert.AreEqual(-1, target.stageMeleeAtk, "unselected stage debuffs must remain untouched");
+            int hpBeforeTick = target.currentHP;
+            processor.ProcessEndOfTurn(target, 1);
+            Assert.AreEqual(hpBeforeTick, target.currentHP, "Kindled must be cleansed before its end-step tick");
+        }
+
+        [Test]
+        public void BurnedTokens_HealsKindledAndBurnTicks()
+        {
+            StatusDefinitionSO burnedTokens = StageStatus(
+                StatusId.BurnedTokens, 2, true, false, Stage(CoreStat.MeleeAtk, -1));
+            StatusDefinitionSO rugged = PlainStatus(StatusId.Rugged);
+            rugged.defaultDuration = 2;
+            rugged.isDebuff = true;
+            rugged.hasEndOfTurnDamage = true;
+            rugged.endOfTurnDamagePercent = 0.0625f;
+            StatusCatalogSO catalog = CreateCatalog(burnedTokens, rugged, PlainStatus(StatusId.Kindled));
+            CombatEventLog log = new CombatEventLog(34);
+            ChainlingInstance applier = CreateChainling("applier", 0, 10);
+            applier.baseMaxHP = 124;
+            applier.currentHP = 50;
+            applier.SyncDisplayVitals();
+            ChainlingInstance kindledTarget = CreateChainling("kindled_target", 0, 10);
+            kindledTarget.baseMaxHP = 124;
+            kindledTarget.currentHP = 124;
+            kindledTarget.SyncDisplayVitals();
+            StatusProcessor processor = new StatusProcessor(
+                catalog, log, resolveChainling: id => id == applier.instanceId ? applier : null);
+
+            Assert.IsTrue(processor.ApplyStatus(kindledTarget, StatusId.BurnedTokens, 2, applier.instanceId, 1));
+            kindledTarget.statuses.Add(new StatusInstance(
+                StatusId.Kindled, StatusClass.Duration, StatusOrigin.General, 2, "kindling"));
+            Assert.AreEqual(-1, kindledTarget.stageMeleeAtk);
+            processor.ProcessEndOfTurn(kindledTarget, 1);
+            Assert.AreEqual(117, kindledTarget.currentHP);
+            Assert.AreEqual(57, applier.currentHP, "the 7 HP Kindled tick must heal its living applier by 7");
+
+            ChainlingInstance ruggedTarget = CreateChainling("rugged_target", 0, 10);
+            ruggedTarget.baseMaxHP = 124;
+            ruggedTarget.currentHP = 124;
+            ruggedTarget.SyncDisplayVitals();
+            Assert.IsTrue(processor.ApplyStatus(ruggedTarget, StatusId.BurnedTokens, 2, applier.instanceId, 1));
+            ruggedTarget.statuses.Add(new StatusInstance(
+                StatusId.Rugged, StatusClass.Duration, StatusOrigin.ChemistryOnly, 2, "rugged")
+            {
+                counterValue = 1,
+            });
+            processor.ProcessEndOfTurn(ruggedTarget, 1);
+            // V3 table 7: chemistry Burn ticks through the same Burned Tokens heal as Kindled.
+            Assert.AreEqual(64, applier.currentHP, "the 7 HP Burn tick must heal its living applier by 7");
+
+            processor.ProcessEndOfTurn(kindledTarget, 2);
+            Assert.IsFalse(kindledTarget.statuses.Any(s => s.statusId == StatusId.BurnedTokens));
+            Assert.AreEqual(0, kindledTarget.stageMeleeAtk, "the owned Atk drop must revert on expiry");
+        }
+
+        [Test]
+        public void MajorityPressure_IsBlock_AndSpeedReachesNextQueue()
+        {
+            StatusCatalogSO catalog = CreateCatalog(
+                StageStatus(StatusId.FiftyOnePercentAttacked, 2, true, false, Stage(CoreStat.Speed, -1)));
+            StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(35));
+            ChainlingInstance target = CreateChainling("majority_target", 0, 20);
+            Assert.IsTrue(processor.ApplyStatus(target, StatusId.FiftyOnePercentAttacked, 2, "majority_pressure", 1));
+            processor.ProcessEndOfTurn(target, 1);
+
+            Assert.AreEqual(-1, target.stageSpeed);
+            Assert.AreEqual(1, target.statuses.Single().turnsRemaining,
+                "the Speed drop must still exist when the next action queue is built");
+        }
+
+        [Test]
+        public void SearField_AttackDropReachesNextQueue()
+        {
+            StatusCatalogSO catalog = CreateCatalog(
+                StageStatus(StatusId.SearField, 2, true, false, Stage(CoreStat.MeleeAtk, -1)));
+            StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(36));
+            ChainlingInstance target = CreateChainling("sear_target", 0, 20);
+            Assert.IsTrue(processor.ApplyStatus(target, StatusId.SearField, 2, "sear_field", 1));
+            processor.ProcessEndOfTurn(target, 1);
+
+            Assert.AreEqual(-1, target.stageMeleeAtk);
+            Assert.AreEqual(1, target.statuses.Single().turnsRemaining,
+                "the Atk drop must still exist when the next action queue is built");
+        }
+
+        [Test]
+        public void CleanseRevertsOwnedDebuffStages()
+        {
+            StatusCatalogSO catalog = CreateCatalog(
+                StageStatus(StatusId.FUD, 2, true, false,
+                    Stage(CoreStat.MeleeAtk, -1),
+                    Stage(CoreStat.MeleeDef, -1),
+                    Stage(CoreStat.Speed, -1)));
+            StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(33));
+            ChainlingInstance target = CreateChainling("target", 0, 10);
+
+            Assert.IsTrue(processor.ApplyStatus(target, StatusId.FUD, 2, "fud", 1));
+            Assert.AreEqual(-1, target.stageMeleeAtk);
+            Assert.AreEqual(-1, target.stageMeleeDef);
+            Assert.AreEqual(-1, target.stageSpeed);
+
+            Assert.AreEqual(1, processor.Cleanse(target, 1, 2));
+            Assert.AreEqual(0, target.stageMeleeAtk);
+            Assert.AreEqual(0, target.stageMeleeDef);
+            Assert.AreEqual(0, target.stageSpeed);
+            Assert.IsFalse(target.statuses.Any(s => s.statusId == StatusId.FUD));
+        }
+
+        [Test]
+        public void CipherLockBlocksNewBuffsAndPositiveStagesWithoutRemovingExistingBuffs()
+        {
+            StatusDefinitionSO cipherLock = StageStatus(StatusId.CipherLocked, 2, true, false);
+            StatusDefinitionSO existingBuff = StageStatus(
+                StatusId.Immovable, 3, false, true, Stage(CoreStat.MeleeDef, 2));
+            StatusDefinitionSO blockedBuff = StageStatus(
+                StatusId.HODLed, 2, false, true, Stage(CoreStat.Speed, 1));
+            StatusDefinitionSO allowedDebuff = StageStatus(
+                StatusId.FUD, 2, true, false, Stage(CoreStat.MeleeAtk, -1));
+            CombatEventLog log = new CombatEventLog(35);
+            StatusProcessor processor = new StatusProcessor(
+                CreateCatalog(cipherLock, existingBuff, blockedBuff, allowedDebuff), log);
+            ChainlingInstance target = CreateChainling("target", 0, 10);
+
+            Assert.IsTrue(processor.ApplyStatus(target, StatusId.Immovable, 3, "setup", 1));
+            Assert.AreEqual(2, target.stageMeleeDef);
+            Assert.IsTrue(processor.ApplyStatus(target, StatusId.CipherLocked, 2, "cipher_shot", 1));
+
+            Assert.IsFalse(processor.ApplyStatus(target, StatusId.HODLed, 2, "self_buff", 1));
+            Assert.AreEqual(0, target.stageSpeed);
+            Assert.AreEqual(0, BuffGate.FilterPositiveStage(target, CoreStat.Speed, 1, "random_buff", 1));
+            Assert.AreEqual(-1, BuffGate.FilterPositiveStage(target, CoreStat.Speed, -1, "debuff", 1));
+            Assert.IsTrue(processor.ApplyStatus(target, StatusId.FUD, 2, "debuff", 1));
+            Assert.AreEqual(-1, target.stageMeleeAtk);
+
+            Assert.IsTrue(target.statuses.Any(s => s.statusId == StatusId.Immovable));
+            Assert.AreEqual(2, target.stageMeleeDef);
+            Assert.IsTrue(log.Events.Any(e => e.eventType == CombatEventType.BuffBlocked));
         }
 
         [Test]
@@ -203,38 +401,38 @@ namespace Chainbound.Combat.Tests
         {
             CombatResolverConfigSO config = CreateAsset<CombatResolverConfigSO>();
             config.ResetToDefaults();
-            StatusDefinitionSO dusted = StageStatus(StatusId.Dusted, 2, true, false, Stage(CoreStat.Speed, -3));
-            dusted.origin = StatusOrigin.ChemistryOnly;
-            StatusCatalogSO catalog = CreateCatalog(dusted);
+            StatusDefinitionSO jammed = StageStatus(StatusId.Jammed, 2, true, false, Stage(CoreStat.Speed, -3));
+            jammed.origin = StatusOrigin.ChemistryOnly;
+            StatusCatalogSO catalog = CreateCatalog(jammed);
             TypeChemistryMatrixSO matrix = CreateAsset<TypeChemistryMatrixSO>();
             matrix.reactions.Add(new ChemistryReaction
             {
-                attackerType = ChainlingType.Block,
+                attackerType = ChainlingType.Encrypted,
                 defenderType = ChainlingType.Gas,
                 output = new ChemistryOutput
                 {
-                    statusId = StatusId.Dusted,
+                    statusId = StatusId.Jammed,
                     recipient = ChemistryRecipient.Defender,
                 },
             });
             ChemistryResolver chemistry = new ChemistryResolver(matrix, catalog, new CombatEventLog(32), true, config);
             StatusProcessor processor = new StatusProcessor(catalog, new CombatEventLog(32), resolverConfig: config);
             ChainlingInstance attacker = CreateChainling("attacker", 0, 10);
-            attacker.primaryType = ChainlingType.Block;
+            attacker.primaryType = ChainlingType.Encrypted;
             ChainlingInstance target = CreateChainling("target", 0, 10);
             target.primaryType = ChainlingType.Gas;
 
-            chemistry.Resolve(ChainlingType.Block, attacker, target, 1, new CombatRng(4), true, out _);
+            chemistry.Resolve(ChainlingType.Encrypted, attacker, target, 1, new CombatRng(4), true, out _);
             Assert.AreEqual(-3, target.stageSpeed);
-            Assert.AreEqual(2, target.statuses.Single().turnsRemaining);
-            processor.ProcessEndOfTurn(target, 1);
             Assert.AreEqual(1, target.statuses.Single().turnsRemaining);
+            processor.ProcessEndOfTurn(target, 1);
+            Assert.AreEqual(-3, target.stageSpeed, "1 turn covers the next turn.");
 
-            chemistry.Resolve(ChainlingType.Block, attacker, target, 2, new CombatRng(4), true, out _);
-            Assert.AreEqual(2, target.statuses.Single().turnsRemaining);
-            Assert.AreEqual(-3, target.stageSpeed);
+            chemistry.Resolve(ChainlingType.Encrypted, attacker, target, 2, new CombatRng(4), true, out _);
+            Assert.AreEqual(1, target.statuses.Single().turnsRemaining);
+            Assert.AreEqual(-3, target.stageSpeed, "A refresh never stacks the stage.");
+            processor.ProcessEndOfTurn(target, 2);
             processor.ProcessEndOfTurn(target, 3);
-            processor.ProcessEndOfTurn(target, 4);
             Assert.AreEqual(0, target.statuses.Count);
             Assert.AreEqual(0, target.stageSpeed);
         }

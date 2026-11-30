@@ -19,6 +19,7 @@ namespace Chainbound.Combat
             var myTeam = state.GetTeam(teamIndex);
             var enemyTeam = state.GetOpposingTeam(teamIndex);
             var actions = new List<CombatAction>();
+            var queuedBySlot = new Dictionary<int, CombatAction>();
 
             for (int slot = 0; slot < myTeam.activeIndices.Count; slot++)
             {
@@ -29,7 +30,8 @@ namespace Chainbound.Combat
                     continue;
                 }
 
-                var legalActions = AIHelpers.GetLegalActions(c, myTeam, enemyTeam, teamIndex, state);
+                var legalActions = AIHelpers.GetLegalActions(
+                    c, myTeam, enemyTeam, teamIndex, state, queuedBySlot: queuedBySlot, actorSlot: slot);
 
                 // Score each action: prefer highest raw damage
                 float bestScore = -1f;
@@ -46,14 +48,14 @@ namespace Chainbound.Combat
 
                         if (AIHelpers.IsDamaging(move))
                         {
-                            // Score by damage-per-AP efficiency
-                            score = AIHelpers.DamagePerAP(c, move) * 10f;
+                            // Score by damage-per-AP efficiency, plus the chemistry preview when enabled
+                            var target = AIHelpers.PickTarget(enemyTeam, TargetPriority.MostVulnerable);
+                            score = AIHelpers.DamagePerAP(c, target, move) * 10f + sa.score;
 
                             // Bonus for moves that can kill the most vulnerable target
-                            var target = AIHelpers.PickTarget(enemyTeam, TargetPriority.MostVulnerable);
                             if (target != null)
                             {
-                                float estDmg = AIHelpers.EstimateDamage(c, move);
+                                float estDmg = AIHelpers.EstimateDamage(c, target, move);
                                 if (estDmg >= target.currentHP)
                                     score += 50f; // Big bonus for lethal blows
                             }
@@ -77,6 +79,7 @@ namespace Chainbound.Combat
                 }
 
                 actions.Add(bestAction);
+                queuedBySlot[slot] = bestAction;
             }
 
             return actions;

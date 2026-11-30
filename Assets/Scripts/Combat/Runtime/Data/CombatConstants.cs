@@ -10,7 +10,7 @@ namespace Chainbound.Combat
         public const int AP_PER_TURN = 2;
         public const int AP_CAP = 10;
         public const int AP_COST_DAMAGING_MIN = 1;
-        public const int AP_COST_DAMAGING_MAX = 3;
+        public const int AP_COST_DAMAGING_MAX = 5;
         public const int AP_COST_UTILITY_MIN = 0;
         public const int AP_COST_UTILITY_MAX = 2;
         public const int AP_COST_SUPPORT_MIN = 2;
@@ -58,7 +58,7 @@ namespace Chainbound.Combat
         /// <summary>MaxHP Cycle auto: percent of species baseMaxHP per Cycle. Later: ProgressionConfigSO.</summary>
         public const float CYCLE_AUTO_HP_PERCENT = 0.05f;
         /// <summary>MaxHP Cycle pick: percent of species baseMaxHP per pick point. Later: ProgressionConfigSO.</summary>
-        public const float CYCLE_PICK_HP_PERCENT = 0.05f;
+        public const float CYCLE_PICK_HP_PERCENT = 0.03f;
 
         // â”€â”€ Slot System (03A Â§1) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         public const int BASE_SLOTS = MoveLoadoutSlotRules.BaseMoveSlots;
@@ -72,9 +72,6 @@ namespace Chainbound.Combat
         public const float MITIGATION_FLOOR = 0.10f;  // Minimum 10% of original damage always dealt
         /// <summary>One wall/shield per Chainling; new barrier replaces prior. Later: CombatResolverConfigSO.</summary>
         public const bool EXCLUSIVE_BARRIERS_AND_WALLS = true;
-        /// <summary>Clamp on summed passive MaxHP% from DUR modifiers. Later: Lever Board.</summary>
-        public const float MAX_PASSIVE_MAX_HP_BONUS_PERCENT = 0.50f;
-
         // â”€â”€ Triggered Event Defaults (02A Â§7) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         public const float DEFAULT_ON_HIT_CHANCE = 0.25f;
         public const float DEFAULT_ON_CRIT_CHANCE = 0.50f;
@@ -90,6 +87,12 @@ namespace Chainbound.Combat
         public const float SPLINTER_DAMAGE_MULTIPLIER = 0.65f;
         public const float SPLINTER_SINGLE_TARGET_DAMAGE_MULTIPLIER = 1.15f;
         public const int RUGGED_TICK_CAP = 15;
+
+        // Signature chemistry (STATUS_REACTIONS_STREAMLINE_PROPOSALS_V3, D11/D12).
+        public const float SIGNATURE_BURN_TIER_ONE_PERCENT = 0.06f;
+        public const float SIGNATURE_BURN_TIER_TWO_PERCENT = 0.12f;
+        public const int SIGNATURE_BURN_MAX_TIER = 2;
+        public const int SIGNATURE_DRAINED_REGEN_CUT = 1;
 
         // â”€â”€ Recoil & Self-Damage (02A Â§7.5) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         public const float OVERLEVERAGED_RECOIL = 0.25f;       // 25% of damage dealt

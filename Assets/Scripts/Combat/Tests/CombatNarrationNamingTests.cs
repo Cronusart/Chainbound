@@ -55,5 +55,17 @@ namespace Chainbound.Combat.Tests
             Assert.AreEqual("Enemy Gilarime", CombatNarrationNaming.FormatChainlingName(team, chainling));
             Assert.AreEqual("Enemy", CombatNarrationNaming.ResolveTeamSubject("Opponent", 1));
         }
+
+        [Test]
+        public void SecondPvpSeat_SeesItsOwnTeamBareAndTheOtherSeatAsEnemy()
+        {
+            var seatA = new TeamState(0, "Player");
+            var seatB = new TeamState(1, "Player");
+            var mine = new ChainlingInstance { displayName = "Gilarime" };
+            var theirs = new ChainlingInstance { displayName = "Kodiax" };
+
+            Assert.AreEqual("Gilarime", CombatNarrationNaming.FormatChainlingName(seatB, mine, 1));
+            Assert.AreEqual("Enemy Kodiax", CombatNarrationNaming.FormatChainlingName(seatA, theirs, 1));
+        }
     }
 }

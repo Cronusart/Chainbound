@@ -124,11 +124,34 @@ namespace Chainbound.Combat
             _lookup = null;
         }
 
+        /// <summary>
+        /// Authored tint for the type (effect arrows, matchup chevrons). False when the entry leaves
+        /// the colour transparent; callers then use <see cref="CombatTypeColors.GetDefault"/>.
+        /// </summary>
+        public bool TryGetColor(ChainlingType type, out Color color)
+        {
+            if (entries != null)
+            {
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    if (entries[i].type == type && entries[i].color.a > 0.01f)
+                    {
+                        color = entries[i].color;
+                        return true;
+                    }
+                }
+            }
+            color = default;
+            return false;
+        }
+
         [Serializable]
         public struct TypeIconEntry
         {
             public ChainlingType type;
             public Sprite icon;
+            [Tooltip("Tint for effect arrows and matchup chevrons. Leave transparent to use the built-in default.")]
+            public Color color;
         }
     }
 }

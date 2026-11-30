@@ -8,6 +8,89 @@
   },
   "instructions": [
     {
+      "name": "accept_program_authority",
+      "docs": [
+        "Step two: the pending authority signs to take control. The proposal's rent goes back to",
+        "the authority that paid for it."
+      ],
+      "discriminator": [
+        224,
+        193,
+        101,
+        195,
+        243,
+        34,
+        10,
+        108
+      ],
+      "accounts": [
+        {
+          "name": "authority_transfer",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  114,
+                  97,
+                  110,
+                  115,
+                  102,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "game_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending_authority",
+          "signer": true
+        },
+        {
+          "name": "current_authority",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "add_chainling_from_capture",
       "discriminator": [
         192,
@@ -575,6 +658,87 @@
       ]
     },
     {
+      "name": "cancel_program_authority_transfer",
+      "docs": [
+        "Withdraws an unaccepted proposal so a different authority can be proposed."
+      ],
+      "discriminator": [
+        171,
+        55,
+        192,
+        147,
+        223,
+        119,
+        211,
+        212
+      ],
+      "accounts": [
+        {
+          "name": "authority_transfer",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  114,
+                  97,
+                  110,
+                  115,
+                  102,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "game_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "program_authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "game_config"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "cancel_ram_reservation",
       "discriminator": [
         187,
@@ -669,6 +833,245 @@
       ]
     },
     {
+      "name": "cancel_roll",
+      "docs": [
+        "Cancels a request the oracle never fulfilled. Only a Pending request qualifies, so a",
+        "cancel can never discard randomness that was already drawn; a late callback then fails on",
+        "the status check. The server retries under a new operation hash or releases the RAM."
+      ],
+      "discriminator": [
+        17,
+        175,
+        33,
+        37,
+        26,
+        207,
+        87,
+        199
+      ],
+      "accounts": [
+        {
+          "name": "roll_request",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  95,
+                  114,
+                  101,
+                  113,
+                  117,
+                  101,
+                  115,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "roll_request.kind",
+                "account": "RollRequest"
+              },
+              {
+                "kind": "account",
+                "path": "roll_request.operation_hash",
+                "account": "RollRequest"
+              }
+            ]
+          }
+        },
+        {
+          "name": "game_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "result_authority",
+          "signer": true,
+          "relations": [
+            "game_config"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_encounter_request",
+      "docs": [
+        "Returns a consumed encounter request's rent to the player who paid it, after the",
+        "retention window. Anyone may send it (for example a server sweep); the rent can only go",
+        "to the request's owner."
+      ],
+      "discriminator": [
+        91,
+        131,
+        91,
+        161,
+        201,
+        224,
+        90,
+        142
+      ],
+      "accounts": [
+        {
+          "name": "encounter_request",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  113,
+                  117,
+                  101,
+                  115,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "encounter_request.request_seed",
+                "account": "EncounterRequest"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "writable": true,
+          "relations": [
+            "encounter_request"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_roll",
+      "docs": [
+        "Returns a consumed or cancelled request's rent once the retention window has passed.",
+        "Events keep the audit trail."
+      ],
+      "discriminator": [
+        34,
+        110,
+        251,
+        171,
+        221,
+        168,
+        78,
+        59
+      ],
+      "accounts": [
+        {
+          "name": "roll_request",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  95,
+                  114,
+                  101,
+                  113,
+                  117,
+                  101,
+                  115,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "roll_request.kind",
+                "account": "RollRequest"
+              },
+              {
+                "kind": "account",
+                "path": "roll_request.operation_hash",
+                "account": "RollRequest"
+              }
+            ]
+          }
+        },
+        {
+          "name": "game_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "result_authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "game_config"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "consume_encounter_randomness",
       "docs": [
         "Marks fulfilled bytes consumed exactly once after the game has read them."
@@ -732,6 +1135,100 @@
         }
       ],
       "args": []
+    },
+    {
+      "name": "consume_roll",
+      "docs": [
+        "Records the hash of the settled result exactly once."
+      ],
+      "discriminator": [
+        72,
+        170,
+        70,
+        253,
+        92,
+        234,
+        18,
+        1
+      ],
+      "accounts": [
+        {
+          "name": "roll_request",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  95,
+                  114,
+                  101,
+                  113,
+                  117,
+                  101,
+                  115,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "roll_request.kind",
+                "account": "RollRequest"
+              },
+              {
+                "kind": "account",
+                "path": "roll_request.operation_hash",
+                "account": "RollRequest"
+              }
+            ]
+          }
+        },
+        {
+          "name": "game_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "result_authority",
+          "signer": true,
+          "relations": [
+            "game_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "result_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "create_chainling",
@@ -1498,6 +1995,48 @@
       ]
     },
     {
+      "name": "fulfill_roll",
+      "docs": [
+        "MagicBlock callback. Stores the bytes and draws every pull's rarity tier on-chain from the",
+        "odds snapshot taken at request time."
+      ],
+      "discriminator": [
+        138,
+        152,
+        214,
+        200,
+        136,
+        138,
+        64,
+        105
+      ],
+      "accounts": [
+        {
+          "name": "vrf_program_identity",
+          "docs": [
+            "Scoped VRF identity PDA, bound to this program. Its presence as a signer proves",
+            "the callback was issued by the VRF program for this program."
+          ],
+          "signer": true
+        },
+        {
+          "name": "roll_request",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "randomness",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "grant_ram",
       "docs": [
         "Credits RAM under the configured daily cap. Profile creation intentionally grants zero;",
@@ -1953,6 +2492,270 @@
       ]
     },
     {
+      "name": "initialize_roll_odds",
+      "docs": [
+        "Creates the published tier odds for one roll kind. Thresholds are cumulative parts per",
+        "million, Common..Mythic."
+      ],
+      "discriminator": [
+        34,
+        206,
+        209,
+        47,
+        17,
+        242,
+        20,
+        29
+      ],
+      "accounts": [
+        {
+          "name": "roll_odds",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  95,
+                  111,
+                  100,
+                  100,
+                  115
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "kind"
+              }
+            ]
+          }
+        },
+        {
+          "name": "game_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "program_authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "game_config"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "kind",
+          "type": "u8"
+        },
+        {
+          "name": "cumulative_ppm",
+          "type": {
+            "array": [
+              "u32",
+              6
+            ]
+          }
+        },
+        {
+          "name": "pool_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "prepare_profile_stamp_ticket",
+      "docs": [
+        "Records a Stamp ticket for a profile-owned Known move. The Known exists",
+        "only in the authenticated Postgres profile until this wallet-signed",
+        "transaction creates the Core asset; no wallet MoveVault row is required."
+      ],
+      "discriminator": [
+        14,
+        195,
+        234,
+        21,
+        25,
+        158,
+        57,
+        144
+      ],
+      "accounts": [
+        {
+          "name": "ticket",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  109,
+                  112,
+                  95,
+                  116,
+                  105,
+                  99,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "idempotency_key"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ownership_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  119,
+                  110,
+                  101,
+                  114,
+                  115,
+                  104,
+                  105,
+                  112,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner"
+        },
+        {
+          "name": "game_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "result_authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "game_config"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "idempotency_key",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "known_reference",
+          "type": "u64"
+        },
+        {
+          "name": "move_id",
+          "type": "u16"
+        },
+        {
+          "name": "modifier_ids",
+          "type": {
+            "vec": "string"
+          }
+        },
+        {
+          "name": "rarity",
+          "type": "u8"
+        },
+        {
+          "name": "asset_name",
+          "type": "string"
+        },
+        {
+          "name": "asset_uri",
+          "type": "string"
+        },
+        {
+          "name": "expires_at",
+          "type": "i64"
+        }
+      ]
+    },
+    {
       "name": "prepare_stamp_ticket",
       "docs": [
         "Result-authority/VRF crank records the immutable modifier result. The owner wallet",
@@ -2130,6 +2933,97 @@
         {
           "name": "expires_at",
           "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "propose_program_authority",
+      "docs": [
+        "Step one of handing config control to a new authority (for example a multisig vault).",
+        "Nothing changes until the new authority accepts, so a mistyped key can't lock the config."
+      ],
+      "discriminator": [
+        179,
+        255,
+        15,
+        233,
+        89,
+        2,
+        16,
+        114
+      ],
+      "accounts": [
+        {
+          "name": "authority_transfer",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121,
+                  95,
+                  116,
+                  114,
+                  97,
+                  110,
+                  115,
+                  102,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "game_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "program_authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "game_config"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_authority",
+          "type": "pubkey"
         }
       ]
     },
@@ -2471,6 +3365,180 @@
               32
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "request_roll",
+      "docs": [
+        "Requests VRF bytes for one paid operation (Known roll or Stamp) of `pull_count` pulls; a",
+        "10-pull costs one oracle request, not ten. One PDA per operation, so a second request for",
+        "the same operation fails at init."
+      ],
+      "discriminator": [
+        98,
+        118,
+        98,
+        29,
+        96,
+        208,
+        255,
+        97
+      ],
+      "accounts": [
+        {
+          "name": "roll_request",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  95,
+                  114,
+                  101,
+                  113,
+                  117,
+                  101,
+                  115,
+                  116
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "kind"
+              },
+              {
+                "kind": "arg",
+                "path": "operation_hash"
+              }
+            ]
+          }
+        },
+        {
+          "name": "roll_odds",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  95,
+                  111,
+                  100,
+                  100,
+                  115
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "kind"
+              }
+            ]
+          }
+        },
+        {
+          "name": "game_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "result_authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "game_config"
+          ]
+        },
+        {
+          "name": "oracle_queue",
+          "writable": true,
+          "address": "Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh"
+        },
+        {
+          "name": "program_identity",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vrf_program",
+          "address": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+        },
+        {
+          "name": "slot_hashes",
+          "address": "SysvarS1otHashes111111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "kind",
+          "type": "u8"
+        },
+        {
+          "name": "operation_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "subject_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "pull_count",
+          "type": "u8"
         }
       ]
     },
@@ -3177,6 +4245,175 @@
       ]
     },
     {
+      "name": "stamp_profile_known_move",
+      "docs": [
+        "Atomically turns a profile-owned Known into a wallet-owned Core asset.",
+        "Postgres is the canonical RAM ledger for this path, so the program only",
+        "requires the wallet signature and the result-authority-issued ticket."
+      ],
+      "discriminator": [
+        158,
+        107,
+        90,
+        125,
+        109,
+        128,
+        171,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "ticket",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  109,
+                  112,
+                  95,
+                  116,
+                  105,
+                  99,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "idempotency_key"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ownership_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  119,
+                  110,
+                  101,
+                  114,
+                  115,
+                  104,
+                  105,
+                  112,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "core_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  114,
+                  101,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stamped_asset",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  109,
+                  112,
+                  101,
+                  100,
+                  95,
+                  97,
+                  115,
+                  115,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "idempotency_key"
+              }
+            ]
+          }
+        },
+        {
+          "name": "moves_collection",
+          "writable": true
+        },
+        {
+          "name": "core_program",
+          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "idempotency_key",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "update_game_config",
       "discriminator": [
         180,
@@ -3431,6 +4668,101 @@
       ]
     },
     {
+      "name": "update_roll_odds",
+      "docs": [
+        "Replaces the odds for new requests. Pending requests keep the snapshot they were made with."
+      ],
+      "discriminator": [
+        250,
+        25,
+        203,
+        180,
+        12,
+        115,
+        173,
+        230
+      ],
+      "accounts": [
+        {
+          "name": "roll_odds",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  95,
+                  111,
+                  100,
+                  100,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "roll_odds.kind",
+                "account": "RollOdds"
+              }
+            ]
+          }
+        },
+        {
+          "name": "game_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "program_authority",
+          "signer": true,
+          "relations": [
+            "game_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "cumulative_ppm",
+          "type": {
+            "array": [
+              "u32",
+              6
+            ]
+          }
+        },
+        {
+          "name": "pool_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "update_wins_losses",
       "discriminator": [
         248,
@@ -3515,6 +4847,19 @@
     }
   ],
   "accounts": [
+    {
+      "name": "AuthorityTransfer",
+      "discriminator": [
+        43,
+        243,
+        199,
+        71,
+        139,
+        255,
+        231,
+        113
+      ]
+    },
     {
       "name": "BindReceipt",
       "discriminator": [
@@ -3711,6 +5056,32 @@
       ]
     },
     {
+      "name": "RollOdds",
+      "discriminator": [
+        54,
+        95,
+        136,
+        210,
+        223,
+        136,
+        92,
+        250
+      ]
+    },
+    {
+      "name": "RollRequest",
+      "discriminator": [
+        204,
+        253,
+        122,
+        192,
+        160,
+        91,
+        16,
+        202
+      ]
+    },
+    {
       "name": "StampTicket",
       "discriminator": [
         27,
@@ -3749,6 +5120,45 @@
         220,
         157,
         59
+      ]
+    },
+    {
+      "name": "ProgramAuthorityProposed",
+      "discriminator": [
+        66,
+        121,
+        92,
+        115,
+        90,
+        253,
+        19,
+        217
+      ]
+    },
+    {
+      "name": "ProgramAuthorityTransferCancelled",
+      "discriminator": [
+        171,
+        113,
+        104,
+        196,
+        202,
+        223,
+        127,
+        230
+      ]
+    },
+    {
+      "name": "ProgramAuthorityTransferred",
+      "discriminator": [
+        155,
+        166,
+        217,
+        98,
+        185,
+        97,
+        25,
+        171
       ]
     },
     {
@@ -3827,6 +5237,71 @@
         198,
         160,
         29
+      ]
+    },
+    {
+      "name": "RollCancelled",
+      "discriminator": [
+        113,
+        246,
+        38,
+        232,
+        98,
+        128,
+        173,
+        118
+      ]
+    },
+    {
+      "name": "RollConsumed",
+      "discriminator": [
+        32,
+        130,
+        164,
+        71,
+        211,
+        147,
+        192,
+        167
+      ]
+    },
+    {
+      "name": "RollFulfilled",
+      "discriminator": [
+        191,
+        9,
+        176,
+        98,
+        45,
+        64,
+        133,
+        156
+      ]
+    },
+    {
+      "name": "RollOddsChanged",
+      "discriminator": [
+        208,
+        81,
+        56,
+        83,
+        4,
+        53,
+        45,
+        58
+      ]
+    },
+    {
+      "name": "RollRequested",
+      "discriminator": [
+        225,
+        43,
+        126,
+        11,
+        108,
+        114,
+        143,
+        63
       ]
     },
     {
@@ -3931,101 +5406,179 @@
     },
     {
       "code": 6017,
+      "name": "InvalidKnownReference",
+      "msg": "The profile-owned Known reference is invalid."
+    },
+    {
+      "code": 6018,
       "name": "KnownMoveMismatch",
       "msg": "The ticket move no longer matches the selected Known instance."
     },
     {
-      "code": 6018,
+      "code": 6019,
       "name": "InvalidModifierCount",
       "msg": "Stamped moves require exactly one or two modifiers."
     },
     {
-      "code": 6019,
+      "code": 6020,
       "name": "InvalidModifier",
       "msg": "Modifier identifiers must be non-empty."
     },
     {
-      "code": 6020,
+      "code": 6021,
       "name": "DuplicateModifier",
       "msg": "Stamped modifier identifiers must be distinct."
     },
     {
-      "code": 6021,
+      "code": 6022,
       "name": "StaleConfiguration",
       "msg": "The ticket was produced for a different ownership configuration."
     },
     {
-      "code": 6022,
+      "code": 6023,
       "name": "TicketExpired",
       "msg": "This ticket has expired."
     },
     {
-      "code": 6023,
+      "code": 6024,
       "name": "TicketAlreadyConsumed",
       "msg": "This ticket was already consumed."
     },
     {
-      "code": 6024,
+      "code": 6025,
       "name": "IdempotencyMismatch",
       "msg": "The idempotency key does not match this receipt or ticket."
     },
     {
-      "code": 6025,
+      "code": 6026,
       "name": "WrongCollection",
       "msg": "The supplied Core collection is not the configured trusted collection."
     },
     {
-      "code": 6026,
+      "code": 6027,
       "name": "InvalidCollectionAuthority",
       "msg": "The supplied Core collection is not controlled by the program authority PDA."
     },
     {
-      "code": 6027,
+      "code": 6028,
       "name": "AssetOwnerMismatch",
       "msg": "The supplied Core asset is not owned by the signing wallet."
     },
     {
-      "code": 6028,
+      "code": 6029,
       "name": "InvalidCoreAccount",
       "msg": "The supplied Metaplex Core account could not be decoded."
     },
     {
-      "code": 6029,
+      "code": 6030,
       "name": "InvalidComponentKind",
       "msg": "Bind component kind must be a Stamped move or cosmetic skin."
     },
     {
-      "code": 6030,
+      "code": 6031,
       "name": "DuplicateComponent",
       "msg": "The cover and selected third component must be different assets."
     },
     {
-      "code": 6031,
+      "code": 6032,
       "name": "ChainlingMismatch",
       "msg": "The Chainling does not match the requested Bind."
     },
     {
-      "code": 6032,
+      "code": 6033,
       "name": "AlreadyBound",
       "msg": "This Chainling is already Bound."
     },
     {
-      "code": 6033,
+      "code": 6034,
       "name": "TooManyMutations",
       "msg": "Capture supplied too many mutation IDs."
     },
     {
-      "code": 6034,
+      "code": 6035,
       "name": "TooManyKnownMoves",
       "msg": "Capture supplied too many Known move IDs."
     },
     {
-      "code": 6035,
+      "code": 6036,
       "name": "InvalidEncounterStatus",
       "msg": "Encounter randomness is not in the required lifecycle state."
+    },
+    {
+      "code": 6037,
+      "name": "InvalidRollKind",
+      "msg": "Roll kind must be Known (1) or Stamp (2)."
+    },
+    {
+      "code": 6038,
+      "name": "InvalidRollOdds",
+      "msg": "Roll odds must be six strictly increasing thresholds ending at 1,000,000."
+    },
+    {
+      "code": 6039,
+      "name": "InvalidRollStatus",
+      "msg": "Roll request is not in the required lifecycle state."
+    },
+    {
+      "code": 6040,
+      "name": "InvalidRollResult",
+      "msg": "Roll result hash must be non-zero."
+    },
+    {
+      "code": 6041,
+      "name": "RollCloseTooEarly",
+      "msg": "Roll request retention window has not passed."
+    },
+    {
+      "code": 6042,
+      "name": "RollCancelTooEarly",
+      "msg": "Roll request is still inside its fulfillment window and cannot be cancelled yet."
+    },
+    {
+      "code": 6043,
+      "name": "InvalidAuthorityTransfer",
+      "msg": "Authority transfer target is invalid, or does not match the pending proposal."
+    },
+    {
+      "code": 6044,
+      "name": "EncounterCloseTooEarly",
+      "msg": "Encounter request retention window has not passed."
+    },
+    {
+      "code": 6045,
+      "name": "InvalidPullCount",
+      "msg": "Roll bundle must have between 1 and 20 pulls."
     }
   ],
   "types": [
+    {
+      "name": "AuthorityTransfer",
+      "docs": [
+        "A pending `program_authority` handoff. Kept outside `GameConfig` so the config layout and",
+        "size never change."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "current_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "pending_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_at_slot",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
     {
       "name": "BindReceipt",
       "type": {
@@ -4689,6 +6242,54 @@
       }
     },
     {
+      "name": "ProgramAuthorityProposed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "current_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "pending_authority",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProgramAuthorityTransferCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "current_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "pending_authority",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProgramAuthorityTransferred",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "previous_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_authority",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "PurchasedRamCredited",
       "type": {
         "kind": "struct",
@@ -5095,6 +6696,329 @@
           {
             "name": "balance_after",
             "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RollCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "operation_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "requested_at_slot",
+            "type": "u64"
+          },
+          {
+            "name": "cancelled_at_slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RollConsumed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "operation_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "pull_count",
+            "type": "u8"
+          },
+          {
+            "name": "result_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "RollFulfilled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "operation_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "pull_count",
+            "type": "u8"
+          },
+          {
+            "name": "tiers",
+            "type": {
+              "array": [
+                "u8",
+                20
+              ]
+            }
+          },
+          {
+            "name": "odds_version",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RollOdds",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "odds_version",
+            "type": "u32"
+          },
+          {
+            "name": "cumulative_ppm",
+            "type": {
+              "array": [
+                "u32",
+                6
+              ]
+            }
+          },
+          {
+            "name": "pool_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RollOddsChanged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "odds_version",
+            "type": "u32"
+          },
+          {
+            "name": "cumulative_ppm",
+            "type": {
+              "array": [
+                "u32",
+                6
+              ]
+            }
+          },
+          {
+            "name": "pool_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "RollRequest",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "pull_count",
+            "type": "u8"
+          },
+          {
+            "name": "randomness",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "operation_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "subject_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "odds_version",
+            "type": "u32"
+          },
+          {
+            "name": "cumulative_ppm",
+            "type": {
+              "array": [
+                "u32",
+                6
+              ]
+            }
+          },
+          {
+            "name": "pool_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "requested_at_slot",
+            "type": "u64"
+          },
+          {
+            "name": "fulfilled_at_slot",
+            "type": "u64"
+          },
+          {
+            "name": "consumed_at_slot",
+            "type": "u64"
+          },
+          {
+            "name": "result_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "tiers",
+            "type": {
+              "array": [
+                "u8",
+                20
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RollRequested",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "operation_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "subject_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "odds_version",
+            "type": "u32"
+          },
+          {
+            "name": "pull_count",
+            "type": "u8"
+          },
+          {
+            "name": "caller_seed",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
           }
         ]
       }

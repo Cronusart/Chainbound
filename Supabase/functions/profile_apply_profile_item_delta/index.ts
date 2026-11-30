@@ -25,6 +25,9 @@ serve(async (req: Request) => {
   if (!idempotencyKey) {
     return jsonResponse({ success: false, error: "idempotency_key_required" }, 400);
   }
+  if (idempotencyKey.startsWith("quest-reward:")) {
+    return jsonResponse({ success: false, error: "reserved_idempotency_key" }, 400);
+  }
 
   const grants = normalizeLines(body.grants);
   const consumes = normalizeLines(body.consumes);

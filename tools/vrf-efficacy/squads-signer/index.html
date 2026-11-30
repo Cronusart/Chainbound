@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devnet Authority Signer</title>
+  <style>
+    :root { --bg: #f6f6f4; --fg: #1d1d1b; --muted: #6b6b66; --card: #fff; --line: #deded8; --ok: #1f7a3a; --bad: #b3261e; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #141413; --fg: #ecece8; --muted: #a3a39c; --card: #1e1e1c; --line: #33332f; --ok: #6fcf8a; --bad: #f2867e; } }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 20px; margin: 8px 0 4px; }
+    .note { color: var(--muted); margin: 0 0 16px; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0; }
+    dt { color: var(--muted); }
+    dd { margin: 0; font-family: ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
+    button { font: inherit; padding: 9px 14px; margin: 4px 6px 4px 0; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    .pass { color: var(--ok); }
+    .fail { color: var(--bad); }
+    .log { font-family: ui-monospace, monospace; font-size: 12px; overflow-wrap: anywhere; padding: 2px 0; }
+    .title { font-weight: 600; margin: 6px 0 2px; }
+    .detail { font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+    label { display: block; margin: 8px 0 2px; color: var(--muted); font-size: 13px; }
+    input, select { font: inherit; width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+    .warn { color: var(--bad); font-size: 13px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Devnet vault signer</h1>
+  <p class="note">Devnet only. Proposals, approvals and execution for the Squads vault that holds Chainbound's authorities. Set your wallet to Devnet; the page sends through a Devnet RPC itself.</p>
+
+  <section>
+    <dl>
+      <dt>Multisig</dt><dd id="multisig"></dd>
+      <dt>Vault</dt><dd id="vault"></dd>
+      <dt>Threshold</dt><dd id="threshold">…</dd>
+      <dt>Program authority</dt><dd id="authority">…</dd>
+      <dt>Upgrade authority</dt><dd id="upgrade-authority">…</dd>
+      <dt>Pending handoff</dt><dd id="pending">…</dd>
+      <dt>Your wallet</dt><dd id="who">not connected</dd>
+      <dt>Status</dt><dd id="status">loading…</dd>
+    </dl>
+  </section>
+
+  <section>
+    <div id="wallets"></div>
+  </section>
+
+  <section>
+    <label for="index">Show multisig transaction # (blank = latest)</label>
+    <input id="index" inputmode="numeric" placeholder="latest">
+    <div id="proposal" style="margin-top:10px">…</div>
+    <div style="margin-top:10px">
+      <button id="approve" disabled>Approve</button>
+      <button id="reject" disabled>Reject</button>
+      <button id="execute" disabled>Execute</button>
+      <button id="refresh">Refresh</button>
+    </div>
+  </section>
+
+  <section>
+    <label for="type">New proposal</label>
+    <select id="type">
+      <option value="odds">Set odds</option>
+      <option value="upgrade">Upgrade program from a buffer</option>
+      <option value="recovery">Recovery: hand the upgrade authority back</option>
+      <option value="accept">Accept program authority (pending handoff)</option>
+    </select>
+
+    <div id="form-odds">
+      <label for="odds-kind">Kind</label>
+      <select id="odds-kind"><option value="known">Known</option><option value="stamp">Stamp</option></select>
+      <label for="odds-preset">Odds preset</label>
+      <select id="odds-preset"><option value="ultra">Ultra — 640000/250000/90000/17000/2800/200 ppm</option></select>
+      <label for="odds-pool">Pool hash</label>
+      <input id="odds-pool" spellcheck="false" value="a73693d8f57706f53b00fc0148ebe6cb073501c6cf13326c7ddb136a4c787067">
+      <div class="detail">One proposal updates one kind. Run Known and Stamp separately. The vault is the set_odds authority.</div>
+      <div style="margin-top:10px">
+        <button id="simulate-odds" disabled>Simulate set_odds as vault</button>
+      </div>
+      <pre id="odds-simulation" class="detail">Not simulated yet.</pre>
+    </div>
+
+    <div id="form-upgrade" hidden>
+      <label for="upgrade-buffer">Buffer address (from <code>solana program write-buffer</code>; its authority must be the vault)</label>
+      <input id="upgrade-buffer" spellcheck="false">
+      <label for="upgrade-spill">Spill address for the buffer's rent (blank = your wallet)</label>
+      <input id="upgrade-spill" spellcheck="false">
+      <div class="detail">If the build is bigger than the program's space, the page stops and prints the extend command. Extending needs no authority today (ExtendProgramChecked is still off), so any funded wallet runs it from the CLI.</div>
+    </div>
+
+    <div id="form-recovery" hidden>
+      <label for="recovery-target">New upgrade authority (blank = DkFm)</label>
+      <input id="recovery-target" spellcheck="false">
+      <div class="warn">Takes the upgrade authority away from the multisig. Use only to recover.</div>
+    </div>
+
+    <div id="form-accept" hidden>
+      <div class="detail">Builds accept_program_authority for the pending handoff shown above.</div>
+    </div>
+
+    <div style="margin-top:10px">
+      <button id="create" disabled>Create proposal (and approve)</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="title">On-chain roll.cjs show-odds result</div>
+    <pre id="odds-result" class="detail">loading…</pre>
+  </section>
+
+  <section>
+    <div id="log"></div>
+  </section>
+</main>
+<script src="dist/app.js"></script>
+</body>
+</html>

@@ -17,10 +17,14 @@ The post-battle report preserves those answers in a turn-grouped Battle Log.
 | --- | --- |
 | `CombatNarrationProfileSO` | Copy templates, delivery rules, reveal speed, page holds, and advance policy |
 | `CombatNarrationComposer` | Converts one action's event range into action, resolution, and consequence pages |
+| `CombatNarrationSalience` | Folds effects that share a cause into one line and assigns each line a tier (see Disclosure Model) |
+| `CombatNarrationMemory` | Per-battle memory: lines already taught, foe passives and modifiers already revealed, each Chainling's side |
+| `CombatEffectGlossary` | The one source of status and stat words for narration, popups, and the log (wraps `CombatEffectChipFormatter`) |
+| `CombatBattleLogPanelUGUI` | In-battle log of the last two turns, shown with the effects details view (Y) or the LOG tab |
 | `CombatBattleController` | Defines action ranges, records transcript entries, and queues plans before presentation events |
 | `Combat2BattlefieldPresenter` | Plays declaration, existing event presentation, then resolution pages as one sequence |
 | `DialogueBoxView` | Shared dialogue visuals, typewriter reveal, portrait/speaker binding, fade, and continue glyph |
-| `CombatNarrationBoxController` | Combat-only input and automatic advance policy; never uses `DialogueService` |
+| `CombatNarrationBoxController` | Combat-only input and page-advance policy; never uses `DialogueService` |
 | `CombatReplayData` | Stores the player-readable transcript beside unchanged replay and forensic data |
 | `CombatPostBattleReportController` | Banner / Summary+Battle Log / Rewards overlay and explicit Continue gate |
 
@@ -29,13 +33,13 @@ The post-battle report preserves those answers in a turn-grouped Battle Log.
 The scene uses [CombatNarration_Default.asset](../../Assets/Data/Combat/Narration/CombatNarration_Default.asset). Its defaults are:
 
 - Speaker: `BATTLE LINK`
-- Advance mode: `AutoWithOptionalAdvance`
-- Reveal speed: `60` characters per second
-- Action hold: `0.22` seconds
-- Primary resolution hold: `0.70` seconds
-- Consequence hold: `0.55` seconds
+- Advance mode: `ConfirmEveryPage`
+- Reveal speed: `45` characters per second
+- Skip lockout: none. Confirmation is accepted as soon as the full line is visible.
 
-Pressing Confirm while text is revealing completes the current line. Pressing Confirm again advances immediately. Without input, the page advances after its configured hold.
+Action, resolution, and consequence holds stay on the profile for the automatic modes. `ConfirmEveryPage` does not use them.
+
+Pressing Confirm while text is revealing completes the current line. Once the full line is visible, the page waits until the player confirms. It does not advance on a timer.
 
 ## Delivery Rules
 
@@ -49,6 +53,39 @@ Each `CombatEventType` resolves to one policy:
 
 Use profile overrides sparingly. Damage, healing, KOs, swaps, misses, dodges, and barriers should remain readable. Hit checks, targeting internals, and raw stat breakdowns should remain silent or visual-only.
 
+Delivery is the coarse gate. Inside `OutcomeSummary`, the disclosure model below decides which lines stay live.
+
+## Cause Attribution
+
+Every `CombatEvent` can name what produced it: `causeKind` (Move, Passive, Modifier, Status, Wall, Chemistry, Item, System), `causeId` (the passive or wall definition id, the status name, the attacker type), and `causeOwnerId` (the Chainling that owns the cause). The resolver stamps these with `CombatEventLog.PushCause(...)` scopes around a passive's effects, a status tick, a regen cut, and a chemistry reaction, so call sites deep in the engine do not need extra parameters. `None` means the acting move.
+
+Rules the engine keeps:
+
+- A passive logs `PassiveTriggered` only when one of its effects landed. The line is inserted ahead of those effects (`CombatEventLog.InsertEvent`).
+- Status ticks carry `statusId` (and the Burn tier in `intValue2`). Accuracy and Evasion changes use `LogCombatStageChange`.
+- AP transfers, intercepts, and Taxed or Discount use are typed events (`APTransferred`, `DamageRedirected`, `InterceptArmed`, `StatusConsumed`), not free text.
+- Walls remember who raised them (`ChainlingInstance.RecordWallCaster`); `WallInterceptPayload.wallCasterId` carries it to narration.
+- Engine messages never contain instance ids; the log's name registry also maps definition ids to card names.
+
+## Disclosure Model
+
+Chosen 2026-11-05: name a cause when it changes something the player should react to, and leave the rest to popups, the HUD, and the log.
+
+| Tier | Delivery | Examples |
+| --- | --- | --- |
+| Live | Narrated every time | KOs; failed or interrupted actions; wall blocks, breaks, reflects; intercepts; AP steal and transfer; Seal, Lock, Isolated, and other gating statuses; anything blocked |
+| Teach once | Full line with its rule the first time per battle, then popup only | Passive effects (Patience, Low AP Burst, Uplink), status ticks (Burn, Regen, Charged), Drained regen cut, Taxed and Discount, chemistry signatures, TRG and SYN modifiers |
+| Popup only | No line; in the battle log | Routine stage changes, refreshes, repeats of taught lines |
+| Log only | Battle log only | Unmet modifier conditions, expiries, recharge done, other consumed statuses |
+
+A line is promoted to Live when it caused or prevented a KO, a Burn stepped up a tier, a stat hit its cap, a foe's passive or modifier changes a result for the first time (it is named then and stays known), or a passive or modifier acted on an ally in 2v2.
+
+Effects that share a cause fold into one line: "Kodiax's Patience raised its Melee Def by 1 and restored 12 HP." Status ticks read from the status: "Burn dealt 12 damage to Kodiax (burn 6%, re-hit 12%)." Teach lines append the glossary rule in parentheses. A wall an ally raised names its caster: "Hopoch's Blockade blocked all 20 damage for Kodiax."
+
+When several Chainlings fire the same passive in one beat with the same result, they share one line that names every holder and the passive once. Effects on the holders read as gains: "Wild Minefolk and Wild Hopoch gained Melee Def +1 from Patience." Effects on someone else read as actions, with "each" on the shared amount: "Wild Minefolk and Wild Hopoch drained 1 AP each from Kodiax with Fee Collector." If the results differ (different amounts or targets), each holder keeps its own line. Reveal is still tracked per holder, so a second foe with an already-named passive is named the first time its copy fires.
+
+The consequence page keeps at most three cause lines. KO-related lines rank first, then Live, then teach lines, then the player's side; the rest go to the battle log. Status and stat words come only from `CombatEffectGlossary`, so the HUD, popups, narration, and log never disagree. `ComposeAction` without a memory (tests, tools) keeps every line live.
+
 ## Pacing
 
 `ExecuteActionStep` produces an event range. The controller queues its narration plan before those events enter the presenter. The presenter then performs:
@@ -60,11 +97,15 @@ Use profile overrides sparingly. Damage, healing, KOs, swaps, misses, dodges, an
 
 The presenter is not idle until the pages finish, so the next Chainling cannot act early. The old minimum inter-action delay is used only when narration did not handle the action. End-of-turn status events use the same composition path.
 
+Turn-start events (regen cuts, turn-start passives such as Low AP Burst and Fee Collector) are composed once actions are locked in and play as a short standalone page before the first action (`Combat2BattlefieldPresenter.QueueStandaloneNarration`).
+
 Narration is enabled for `Full` and `InfoOnly` encounter UI modes. It is disabled for `Hidden`.
 
 ## Transcript And Report
 
 `CombatReplayData.narrationTranscript` contains stable, globally ordered `CombatNarrationTranscriptEntry` records. Raw `CombatEventLog` and forensic events remain unchanged.
+
+During the battle, the effects details view (Y on the action menu) also opens the in-battle log: the last two turns of that transcript, including lines that narration left to popups or the log. Touch players open it with the LOG tab at top center. It sits in the handheld `DialogueLowerCenter` region, away from the controller-occluded lower corners, and the stick or D-Pad scrolls it.
 
 After the final result line and presenter queue complete, the post-battle overlay opens as three Confirm-gated pages:
 

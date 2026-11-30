@@ -56,6 +56,7 @@ namespace Chainbound.Combat
         private bool _warnedInputAssetMissing;
         private bool _warnedCombatMapMissing;
         private bool _navigateWasActiveLastFrame;
+        private bool _effectDetailsOpen;
 
         public bool VerboseLogs => verboseLogs;
 
@@ -162,8 +163,33 @@ namespace Chainbound.Combat
 
         private void Update()
         {
-            if (!_awaitingSelection)
+            // LOG tab: the touch way into the details view, which also shows the battle log.
+            bool logTabAvailable = _awaitingSelection &&
+                                   (selectionCoordinator == null || !selectionCoordinator.IsSelecting);
+            hudController?.SetBattleLogTabAvailable(logTabAvailable);
+            if (hudController != null && hudController.ConsumeBattleLogTabRequest() && logTabAvailable)
+            {
+                SetEffectDetailsOpen(!_effectDetailsOpen);
                 return;
+            }
+
+            if (!_awaitingSelection)
+            {
+                SetEffectDetailsOpen(false);
+                return;
+            }
+
+            // Effects details (Y on the action menu) own input until Y or Cancel closes them.
+            if (_effectDetailsOpen)
+            {
+                if (_navigateAction != null)
+                    hudController?.ScrollBattleLog(_navigateAction.ReadValue<Vector2>().y);
+                bool close = (_infoAction != null && _infoAction.WasPressedThisFrame()) ||
+                             (_cancelAction != null && _cancelAction.WasPressedThisFrame());
+                if (close || (selectionCoordinator != null && selectionCoordinator.IsSelecting))
+                    SetEffectDetailsOpen(false);
+                return;
+            }
 
             if (_navigateAction != null)
             {
@@ -246,8 +272,30 @@ namespace Chainbound.Combat
                     Debug.Log($"[CombatActionSelectorBridge] Detailed view '{_infoAction.name}' pressed.");
                 if (selectionCoordinator != null && selectionCoordinator.IsSelecting)
                     selectionCoordinator.HandleInfo();
+                else if (captureCoordinator == null || !captureCoordinator.IsPickerOpen)
+                    SetEffectDetailsOpen(true);
             }
         }
+
+        /// <summary>
+        /// Effects details view: the hardware wallet steps aside and every HUD card lists its
+        /// buff/debuff arrows with their wording. Closing brings the wallet back where it was.
+        /// </summary>
+        public void SetEffectDetailsOpen(bool open)
+        {
+            if (_effectDetailsOpen == open)
+                return;
+            _effectDetailsOpen = open;
+            hudController?.SetEffectDetailsVisible(open);
+            if (actionSelector == null)
+                return;
+            if (open)
+                actionSelector.Hide();
+            else if (_awaitingSelection && (selectionCoordinator == null || !selectionCoordinator.IsSelecting))
+                actionSelector.Show();
+        }
+
+        public bool IsEffectDetailsOpen => _effectDetailsOpen;
 
         private void ResolveInputActions()
         {
@@ -331,6 +379,7 @@ namespace Chainbound.Combat
 
             battleController.OnPlayerTurnWaiting += HandlePlayerTurnWaiting;
             battleController.OnBattleEnded += HandleBattleEnded;
+            battleController.OnCasualTurnTimedOut += HandleCasualTurnTimedOut;
             _battleEventsSubscribed = true;
             if (verboseLogs)
                 Debug.Log($"[CombatActionSelectorBridge] Subscribed to battle events on '{battleController.name}'.");
@@ -343,6 +392,7 @@ namespace Chainbound.Combat
 
             battleController.OnPlayerTurnWaiting -= HandlePlayerTurnWaiting;
             battleController.OnBattleEnded -= HandleBattleEnded;
+            battleController.OnCasualTurnTimedOut -= HandleCasualTurnTimedOut;
             _battleEventsSubscribed = false;
             if (verboseLogs)
                 Debug.Log("[CombatActionSelectorBridge] Unsubscribed from battle events.");
@@ -461,6 +511,13 @@ namespace Chainbound.Combat
             CancelSelectionSession(clearQueuedActions: true);
         }
 
+        private void HandleCasualTurnTimedOut(int turnIndex)
+        {
+            if (verboseLogs)
+                Debug.Log($"[CombatActionSelectorBridge] Turn {turnIndex} timed out. Closing selection.");
+            CancelSelectionSession(clearQueuedActions: true);
+        }
+
         private void TryResumePendingPlayerTurn()
         {
             if (_awaitingSelection || battleController == null)
@@ -575,6 +632,11 @@ namespace Chainbound.Combat
                         ? _pendingSlots[_pendingSlotCursor]
                         : 0;
 
+                    int projectedGiftAp = _eligibilityService.ResolveCommittedFasterGiftAp(
+                        ControlledTeam(),
+                        actor,
+                        slotIndex,
+                        _queuedActionsBySlot);
                     bool opened = selectionCoordinator != null
                         && selectionCoordinator.BeginMoveSelection(
                             _pendingState,
@@ -582,7 +644,9 @@ namespace Chainbound.Combat
                             slotIndex,
                             actor,
                             HandlePanelActionCommitted,
-                            HandlePanelSelectionCanceled);
+                            HandlePanelSelectionCanceled,
+                            projectedGiftAp,
+                            _queuedActionsBySlot);
 
                     if (!opened)
                     {
@@ -872,6 +936,7 @@ namespace Chainbound.Combat
         private void CancelSelectionSession(bool clearQueuedActions)
         {
             _awaitingSelection = false;
+            SetEffectDetailsOpen(false);
             _pendingSlotCursor = -1;
             _pendingSlots.Clear();
             _pendingState = null;
@@ -965,6 +1030,21 @@ namespace Chainbound.Combat
                 return false;
 
             action = CombatAction.UseMove(ControlledTeamIndex, moveIndex);
+            MoveInstance move = actor.moves[moveIndex];
+            if (CombatWallStateUtility.MovePlacesBlock(move))
+            {
+                TeamState team = ControlledTeam();
+                for (int targetSlot = 0; team?.activeIndices != null && targetSlot < team.activeIndices.Count; targetSlot++)
+                {
+                    ChainlingInstance target = team.GetActiveInSlot(targetSlot);
+                    if (!_eligibilityService.EvaluateBlockTarget(
+                            actor, move, target, _pendingState, _queuedActionsBySlot, GetCurrentSlotIndex()).canTarget)
+                        continue;
+                    action = CombatAction.UseMove(ControlledTeamIndex, moveIndex, ControlledTeamIndex, targetSlot);
+                    return true;
+                }
+                return false;
+            }
             return true;
         }
 
@@ -988,7 +1068,18 @@ namespace Chainbound.Combat
             for (int i = 0; i < actor.moves.Count; i++)
             {
                 var move = actor.moves[i];
-                MoveSelectionEvaluation evaluation = _eligibilityService.EvaluateMoveSelection(actor, move, _pendingState);
+                int projectedGiftAp = _eligibilityService.ResolveCommittedFasterGiftAp(
+                    ControlledTeam(),
+                    actor,
+                    GetCurrentSlotIndex(),
+                    _queuedActionsBySlot);
+                MoveSelectionEvaluation evaluation = _eligibilityService.EvaluateMoveSelection(
+                    actor,
+                    move,
+                    _pendingState,
+                    extraAvailableAp: projectedGiftAp,
+                    queuedBySlot: _queuedActionsBySlot,
+                    actorSlot: GetCurrentSlotIndex());
                 if (!evaluation.canSelect)
                     continue;
 
@@ -1025,6 +1116,40 @@ namespace Chainbound.Combat
             _queuedActionsBySlot[slot] = queued;
             if (queued.actionType == CombatActionType.Swap)
                 _reservedBenchIndices.Add(queued.swapTargetIndex);
+            ReconcileQueuedBlockTargets(slot, queued);
+        }
+
+        private void ReconcileQueuedBlockTargets(int preferredSlot, CombatAction preferredAction)
+        {
+            TeamState team = ControlledTeam();
+            ChainlingInstance actor = team?.GetActiveInSlot(preferredSlot);
+            if (actor?.moves == null || preferredAction == null || preferredAction.actionType != CombatActionType.UseMove ||
+                preferredAction.moveIndex < 0 || preferredAction.moveIndex >= actor.moves.Count ||
+                !CombatWallStateUtility.MovePlacesBlock(actor.moves[preferredAction.moveIndex]) ||
+                preferredAction.targetTeamIndex != ControlledTeamIndex || preferredAction.targetSlotIndex < 0)
+            {
+                return;
+            }
+
+            var conflicts = new List<int>();
+            foreach (KeyValuePair<int, CombatAction> pair in _queuedActionsBySlot)
+            {
+                if (pair.Key == preferredSlot || pair.Value == null || pair.Value.actionType != CombatActionType.UseMove)
+                    continue;
+                ChainlingInstance otherActor = team.GetActiveInSlot(pair.Key);
+                if (otherActor?.moves == null || pair.Value.moveIndex < 0 || pair.Value.moveIndex >= otherActor.moves.Count)
+                    continue;
+                if (!CombatWallStateUtility.MovePlacesBlock(otherActor.moves[pair.Value.moveIndex]))
+                    continue;
+                if (pair.Value.targetTeamIndex == preferredAction.targetTeamIndex &&
+                    pair.Value.targetSlotIndex == preferredAction.targetSlotIndex)
+                {
+                    conflicts.Add(pair.Key);
+                }
+            }
+
+            for (int i = 0; i < conflicts.Count; i++)
+                RemoveQueuedActionForSlot(conflicts[i]);
         }
 
         private bool HasQueuedCapture()

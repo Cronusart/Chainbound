@@ -14,12 +14,12 @@ namespace Chainbound.Combat
         private static readonly int[] DefaultRebirthRamCosts = { 1000, 1500, 2000, 2500, 3000 };
         private static readonly float[] DefaultMoveLearnRarityWeights =
         {
-            1f, // Common
-            1f, // Uncommon
-            1f, // Rare
-            1f, // Epic
-            1f, // Legendary
-            1f, // Mythic
+            1000f, // Common
+            625f,  // Uncommon
+            375f,  // Rare
+            163f,  // Epic
+            66.1f, // Legendary
+            17.7f, // Mythic
         };
 
         [Header("Identity")]
@@ -48,8 +48,8 @@ namespace Chainbound.Combat
         [Range(0f, 1f)] public float cyclePickHpPercent = CombatConstants.CYCLE_PICK_HP_PERCENT;
 
         [Header("Move-Learn Rarity Weights (per RarityTier index)")]
-        [Tooltip("Multiplies SpeciesProgressionMoveEntry.weight by this factor for the move's rarity.")]
-        public float[] moveLearnRarityWeights = { 1f, 1f, 1f, 1f, 1f, 1f };
+        [Tooltip("Multiplies SpeciesProgressionMoveEntry.weight by the 1000-scale soft rarity curve: Common 1000, Uncommon 625, Rare 375, Epic 163, Legendary 66.1, Mythic 17.7.")]
+        public float[] moveLearnRarityWeights = { 1000f, 625f, 375f, 163f, 66.1f, 17.7f };
 
         public int GetRebirthRamCost(int currentRebirthCount)
         {

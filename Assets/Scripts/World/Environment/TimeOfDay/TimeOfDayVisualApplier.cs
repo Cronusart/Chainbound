@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections.Generic;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -96,7 +97,9 @@ public class TimeOfDayVisualApplier : MonoBehaviour
     private float lastAppliedTime = -1f;
     private bool stateChanged = false;
 
-    private readonly Dictionary<int, RegionFogOverlay> regionFogOverlays = new Dictionary<int, RegionFogOverlay>();
+    private readonly Dictionary<EntityId, RegionFogOverlay> regionFogOverlays = new Dictionary<EntityId, RegionFogOverlay>();
+    private readonly Dictionary<int, FogOverrideRegistration> fogOverrides = new Dictionary<int, FogOverrideRegistration>();
+    private int nextFogOverrideId = 1;
 
     private readonly struct RegionFogOverlay
     {
@@ -108,6 +111,20 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         {
             DensityMultiplier = Mathf.Max(0f, densityMultiplier);
             Tint = tint;
+            Priority = priority;
+        }
+    }
+
+    private readonly struct FogOverrideRegistration
+    {
+        public readonly EntityId OwnerId;
+        public readonly FogVisualProfileSO Profile;
+        public readonly int Priority;
+
+        public FogOverrideRegistration(EntityId ownerId, FogVisualProfileSO profile, int priority)
+        {
+            OwnerId = ownerId;
+            Profile = profile;
             Priority = priority;
         }
     }
@@ -148,7 +165,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
     // Cache scene-authored rotation on FIRST indoor entry, not in Awake
     private Quaternion cachedIndoorSceneAuthoredRotation;
     private bool hasIndoorRotationCached = false;
-    private int cachedIndoorLightInstanceID = -1; // Track which light we cached from
+    private EntityId cachedIndoorLightInstanceID = EntityId.None; // Track which light we cached from
     
     // ============================================
     // PROPERTIES
@@ -159,6 +176,12 @@ public class TimeOfDayVisualApplier : MonoBehaviour
     
     /// <summary>Get the active visual applier instance (if any).</summary>
     public static TimeOfDayVisualApplier ActiveInstance => activeInstance;
+
+    /// <summary>The runtime instance that currently owns lighting writes.</summary>
+    public static TimeOfDayVisualApplier ActiveWriter => activeWriter;
+
+    /// <summary>Raised whenever runtime lighting ownership changes.</summary>
+    public static event Action<TimeOfDayVisualApplier> ActiveWriterChanged;
     
     /// <summary>Check if any visual applier reports we're indoors.</summary>
     public static bool IsAnyIndoors => activeInstance != null && activeInstance.IsIndoors;
@@ -390,6 +413,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         {
             activeWriter = null;
             multipleAppliersWarningLogged = false;
+            ActiveWriterChanged?.Invoke(null);
         }
     }
     
@@ -410,6 +434,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         {
             activeWriter = null;
             multipleAppliersWarningLogged = false;
+            ActiveWriterChanged?.Invoke(null);
         }
 
         ReleaseVolumeProfileHandle();
@@ -445,6 +470,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
             activeWriter = this;
             activeInstance = this; // Also set as active instance for IsAnyIndoors checks
             multipleAppliersWarningLogged = false;
+            ActiveWriterChanged?.Invoke(this);
             
             if (debugLighting)
             {
@@ -616,7 +642,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         if (!indoors && wasIndoors)
         {
             hasIndoorRotationCached = false;
-            cachedIndoorLightInstanceID = -1;
+            cachedIndoorLightInstanceID = EntityId.None;
             
             if (debugLighting)
             {
@@ -652,7 +678,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
             indoorProfile = indoorLight.Profile;
 
         hasIndoorRotationCached = false;
-        cachedIndoorLightInstanceID = -1;
+        cachedIndoorLightInstanceID = EntityId.None;
         stateChanged = true;
         
         // Pre-cache the scene-authored rotation from the IndoorDirectionalLight component
@@ -660,7 +686,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         if (indoorLight.IsDataCached && indoorLight.Profile != null && indoorLight.Profile.UseSceneAuthoredRotation)
         {
             cachedIndoorSceneAuthoredRotation = indoorLight.SceneAuthoredRotation;
-            cachedIndoorLightInstanceID = indoorLight.Light.GetInstanceID();
+            cachedIndoorLightInstanceID = indoorLight.Light.GetEntityId();
             hasIndoorRotationCached = true;
             
             if (debugLighting)
@@ -707,7 +733,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         
         // Reset indoor rotation cache since we're configuring for outdoor
         hasIndoorRotationCached = false;
-        cachedIndoorLightInstanceID = -1;
+        cachedIndoorLightInstanceID = EntityId.None;
         
         if (debugLighting)
         {
@@ -725,7 +751,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         if (owner == null)
             return;
 
-        regionFogOverlays[owner.GetInstanceID()] = new RegionFogOverlay(fogDensityMultiplier, fogTint, priority);
+        regionFogOverlays[owner.GetEntityId()] = new RegionFogOverlay(fogDensityMultiplier, fogTint, priority);
         stateChanged = true;
         if (!isIndoors && timeService != null)
             ApplyVisuals(timeService.NormalizedTime);
@@ -734,11 +760,41 @@ public class TimeOfDayVisualApplier : MonoBehaviour
     /// <summary>Removes one region overlay. Indoor presentation always remains authoritative.</summary>
     public void ClearRegionFogOverlay(Component owner)
     {
-        if (owner == null || !regionFogOverlays.Remove(owner.GetInstanceID()))
+        if (owner == null || !regionFogOverlays.Remove(owner.GetEntityId()))
             return;
 
         stateChanged = true;
         if (!isIndoors && timeService != null)
+            ApplyVisuals(timeService.NormalizedTime);
+    }
+
+    /// <summary>
+    /// Acquires a temporary fog presentation. Highest priority wins; ties are
+    /// deterministic by owner and acquisition id. Dispose the returned handle.
+    /// </summary>
+    public FogOverrideHandle AcquireFogOverride(Component owner, FogVisualProfileSO profile, int priority = 0)
+    {
+        if (owner == null || profile == null)
+            return default;
+
+        int id = nextFogOverrideId++;
+        fogOverrides[id] = new FogOverrideRegistration(owner.GetEntityId(), profile, priority);
+        MarkVisualStateDirty();
+        return new FogOverrideHandle(id, ReleaseFogOverride);
+    }
+
+    private void ReleaseFogOverride(int id)
+    {
+        if (!fogOverrides.Remove(id))
+            return;
+
+        MarkVisualStateDirty();
+    }
+
+    private void MarkVisualStateDirty()
+    {
+        stateChanged = true;
+        if (timeService != null)
             ApplyVisuals(timeService.NormalizedTime);
     }
     
@@ -775,6 +831,69 @@ public class TimeOfDayVisualApplier : MonoBehaviour
         {
             ApplyOutdoorVisuals(normalizedTime);
         }
+
+        ApplyFogOverride();
+    }
+
+    private void ApplyFogOverride()
+    {
+        if (!applyFog || !TryResolveFogOverride(out FogVisualProfileSO profile))
+            return;
+
+        switch (profile.Mode)
+        {
+            case FogOverrideMode.Disabled:
+                RenderSettings.fog = false;
+                break;
+
+            case FogOverrideMode.Fixed:
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = profile.FixedFogMode;
+                RenderSettings.fogColor = profile.FixedColor;
+                RenderSettings.fogDensity = profile.FixedDensity;
+                RenderSettings.fogStartDistance = profile.FixedLinearStart;
+                RenderSettings.fogEndDistance = profile.FixedLinearEnd;
+                break;
+
+            case FogOverrideMode.TimeOfDayScaled:
+                RenderSettings.fog = cachedFogEnabled;
+                RenderSettings.fogDensity *= profile.DensityMultiplier;
+                RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, profile.Tint, profile.Tint.a);
+                break;
+
+            case FogOverrideMode.InheritTimeOfDay:
+            default:
+                break;
+        }
+    }
+
+    private bool TryResolveFogOverride(out FogVisualProfileSO profile)
+    {
+        profile = null;
+        int resolvedPriority = int.MinValue;
+        EntityId resolvedOwnerId = EntityId.None;
+        int resolvedRegistrationId = int.MaxValue;
+
+        foreach (KeyValuePair<int, FogOverrideRegistration> pair in fogOverrides)
+        {
+            FogOverrideRegistration candidate = pair.Value;
+            if (candidate.Profile == null)
+                continue;
+
+            bool wins = profile == null ||
+                        candidate.Priority > resolvedPriority ||
+                        (candidate.Priority == resolvedPriority && candidate.OwnerId < resolvedOwnerId) ||
+                        (candidate.Priority == resolvedPriority && candidate.OwnerId == resolvedOwnerId && pair.Key < resolvedRegistrationId);
+            if (!wins)
+                continue;
+
+            profile = candidate.Profile;
+            resolvedPriority = candidate.Priority;
+            resolvedOwnerId = candidate.OwnerId;
+            resolvedRegistrationId = pair.Key;
+        }
+
+        return profile != null;
     }
     
     private void ApplyOutdoorVisuals(float normalizedTime)
@@ -861,15 +980,18 @@ public class TimeOfDayVisualApplier : MonoBehaviour
     private RegionFogOverlay ResolveRegionFogOverlay()
     {
         RegionFogOverlay resolved = new RegionFogOverlay(1f, new Color(1f, 1f, 1f, 0f), int.MinValue);
-        int resolvedOwnerId = int.MaxValue;
-        foreach (KeyValuePair<int, RegionFogOverlay> pair in regionFogOverlays)
+        EntityId resolvedOwnerId = EntityId.None;
+        bool hasResolved = false;
+        foreach (KeyValuePair<EntityId, RegionFogOverlay> pair in regionFogOverlays)
         {
             RegionFogOverlay candidate = pair.Value;
-            if (candidate.Priority > resolved.Priority ||
+            if (!hasResolved ||
+                candidate.Priority > resolved.Priority ||
                 (candidate.Priority == resolved.Priority && pair.Key < resolvedOwnerId))
             {
                 resolved = candidate;
                 resolvedOwnerId = pair.Key;
+                hasResolved = true;
             }
         }
 
@@ -939,7 +1061,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
             if (debugLighting)
             {
                 Debug.Log($"[TimeOfDayVisualApplier] CACHED OUTDOOR SUN:" +
-                         $"\n  Light: {cachedOutdoorSun.name} (ID: {cachedOutdoorSun.GetInstanceID()})" +
+                         $"\n  Light: {cachedOutdoorSun.name} (ID: {cachedOutdoorSun.GetEntityId()})" +
                          $"\n  Enabled: {cachedOutdoorSunEnabled}" +
                          $"\n  Rotation: {cachedOutdoorSunRotation.eulerAngles}");
             }
@@ -1034,7 +1156,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
                 {
                     // Use the rotation cached by IndoorDirectionalLight in its Awake (before anything else)
                     cachedIndoorSceneAuthoredRotation = indoorLightComponent.SceneAuthoredRotation;
-                    cachedIndoorLightInstanceID = indoorDirectionalLight.GetInstanceID();
+                    cachedIndoorLightInstanceID = indoorDirectionalLight.GetEntityId();
                     hasIndoorRotationCached = true;
                     
                     if (debugLighting)
@@ -1048,7 +1170,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
                 {
                     // Fallback: cache current rotation (may already be modified - less reliable)
                     cachedIndoorSceneAuthoredRotation = indoorDirectionalLight.transform.rotation;
-                    cachedIndoorLightInstanceID = indoorDirectionalLight.GetInstanceID();
+                    cachedIndoorLightInstanceID = indoorDirectionalLight.GetEntityId();
                     hasIndoorRotationCached = true;
                     
                     if (debugLighting)
@@ -1076,13 +1198,13 @@ public class TimeOfDayVisualApplier : MonoBehaviour
                 if (hasIndoorRotationCached)
                 {
                     // Verify we're applying to the same light we cached from
-                    if (indoorDirectionalLight.GetInstanceID() != cachedIndoorLightInstanceID)
+                    if (indoorDirectionalLight.GetEntityId() != cachedIndoorLightInstanceID)
                     {
                         Debug.LogWarning($"[TimeOfDayVisualApplier] Indoor light instance changed! " +
-                                        $"Cached from ID {cachedIndoorLightInstanceID}, now applying to {indoorDirectionalLight.GetInstanceID()}. " +
+                                        $"Cached from ID {cachedIndoorLightInstanceID}, now applying to {indoorDirectionalLight.GetEntityId()}. " +
                                         "Re-caching rotation.");
                         cachedIndoorSceneAuthoredRotation = indoorDirectionalLight.transform.rotation;
-                        cachedIndoorLightInstanceID = indoorDirectionalLight.GetInstanceID();
+                        cachedIndoorLightInstanceID = indoorDirectionalLight.GetEntityId();
                     }
                     
                     // ENFORCE the cached rotation (idempotent - prevents drift from other scripts)
@@ -1113,7 +1235,7 @@ public class TimeOfDayVisualApplier : MonoBehaviour
                     ? $"scene-authored/cached ({cachedIndoorSceneAuthoredRotation.eulerAngles})" 
                     : $"profile ({indoorProfile.IndoorDirectionalRotation})";
                 Debug.Log($"[TimeOfDayVisualApplier] APPLIED INDOOR DIRECTIONAL:" +
-                         $"\n  Light: {indoorDirectionalLight.name} (ID: {indoorDirectionalLight.GetInstanceID()})" +
+                         $"\n  Light: {indoorDirectionalLight.name} (ID: {indoorDirectionalLight.GetEntityId()})" +
                          $"\n  Rotation mode: {rotationInfo}" +
                          $"\n  Actual rotation: {indoorDirectionalLight.transform.rotation.eulerAngles}" +
                          $"\n  RenderSettings.sun: {(RenderSettings.sun != null ? RenderSettings.sun.name : "null")}");

@@ -1,0 +1,1467 @@
+PASS C00 GameTheory not opened; path exists=False
+PASS C01 Assets/Scripts/Combat/Runtime/Engine/CombatApService.cs:107 Drain floors at 0. No per-turn cap in this assignment. :: target.currentAP = Math.Max(0, target.currentAP - amount);
+PASS C02 CombatApService.Drain has no allowance and no per-turn cap. Holder guards are not in this function.
+PASS C03 Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:379 A 0 AP move stays at max(0, cost + Taxed - discount). A positive cost floors at 1. :: adjusted = move.apCost <= 0 ? Math.Max(0, adjusted) : Math.Max(1, adjusted);
+PASS C04 Replica: untaxed 0 AP costs 0; Taxed 0 AP costs 1; Taxed 1 AP costs 2. The decided exemption (0 stays 0 under Taxed) is not this line.
+PASS C05 Assets/Scripts/Combat/Runtime/Data/MoveEnums.cs:148 members=['None', 'SelfHPBelowPercent']. No SelfStartedTurnAtZeroAp.
+PASS C06 Absent from Assets/Scripts: SelfStartedTurnAtZeroAp=0, double_spend_guard=0, lossless_spark=0, startedTurnAtZeroAp=0
+PASS C07 double_spend_guard in Moves.csv=False
+PASS C08 lossless_spark in Moves.csv=False
+PASS C09 trickle_charge in Moves.csv=False
+PASS C10 backtrace in Moves.csv=False
+PASS C11 packed_shot in Moves.csv=False
+PASS C12 core_drill in Moves.csv=False
+PASS C13 keepalive in Moves.csv=False
+PASS C14 spark_post in Moves.csv=False
+PASS C15 last_packet in Moves.csv=False
+PASS C16 dry_fire in Moves.csv=False
+PASS C17 ping_strike in Moves.csv=False
+PASS C18 Assets/Scripts/Combat/Runtime/Engine/StatusClock.cs:41 Drained and MEV Extracted are turn-start regen cuts, not end-step drains. :: return statusId == StatusId.Drained || statusId == StatusId.MEVExtracted;
+PASS C19 Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:10 Regen is +2. :: public const int AP_PER_TURN = 2;
+PASS C20 Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:11 AP cap is 10. :: public const int AP_CAP = 10;
+PASS C21 Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:95 Drained cuts regen by 1. :: public const int SIGNATURE_DRAINED_REGEN_CUT = 1;
+PASS C22 Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:320 Recharge keeps ticking on the bench. :: public void TickRechargeWhileBenched(ChainlingInstance chainling, int turn)
+PASS C23 Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:24 STAB is off. :: enableStab: 0
+PASS C24 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:491 Fee Collector is a resolver call, not a CSV utility. :: ApplyFeeCollectorDrains(state);
+PASS C25 Assets/Scripts/Combat/Runtime/Data/StatusId.cs:55 The status id comment still says an end-step drain. StatusClock cuts regen instead. :: MEVExtracted        = 206,  // Drain 1 AP per turn (the attacker gains none)
+PASS C26 Docs/Specs/Combat/Data/Moves.csv:95 memory_leak APCost=2, RechargeTurns=2, Rarity=Legendary, BaseType=Encrypted, UtilityEffects=ArmUtilityWindow:OwnerTurnStart:1:1:-2:0%:MeleeAtk:0:SingleEnemy:0%:false:0:memory_leak
+PASS C27 Docs/Specs/Combat/Data/Moves.csv:71 transaction_tax APCost=1, Rarity=Epic, BaseType=Gas, UtilityEffects=DrainAP:1:100%:SingleEnemy:transaction_tax
+PASS C28 Docs/Specs/Combat/Data/Moves.csv:213 packet_skim APCost=1, Rarity=Common, BaseType=Bot, UtilityEffects=DrainAP:1:100%:SingleEnemy:packet_skim
+PASS C29 Docs/Specs/Combat/Data/Moves.csv:163 automated_pressure Category=Passive, BaseType=Bot, Rarity=Rare, TriggerCondition=OnTargeted
+PASS C30 Docs/Specs/Combat/Data/Moves.csv:75 fee_collector Category=Passive, BaseType=Gas, Rarity=Rare
+PASS C30b Moves.csv:75 fee_collector UtilityEffects is empty. The drain is ApplyFeeCollectorDrains.
+PASS C31 Docs/Specs/Combat/Data/Moves.csv:106 ember_wall APCost=2, RechargeTurns=2, Rarity=Legendary, BaseType=Burned, Tags=SUP|TRIG|APMAN|PRIOR
+PASS C32 Docs/Specs/Combat/Data/Moves.csv:33 ap_drain APCost=2, Rarity=Uncommon, UtilityEffects=DrainAP:1:100%:SingleEnemy:ap_drain|GainAP:1:25%:Self:ap_drain_steal, Power=16
+PASS C33 Docs/Specs/Combat/Data/Moves.csv:162 mev_extract BaseType=Bot, Rarity=Rare, APCost=2, StatusEffects=MEVExtracted:2:1.0:
+PASS C34 Docs/Specs/Combat/Data/Moves.csv:116 crystal_focus APCost=0, BaseType=Frozen, HealPercentMaxHP=10, Description=At 0 AP heal 10% of Core HP and gain Speed +1.
+PASS C35 Docs/Specs/Combat/Data/Moves.csv:49 defensive_reflex UtilityEffects=IncomingDamageMitigation:20%:Any:defensive_reflex|NextMoveAPSurcharge:1:100%:SingleEnemy:defensive_reflex_tax, Description=Passive - hits deal 20% less damage. The first foe to hit this Chainling each turn is Taxed (+1 AP on its next move).
+PASS C36 Docs/Specs/Combat/Data/Moves.csv:4 baseline_jab APCost=1, Power=16, Rarity=Common, BaseType=None, Tags=DMG|PRIO|PRIOR
+PASS C37 Docs/Specs/Combat/Data/Moves.csv:156 lean_hit APCost=1, Power=25, Rarity=Rare, BaseType=Compressed
+PASS C38 Docs/Specs/Combat/Data/Moves.csv:117 rapid_strike APCost=1, Power=24, Rarity=Rare, BaseType=Forked, Tags=DMG|PRIO|PRIOR
+PASS C39 Moves.csv:116 crystal_focus SelectionPolicy and ActiveConditionType are blank. The 0 AP line is not a gate.
+PASS C40 Candy drains in no pool. skim=[] pressure=[] fee=[]
+PASS C41 Pool drains: leak=['keyper'] tax=['deghoul'] wall=['cinislug']
+PASS C42 1 AP homes: jab=['crackett', 'rattlestake'] lean=['humpacked'] rapid=[]
+PASS C43 Damaging 1 AP moves: ['baseline_jab', 'lean_hit', 'rapid_strike']
+PASS C44 Damaging 0 AP moves in the CSV: none
+PASS C45 Blank payload rows=16 damaging blanks=[]. Ids=['position_swap', 'ap_donation', 'damage_intercept', 'effect_relay', 'ap_redistribution', 'reactive_ping', 'spite_counter', 'relay_packet', 'fee_collector', 'immutable_ledger', 'conductive_counter', 'shattered_armor', 'double_or_nothing', 'meme_momentum', 'uplink', 'kindling']
+PASS C46 Blank ids already in a pool, none of them damaging stubs: [('validape', 'uplink'), ('cinislug', 'kindling'), ('blockwyrm', 'immutable_ledger')]
+PASS C47 Wild 3+1+strict and starter unique-top all pass. validape starter top=['hammer_sync'] ok=True | gilarime starter top=['cryo_ray'] ok=True | kitsauto starter top=['fox_feint'] ok=True | kreechank body=0 sig=Epic low=3 step=['error_correction'] high=[] ok=True | cinislug body=0 sig=Legendary low=3 step=['kindling'] high=[] ok=True | rattlestake body=0 sig=Legendary low=3 step=['compound_guard'] high=[] ok=True | humpacked body=1 sig=Legendary low=3 step=['lean_hit'] high=[] ok=True | crackett body=3 sig=Epic low=4 step=[] high=[] ok=True | keyper body=0 sig=Legendary low=3 step=['cipher_shot'] high=[] ok=True | deghoul body=0 sig=Epic low=3 step=['volatile_shot'] high=[] ok=True | forkrook body=1 sig=Legendary low=3 step=['chain_arc'] high=[] ok=True | cofi_lootwak skipped | blockwyrm body=4 sig=Legendary low=4 step=[] high=[] ok=True | hopoch body=2 sig=Legendary low=4 step=[] high=[] ok=True | minefolk body=2 sig=Legendary low=4 step=[] high=[] ok=True | marrowhead body=1 sig=Legendary low=3 step=['partition_shot'] high=[] ok=True | kodiax body=1 sig=Rare low=4 step=[] high=[] ok=True | balloom body=0 sig=Epic low=3 step=['volatile_shot'] high=[] ok=True
+PASS C48 Playable raw HP n=17 lo=102 hi=168
+PASS C49 Keyper type=4 (Encrypted=4) rarity=0 (Common) rawHP=102
+PASS C50 Kitsauto type=11 (Bot=11). Pool=['multi_thread_shot', 'script_loop', 'refined_striker', 'fox_feint', 'blade_flurry']
+PASS C51 Docs/Combat/COMBAT_ISSUES_MASTER_V3.md:88 D-07 decided: no global cap. Holder guards instead. :: | **D-07** | G1 per-target enemy drain cap (AP-03 part 1) | A) Yes, Leak exempt; B) Yes, Leak included; C) No | **C) No per-turn drain limit rule.** Instead, add design work for passives and/or moves whose effect limits 
+PASS C52 Docs/Combat/COMBAT_ISSUES_MASTER_V3.md:599 WP8 placement decided Candy-only. A pool edit is a PROPOSAL that reopens that. :: Cronus asked for niche, fun drain counterplay that only works when a Chainling starts its turn at 0 AP. **Decided (Cronus, t118u, 2026-11-01 6:10 PM CT):** keep the 3 moves and drop both passives (`power_save` and `backp
+PASS C53 Docs/Combat/COMBAT_ISSUES_MASTER_V3.md:599 The two zero-AP passives Cronus dropped stay dropped. :: Cronus asked for niche, fun drain counterplay that only works when a Chainling starts its turn at 0 AP. **Decided (Cronus, t118u, 2026-11-01 6:10 PM CT):** keep the 3 moves and drop both passives (`power_save` and `backp
+PASS C54 Docs/Combat/COMBAT_ISSUES_MASTER_V3.md:83 D-02 option A. A shorten needs a neutral sim or a matching cost. :: | **D-02** | Fight-length budget: how much of N's gain may shortening items give back? | A) None: shortening items must be offset; B) At most half; C) Anything down to today's live numbers | **A) None.** The HP package's
+PASS C55 _plans/learn_pool_rarity_6d7ff36f.plan.md:22 Wild pool band is a hard constraint. Existing moves only, in that same paragraph. :: Wild bodies use `SpeciesDefinitionSO.rarity`. A pool is five moves: three at that tier or lower, one at that tier or one step higher, and one signature that is strictly the highest rarity in the pool. Moves stay inside t
+PASS C56 Assets/Scripts/Combat/Runtime/Data/ChainlingType.cs:24 Meme is a type. Signature chemistry has no Meme arm; checked next. :: Meme = 14,
+PASS C57 Assets/Scripts/Combat/Runtime/ScriptableObjects/TypeChemistryMatrixSO.cs:195 Meme has no signature reaction. The switch has no Meme case; default returns false. :: /// The attacker type's one reaction. Returns false for Meme and unknown types, which have no chemistry.
+PASS C57b Signature switch maps Bot to a reaction and has no Meme case.
+PASS C58 ap_drain pools=[]. It is a Candy steal, not a learn-pool drain.
+PASS C59 GetEffectiveApCost does not special-case the decided '0-cost ignores Taxed' sentence. C04 is the live math.
+PASS C60 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2218 The OnTargeted hook Automated Pressure uses is in the resolver. :: DispatchOnTargeted(state, opposingTeam, attacker, move, targets);
+PASS C61 Baseline fight parity vs the unmodified drain clock: mismatch=0
+PASS C62 Reproduced package-N by-turn-2 within 0.0005 of the published shares. all six cells
+PASS C63 Every gated CELL m6 flag matches by2_n<=ceil and dMean>=-0.02. Mismatches=0
+TALLY pass=66 fail=0 total=66
+--- sim ---
+PARITY n=272 mismatch=0
+BOARD playable=17 lo=102 hi=168
+NCLK 1v1 early n=272 by2=0.3824 pub=0.382 gap=0.0004 by2_n=104 mean=2.9118
+NCLK 1v1 mid n=272 by2=0.3309 pub=0.331 gap=-0.0001 by2_n=90 mean=3.1471
+NCLK 1v1 late n=272 by2=0.1912 pub=0.191 gap=0.0002 by2_n=52 mean=3.6471
+NCLK 2v2 early n=272 by2=0.8824 pub=0.882 gap=0.0004 by2_n=240 mean=1.7941
+NCLK 2v2 mid n=272 by2=0.8529 pub=0.853 gap=-0.0001 by2_n=232 mean=1.8603
+NCLK 2v2 late n=272 by2=0.7426 pub=0.743 gap=-0.0004 by2_n=202 mean=2.1176
+CELL baseline 1v1 early n=272 mean=3.3897 dMean=0.0000 by2=0.2647 by2_n=72 ceil_n=104 m6=na zero=0.0130 starve=0.0228 passes=38 fizzle=70 drained=198 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1562 choiceGated=0 half=0 skips=0
+CELL baseline 2v2 early n=272 mean=2.0368 dMean=0.0000 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0090 starve=0.0117 passes=18 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=1864 choiceGated=0 half=0 skips=0
+CELL baseline 1v1 mid n=272 mean=3.5956 dMean=0.0000 by2=0.2279 by2_n=62 ceil_n=90 m6=pass zero=0.0123 starve=0.0225 passes=42 fizzle=70 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1668 choiceGated=0 half=0 skips=0
+CELL baseline 2v2 mid n=272 mean=2.1176 dMean=0.0000 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0087 starve=0.0130 passes=20 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL baseline 1v1 late n=272 mean=4.1691 dMean=0.0000 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0115 starve=0.0220 passes=48 fizzle=82 drained=234 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=8 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL baseline 2v2 late n=272 mean=2.4338 dMean=0.0000 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0076 starve=0.0121 passes=28 fizzle=102 drained=238 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=2254 choiceGated=0 half=0 skips=0
+MATCH baseline 1v1 mid drain>drain n=6 win=0.5000 mean=5.6667
+MATCH baseline 1v1 mid drain>neutral n=42 win=0.1905 mean=4.2143
+MATCH baseline 1v1 mid neutral>drain n=42 win=0.8095 mean=4.2143
+MATCH baseline 1v1 mid neutral>neutral n=182 win=0.5000 mean=3.2418
+BOT baseline 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST baseline 1v1 mid cast_baseline_jab=10
+CAST baseline 1v1 mid cast_baseline_shot=174
+CAST baseline 1v1 mid cast_baseline_striker=74
+CAST baseline 1v1 mid cast_blade_flurry=2
+CAST baseline 1v1 mid cast_bug_payoff=74
+CAST baseline 1v1 mid cast_bulwark_blow=94
+CAST baseline 1v1 mid cast_chain_fork=26
+CAST baseline 1v1 mid cast_cinder_burst=4
+CAST baseline 1v1 mid cast_cipher_burst=2
+CAST baseline 1v1 mid cast_cipher_shot=66
+CAST baseline 1v1 mid cast_cryo_ray=2
+CAST baseline 1v1 mid cast_deep_dig=8
+CAST baseline 1v1 mid cast_deep_reap=74
+CAST baseline 1v1 mid cast_ember_wall=32
+CAST baseline 1v1 mid cast_fork_spray=70
+CAST baseline 1v1 mid cast_frost_shot=102
+CAST baseline 1v1 mid cast_gas_bump=83
+CAST baseline 1v1 mid cast_hammer_sync=28
+CAST baseline 1v1 mid cast_memory_leak=40
+CAST baseline 1v1 mid cast_multi_thread_shot=22
+CAST baseline 1v1 mid cast_ore_strike=72
+CAST baseline 1v1 mid cast_partition_shot=64
+CAST baseline 1v1 mid cast_precision_strike=8
+CAST baseline 1v1 mid cast_refined_striker=84
+CAST baseline 1v1 mid cast_seam_cut=70
+CAST baseline 1v1 mid cast_stone_barrage=52
+CAST baseline 1v1 mid cast_transaction_tax=152
+CAST baseline 1v1 mid cast_yield_spike=92
+CAST baseline 1v1 mid cast_zipped_strikes=124
+CAST baseline 1v1 mid drain_memory_leak=68
+CAST baseline 1v1 mid drain_transaction_tax=134
+CELL dsg 1v1 early n=272 mean=3.3824 dMean=-0.0074 by2=0.2794 by2_n=76 ceil_n=104 m6=na zero=0.0000 starve=0.0217 passes=36 fizzle=70 drained=172 blocked=42 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1548 choiceGated=0 half=0 skips=0
+CELL dsg 2v2 early n=272 mean=2.0368 dMean=0.0000 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0000 starve=0.0099 passes=16 fizzle=84 drained=176 blocked=60 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=1866 choiceGated=0 half=0 skips=0
+CELL dsg 1v1 mid n=272 mean=3.5882 dMean=-0.0074 by2=0.2426 by2_n=66 ceil_n=90 m6=pass zero=0.0000 starve=0.0215 passes=40 fizzle=70 drained=176 blocked=42 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1654 choiceGated=0 half=0 skips=0
+CELL dsg 2v2 mid n=272 mean=2.1176 dMean=0.0000 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0000 starve=0.0113 passes=18 fizzle=84 drained=176 blocked=60 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=1942 choiceGated=0 half=0 skips=0
+CELL dsg 1v1 late n=272 mean=4.1691 dMean=0.0000 by2=0.1397 by2_n=38 ceil_n=52 m6=pass zero=0.0000 starve=0.0212 passes=48 fizzle=82 drained=210 blocked=52 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=10 choiceRich=1920 choiceGated=0 half=0 skips=0
+CELL dsg 2v2 late n=272 mean=2.4338 dMean=0.0000 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0000 starve=0.0113 passes=24 fizzle=100 drained=206 blocked=66 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=2238 choiceGated=0 half=0 skips=0
+MATCH dsg 1v1 mid anti>anti n=182 win=0.5000 mean=3.2418
+MATCH dsg 1v1 mid anti>mixed n=42 win=0.8333 mean=4.1667
+MATCH dsg 1v1 mid mixed>anti n=42 win=0.1667 mean=4.1667
+MATCH dsg 1v1 mid mixed>mixed n=6 win=0.5000 mean=6.0000
+BOT dsg 1v1 mid kitsauto wins=13 n=16 mean=3.7500
+CAST dsg 1v1 mid cast_baseline_jab=12
+CAST dsg 1v1 mid cast_baseline_shot=172
+CAST dsg 1v1 mid cast_baseline_striker=70
+CAST dsg 1v1 mid cast_blade_flurry=2
+CAST dsg 1v1 mid cast_bug_payoff=74
+CAST dsg 1v1 mid cast_bulwark_blow=92
+CAST dsg 1v1 mid cast_chain_fork=22
+CAST dsg 1v1 mid cast_cinder_burst=6
+CAST dsg 1v1 mid cast_cipher_burst=2
+CAST dsg 1v1 mid cast_cipher_shot=52
+CAST dsg 1v1 mid cast_cryo_ray=6
+CAST dsg 1v1 mid cast_deep_dig=8
+CAST dsg 1v1 mid cast_deep_reap=74
+CAST dsg 1v1 mid cast_ember_wall=32
+CAST dsg 1v1 mid cast_fork_spray=70
+CAST dsg 1v1 mid cast_frost_shot=96
+CAST dsg 1v1 mid cast_gas_bump=83
+CAST dsg 1v1 mid cast_hammer_sync=30
+CAST dsg 1v1 mid cast_memory_leak=50
+CAST dsg 1v1 mid cast_multi_thread_shot=22
+CAST dsg 1v1 mid cast_ore_strike=72
+CAST dsg 1v1 mid cast_partition_shot=64
+CAST dsg 1v1 mid cast_precision_strike=8
+CAST dsg 1v1 mid cast_refined_striker=86
+CAST dsg 1v1 mid cast_seam_cut=70
+CAST dsg 1v1 mid cast_split_volley=4
+CAST dsg 1v1 mid cast_stone_barrage=54
+CAST dsg 1v1 mid cast_transaction_tax=152
+CAST dsg 1v1 mid cast_yield_spike=92
+CAST dsg 1v1 mid cast_zipped_strikes=124
+CAST dsg 1v1 mid drain_memory_leak=42
+CAST dsg 1v1 mid drain_transaction_tax=134
+SLOTS dsg balloom - -> double_spend_guard
+SLOTS dsg blockwyrm immutable_ledger -> double_spend_guard,immutable_ledger
+SLOTS dsg cinislug kindling -> double_spend_guard,kindling
+SLOTS dsg crackett parallel_passive -> double_spend_guard,parallel_passive
+SLOTS dsg deghoul - -> double_spend_guard
+SLOTS dsg forkrook - -> double_spend_guard
+SLOTS dsg gilarime - -> double_spend_guard
+SLOTS dsg hopoch patience_passive,status_resistance -> double_spend_guard,status_resistance
+SLOTS dsg humpacked streamlined_flow -> double_spend_guard,streamlined_flow
+SLOTS dsg keyper - -> double_spend_guard
+SLOTS dsg kitsauto - -> double_spend_guard
+SLOTS dsg kodiax - -> double_spend_guard
+SLOTS dsg kreechank - -> double_spend_guard
+SLOTS dsg marrowhead - -> double_spend_guard
+SLOTS dsg minefolk - -> double_spend_guard
+SLOTS dsg rattlestake - -> double_spend_guard
+SLOTS dsg validape uplink -> double_spend_guard,uplink
+CELL spark_post 1v1 early n=272 mean=3.3897 dMean=0.0000 by2=0.2647 by2_n=72 ceil_n=104 m6=na zero=0.0130 starve=0.0228 passes=38 fizzle=70 drained=198 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1562 choiceGated=0 half=0 skips=0
+CELL spark_post 2v2 early n=272 mean=2.0368 dMean=0.0000 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0090 starve=0.0117 passes=18 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=1864 choiceGated=0 half=0 skips=0
+CELL spark_post 1v1 mid n=272 mean=3.5956 dMean=0.0000 by2=0.2279 by2_n=62 ceil_n=90 m6=pass zero=0.0123 starve=0.0225 passes=42 fizzle=70 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1668 choiceGated=0 half=0 skips=0
+CELL spark_post 2v2 mid n=272 mean=2.1176 dMean=0.0000 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0087 starve=0.0130 passes=20 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL spark_post 1v1 late n=272 mean=4.1618 dMean=-0.0074 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0115 starve=0.0212 passes=48 fizzle=82 drained=234 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=8 choiceRich=1938 choiceGated=0 half=0 skips=0
+CELL spark_post 2v2 late n=272 mean=2.4338 dMean=0.0000 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0076 starve=0.0121 passes=28 fizzle=102 drained=238 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=2254 choiceGated=0 half=0 skips=0
+MATCH spark_post 1v1 mid anti>anti n=182 win=0.5000 mean=3.2418
+MATCH spark_post 1v1 mid anti>mixed n=42 win=0.8095 mean=4.2143
+MATCH spark_post 1v1 mid mixed>anti n=42 win=0.1905 mean=4.2143
+MATCH spark_post 1v1 mid mixed>mixed n=6 win=0.5000 mean=5.6667
+BOT spark_post 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST spark_post 1v1 mid cast_baseline_jab=10
+CAST spark_post 1v1 mid cast_baseline_shot=174
+CAST spark_post 1v1 mid cast_baseline_striker=74
+CAST spark_post 1v1 mid cast_blade_flurry=2
+CAST spark_post 1v1 mid cast_bug_payoff=74
+CAST spark_post 1v1 mid cast_bulwark_blow=94
+CAST spark_post 1v1 mid cast_chain_fork=26
+CAST spark_post 1v1 mid cast_cinder_burst=4
+CAST spark_post 1v1 mid cast_cipher_burst=2
+CAST spark_post 1v1 mid cast_cipher_shot=66
+CAST spark_post 1v1 mid cast_cryo_ray=2
+CAST spark_post 1v1 mid cast_deep_dig=8
+CAST spark_post 1v1 mid cast_deep_reap=74
+CAST spark_post 1v1 mid cast_ember_wall=32
+CAST spark_post 1v1 mid cast_fork_spray=70
+CAST spark_post 1v1 mid cast_frost_shot=102
+CAST spark_post 1v1 mid cast_gas_bump=83
+CAST spark_post 1v1 mid cast_hammer_sync=28
+CAST spark_post 1v1 mid cast_memory_leak=40
+CAST spark_post 1v1 mid cast_multi_thread_shot=22
+CAST spark_post 1v1 mid cast_ore_strike=72
+CAST spark_post 1v1 mid cast_partition_shot=64
+CAST spark_post 1v1 mid cast_precision_strike=8
+CAST spark_post 1v1 mid cast_refined_striker=84
+CAST spark_post 1v1 mid cast_seam_cut=70
+CAST spark_post 1v1 mid cast_stone_barrage=52
+CAST spark_post 1v1 mid cast_transaction_tax=152
+CAST spark_post 1v1 mid cast_yield_spike=92
+CAST spark_post 1v1 mid cast_zipped_strikes=124
+CAST spark_post 1v1 mid drain_memory_leak=68
+CAST spark_post 1v1 mid drain_transaction_tax=134
+SLOTS spark_post balloom - -> spark_post
+SLOTS spark_post blockwyrm immutable_ledger -> immutable_ledger,spark_post
+SLOTS spark_post cinislug kindling -> kindling,spark_post
+SLOTS spark_post crackett parallel_passive -> parallel_passive,spark_post
+SLOTS spark_post deghoul - -> spark_post
+SLOTS spark_post forkrook - -> spark_post
+SLOTS spark_post gilarime - -> spark_post
+SLOTS spark_post hopoch patience_passive,status_resistance -> spark_post,status_resistance
+SLOTS spark_post humpacked streamlined_flow -> spark_post,streamlined_flow
+SLOTS spark_post keyper - -> spark_post
+SLOTS spark_post kitsauto - -> spark_post
+SLOTS spark_post kodiax - -> spark_post
+SLOTS spark_post kreechank - -> spark_post
+SLOTS spark_post marrowhead - -> spark_post
+SLOTS spark_post minefolk - -> spark_post
+SLOTS spark_post rattlestake - -> spark_post
+SLOTS spark_post validape uplink -> spark_post,uplink
+CELL chip_post 1v1 early n=272 mean=3.1691 dMean=-0.2206 by2=0.3015 by2_n=82 ceil_n=104 m6=na zero=0.0139 starve=0.0244 passes=38 fizzle=2 drained=80 blocked=0 defer_lost=70 defer_landed=6 median=3 dry=0 choice1=6 choiceRich=1502 choiceGated=0 half=0 skips=0
+CELL chip_post 2v2 early n=272 mean=1.9044 dMean=-0.1324 by2=0.7868 by2_n=214 ceil_n=240 m6=na zero=0.0097 starve=0.0125 passes=18 fizzle=6 drained=60 blocked=0 defer_lost=84 defer_landed=6 median=2 dry=0 choice1=4 choiceRich=1792 choiceGated=0 half=0 skips=0
+CELL chip_post 1v1 mid n=272 mean=3.3750 dMean=-0.2206 by2=0.2721 by2_n=74 ceil_n=90 m6=FAIL zero=0.0131 starve=0.0240 passes=42 fizzle=2 drained=84 blocked=0 defer_lost=70 defer_landed=8 median=3 dry=0 choice1=6 choiceRich=1608 choiceGated=0 half=0 skips=0
+CELL chip_post 2v2 mid n=272 mean=1.9853 dMean=-0.1324 by2=0.7500 by2_n=204 ceil_n=232 m6=FAIL zero=0.0093 starve=0.0139 passes=20 fizzle=6 drained=60 blocked=0 defer_lost=84 defer_landed=6 median=2 dry=0 choice1=4 choiceRich=1868 choiceGated=0 half=0 skips=0
+CELL chip_post 1v1 late n=272 mean=3.9191 dMean=-0.2500 by2=0.1471 by2_n=40 ceil_n=52 m6=FAIL zero=0.0122 starve=0.0225 passes=48 fizzle=6 drained=100 blocked=0 defer_lost=80 defer_landed=8 median=4 dry=0 choice1=8 choiceRich=1872 choiceGated=0 half=0 skips=0
+CELL chip_post 2v2 late n=272 mean=2.2868 dMean=-0.1471 by2=0.6250 by2_n=170 ceil_n=202 m6=FAIL zero=0.0080 starve=0.0129 passes=28 fizzle=6 drained=68 blocked=0 defer_lost=104 defer_landed=6 median=2 dry=0 choice1=4 choiceRich=2174 choiceGated=0 half=0 skips=0
+MATCH chip_post 1v1 mid anti>anti n=182 win=0.5000 mean=3.2418
+MATCH chip_post 1v1 mid anti>mixed n=42 win=0.8095 mean=3.6429
+MATCH chip_post 1v1 mid mixed>anti n=42 win=0.1905 mean=3.6429
+MATCH chip_post 1v1 mid mixed>mixed n=6 win=0.5000 mean=3.6667
+BOT chip_post 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST chip_post 1v1 mid cast_baseline_jab=10
+CAST chip_post 1v1 mid cast_baseline_shot=178
+CAST chip_post 1v1 mid cast_baseline_striker=82
+CAST chip_post 1v1 mid cast_blade_flurry=2
+CAST chip_post 1v1 mid cast_bug_payoff=74
+CAST chip_post 1v1 mid cast_bulwark_blow=88
+CAST chip_post 1v1 mid cast_chain_fork=26
+CAST chip_post 1v1 mid cast_cipher_shot=68
+CAST chip_post 1v1 mid cast_deep_dig=8
+CAST chip_post 1v1 mid cast_deep_reap=74
+CAST chip_post 1v1 mid cast_ember_wall=32
+CAST chip_post 1v1 mid cast_fork_spray=70
+CAST chip_post 1v1 mid cast_frost_shot=106
+CAST chip_post 1v1 mid cast_gas_bump=83
+CAST chip_post 1v1 mid cast_hammer_sync=24
+CAST chip_post 1v1 mid cast_memory_leak=40
+CAST chip_post 1v1 mid cast_multi_thread_shot=22
+CAST chip_post 1v1 mid cast_ore_strike=72
+CAST chip_post 1v1 mid cast_partition_shot=64
+CAST chip_post 1v1 mid cast_precision_strike=8
+CAST chip_post 1v1 mid cast_refined_striker=84
+CAST chip_post 1v1 mid cast_seam_cut=70
+CAST chip_post 1v1 mid cast_stone_barrage=60
+CAST chip_post 1v1 mid cast_transaction_tax=90
+CAST chip_post 1v1 mid cast_yield_spike=92
+CAST chip_post 1v1 mid cast_zipped_strikes=124
+CAST chip_post 1v1 mid drain_memory_leak=68
+CAST chip_post 1v1 mid drain_transaction_tax=16
+SLOTS chip_post balloom - -> chip_post
+SLOTS chip_post blockwyrm immutable_ledger -> chip_post,immutable_ledger
+SLOTS chip_post cinislug kindling -> chip_post,kindling
+SLOTS chip_post crackett parallel_passive -> chip_post,parallel_passive
+SLOTS chip_post deghoul - -> chip_post
+SLOTS chip_post forkrook - -> chip_post
+SLOTS chip_post gilarime - -> chip_post
+SLOTS chip_post hopoch patience_passive,status_resistance -> chip_post,status_resistance
+SLOTS chip_post humpacked streamlined_flow -> chip_post,streamlined_flow
+SLOTS chip_post keyper - -> chip_post
+SLOTS chip_post kitsauto - -> chip_post
+SLOTS chip_post kodiax - -> chip_post
+SLOTS chip_post kreechank - -> chip_post
+SLOTS chip_post marrowhead - -> chip_post
+SLOTS chip_post minefolk - -> chip_post
+SLOTS chip_post rattlestake - -> chip_post
+SLOTS chip_post validape uplink -> chip_post,uplink
+CELL pending_tx 1v1 early n=272 mean=3.1618 dMean=-0.2279 by2=0.3015 by2_n=82 ceil_n=104 m6=na zero=0.0140 starve=0.0256 passes=38 fizzle=0 drained=76 blocked=0 defer_lost=72 defer_landed=6 median=3 dry=0 choice1=6 choiceRich=1502 choiceGated=0 half=0 skips=0
+CELL pending_tx 2v2 early n=272 mean=1.8971 dMean=-0.1397 by2=0.7941 by2_n=216 ceil_n=240 m6=na zero=0.0097 starve=0.0126 passes=18 fizzle=2 drained=50 blocked=0 defer_lost=88 defer_landed=6 median=2 dry=0 choice1=4 choiceRich=1792 choiceGated=0 half=0 skips=0
+CELL pending_tx 1v1 mid n=272 mean=3.3676 dMean=-0.2279 by2=0.2721 by2_n=74 ceil_n=90 m6=FAIL zero=0.0131 starve=0.0251 passes=42 fizzle=0 drained=80 blocked=0 defer_lost=72 defer_landed=8 median=3 dry=0 choice1=6 choiceRich=1608 choiceGated=0 half=0 skips=0
+CELL pending_tx 2v2 mid n=272 mean=1.9779 dMean=-0.1397 by2=0.7574 by2_n=206 ceil_n=232 m6=FAIL zero=0.0093 starve=0.0139 passes=20 fizzle=2 drained=50 blocked=0 defer_lost=88 defer_landed=6 median=2 dry=0 choice1=4 choiceRich=1868 choiceGated=0 half=0 skips=0
+CELL pending_tx 1v1 late n=272 mean=3.9044 dMean=-0.2647 by2=0.1471 by2_n=40 ceil_n=52 m6=FAIL zero=0.0122 starve=0.0235 passes=48 fizzle=0 drained=90 blocked=0 defer_lost=86 defer_landed=8 median=4 dry=0 choice1=8 choiceRich=1872 choiceGated=0 half=0 skips=0
+CELL pending_tx 2v2 late n=272 mean=2.2794 dMean=-0.1544 by2=0.6250 by2_n=170 ceil_n=202 m6=FAIL zero=0.0081 starve=0.0129 passes=28 fizzle=2 drained=58 blocked=0 defer_lost=108 defer_landed=6 median=2 dry=0 choice1=4 choiceRich=2174 choiceGated=0 half=0 skips=0
+MATCH pending_tx 1v1 mid anti>anti n=182 win=0.5000 mean=3.2418
+MATCH pending_tx 1v1 mid anti>mixed n=42 win=0.8095 mean=3.6429
+MATCH pending_tx 1v1 mid mixed>anti n=42 win=0.1905 mean=3.6429
+MATCH pending_tx 1v1 mid mixed>mixed n=6 win=0.5000 mean=3.3333
+BOT pending_tx 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST pending_tx 1v1 mid cast_baseline_jab=10
+CAST pending_tx 1v1 mid cast_baseline_shot=178
+CAST pending_tx 1v1 mid cast_baseline_striker=82
+CAST pending_tx 1v1 mid cast_blade_flurry=2
+CAST pending_tx 1v1 mid cast_bug_payoff=74
+CAST pending_tx 1v1 mid cast_bulwark_blow=88
+CAST pending_tx 1v1 mid cast_chain_fork=26
+CAST pending_tx 1v1 mid cast_cipher_shot=68
+CAST pending_tx 1v1 mid cast_deep_dig=8
+CAST pending_tx 1v1 mid cast_deep_reap=74
+CAST pending_tx 1v1 mid cast_ember_wall=32
+CAST pending_tx 1v1 mid cast_fork_spray=70
+CAST pending_tx 1v1 mid cast_frost_shot=106
+CAST pending_tx 1v1 mid cast_gas_bump=83
+CAST pending_tx 1v1 mid cast_hammer_sync=24
+CAST pending_tx 1v1 mid cast_memory_leak=40
+CAST pending_tx 1v1 mid cast_multi_thread_shot=22
+CAST pending_tx 1v1 mid cast_ore_strike=72
+CAST pending_tx 1v1 mid cast_partition_shot=64
+CAST pending_tx 1v1 mid cast_precision_strike=8
+CAST pending_tx 1v1 mid cast_refined_striker=84
+CAST pending_tx 1v1 mid cast_seam_cut=70
+CAST pending_tx 1v1 mid cast_stone_barrage=60
+CAST pending_tx 1v1 mid cast_transaction_tax=88
+CAST pending_tx 1v1 mid cast_yield_spike=92
+CAST pending_tx 1v1 mid cast_zipped_strikes=124
+CAST pending_tx 1v1 mid drain_memory_leak=68
+CAST pending_tx 1v1 mid drain_transaction_tax=12
+SLOTS pending_tx balloom - -> pending_tx
+SLOTS pending_tx blockwyrm immutable_ledger -> immutable_ledger,pending_tx
+SLOTS pending_tx cinislug kindling -> kindling,pending_tx
+SLOTS pending_tx crackett parallel_passive -> parallel_passive,pending_tx
+SLOTS pending_tx deghoul - -> pending_tx
+SLOTS pending_tx forkrook - -> pending_tx
+SLOTS pending_tx gilarime - -> pending_tx
+SLOTS pending_tx hopoch patience_passive,status_resistance -> pending_tx,status_resistance
+SLOTS pending_tx humpacked streamlined_flow -> pending_tx,streamlined_flow
+SLOTS pending_tx keyper - -> pending_tx
+SLOTS pending_tx kitsauto - -> pending_tx
+SLOTS pending_tx kodiax - -> pending_tx
+SLOTS pending_tx kreechank - -> pending_tx
+SLOTS pending_tx marrowhead - -> pending_tx
+SLOTS pending_tx minefolk - -> pending_tx
+SLOTS pending_tx rattlestake - -> pending_tx
+SLOTS pending_tx validape uplink -> pending_tx,uplink
+CELL pending_half 1v1 early n=272 mean=3.3088 dMean=-0.0809 by2=0.2721 by2_n=74 ceil_n=104 m6=na zero=0.0133 starve=0.0244 passes=38 fizzle=0 drained=82 blocked=0 defer_lost=103 defer_landed=10 median=3 dry=0 choice1=6 choiceRich=1542 choiceGated=0 half=99 skips=0
+CELL pending_half 2v2 early n=272 mean=1.9338 dMean=-0.1029 by2=0.7721 by2_n=210 ceil_n=240 m6=na zero=0.0095 starve=0.0124 passes=18 fizzle=2 drained=50 blocked=0 defer_lost=103 defer_landed=6 median=2 dry=0 choice1=4 choiceRich=1812 choiceGated=0 half=48 skips=0
+CELL pending_half 1v1 mid n=272 mean=3.5294 dMean=-0.0662 by2=0.2353 by2_n=64 ceil_n=90 m6=FAIL zero=0.0125 starve=0.0240 passes=42 fizzle=0 drained=86 blocked=0 defer_lost=106 defer_landed=12 median=3 dry=0 choice1=6 choiceRich=1652 choiceGated=0 half=104 skips=0
+CELL pending_half 2v2 mid n=272 mean=2.0147 dMean=-0.1029 by2=0.7426 by2_n=202 ceil_n=232 m6=FAIL zero=0.0091 starve=0.0137 passes=20 fizzle=2 drained=50 blocked=0 defer_lost=106 defer_landed=6 median=2 dry=0 choice1=4 choiceRich=1888 choiceGated=0 half=50 skips=0
+CELL pending_half 1v1 late n=272 mean=4.1103 dMean=-0.0588 by2=0.1176 by2_n=32 ceil_n=52 m6=FAIL zero=0.0116 starve=0.0224 passes=48 fizzle=0 drained=98 blocked=0 defer_lost=128 defer_landed=14 median=4 dry=0 choice1=8 choiceRich=1928 choiceGated=0 half=126 skips=0
+CELL pending_half 2v2 late n=272 mean=2.3309 dMean=-0.1029 by2=0.6176 by2_n=168 ceil_n=202 m6=FAIL zero=0.0079 starve=0.0126 passes=28 fizzle=2 drained=64 blocked=0 defer_lost=126 defer_landed=8 median=2 dry=0 choice1=4 choiceRich=2202 choiceGated=0 half=62 skips=0
+MATCH pending_half 1v1 mid anti>anti n=182 win=0.5000 mean=3.2418
+MATCH pending_half 1v1 mid anti>mixed n=42 win=0.8095 mean=4.1190
+MATCH pending_half 1v1 mid mixed>anti n=42 win=0.1905 mean=4.1190
+MATCH pending_half 1v1 mid mixed>mixed n=6 win=0.5000 mean=4.0000
+BOT pending_half 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST pending_half 1v1 mid cast_baseline_jab=10
+CAST pending_half 1v1 mid cast_baseline_shot=190
+CAST pending_half 1v1 mid cast_baseline_striker=88
+CAST pending_half 1v1 mid cast_blade_flurry=2
+CAST pending_half 1v1 mid cast_bug_payoff=78
+CAST pending_half 1v1 mid cast_bulwark_blow=88
+CAST pending_half 1v1 mid cast_chain_fork=26
+CAST pending_half 1v1 mid cast_cipher_shot=70
+CAST pending_half 1v1 mid cast_deep_dig=8
+CAST pending_half 1v1 mid cast_deep_reap=76
+CAST pending_half 1v1 mid cast_ember_wall=32
+CAST pending_half 1v1 mid cast_fork_spray=70
+CAST pending_half 1v1 mid cast_frost_shot=106
+CAST pending_half 1v1 mid cast_gas_bump=87
+CAST pending_half 1v1 mid cast_hammer_sync=24
+CAST pending_half 1v1 mid cast_memory_leak=40
+CAST pending_half 1v1 mid cast_multi_thread_shot=22
+CAST pending_half 1v1 mid cast_ore_strike=74
+CAST pending_half 1v1 mid cast_partition_shot=66
+CAST pending_half 1v1 mid cast_precision_strike=8
+CAST pending_half 1v1 mid cast_refined_striker=84
+CAST pending_half 1v1 mid cast_seam_cut=70
+CAST pending_half 1v1 mid cast_stone_barrage=64
+CAST pending_half 1v1 mid cast_transaction_tax=130
+CAST pending_half 1v1 mid cast_yield_spike=96
+CAST pending_half 1v1 mid cast_zipped_strikes=126
+CAST pending_half 1v1 mid drain_memory_leak=68
+CAST pending_half 1v1 mid drain_transaction_tax=18
+SLOTS pending_half balloom - -> pending_tx
+SLOTS pending_half blockwyrm immutable_ledger -> immutable_ledger,pending_tx
+SLOTS pending_half cinislug kindling -> kindling,pending_tx
+SLOTS pending_half crackett parallel_passive -> parallel_passive,pending_tx
+SLOTS pending_half deghoul - -> pending_tx
+SLOTS pending_half forkrook - -> pending_tx
+SLOTS pending_half gilarime - -> pending_tx
+SLOTS pending_half hopoch patience_passive,status_resistance -> pending_tx,status_resistance
+SLOTS pending_half humpacked streamlined_flow -> pending_tx,streamlined_flow
+SLOTS pending_half keyper - -> pending_tx
+SLOTS pending_half kitsauto - -> pending_tx
+SLOTS pending_half kodiax - -> pending_tx
+SLOTS pending_half kreechank - -> pending_tx
+SLOTS pending_half marrowhead - -> pending_tx
+SLOTS pending_half minefolk - -> pending_tx
+SLOTS pending_half rattlestake - -> pending_tx
+SLOTS pending_half validape uplink -> pending_tx,uplink
+CELL pending_skip 1v1 early n=272 mean=3.2794 dMean=-0.1103 by2=0.2647 by2_n=72 ceil_n=104 m6=na zero=0.0135 starve=0.0247 passes=76 fizzle=0 drained=130 blocked=0 defer_lost=52 defer_landed=22 median=3 dry=0 choice1=6 choiceRich=1496 choiceGated=0 half=0 skips=38
+CELL pending_skip 2v2 early n=272 mean=1.9338 dMean=-0.1029 by2=0.7647 by2_n=208 ceil_n=240 m6=na zero=0.0095 starve=0.0124 passes=40 fizzle=2 drained=72 blocked=0 defer_lost=88 defer_landed=16 median=2 dry=0 choice1=4 choiceRich=1788 choiceGated=0 half=0 skips=24
+CELL pending_skip 1v1 mid n=272 mean=3.4926 dMean=-0.1029 by2=0.2279 by2_n=62 ceil_n=90 m6=FAIL zero=0.0126 starve=0.0242 passes=82 fizzle=0 drained=136 blocked=0 defer_lost=52 defer_landed=24 median=3 dry=0 choice1=6 choiceRich=1602 choiceGated=0 half=0 skips=40
+CELL pending_skip 2v2 mid n=272 mean=2.0147 dMean=-0.1029 by2=0.7353 by2_n=200 ceil_n=232 m6=FAIL zero=0.0091 starve=0.0137 passes=44 fizzle=2 drained=72 blocked=0 defer_lost=88 defer_landed=16 median=2 dry=0 choice1=4 choiceRich=1862 choiceGated=0 half=0 skips=26
+CELL pending_skip 1v1 late n=272 mean=4.0588 dMean=-0.1103 by2=0.1176 by2_n=32 ceil_n=52 m6=FAIL zero=0.0118 starve=0.0226 passes=100 fizzle=0 drained=166 blocked=0 defer_lost=58 defer_landed=32 median=4 dry=0 choice1=8 choiceRich=1862 choiceGated=0 half=0 skips=52
+CELL pending_skip 2v2 late n=272 mean=2.3235 dMean=-0.1103 by2=0.6176 by2_n=168 ceil_n=202 m6=FAIL zero=0.0079 starve=0.0127 passes=58 fizzle=2 drained=96 blocked=0 defer_lost=96 defer_landed=22 median=2 dry=0 choice1=4 choiceRich=2160 choiceGated=0 half=0 skips=36
+MATCH pending_skip 1v1 mid anti>anti n=182 win=0.5000 mean=3.2418
+MATCH pending_skip 1v1 mid anti>mixed n=42 win=0.8095 mean=3.9762
+MATCH pending_skip 1v1 mid mixed>anti n=42 win=0.1905 mean=3.9762
+MATCH pending_skip 1v1 mid mixed>mixed n=6 win=0.5000 mean=4.3333
+BOT pending_skip 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST pending_skip 1v1 mid cast_baseline_jab=10
+CAST pending_skip 1v1 mid cast_baseline_shot=176
+CAST pending_skip 1v1 mid cast_baseline_striker=76
+CAST pending_skip 1v1 mid cast_blade_flurry=2
+CAST pending_skip 1v1 mid cast_bug_payoff=74
+CAST pending_skip 1v1 mid cast_bulwark_blow=92
+CAST pending_skip 1v1 mid cast_chain_fork=26
+CAST pending_skip 1v1 mid cast_cinder_burst=2
+CAST pending_skip 1v1 mid cast_cipher_burst=4
+CAST pending_skip 1v1 mid cast_cipher_shot=64
+CAST pending_skip 1v1 mid cast_cryo_ray=2
+CAST pending_skip 1v1 mid cast_deep_dig=10
+CAST pending_skip 1v1 mid cast_deep_reap=74
+CAST pending_skip 1v1 mid cast_ember_wall=32
+CAST pending_skip 1v1 mid cast_fork_spray=70
+CAST pending_skip 1v1 mid cast_frost_shot=104
+CAST pending_skip 1v1 mid cast_gas_bump=83
+CAST pending_skip 1v1 mid cast_hammer_sync=26
+CAST pending_skip 1v1 mid cast_memory_leak=40
+CAST pending_skip 1v1 mid cast_multi_thread_shot=22
+CAST pending_skip 1v1 mid cast_ore_strike=70
+CAST pending_skip 1v1 mid cast_partition_shot=64
+CAST pending_skip 1v1 mid cast_precision_strike=8
+CAST pending_skip 1v1 mid cast_refined_striker=84
+CAST pending_skip 1v1 mid cast_seam_cut=70
+CAST pending_skip 1v1 mid cast_stone_barrage=54
+CAST pending_skip 1v1 mid cast_transaction_tax=122
+CAST pending_skip 1v1 mid cast_yield_spike=92
+CAST pending_skip 1v1 mid cast_zipped_strikes=124
+CAST pending_skip 1v1 mid drain_memory_leak=68
+CAST pending_skip 1v1 mid drain_transaction_tax=68
+SLOTS pending_skip balloom - -> pending_tx
+SLOTS pending_skip blockwyrm immutable_ledger -> immutable_ledger,pending_tx
+SLOTS pending_skip cinislug kindling -> kindling,pending_tx
+SLOTS pending_skip crackett parallel_passive -> parallel_passive,pending_tx
+SLOTS pending_skip deghoul - -> pending_tx
+SLOTS pending_skip forkrook - -> pending_tx
+SLOTS pending_skip gilarime - -> pending_tx
+SLOTS pending_skip hopoch patience_passive,status_resistance -> pending_tx,status_resistance
+SLOTS pending_skip humpacked streamlined_flow -> pending_tx,streamlined_flow
+SLOTS pending_skip keyper - -> pending_tx
+SLOTS pending_skip kitsauto - -> pending_tx
+SLOTS pending_skip kodiax - -> pending_tx
+SLOTS pending_skip kreechank - -> pending_tx
+SLOTS pending_skip marrowhead - -> pending_tx
+SLOTS pending_skip minefolk - -> pending_tx
+SLOTS pending_skip rattlestake - -> pending_tx
+SLOTS pending_skip validape uplink -> pending_tx,uplink
+CELL sparks 1v1 early n=272 mean=3.4044 dMean=0.0147 by2=0.2721 by2_n=74 ceil_n=104 m6=na zero=0.0130 starve=0.0130 passes=24 fizzle=70 drained=198 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=22 choiceRich=1574 choiceGated=0 half=0 skips=0
+CELL sparks 2v2 early n=272 mean=2.0294 dMean=-0.0074 by2=0.7647 by2_n=208 ceil_n=240 m6=na zero=0.0091 starve=0.0082 passes=14 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=8 choiceRich=1860 choiceGated=0 half=0 skips=0
+CELL sparks 1v1 mid n=272 mean=3.6029 dMean=0.0074 by2=0.2279 by2_n=62 ceil_n=90 m6=pass zero=0.0122 starve=0.0122 passes=24 fizzle=70 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=26 choiceRich=1672 choiceGated=0 half=0 skips=0
+CELL sparks 2v2 mid n=272 mean=2.1176 dMean=0.0000 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0087 starve=0.0078 passes=14 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=10 choiceRich=1946 choiceGated=0 half=0 skips=0
+CELL sparks 1v1 late n=272 mean=4.1912 dMean=0.0221 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0114 starve=0.0114 passes=26 fizzle=82 drained=234 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=30 choiceRich=1954 choiceGated=0 half=0 skips=0
+CELL sparks 2v2 late n=272 mean=2.4265 dMean=-0.0074 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0076 starve=0.0068 passes=18 fizzle=102 drained=238 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=12 choiceRich=2252 choiceGated=0 half=0 skips=0
+MATCH sparks 1v1 mid anti>anti n=182 win=0.5000 mean=3.2527
+MATCH sparks 1v1 mid anti>mixed n=42 win=0.8095 mean=4.2143
+MATCH sparks 1v1 mid mixed>anti n=42 win=0.1905 mean=4.2143
+MATCH sparks 1v1 mid mixed>mixed n=6 win=0.5000 mean=5.6667
+BOT sparks 1v1 mid kitsauto wins=11 n=16 mean=3.6875
+CAST sparks 1v1 mid cast_baseline_shot=174
+CAST sparks 1v1 mid cast_baseline_striker=70
+CAST sparks 1v1 mid cast_blade_flurry=2
+CAST sparks 1v1 mid cast_bug_payoff=74
+CAST sparks 1v1 mid cast_bulwark_blow=94
+CAST sparks 1v1 mid cast_chain_fork=22
+CAST sparks 1v1 mid cast_cinder_burst=4
+CAST sparks 1v1 mid cast_cipher_burst=2
+CAST sparks 1v1 mid cast_cipher_shot=66
+CAST sparks 1v1 mid cast_cryo_ray=2
+CAST sparks 1v1 mid cast_deep_dig=8
+CAST sparks 1v1 mid cast_deep_reap=74
+CAST sparks 1v1 mid cast_ember_wall=32
+CAST sparks 1v1 mid cast_fork_spray=68
+CAST sparks 1v1 mid cast_frost_shot=102
+CAST sparks 1v1 mid cast_gas_bump=89
+CAST sparks 1v1 mid cast_hammer_sync=24
+CAST sparks 1v1 mid cast_memory_leak=40
+CAST sparks 1v1 mid cast_multi_thread_shot=22
+CAST sparks 1v1 mid cast_ore_strike=72
+CAST sparks 1v1 mid cast_partition_shot=64
+CAST sparks 1v1 mid cast_precision_strike=8
+CAST sparks 1v1 mid cast_quick_shot=18
+CAST sparks 1v1 mid cast_refined_striker=80
+CAST sparks 1v1 mid cast_seam_cut=70
+CAST sparks 1v1 mid cast_stake_tap=12
+CAST sparks 1v1 mid cast_stone_barrage=52
+CAST sparks 1v1 mid cast_transaction_tax=152
+CAST sparks 1v1 mid cast_twin_tap=22
+CAST sparks 1v1 mid cast_yield_spike=86
+CAST sparks 1v1 mid cast_zipped_strikes=124
+CAST sparks 1v1 mid drain_memory_leak=68
+CAST sparks 1v1 mid drain_transaction_tax=134
+CELL sparks_gate 1v1 early n=272 mean=3.3824 dMean=-0.0074 by2=0.2721 by2_n=74 ceil_n=104 m6=na zero=0.0130 starve=0.0130 passes=30 fizzle=70 drained=198 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=22 choiceRich=1556 choiceGated=20 half=0 skips=0
+CELL sparks_gate 2v2 early n=272 mean=2.0368 dMean=0.0000 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0090 starve=0.0081 passes=18 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=8 choiceRich=1864 choiceGated=6 half=0 skips=0
+CELL sparks_gate 1v1 mid n=272 mean=3.5956 dMean=0.0000 by2=0.2279 by2_n=62 ceil_n=90 m6=pass zero=0.0123 starve=0.0123 passes=32 fizzle=70 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=26 choiceRich=1660 choiceGated=24 half=0 skips=0
+CELL sparks_gate 2v2 mid n=272 mean=2.1176 dMean=0.0000 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0087 starve=0.0078 passes=20 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=10 choiceRich=1940 choiceGated=8 half=0 skips=0
+CELL sparks_gate 1v1 late n=272 mean=4.1618 dMean=-0.0074 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0115 starve=0.0115 passes=36 fizzle=82 drained=234 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=30 choiceRich=1928 choiceGated=28 half=0 skips=0
+CELL sparks_gate 2v2 late n=272 mean=2.4338 dMean=0.0000 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0076 starve=0.0068 passes=26 fizzle=102 drained=238 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=12 choiceRich=2252 choiceGated=10 half=0 skips=0
+MATCH sparks_gate 1v1 mid anti>anti n=182 win=0.5000 mean=3.2418
+MATCH sparks_gate 1v1 mid anti>mixed n=42 win=0.8095 mean=4.2143
+MATCH sparks_gate 1v1 mid mixed>anti n=42 win=0.1905 mean=4.2143
+MATCH sparks_gate 1v1 mid mixed>mixed n=6 win=0.5000 mean=5.6667
+BOT sparks_gate 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST sparks_gate 1v1 mid cast_baseline_jab=6
+CAST sparks_gate 1v1 mid cast_baseline_shot=174
+CAST sparks_gate 1v1 mid cast_baseline_striker=74
+CAST sparks_gate 1v1 mid cast_blade_flurry=2
+CAST sparks_gate 1v1 mid cast_bug_payoff=74
+CAST sparks_gate 1v1 mid cast_bulwark_blow=94
+CAST sparks_gate 1v1 mid cast_chain_fork=26
+CAST sparks_gate 1v1 mid cast_cinder_burst=4
+CAST sparks_gate 1v1 mid cast_cipher_burst=2
+CAST sparks_gate 1v1 mid cast_cipher_shot=66
+CAST sparks_gate 1v1 mid cast_cryo_ray=2
+CAST sparks_gate 1v1 mid cast_deep_dig=8
+CAST sparks_gate 1v1 mid cast_deep_reap=74
+CAST sparks_gate 1v1 mid cast_ember_wall=32
+CAST sparks_gate 1v1 mid cast_fork_spray=70
+CAST sparks_gate 1v1 mid cast_frost_shot=102
+CAST sparks_gate 1v1 mid cast_gas_bump=83
+CAST sparks_gate 1v1 mid cast_hammer_sync=26
+CAST sparks_gate 1v1 mid cast_memory_leak=40
+CAST sparks_gate 1v1 mid cast_multi_thread_shot=22
+CAST sparks_gate 1v1 mid cast_ore_strike=72
+CAST sparks_gate 1v1 mid cast_partition_shot=64
+CAST sparks_gate 1v1 mid cast_precision_strike=8
+CAST sparks_gate 1v1 mid cast_quick_shot=4
+CAST sparks_gate 1v1 mid cast_refined_striker=84
+CAST sparks_gate 1v1 mid cast_seam_cut=70
+CAST sparks_gate 1v1 mid cast_stake_tap=4
+CAST sparks_gate 1v1 mid cast_stone_barrage=52
+CAST sparks_gate 1v1 mid cast_transaction_tax=152
+CAST sparks_gate 1v1 mid cast_twin_tap=8
+CAST sparks_gate 1v1 mid cast_yield_spike=90
+CAST sparks_gate 1v1 mid cast_zipped_strikes=124
+CAST sparks_gate 1v1 mid drain_memory_leak=68
+CAST sparks_gate 1v1 mid drain_transaction_tax=134
+CELL pool 1v1 early n=272 mean=3.3750 dMean=-0.0147 by2=0.2647 by2_n=72 ceil_n=104 m6=na zero=0.0131 starve=0.0174 passes=30 fizzle=62 drained=192 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=16 choiceRich=1560 choiceGated=0 half=0 skips=0
+CELL pool 2v2 early n=272 mean=2.0294 dMean=-0.0074 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0091 starve=0.0109 passes=18 fizzle=78 drained=198 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=6 choiceRich=1860 choiceGated=0 half=0 skips=0
+CELL pool 1v1 mid n=272 mean=3.5662 dMean=-0.0294 by2=0.2279 by2_n=62 ceil_n=90 m6=FAIL zero=0.0124 starve=0.0175 passes=32 fizzle=62 drained=196 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=20 choiceRich=1654 choiceGated=0 half=0 skips=0
+CELL pool 2v2 mid n=272 mean=2.1103 dMean=-0.0074 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0087 starve=0.0105 passes=18 fizzle=78 drained=198 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=8 choiceRich=1938 choiceGated=0 half=0 skips=0
+CELL pool 1v1 late n=272 mean=4.1838 dMean=0.0147 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0123 starve=0.0176 passes=40 fizzle=74 drained=232 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=22 choiceRich=1948 choiceGated=0 half=0 skips=0
+CELL pool 2v2 late n=272 mean=2.4265 dMean=-0.0074 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0083 starve=0.0106 passes=26 fizzle=94 drained=238 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=8 choiceRich=2246 choiceGated=0 half=0 skips=0
+MATCH pool 1v1 mid anti>anti n=42 win=0.5000 mean=2.6667
+MATCH pool 1v1 mid anti>drain n=7 win=0.7143 mean=3.1429
+MATCH pool 1v1 mid anti>mixed n=14 win=0.7143 mean=4.1429
+MATCH pool 1v1 mid anti>neutral n=49 win=0.4490 mean=3.3469
+MATCH pool 1v1 mid drain>anti n=7 win=0.2857 mean=3.1429
+MATCH pool 1v1 mid drain>mixed n=2 win=1.0000 mean=5.0000
+MATCH pool 1v1 mid drain>neutral n=7 win=0.2857 mean=4.0000
+MATCH pool 1v1 mid mixed>anti n=14 win=0.2857 mean=4.1429
+MATCH pool 1v1 mid mixed>drain n=2 win=0.0000 mean=5.0000
+MATCH pool 1v1 mid mixed>mixed n=2 win=0.5000 mean=4.0000
+MATCH pool 1v1 mid mixed>neutral n=14 win=0.2857 mean=4.7857
+MATCH pool 1v1 mid neutral>anti n=49 win=0.5510 mean=3.3469
+MATCH pool 1v1 mid neutral>drain n=7 win=0.7143 mean=4.0000
+MATCH pool 1v1 mid neutral>mixed n=14 win=0.7143 mean=4.7857
+MATCH pool 1v1 mid neutral>neutral n=42 win=0.5000 mean=3.6190
+BOT pool 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST pool 1v1 mid cast_baseline_shot=100
+CAST pool 1v1 mid cast_baseline_striker=76
+CAST pool 1v1 mid cast_blade_flurry=2
+CAST pool 1v1 mid cast_bug_payoff=74
+CAST pool 1v1 mid cast_bulwark_blow=94
+CAST pool 1v1 mid cast_chain_fork=26
+CAST pool 1v1 mid cast_cinder_burst=28
+CAST pool 1v1 mid cast_cipher_burst=2
+CAST pool 1v1 mid cast_cipher_shot=66
+CAST pool 1v1 mid cast_cryo_ray=2
+CAST pool 1v1 mid cast_deep_dig=8
+CAST pool 1v1 mid cast_deep_reap=74
+CAST pool 1v1 mid cast_ember_flick=56
+CAST pool 1v1 mid cast_ember_wall=32
+CAST pool 1v1 mid cast_fork_spray=68
+CAST pool 1v1 mid cast_frost_shot=102
+CAST pool 1v1 mid cast_gas_bump=83
+CAST pool 1v1 mid cast_glitch_tap=2
+CAST pool 1v1 mid cast_hammer_sync=28
+CAST pool 1v1 mid cast_memory_leak=40
+CAST pool 1v1 mid cast_multi_thread_shot=22
+CAST pool 1v1 mid cast_ore_strike=72
+CAST pool 1v1 mid cast_ore_tap=4
+CAST pool 1v1 mid cast_partition_shot=64
+CAST pool 1v1 mid cast_precision_strike=8
+CAST pool 1v1 mid cast_refined_striker=84
+CAST pool 1v1 mid cast_seam_cut=70
+CAST pool 1v1 mid cast_stake_tap=20
+CAST pool 1v1 mid cast_stone_barrage=52
+CAST pool 1v1 mid cast_transaction_tax=146
+CAST pool 1v1 mid cast_yield_spike=86
+CAST pool 1v1 mid cast_zipped_strikes=122
+CAST pool 1v1 mid drain_memory_leak=68
+CAST pool 1v1 mid drain_transaction_tax=128
+CELL pool_gate 1v1 early n=272 mean=3.4265 dMean=0.0368 by2=0.2647 by2_n=72 ceil_n=104 m6=na zero=0.0129 starve=0.0172 passes=72 fizzle=66 drained=198 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=16 choiceRich=1536 choiceGated=14 half=0 skips=0
+CELL pool_gate 2v2 early n=272 mean=2.0441 dMean=0.0074 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0090 starve=0.0108 passes=56 fizzle=82 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=6 choiceRich=1808 choiceGated=4 half=0 skips=0
+CELL pool_gate 1v1 mid n=272 mean=3.6103 dMean=0.0147 by2=0.2279 by2_n=62 ceil_n=90 m6=pass zero=0.0122 starve=0.0173 passes=76 fizzle=66 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=20 choiceRich=1626 choiceGated=18 half=0 skips=0
+CELL pool_gate 2v2 mid n=272 mean=2.1250 dMean=0.0074 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0087 starve=0.0104 passes=58 fizzle=82 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=8 choiceRich=1884 choiceGated=6 half=0 skips=0
+CELL pool_gate 1v1 late n=272 mean=4.2426 dMean=0.0735 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0113 starve=0.0165 passes=90 fizzle=78 drained=238 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=24 choiceRich=1918 choiceGated=22 half=0 skips=0
+CELL pool_gate 2v2 late n=272 mean=2.4559 dMean=0.0221 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0082 starve=0.0105 passes=80 fizzle=98 drained=244 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=8 choiceRich=2208 choiceGated=6 half=0 skips=0
+MATCH pool_gate 1v1 mid anti>anti n=42 win=0.5000 mean=2.6190
+MATCH pool_gate 1v1 mid anti>drain n=7 win=0.7143 mean=3.1429
+MATCH pool_gate 1v1 mid anti>mixed n=14 win=0.7143 mean=4.2143
+MATCH pool_gate 1v1 mid anti>neutral n=49 win=0.4490 mean=3.3469
+MATCH pool_gate 1v1 mid drain>anti n=7 win=0.2857 mean=3.1429
+MATCH pool_gate 1v1 mid drain>mixed n=2 win=1.0000 mean=5.0000
+MATCH pool_gate 1v1 mid drain>neutral n=7 win=0.2857 mean=4.0000
+MATCH pool_gate 1v1 mid mixed>anti n=14 win=0.2857 mean=4.2143
+MATCH pool_gate 1v1 mid mixed>drain n=2 win=0.0000 mean=5.0000
+MATCH pool_gate 1v1 mid mixed>mixed n=2 win=0.5000 mean=7.0000
+MATCH pool_gate 1v1 mid mixed>neutral n=14 win=0.2143 mean=5.0000
+MATCH pool_gate 1v1 mid neutral>anti n=49 win=0.5510 mean=3.3469
+MATCH pool_gate 1v1 mid neutral>drain n=7 win=0.7143 mean=4.0000
+MATCH pool_gate 1v1 mid neutral>mixed n=14 win=0.7857 mean=5.0000
+MATCH pool_gate 1v1 mid neutral>neutral n=42 win=0.5000 mean=3.6190
+BOT pool_gate 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST pool_gate 1v1 mid cast_baseline_jab=6
+CAST pool_gate 1v1 mid cast_baseline_shot=100
+CAST pool_gate 1v1 mid cast_baseline_striker=76
+CAST pool_gate 1v1 mid cast_blade_flurry=2
+CAST pool_gate 1v1 mid cast_bug_payoff=74
+CAST pool_gate 1v1 mid cast_bulwark_blow=92
+CAST pool_gate 1v1 mid cast_chain_fork=26
+CAST pool_gate 1v1 mid cast_cinder_burst=50
+CAST pool_gate 1v1 mid cast_cipher_burst=2
+CAST pool_gate 1v1 mid cast_cipher_shot=66
+CAST pool_gate 1v1 mid cast_cryo_ray=2
+CAST pool_gate 1v1 mid cast_deep_dig=8
+CAST pool_gate 1v1 mid cast_deep_reap=74
+CAST pool_gate 1v1 mid cast_ember_wall=32
+CAST pool_gate 1v1 mid cast_fork_spray=70
+CAST pool_gate 1v1 mid cast_frost_shot=102
+CAST pool_gate 1v1 mid cast_gas_bump=83
+CAST pool_gate 1v1 mid cast_glitch_tap=2
+CAST pool_gate 1v1 mid cast_hammer_sync=28
+CAST pool_gate 1v1 mid cast_memory_leak=40
+CAST pool_gate 1v1 mid cast_multi_thread_shot=22
+CAST pool_gate 1v1 mid cast_ore_strike=72
+CAST pool_gate 1v1 mid cast_ore_tap=4
+CAST pool_gate 1v1 mid cast_partition_shot=64
+CAST pool_gate 1v1 mid cast_precision_strike=8
+CAST pool_gate 1v1 mid cast_refined_striker=84
+CAST pool_gate 1v1 mid cast_seam_cut=70
+CAST pool_gate 1v1 mid cast_stake_tap=6
+CAST pool_gate 1v1 mid cast_stone_barrage=56
+CAST pool_gate 1v1 mid cast_transaction_tax=152
+CAST pool_gate 1v1 mid cast_yield_spike=90
+CAST pool_gate 1v1 mid cast_zipped_strikes=124
+CAST pool_gate 1v1 mid drain_memory_leak=68
+CAST pool_gate 1v1 mid drain_transaction_tax=134
+CELL zero 1v1 early n=272 mean=3.3971 dMean=0.0074 by2=0.2647 by2_n=72 ceil_n=104 m6=na zero=0.0130 starve=0.0238 passes=38 fizzle=70 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1562 choiceGated=0 half=0 skips=0
+CELL zero 2v2 early n=272 mean=2.0368 dMean=0.0000 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0090 starve=0.0117 passes=16 fizzle=84 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=2 choiceRich=1864 choiceGated=0 half=0 skips=0
+CELL zero 1v1 mid n=272 mean=3.6029 dMean=0.0074 by2=0.2279 by2_n=62 ceil_n=90 m6=pass zero=0.0122 starve=0.0235 passes=42 fizzle=70 drained=206 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1668 choiceGated=0 half=0 skips=0
+CELL zero 2v2 mid n=272 mean=2.1176 dMean=0.0000 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0087 starve=0.0130 passes=18 fizzle=84 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=2 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL zero 1v1 late n=272 mean=4.1838 dMean=0.0147 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0114 starve=0.0237 passes=50 fizzle=82 drained=242 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=8 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL zero 2v2 late n=272 mean=2.4265 dMean=-0.0074 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0076 starve=0.0121 passes=26 fizzle=100 drained=230 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=2 choiceRich=2242 choiceGated=0 half=0 skips=0
+MATCH zero 1v1 mid anti>anti n=6 win=0.5000 mean=4.0000
+MATCH zero 1v1 mid anti>drain n=6 win=0.8333 mean=4.1667
+MATCH zero 1v1 mid anti>mixed n=3 win=0.6667 mean=5.0000
+MATCH zero 1v1 mid anti>neutral n=33 win=0.5455 mean=3.4848
+MATCH zero 1v1 mid drain>anti n=6 win=0.1667 mean=4.1667
+MATCH zero 1v1 mid drain>drain n=2 win=0.5000 mean=7.0000
+MATCH zero 1v1 mid drain>mixed n=2 win=0.0000 mean=5.0000
+MATCH zero 1v1 mid drain>neutral n=22 win=0.1364 mean=4.6364
+MATCH zero 1v1 mid mixed>anti n=3 win=0.3333 mean=5.0000
+MATCH zero 1v1 mid mixed>drain n=2 win=1.0000 mean=5.0000
+MATCH zero 1v1 mid mixed>neutral n=11 win=0.2727 mean=3.2727
+MATCH zero 1v1 mid neutral>anti n=33 win=0.4545 mean=3.4848
+MATCH zero 1v1 mid neutral>drain n=22 win=0.8636 mean=4.6364
+MATCH zero 1v1 mid neutral>mixed n=11 win=0.7273 mean=3.2727
+MATCH zero 1v1 mid neutral>neutral n=110 win=0.5000 mean=3.0545
+BOT zero 1v1 mid kitsauto wins=12 n=16 mean=3.7500
+CAST zero 1v1 mid cast_baseline_jab=10
+CAST zero 1v1 mid cast_baseline_shot=174
+CAST zero 1v1 mid cast_baseline_striker=74
+CAST zero 1v1 mid cast_blade_flurry=2
+CAST zero 1v1 mid cast_bug_payoff=74
+CAST zero 1v1 mid cast_bulwark_blow=94
+CAST zero 1v1 mid cast_chain_fork=26
+CAST zero 1v1 mid cast_cinder_burst=4
+CAST zero 1v1 mid cast_cipher_burst=2
+CAST zero 1v1 mid cast_cipher_shot=66
+CAST zero 1v1 mid cast_cryo_ray=2
+CAST zero 1v1 mid cast_deep_dig=8
+CAST zero 1v1 mid cast_deep_reap=74
+CAST zero 1v1 mid cast_ember_wall=32
+CAST zero 1v1 mid cast_fork_spray=70
+CAST zero 1v1 mid cast_frost_shot=102
+CAST zero 1v1 mid cast_gas_bump=83
+CAST zero 1v1 mid cast_hammer_sync=28
+CAST zero 1v1 mid cast_memory_leak=42
+CAST zero 1v1 mid cast_multi_thread_shot=22
+CAST zero 1v1 mid cast_ore_strike=72
+CAST zero 1v1 mid cast_partition_shot=64
+CAST zero 1v1 mid cast_precision_strike=8
+CAST zero 1v1 mid cast_refined_striker=84
+CAST zero 1v1 mid cast_seam_cut=70
+CAST zero 1v1 mid cast_stone_barrage=52
+CAST zero 1v1 mid cast_transaction_tax=152
+CAST zero 1v1 mid cast_trickle_charge=2
+CAST zero 1v1 mid cast_yield_spike=92
+CAST zero 1v1 mid cast_zipped_strikes=124
+CAST zero 1v1 mid drain_memory_leak=72
+CAST zero 1v1 mid drain_transaction_tax=134
+CELL zero_plus 1v1 early n=272 mean=3.3897 dMean=0.0000 by2=0.2647 by2_n=72 ceil_n=104 m6=na zero=0.0130 starve=0.0206 passes=36 fizzle=70 drained=198 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1562 choiceGated=0 half=0 skips=0
+CELL zero_plus 2v2 early n=272 mean=2.0368 dMean=0.0000 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0090 starve=0.0099 passes=16 fizzle=84 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=2 choiceRich=1864 choiceGated=0 half=0 skips=0
+CELL zero_plus 1v1 mid n=272 mean=3.5956 dMean=0.0000 by2=0.2279 by2_n=62 ceil_n=90 m6=pass zero=0.0123 starve=0.0204 passes=40 fizzle=70 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1668 choiceGated=0 half=0 skips=0
+CELL zero_plus 2v2 mid n=272 mean=2.1176 dMean=0.0000 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0087 starve=0.0113 passes=18 fizzle=84 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=2 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL zero_plus 1v1 late n=272 mean=4.1691 dMean=0.0000 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0115 starve=0.0194 passes=46 fizzle=82 drained=234 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=8 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL zero_plus 2v2 late n=272 mean=2.4265 dMean=-0.0074 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0076 starve=0.0106 passes=26 fizzle=100 drained=230 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=2 choiceRich=2246 choiceGated=0 half=0 skips=0
+MATCH zero_plus 1v1 mid anti>anti n=12 win=0.5000 mean=3.6667
+MATCH zero_plus 1v1 mid anti>drain n=4 win=0.5000 mean=4.5000
+MATCH zero_plus 1v1 mid anti>mixed n=8 win=0.7500 mean=4.2500
+MATCH zero_plus 1v1 mid anti>neutral n=40 win=0.4500 mean=3.4000
+MATCH zero_plus 1v1 mid drain>anti n=4 win=0.5000 mean=4.5000
+MATCH zero_plus 1v1 mid drain>mixed n=2 win=0.5000 mean=5.5000
+MATCH zero_plus 1v1 mid drain>neutral n=10 win=0.2000 mean=4.2000
+MATCH zero_plus 1v1 mid mixed>anti n=8 win=0.2500 mean=4.2500
+MATCH zero_plus 1v1 mid mixed>drain n=2 win=0.5000 mean=5.5000
+MATCH zero_plus 1v1 mid mixed>mixed n=2 win=0.5000 mean=6.0000
+MATCH zero_plus 1v1 mid mixed>neutral n=20 win=0.1000 mean=4.1500
+MATCH zero_plus 1v1 mid neutral>anti n=40 win=0.5500 mean=3.4000
+MATCH zero_plus 1v1 mid neutral>drain n=10 win=0.8000 mean=4.2000
+MATCH zero_plus 1v1 mid neutral>mixed n=20 win=0.9000 mean=4.1500
+MATCH zero_plus 1v1 mid neutral>neutral n=90 win=0.5000 mean=3.0444
+BOT zero_plus 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST zero_plus 1v1 mid cast_baseline_jab=10
+CAST zero_plus 1v1 mid cast_baseline_shot=174
+CAST zero_plus 1v1 mid cast_baseline_striker=74
+CAST zero_plus 1v1 mid cast_blade_flurry=2
+CAST zero_plus 1v1 mid cast_bug_payoff=74
+CAST zero_plus 1v1 mid cast_bulwark_blow=94
+CAST zero_plus 1v1 mid cast_chain_fork=26
+CAST zero_plus 1v1 mid cast_cinder_burst=4
+CAST zero_plus 1v1 mid cast_cipher_burst=2
+CAST zero_plus 1v1 mid cast_cipher_shot=66
+CAST zero_plus 1v1 mid cast_cryo_ray=2
+CAST zero_plus 1v1 mid cast_deep_dig=8
+CAST zero_plus 1v1 mid cast_deep_reap=74
+CAST zero_plus 1v1 mid cast_ember_wall=32
+CAST zero_plus 1v1 mid cast_fork_spray=70
+CAST zero_plus 1v1 mid cast_frost_shot=102
+CAST zero_plus 1v1 mid cast_gas_bump=83
+CAST zero_plus 1v1 mid cast_hammer_sync=28
+CAST zero_plus 1v1 mid cast_memory_leak=40
+CAST zero_plus 1v1 mid cast_multi_thread_shot=22
+CAST zero_plus 1v1 mid cast_ore_strike=72
+CAST zero_plus 1v1 mid cast_partition_shot=64
+CAST zero_plus 1v1 mid cast_precision_strike=8
+CAST zero_plus 1v1 mid cast_reboot_ping=2
+CAST zero_plus 1v1 mid cast_refined_striker=84
+CAST zero_plus 1v1 mid cast_seam_cut=70
+CAST zero_plus 1v1 mid cast_stone_barrage=52
+CAST zero_plus 1v1 mid cast_transaction_tax=152
+CAST zero_plus 1v1 mid cast_yield_spike=92
+CAST zero_plus 1v1 mid cast_zipped_strikes=124
+CAST zero_plus 1v1 mid drain_memory_leak=68
+CAST zero_plus 1v1 mid drain_transaction_tax=134
+CELL dry 1v1 early n=272 mean=3.3897 dMean=0.0000 by2=0.2647 by2_n=72 ceil_n=104 m6=na zero=0.0130 starve=0.0206 passes=36 fizzle=70 drained=198 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=2 choice1=6 choiceRich=1562 choiceGated=0 half=0 skips=0
+CELL dry 2v2 early n=272 mean=2.0368 dMean=0.0000 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0090 starve=0.0099 passes=16 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=2 choice1=4 choiceRich=1864 choiceGated=0 half=0 skips=0
+CELL dry 1v1 mid n=272 mean=3.5956 dMean=0.0000 by2=0.2279 by2_n=62 ceil_n=90 m6=pass zero=0.0123 starve=0.0204 passes=40 fizzle=70 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=2 choice1=6 choiceRich=1668 choiceGated=0 half=0 skips=0
+CELL dry 2v2 mid n=272 mean=2.1176 dMean=0.0000 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0087 starve=0.0113 passes=18 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=2 choice1=4 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL dry 1v1 late n=272 mean=4.1691 dMean=0.0000 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0115 starve=0.0194 passes=46 fizzle=82 drained=234 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=2 choice1=8 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL dry 2v2 late n=272 mean=2.4338 dMean=0.0000 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0076 starve=0.0106 passes=26 fizzle=102 drained=238 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=2 choice1=4 choiceRich=2254 choiceGated=0 half=0 skips=0
+MATCH dry 1v1 mid anti>drain n=3 win=0.6667 mean=4.0000
+MATCH dry 1v1 mid anti>neutral n=13 win=0.7692 mean=3.6154
+MATCH dry 1v1 mid drain>anti n=3 win=0.3333 mean=4.0000
+MATCH dry 1v1 mid drain>drain n=6 win=0.5000 mean=5.6667
+MATCH dry 1v1 mid drain>neutral n=39 win=0.1795 mean=4.2308
+MATCH dry 1v1 mid neutral>anti n=13 win=0.2308 mean=3.6154
+MATCH dry 1v1 mid neutral>drain n=39 win=0.8205 mean=4.2308
+MATCH dry 1v1 mid neutral>neutral n=156 win=0.5000 mean=3.1795
+BOT dry 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST dry 1v1 mid cast_baseline_jab=10
+CAST dry 1v1 mid cast_baseline_shot=174
+CAST dry 1v1 mid cast_baseline_striker=74
+CAST dry 1v1 mid cast_blade_flurry=2
+CAST dry 1v1 mid cast_bug_payoff=74
+CAST dry 1v1 mid cast_bulwark_blow=94
+CAST dry 1v1 mid cast_chain_fork=26
+CAST dry 1v1 mid cast_cinder_burst=4
+CAST dry 1v1 mid cast_cipher_burst=2
+CAST dry 1v1 mid cast_cipher_shot=66
+CAST dry 1v1 mid cast_cryo_ray=2
+CAST dry 1v1 mid cast_deep_dig=8
+CAST dry 1v1 mid cast_deep_reap=74
+CAST dry 1v1 mid cast_ember_wall=32
+CAST dry 1v1 mid cast_fork_spray=70
+CAST dry 1v1 mid cast_frost_shot=102
+CAST dry 1v1 mid cast_gas_bump=83
+CAST dry 1v1 mid cast_hammer_sync=28
+CAST dry 1v1 mid cast_last_packet=2
+CAST dry 1v1 mid cast_memory_leak=40
+CAST dry 1v1 mid cast_multi_thread_shot=22
+CAST dry 1v1 mid cast_ore_strike=72
+CAST dry 1v1 mid cast_partition_shot=64
+CAST dry 1v1 mid cast_precision_strike=8
+CAST dry 1v1 mid cast_refined_striker=84
+CAST dry 1v1 mid cast_seam_cut=70
+CAST dry 1v1 mid cast_stone_barrage=52
+CAST dry 1v1 mid cast_transaction_tax=152
+CAST dry 1v1 mid cast_yield_spike=92
+CAST dry 1v1 mid cast_zipped_strikes=124
+CAST dry 1v1 mid drain_memory_leak=68
+CAST dry 1v1 mid drain_transaction_tax=134
+SLOTS dry kitsauto - -> dry_fire
+CELL decided 1v1 early n=272 mean=3.3676 dMean=-0.0221 by2=0.2941 by2_n=80 ceil_n=104 m6=na zero=0.0000 starve=0.0000 passes=0 fizzle=70 drained=162 blocked=32 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=32 choiceRich=1568 choiceGated=0 half=0 skips=0
+CELL decided 2v2 early n=272 mean=2.0294 dMean=-0.0074 by2=0.7647 by2_n=208 ceil_n=240 m6=na zero=0.0000 starve=0.0000 passes=0 fizzle=84 drained=176 blocked=60 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=20 choiceRich=1862 choiceGated=0 half=0 skips=0
+CELL decided 1v1 mid n=272 mean=3.5735 dMean=-0.0221 by2=0.2500 by2_n=68 ceil_n=90 m6=FAIL zero=0.0000 starve=0.0000 passes=0 fizzle=70 drained=168 blocked=34 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=38 choiceRich=1670 choiceGated=0 half=0 skips=0
+CELL decided 2v2 mid n=272 mean=2.1103 dMean=-0.0074 by2=0.7279 by2_n=198 ceil_n=232 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=84 drained=176 blocked=60 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=22 choiceRich=1944 choiceGated=0 half=0 skips=0
+CELL decided 1v1 late n=272 mean=4.1544 dMean=-0.0147 by2=0.1397 by2_n=38 ceil_n=52 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=82 drained=196 blocked=38 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=42 choiceRich=1948 choiceGated=0 half=0 skips=0
+CELL decided 2v2 late n=272 mean=2.4191 dMean=-0.0147 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0000 starve=0.0000 passes=0 fizzle=100 drained=204 blocked=60 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=22 choiceRich=2248 choiceGated=0 half=0 skips=0
+MATCH decided 1v1 mid anti>anti n=182 win=0.5000 mean=3.2527
+MATCH decided 1v1 mid anti>mixed n=42 win=0.8095 mean=4.1190
+MATCH decided 1v1 mid mixed>anti n=42 win=0.1905 mean=4.1190
+MATCH decided 1v1 mid mixed>mixed n=6 win=0.5000 mean=5.6667
+BOT decided 1v1 mid kitsauto wins=11 n=16 mean=3.6875
+CAST decided 1v1 mid cast_baseline_shot=174
+CAST decided 1v1 mid cast_baseline_striker=74
+CAST decided 1v1 mid cast_blade_flurry=2
+CAST decided 1v1 mid cast_bug_payoff=72
+CAST decided 1v1 mid cast_bulwark_blow=92
+CAST decided 1v1 mid cast_chain_fork=22
+CAST decided 1v1 mid cast_cinder_burst=4
+CAST decided 1v1 mid cast_cipher_burst=2
+CAST decided 1v1 mid cast_cipher_shot=64
+CAST decided 1v1 mid cast_cryo_ray=2
+CAST decided 1v1 mid cast_deep_dig=8
+CAST decided 1v1 mid cast_deep_reap=74
+CAST decided 1v1 mid cast_ember_flick=2
+CAST decided 1v1 mid cast_ember_wall=32
+CAST decided 1v1 mid cast_fork_spray=68
+CAST decided 1v1 mid cast_frost_shot=102
+CAST decided 1v1 mid cast_gas_bump=89
+CAST decided 1v1 mid cast_hammer_sync=22
+CAST decided 1v1 mid cast_keepalive=2
+CAST decided 1v1 mid cast_memory_leak=34
+CAST decided 1v1 mid cast_multi_thread_shot=20
+CAST decided 1v1 mid cast_ore_strike=72
+CAST decided 1v1 mid cast_partition_shot=64
+CAST decided 1v1 mid cast_precision_strike=8
+CAST decided 1v1 mid cast_quick_shot=20
+CAST decided 1v1 mid cast_refined_striker=82
+CAST decided 1v1 mid cast_seam_cut=70
+CAST decided 1v1 mid cast_splinter_shot=2
+CAST decided 1v1 mid cast_stake_tap=12
+CAST decided 1v1 mid cast_stone_barrage=52
+CAST decided 1v1 mid cast_transaction_tax=152
+CAST decided 1v1 mid cast_twin_tap=32
+CAST decided 1v1 mid cast_yield_spike=86
+CAST decided 1v1 mid cast_zipped_strikes=124
+CAST decided 1v1 mid drain_memory_leak=34
+CAST decided 1v1 mid drain_transaction_tax=134
+SLOTS decided balloom - -> double_spend_guard
+SLOTS decided blockwyrm immutable_ledger -> double_spend_guard,immutable_ledger
+SLOTS decided cinislug kindling -> double_spend_guard,kindling
+SLOTS decided crackett parallel_passive -> double_spend_guard,parallel_passive
+SLOTS decided deghoul - -> double_spend_guard
+SLOTS decided forkrook - -> double_spend_guard
+SLOTS decided gilarime - -> double_spend_guard
+SLOTS decided hopoch patience_passive,status_resistance -> double_spend_guard,status_resistance
+SLOTS decided humpacked streamlined_flow -> double_spend_guard,streamlined_flow
+SLOTS decided keyper - -> double_spend_guard
+SLOTS decided kitsauto - -> double_spend_guard
+SLOTS decided kodiax - -> double_spend_guard
+SLOTS decided kreechank - -> double_spend_guard
+SLOTS decided marrowhead - -> double_spend_guard
+SLOTS decided minefolk - -> double_spend_guard
+SLOTS decided rattlestake - -> double_spend_guard
+SLOTS decided validape uplink -> double_spend_guard,uplink
+CELL stack 1v1 early n=272 mean=3.3824 dMean=-0.0074 by2=0.2941 by2_n=80 ceil_n=104 m6=na zero=0.0022 starve=0.0022 passes=10 fizzle=70 drained=172 blocked=26 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=32 choiceRich=1564 choiceGated=30 half=0 skips=0
+CELL stack 2v2 early n=272 mean=2.0441 dMean=0.0074 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0018 starve=0.0009 passes=6 fizzle=84 drained=182 blocked=48 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=18 choiceRich=1872 choiceGated=18 half=0 skips=0
+CELL stack 1v1 mid n=272 mean=3.5882 dMean=-0.0074 by2=0.2500 by2_n=68 ceil_n=90 m6=pass zero=0.0020 starve=0.0020 passes=12 fizzle=70 drained=176 blocked=26 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=36 choiceRich=1666 choiceGated=34 half=0 skips=0
+CELL stack 2v2 mid n=272 mean=2.1250 dMean=0.0074 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0017 starve=0.0009 passes=8 fizzle=84 drained=182 blocked=48 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=20 choiceRich=1948 choiceGated=20 half=0 skips=0
+CELL stack 1v1 late n=272 mean=4.1838 dMean=0.0147 by2=0.1397 by2_n=38 ceil_n=52 m6=pass zero=0.0018 starve=0.0018 passes=14 fizzle=82 drained=206 blocked=28 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=40 choiceRich=1952 choiceGated=38 half=0 skips=0
+CELL stack 2v2 late n=272 mean=2.4265 dMean=-0.0074 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0015 starve=0.0008 passes=10 fizzle=100 drained=210 blocked=48 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=20 choiceRich=2246 choiceGated=20 half=0 skips=0
+MATCH stack 1v1 mid anti>anti n=182 win=0.5000 mean=3.2418
+MATCH stack 1v1 mid anti>mixed n=42 win=0.8333 mean=4.1905
+MATCH stack 1v1 mid mixed>anti n=42 win=0.1667 mean=4.1905
+MATCH stack 1v1 mid mixed>mixed n=6 win=0.5000 mean=5.6667
+BOT stack 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST stack 1v1 mid cast_baseline_jab=6
+CAST stack 1v1 mid cast_baseline_shot=178
+CAST stack 1v1 mid cast_baseline_striker=76
+CAST stack 1v1 mid cast_blade_flurry=2
+CAST stack 1v1 mid cast_bug_payoff=72
+CAST stack 1v1 mid cast_bulwark_blow=94
+CAST stack 1v1 mid cast_chain_fork=26
+CAST stack 1v1 mid cast_cinder_burst=4
+CAST stack 1v1 mid cast_cipher_burst=2
+CAST stack 1v1 mid cast_cipher_shot=64
+CAST stack 1v1 mid cast_cryo_ray=2
+CAST stack 1v1 mid cast_deep_dig=8
+CAST stack 1v1 mid cast_deep_reap=74
+CAST stack 1v1 mid cast_ember_flick=2
+CAST stack 1v1 mid cast_ember_wall=32
+CAST stack 1v1 mid cast_fork_spray=70
+CAST stack 1v1 mid cast_frost_shot=102
+CAST stack 1v1 mid cast_gas_bump=83
+CAST stack 1v1 mid cast_hammer_sync=26
+CAST stack 1v1 mid cast_keepalive=2
+CAST stack 1v1 mid cast_memory_leak=36
+CAST stack 1v1 mid cast_multi_thread_shot=20
+CAST stack 1v1 mid cast_ore_strike=74
+CAST stack 1v1 mid cast_partition_shot=64
+CAST stack 1v1 mid cast_precision_strike=8
+CAST stack 1v1 mid cast_quick_shot=6
+CAST stack 1v1 mid cast_refined_striker=86
+CAST stack 1v1 mid cast_seam_cut=70
+CAST stack 1v1 mid cast_splinter_shot=2
+CAST stack 1v1 mid cast_stake_tap=4
+CAST stack 1v1 mid cast_stone_barrage=52
+CAST stack 1v1 mid cast_transaction_tax=152
+CAST stack 1v1 mid cast_twin_tap=14
+CAST stack 1v1 mid cast_yield_spike=90
+CAST stack 1v1 mid cast_zipped_strikes=124
+CAST stack 1v1 mid drain_memory_leak=42
+CAST stack 1v1 mid drain_transaction_tax=134
+SLOTS stack balloom - -> double_spend_guard,spark_post
+SLOTS stack blockwyrm immutable_ledger -> immutable_ledger,spark_post
+SLOTS stack cinislug kindling -> double_spend_guard,spark_post
+SLOTS stack crackett parallel_passive -> double_spend_guard,spark_post
+SLOTS stack deghoul - -> double_spend_guard,spark_post
+SLOTS stack forkrook - -> double_spend_guard,spark_post
+SLOTS stack gilarime - -> double_spend_guard,spark_post
+SLOTS stack hopoch patience_passive,status_resistance -> double_spend_guard,spark_post
+SLOTS stack humpacked streamlined_flow -> spark_post,streamlined_flow
+SLOTS stack keyper - -> double_spend_guard,spark_post
+SLOTS stack kitsauto - -> double_spend_guard,spark_post
+SLOTS stack kodiax - -> double_spend_guard,spark_post
+SLOTS stack kreechank - -> double_spend_guard,spark_post
+SLOTS stack marrowhead - -> double_spend_guard,spark_post
+SLOTS stack minefolk - -> double_spend_guard,spark_post
+SLOTS stack rattlestake - -> double_spend_guard,spark_post
+SLOTS stack validape uplink -> double_spend_guard,spark_post
+CELL stack_cost 1v1 early n=272 mean=3.3971 dMean=0.0074 by2=0.2794 by2_n=76 ceil_n=104 m6=na zero=0.0022 starve=0.0022 passes=10 fizzle=70 drained=172 blocked=26 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=32 choiceRich=1572 choiceGated=30 half=0 skips=0
+CELL stack_cost 2v2 early n=272 mean=2.0441 dMean=0.0074 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0018 starve=0.0009 passes=6 fizzle=84 drained=182 blocked=48 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=18 choiceRich=1872 choiceGated=18 half=0 skips=0
+CELL stack_cost 1v1 mid n=272 mean=3.5956 dMean=0.0000 by2=0.2426 by2_n=66 ceil_n=90 m6=pass zero=0.0020 starve=0.0020 passes=12 fizzle=70 drained=176 blocked=26 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=36 choiceRich=1670 choiceGated=34 half=0 skips=0
+CELL stack_cost 2v2 mid n=272 mean=2.1250 dMean=0.0074 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0017 starve=0.0009 passes=8 fizzle=84 drained=182 blocked=48 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=20 choiceRich=1948 choiceGated=20 half=0 skips=0
+CELL stack_cost 1v1 late n=272 mean=4.1838 dMean=0.0147 by2=0.1397 by2_n=38 ceil_n=52 m6=pass zero=0.0018 starve=0.0018 passes=14 fizzle=82 drained=206 blocked=28 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=40 choiceRich=1952 choiceGated=36 half=0 skips=0
+CELL stack_cost 2v2 late n=272 mean=2.4265 dMean=-0.0074 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0015 starve=0.0008 passes=10 fizzle=100 drained=210 blocked=48 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=20 choiceRich=2246 choiceGated=20 half=0 skips=0
+MATCH stack_cost 1v1 mid anti>anti n=182 win=0.5000 mean=3.2418
+MATCH stack_cost 1v1 mid anti>mixed n=42 win=0.8333 mean=4.2143
+MATCH stack_cost 1v1 mid mixed>anti n=42 win=0.1667 mean=4.2143
+MATCH stack_cost 1v1 mid mixed>mixed n=6 win=0.5000 mean=5.6667
+BOT stack_cost 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST stack_cost 1v1 mid cast_baseline_jab=6
+CAST stack_cost 1v1 mid cast_baseline_shot=178
+CAST stack_cost 1v1 mid cast_baseline_striker=76
+CAST stack_cost 1v1 mid cast_blade_flurry=2
+CAST stack_cost 1v1 mid cast_bug_payoff=74
+CAST stack_cost 1v1 mid cast_bulwark_blow=94
+CAST stack_cost 1v1 mid cast_chain_fork=26
+CAST stack_cost 1v1 mid cast_cinder_burst=4
+CAST stack_cost 1v1 mid cast_cipher_burst=2
+CAST stack_cost 1v1 mid cast_cipher_shot=66
+CAST stack_cost 1v1 mid cast_cryo_ray=2
+CAST stack_cost 1v1 mid cast_deep_dig=8
+CAST stack_cost 1v1 mid cast_deep_reap=74
+CAST stack_cost 1v1 mid cast_ember_flick=2
+CAST stack_cost 1v1 mid cast_ember_wall=32
+CAST stack_cost 1v1 mid cast_fork_spray=70
+CAST stack_cost 1v1 mid cast_frost_shot=102
+CAST stack_cost 1v1 mid cast_gas_bump=83
+CAST stack_cost 1v1 mid cast_hammer_sync=26
+CAST stack_cost 1v1 mid cast_keepalive=2
+CAST stack_cost 1v1 mid cast_memory_leak=36
+CAST stack_cost 1v1 mid cast_multi_thread_shot=20
+CAST stack_cost 1v1 mid cast_ore_strike=74
+CAST stack_cost 1v1 mid cast_partition_shot=64
+CAST stack_cost 1v1 mid cast_precision_strike=8
+CAST stack_cost 1v1 mid cast_quick_shot=14
+CAST stack_cost 1v1 mid cast_refined_striker=86
+CAST stack_cost 1v1 mid cast_seam_cut=70
+CAST stack_cost 1v1 mid cast_splinter_shot=2
+CAST stack_cost 1v1 mid cast_stake_tap=10
+CAST stack_cost 1v1 mid cast_stone_barrage=52
+CAST stack_cost 1v1 mid cast_transaction_tax=152
+CAST stack_cost 1v1 mid cast_yield_spike=90
+CAST stack_cost 1v1 mid cast_zipped_strikes=124
+CAST stack_cost 1v1 mid drain_memory_leak=42
+CAST stack_cost 1v1 mid drain_transaction_tax=134
+SLOTS stack_cost balloom - -> double_spend_guard,spark_post
+SLOTS stack_cost blockwyrm immutable_ledger -> immutable_ledger,spark_post
+SLOTS stack_cost cinislug kindling -> double_spend_guard,spark_post
+SLOTS stack_cost crackett parallel_passive -> double_spend_guard,spark_post
+SLOTS stack_cost deghoul - -> double_spend_guard,spark_post
+SLOTS stack_cost forkrook - -> double_spend_guard,spark_post
+SLOTS stack_cost gilarime - -> double_spend_guard,spark_post
+SLOTS stack_cost hopoch patience_passive,status_resistance -> double_spend_guard,spark_post
+SLOTS stack_cost humpacked streamlined_flow -> spark_post,streamlined_flow
+SLOTS stack_cost keyper - -> double_spend_guard,spark_post
+SLOTS stack_cost kitsauto - -> double_spend_guard,spark_post
+SLOTS stack_cost kodiax - -> double_spend_guard,spark_post
+SLOTS stack_cost kreechank - -> double_spend_guard,spark_post
+SLOTS stack_cost marrowhead - -> double_spend_guard,spark_post
+SLOTS stack_cost minefolk - -> double_spend_guard,spark_post
+SLOTS stack_cost rattlestake - -> double_spend_guard,spark_post
+SLOTS stack_cost validape uplink -> double_spend_guard,spark_post
+CELL denial 1v1 early n=272 mean=3.9706 dMean=0.5809 by2=0.2574 by2_n=70 ceil_n=104 m6=na zero=0.0102 starve=0.0158 passes=34 fizzle=178 drained=490 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=2 choiceRich=1594 choiceGated=0 half=0 skips=0
+CELL denial 2v2 early n=272 mean=2.4412 dMean=0.4044 by2=0.6691 by2_n=182 ceil_n=240 m6=na zero=0.0076 starve=0.0098 passes=26 fizzle=234 drained=600 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=2 choiceRich=1904 choiceGated=0 half=0 skips=0
+CELL denial 1v1 mid n=272 mean=4.1912 dMean=0.5956 by2=0.2279 by2_n=62 ceil_n=90 m6=pass zero=0.0097 starve=0.0168 passes=38 fizzle=182 drained=508 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=2 choiceRich=1698 choiceGated=0 half=0 skips=0
+CELL denial 2v2 mid n=272 mean=2.5588 dMean=0.4412 by2=0.6250 by2_n=170 ceil_n=232 m6=pass zero=0.0072 starve=0.0101 passes=28 fizzle=246 drained=626 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=2 choiceRich=1998 choiceGated=0 half=0 skips=0
+CELL denial 1v1 late n=272 mean=4.7941 dMean=0.6250 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0092 starve=0.0169 passes=44 fizzle=204 drained=578 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=2 choiceRich=1954 choiceGated=0 half=0 skips=0
+CELL denial 2v2 late n=272 mean=2.8676 dMean=0.4338 by2=0.5294 by2_n=144 ceil_n=202 m6=pass zero=0.0064 starve=0.0096 passes=30 fizzle=258 drained=688 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=2 choiceRich=2280 choiceGated=0 half=0 skips=0
+MATCH denial 1v1 mid drain>drain n=20 win=0.4500 mean=7.1000
+MATCH denial 1v1 mid drain>neutral n=60 win=0.1500 mean=4.8000
+MATCH denial 1v1 mid neutral>drain n=60 win=0.8167 mean=4.8000
+MATCH denial 1v1 mid neutral>neutral n=132 win=0.5000 mean=3.1970
+BOT denial 1v1 mid kitsauto wins=0 n=16 mean=8.5625
+CAST denial 1v1 mid cast_baseline_jab=6
+CAST denial 1v1 mid cast_baseline_shot=178
+CAST denial 1v1 mid cast_baseline_striker=76
+CAST denial 1v1 mid cast_bug_payoff=82
+CAST denial 1v1 mid cast_bulwark_blow=104
+CAST denial 1v1 mid cast_chain_fork=26
+CAST denial 1v1 mid cast_cinder_burst=10
+CAST denial 1v1 mid cast_cipher_burst=4
+CAST denial 1v1 mid cast_cipher_shot=64
+CAST denial 1v1 mid cast_cryo_ray=4
+CAST denial 1v1 mid cast_deep_dig=8
+CAST denial 1v1 mid cast_deep_reap=76
+CAST denial 1v1 mid cast_ember_wall=32
+CAST denial 1v1 mid cast_fork_spray=78
+CAST denial 1v1 mid cast_frost_shot=98
+CAST denial 1v1 mid cast_gas_bump=93
+CAST denial 1v1 mid cast_hammer_sync=28
+CAST denial 1v1 mid cast_memory_leak=42
+CAST denial 1v1 mid cast_ore_strike=78
+CAST denial 1v1 mid cast_packet_skim=260
+CAST denial 1v1 mid cast_partition_shot=66
+CAST denial 1v1 mid cast_precision_strike=8
+CAST denial 1v1 mid cast_seam_cut=70
+CAST denial 1v1 mid cast_stone_barrage=36
+CAST denial 1v1 mid cast_transaction_tax=172
+CAST denial 1v1 mid cast_yield_spike=96
+CAST denial 1v1 mid cast_zipped_strikes=132
+CAST denial 1v1 mid drain_automated_pressure=12
+CAST denial 1v1 mid drain_fee_collector=38
+CAST denial 1v1 mid drain_memory_leak=72
+CAST denial 1v1 mid drain_packet_skim=228
+CAST denial 1v1 mid drain_transaction_tax=158
+SLOTS denial balloom - -> fee_collector
+SLOTS denial deghoul - -> fee_collector
+SLOTS denial kitsauto - -> automated_pressure
+CELL denial_stack 1v1 early n=272 mean=3.9412 dMean=0.5515 by2=0.2868 by2_n=78 ceil_n=104 m6=na zero=0.0019 starve=0.0019 passes=8 fizzle=178 drained=428 blocked=28 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=20 choiceRich=1590 choiceGated=18 half=0 skips=0
+CELL denial_stack 2v2 early n=272 mean=2.4265 dMean=0.3897 by2=0.6691 by2_n=182 ceil_n=240 m6=na zero=0.0015 starve=0.0008 passes=4 fizzle=224 drained=534 blocked=48 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=12 choiceRich=1906 choiceGated=12 half=0 skips=0
+CELL denial_stack 1v1 mid n=272 mean=4.1618 dMean=0.5662 by2=0.2500 by2_n=68 ceil_n=90 m6=pass zero=0.0018 starve=0.0018 passes=10 fizzle=182 drained=440 blocked=28 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=20 choiceRich=1696 choiceGated=18 half=0 skips=0
+CELL denial_stack 2v2 mid n=272 mean=2.5368 dMean=0.4191 by2=0.6324 by2_n=172 ceil_n=232 m6=pass zero=0.0015 starve=0.0007 passes=6 fizzle=236 drained=558 blocked=48 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=12 choiceRich=1992 choiceGated=12 half=0 skips=0
+CELL denial_stack 1v1 late n=272 mean=4.8088 dMean=0.6397 by2=0.1397 by2_n=38 ceil_n=52 m6=pass zero=0.0015 starve=0.0015 passes=10 fizzle=208 drained=498 blocked=32 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=22 choiceRich=1972 choiceGated=20 half=0 skips=0
+CELL denial_stack 2v2 late n=272 mean=2.8603 dMean=0.4265 by2=0.5294 by2_n=144 ceil_n=202 m6=pass zero=0.0013 starve=0.0006 passes=8 fizzle=256 drained=604 blocked=54 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=12 choiceRich=2282 choiceGated=12 half=0 skips=0
+MATCH denial_stack 1v1 mid anti>anti n=156 win=0.5000 mean=3.1795
+MATCH denial_stack 1v1 mid anti>mixed n=52 win=0.8462 mean=5.1731
+MATCH denial_stack 1v1 mid mixed>anti n=52 win=0.1154 mean=5.1731
+MATCH denial_stack 1v1 mid mixed>mixed n=12 win=0.4167 mean=8.1667
+BOT denial_stack 1v1 mid kitsauto wins=0 n=16 mean=8.5625
+CAST denial_stack 1v1 mid cast_baseline_jab=6
+CAST denial_stack 1v1 mid cast_baseline_shot=182
+CAST denial_stack 1v1 mid cast_baseline_striker=72
+CAST denial_stack 1v1 mid cast_bug_payoff=80
+CAST denial_stack 1v1 mid cast_bulwark_blow=102
+CAST denial_stack 1v1 mid cast_chain_fork=26
+CAST denial_stack 1v1 mid cast_cinder_burst=10
+CAST denial_stack 1v1 mid cast_cipher_burst=4
+CAST denial_stack 1v1 mid cast_cipher_shot=62
+CAST denial_stack 1v1 mid cast_cryo_ray=4
+CAST denial_stack 1v1 mid cast_deep_dig=8
+CAST denial_stack 1v1 mid cast_deep_reap=76
+CAST denial_stack 1v1 mid cast_ember_flick=2
+CAST denial_stack 1v1 mid cast_ember_wall=32
+CAST denial_stack 1v1 mid cast_fork_spray=78
+CAST denial_stack 1v1 mid cast_frost_shot=98
+CAST denial_stack 1v1 mid cast_gas_bump=85
+CAST denial_stack 1v1 mid cast_hammer_sync=32
+CAST denial_stack 1v1 mid cast_memory_leak=38
+CAST denial_stack 1v1 mid cast_ore_strike=80
+CAST denial_stack 1v1 mid cast_packet_skim=260
+CAST denial_stack 1v1 mid cast_partition_shot=66
+CAST denial_stack 1v1 mid cast_precision_strike=8
+CAST denial_stack 1v1 mid cast_quick_shot=4
+CAST denial_stack 1v1 mid cast_seam_cut=70
+CAST denial_stack 1v1 mid cast_splinter_shot=2
+CAST denial_stack 1v1 mid cast_stone_barrage=38
+CAST denial_stack 1v1 mid cast_transaction_tax=172
+CAST denial_stack 1v1 mid cast_twin_tap=10
+CAST denial_stack 1v1 mid cast_yield_spike=96
+CAST denial_stack 1v1 mid cast_zipped_strikes=132
+CAST denial_stack 1v1 mid drain_memory_leak=44
+CAST denial_stack 1v1 mid drain_packet_skim=238
+CAST denial_stack 1v1 mid drain_transaction_tax=158
+SLOTS denial_stack balloom - -> double_spend_guard,spark_post
+SLOTS denial_stack blockwyrm immutable_ledger -> immutable_ledger,spark_post
+SLOTS denial_stack cinislug kindling -> double_spend_guard,spark_post
+SLOTS denial_stack crackett parallel_passive -> double_spend_guard,spark_post
+SLOTS denial_stack deghoul - -> double_spend_guard,spark_post
+SLOTS denial_stack forkrook - -> double_spend_guard,spark_post
+SLOTS denial_stack gilarime - -> double_spend_guard,spark_post
+SLOTS denial_stack hopoch patience_passive,status_resistance -> double_spend_guard,spark_post
+SLOTS denial_stack humpacked streamlined_flow -> spark_post,streamlined_flow
+SLOTS denial_stack keyper - -> double_spend_guard,spark_post
+SLOTS denial_stack kitsauto - -> double_spend_guard,spark_post
+SLOTS denial_stack kodiax - -> double_spend_guard,spark_post
+SLOTS denial_stack kreechank - -> double_spend_guard,spark_post
+SLOTS denial_stack marrowhead - -> double_spend_guard,spark_post
+SLOTS denial_stack minefolk - -> double_spend_guard,spark_post
+SLOTS denial_stack rattlestake - -> double_spend_guard,spark_post
+SLOTS denial_stack validape uplink -> double_spend_guard,spark_post
+CELL bot_ping 1v1 early n=272 mean=3.3897 dMean=0.0000 by2=0.2647 by2_n=72 ceil_n=104 m6=na zero=0.0130 starve=0.0217 passes=38 fizzle=70 drained=198 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1562 choiceGated=0 half=0 skips=0
+CELL bot_ping 2v2 early n=272 mean=2.0368 dMean=0.0000 by2=0.7574 by2_n=206 ceil_n=240 m6=na zero=0.0090 starve=0.0108 passes=18 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=1864 choiceGated=0 half=0 skips=0
+CELL bot_ping 1v1 mid n=272 mean=3.5956 dMean=0.0000 by2=0.2279 by2_n=62 ceil_n=90 m6=pass zero=0.0123 starve=0.0215 passes=42 fizzle=70 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=3 dry=0 choice1=6 choiceRich=1668 choiceGated=0 half=0 skips=0
+CELL bot_ping 2v2 mid n=272 mean=2.1176 dMean=0.0000 by2=0.7206 by2_n=196 ceil_n=232 m6=pass zero=0.0087 starve=0.0122 passes=20 fizzle=86 drained=202 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL bot_ping 1v1 late n=272 mean=4.1691 dMean=0.0000 by2=0.1176 by2_n=32 ceil_n=52 m6=pass zero=0.0115 starve=0.0203 passes=48 fizzle=82 drained=234 blocked=0 defer_lost=0 defer_landed=0 median=4 dry=0 choice1=8 choiceRich=1940 choiceGated=0 half=0 skips=0
+CELL bot_ping 2v2 late n=272 mean=2.4338 dMean=0.0000 by2=0.5956 by2_n=162 ceil_n=202 m6=pass zero=0.0076 starve=0.0113 passes=28 fizzle=102 drained=238 blocked=0 defer_lost=0 defer_landed=0 median=2 dry=0 choice1=4 choiceRich=2254 choiceGated=0 half=0 skips=0
+MATCH bot_ping 1v1 mid anti>drain n=3 win=0.6667 mean=4.0000
+MATCH bot_ping 1v1 mid anti>neutral n=13 win=0.7692 mean=3.6154
+MATCH bot_ping 1v1 mid drain>anti n=3 win=0.3333 mean=4.0000
+MATCH bot_ping 1v1 mid drain>drain n=6 win=0.5000 mean=5.6667
+MATCH bot_ping 1v1 mid drain>neutral n=39 win=0.1795 mean=4.2308
+MATCH bot_ping 1v1 mid neutral>anti n=13 win=0.2308 mean=3.6154
+MATCH bot_ping 1v1 mid neutral>drain n=39 win=0.8205 mean=4.2308
+MATCH bot_ping 1v1 mid neutral>neutral n=156 win=0.5000 mean=3.1795
+BOT bot_ping 1v1 mid kitsauto wins=12 n=16 mean=3.6875
+CAST bot_ping 1v1 mid cast_baseline_jab=10
+CAST bot_ping 1v1 mid cast_baseline_shot=174
+CAST bot_ping 1v1 mid cast_baseline_striker=74
+CAST bot_ping 1v1 mid cast_blade_flurry=2
+CAST bot_ping 1v1 mid cast_bug_payoff=74
+CAST bot_ping 1v1 mid cast_bulwark_blow=94
+CAST bot_ping 1v1 mid cast_chain_fork=26
+CAST bot_ping 1v1 mid cast_cinder_burst=4
+CAST bot_ping 1v1 mid cast_cipher_burst=2
+CAST bot_ping 1v1 mid cast_cipher_shot=66
+CAST bot_ping 1v1 mid cast_cryo_ray=2
+CAST bot_ping 1v1 mid cast_deep_dig=8
+CAST bot_ping 1v1 mid cast_deep_reap=74
+CAST bot_ping 1v1 mid cast_ember_wall=32
+CAST bot_ping 1v1 mid cast_fork_spray=70
+CAST bot_ping 1v1 mid cast_frost_shot=102
+CAST bot_ping 1v1 mid cast_gas_bump=83
+CAST bot_ping 1v1 mid cast_hammer_sync=28
+CAST bot_ping 1v1 mid cast_memory_leak=40
+CAST bot_ping 1v1 mid cast_multi_thread_shot=22
+CAST bot_ping 1v1 mid cast_ore_strike=72
+CAST bot_ping 1v1 mid cast_partition_shot=64
+CAST bot_ping 1v1 mid cast_precision_strike=8
+CAST bot_ping 1v1 mid cast_refined_striker=84
+CAST bot_ping 1v1 mid cast_seam_cut=70
+CAST bot_ping 1v1 mid cast_stone_barrage=52
+CAST bot_ping 1v1 mid cast_transaction_tax=152
+CAST bot_ping 1v1 mid cast_yield_spike=92
+CAST bot_ping 1v1 mid cast_zipped_strikes=124
+CAST bot_ping 1v1 mid drain_memory_leak=68
+CAST bot_ping 1v1 mid drain_transaction_tax=134
+TEMPO heavy=kodiax spd=46 move=deep_dig fast=crackett spd=92 turn=1 killer=1
+TEMPO4 spd=46 kodiax deep_dig power=72 ap=4
+TEMPO4 spd=52 balloom volatile_shot power=72 ap=4
+TEMPO4 spd=72 deghoul volatile_shot power=72 ap=4
+TEMPO4 spd=88 forkrook fork_split power=56 ap=4
+TEMPOSPD blockwyrm 24
+TEMPOSPD cinislug 28
+TEMPOSPD humpacked 44
+TEMPOSPD kodiax 46
+TEMPOSPD minefolk 48
+TEMPOSPD gilarime 49
+TEMPOSPD balloom 52
+TEMPOSPD kreechank 52
+TEMPOSPD rattlestake 57
+TEMPOSPD hopoch 58
+TEMPOSPD validape 60
+TEMPOSPD marrowhead 64
+TEMPOSPD keyper 68
+TEMPOSPD deghoul 72
+TEMPOSPD kitsauto 82
+TEMPOSPD forkrook 88
+TEMPOSPD crackett 92
+TEMPOLOG T1 crackett#0 spd=94 ap_left=0 move:seam_cut prior=0 | kodiax#0:hp157->26:Shattered
+TEMPOLOG T1 crackett#1 spd=94 ap_left=0 move:seam_cut prior=0 | kodiax#0:hp26->0:-
+TRACE baseline turn=5 killer=1 drained=4 blocked=0 fizzle=0 defer_lost=0
+TRACELOG baseline T1 start keyper#0 ap=2 zero=0 hp=130
+TRACELOG baseline T1 start humpacked#0 ap=2 zero=0 hp=162
+TRACELOG baseline T2 start keyper#0 ap=2 zero=0 hp=102
+TRACELOG baseline T2 start humpacked#0 ap=1 zero=0 hp=162
+TRACE dsg turn=5 killer=1 drained=2 blocked=2 fizzle=0 defer_lost=0
+TRACELOG dsg T1 start keyper#0 ap=2 zero=0 hp=130
+TRACELOG dsg T1 start humpacked#0 ap=2 zero=0 hp=162
+TRACELOG dsg T2 start keyper#0 ap=2 zero=0 hp=102
+TRACELOG dsg T2 start humpacked#0 ap=2 zero=0 hp=162
+TRACE spark_post turn=5 killer=1 drained=4 blocked=0 fizzle=0 defer_lost=0
+TRACELOG spark_post T1 start keyper#0 ap=2 zero=0 hp=130
+TRACELOG spark_post T1 start humpacked#0 ap=2 zero=0 hp=162
+TRACELOG spark_post T2 start keyper#0 ap=2 zero=0 hp=102
+TRACELOG spark_post T2 start humpacked#0 ap=1 zero=0 hp=162
+SEED dsg 20261104 1v1 mid dMean=-0.0074 by2_n=64 ceil_n=90 over=0 short=0 mean=3.5919
+SEED dsg 20261104 1v1 late dMean=0.0147 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1801
+SEED dsg 20261104 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1176
+SEED dsg 20261104 2v2 late dMean=0.0037 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4412
+SEED spark_post 20261104 1v1 mid dMean=0.0000 by2_n=60 ceil_n=90 over=0 short=0 mean=3.5993
+SEED spark_post 20261104 1v1 late dMean=-0.0074 by2_n=32 ceil_n=52 over=0 short=0 mean=4.1581
+SEED spark_post 20261104 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1176
+SEED spark_post 20261104 2v2 late dMean=0.0000 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4375
+SEED chip_post 20261104 1v1 mid dMean=-0.2206 by2_n=72 ceil_n=90 over=0 short=1 mean=3.3787
+SEED chip_post 20261104 1v1 late dMean=-0.2537 by2_n=40 ceil_n=52 over=0 short=1 mean=3.9118
+SEED chip_post 20261104 2v2 mid dMean=-0.1324 by2_n=204 ceil_n=232 over=0 short=1 mean=1.9853
+SEED chip_post 20261104 2v2 late dMean=-0.1471 by2_n=170 ceil_n=202 over=0 short=1 mean=2.2904
+SEED pending_tx 20261104 1v1 mid dMean=-0.2279 by2_n=72 ceil_n=90 over=0 short=1 mean=3.3713
+SEED pending_tx 20261104 1v1 late dMean=-0.2721 by2_n=40 ceil_n=52 over=0 short=1 mean=3.8934
+SEED pending_tx 20261104 2v2 mid dMean=-0.1397 by2_n=206 ceil_n=232 over=0 short=1 mean=1.9779
+SEED pending_tx 20261104 2v2 late dMean=-0.1544 by2_n=170 ceil_n=202 over=0 short=1 mean=2.2831
+SEED pending_half 20261104 1v1 mid dMean=-0.0625 by2_n=61 ceil_n=90 over=0 short=1 mean=3.5368
+SEED pending_half 20261104 1v1 late dMean=-0.0662 by2_n=32 ceil_n=52 over=0 short=1 mean=4.0993
+SEED pending_half 20261104 2v2 mid dMean=-0.0956 by2_n=202 ceil_n=232 over=0 short=1 mean=2.0221
+SEED pending_half 20261104 2v2 late dMean=-0.1066 by2_n=168 ceil_n=202 over=0 short=1 mean=2.3309
+SEED pending_skip 20261104 1v1 mid dMean=-0.1029 by2_n=60 ceil_n=90 over=0 short=1 mean=3.4963
+SEED pending_skip 20261104 1v1 late dMean=-0.1213 by2_n=32 ceil_n=52 over=0 short=1 mean=4.0441
+SEED pending_skip 20261104 2v2 mid dMean=-0.1029 by2_n=200 ceil_n=232 over=0 short=1 mean=2.0147
+SEED pending_skip 20261104 2v2 late dMean=-0.1140 by2_n=168 ceil_n=202 over=0 short=1 mean=2.3235
+SEED sparks_gate 20261104 1v1 mid dMean=0.0000 by2_n=60 ceil_n=90 over=0 short=0 mean=3.5993
+SEED sparks_gate 20261104 1v1 late dMean=-0.0074 by2_n=32 ceil_n=52 over=0 short=0 mean=4.1581
+SEED sparks_gate 20261104 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1176
+SEED sparks_gate 20261104 2v2 late dMean=0.0000 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4375
+SEED pool 20261104 1v1 mid dMean=-0.0257 by2_n=60 ceil_n=90 over=0 short=1 mean=3.5735
+SEED pool 20261104 1v1 late dMean=0.0147 by2_n=32 ceil_n=52 over=0 short=0 mean=4.1801
+SEED pool 20261104 2v2 mid dMean=-0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1103
+SEED pool 20261104 2v2 late dMean=-0.0074 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4301
+SEED pool_gate 20261104 1v1 mid dMean=0.0147 by2_n=60 ceil_n=90 over=0 short=0 mean=3.6140
+SEED pool_gate 20261104 1v1 late dMean=0.0809 by2_n=32 ceil_n=52 over=0 short=0 mean=4.2463
+SEED pool_gate 20261104 2v2 mid dMean=0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1250
+SEED pool_gate 20261104 2v2 late dMean=0.0221 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4596
+SEED dry 20261104 1v1 mid dMean=0.0000 by2_n=60 ceil_n=90 over=0 short=0 mean=3.5993
+SEED dry 20261104 1v1 late dMean=0.0000 by2_n=32 ceil_n=52 over=0 short=0 mean=4.1654
+SEED dry 20261104 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1176
+SEED dry 20261104 2v2 late dMean=0.0000 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4375
+SEED stack 20261104 1v1 mid dMean=0.0000 by2_n=64 ceil_n=90 over=0 short=0 mean=3.5993
+SEED stack 20261104 1v1 late dMean=0.0221 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1875
+SEED stack 20261104 2v2 mid dMean=0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1250
+SEED stack 20261104 2v2 late dMean=-0.0074 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4301
+SEED stack_cost 20261104 1v1 mid dMean=0.0000 by2_n=64 ceil_n=90 over=0 short=0 mean=3.5993
+SEED stack_cost 20261104 1v1 late dMean=0.0257 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1912
+SEED stack_cost 20261104 2v2 mid dMean=0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1250
+SEED stack_cost 20261104 2v2 late dMean=-0.0074 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4301
+SEED denial_stack 20261104 1v1 mid dMean=0.5735 by2_n=64 ceil_n=90 over=0 short=0 mean=4.1728
+SEED denial_stack 20261104 1v1 late dMean=0.6434 by2_n=37 ceil_n=52 over=0 short=0 mean=4.8088
+SEED denial_stack 20261104 2v2 mid dMean=0.4191 by2_n=172 ceil_n=232 over=0 short=0 mean=2.5368
+SEED denial_stack 20261104 2v2 late dMean=0.4338 by2_n=144 ceil_n=202 over=0 short=0 mean=2.8713
+SEED dsg 20261105 1v1 mid dMean=0.0000 by2_n=70 ceil_n=90 over=0 short=0 mean=3.5625
+SEED dsg 20261105 1v1 late dMean=0.0000 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1728
+SEED dsg 20261105 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1213
+SEED dsg 20261105 2v2 late dMean=0.0074 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4485
+SEED spark_post 20261105 1v1 mid dMean=0.0037 by2_n=66 ceil_n=90 over=0 short=0 mean=3.5662
+SEED spark_post 20261105 1v1 late dMean=-0.0074 by2_n=31 ceil_n=52 over=0 short=0 mean=4.1654
+SEED spark_post 20261105 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1213
+SEED spark_post 20261105 2v2 late dMean=0.0000 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4412
+SEED chip_post 20261105 1v1 mid dMean=-0.2169 by2_n=78 ceil_n=90 over=0 short=1 mean=3.3456
+SEED chip_post 20261105 1v1 late dMean=-0.2574 by2_n=39 ceil_n=52 over=0 short=1 mean=3.9154
+SEED chip_post 20261105 2v2 mid dMean=-0.1324 by2_n=204 ceil_n=232 over=0 short=1 mean=1.9890
+SEED chip_post 20261105 2v2 late dMean=-0.1471 by2_n=170 ceil_n=202 over=0 short=1 mean=2.2941
+SEED pending_tx 20261105 1v1 mid dMean=-0.2243 by2_n=78 ceil_n=90 over=0 short=1 mean=3.3382
+SEED pending_tx 20261105 1v1 late dMean=-0.2757 by2_n=39 ceil_n=52 over=0 short=1 mean=3.8971
+SEED pending_tx 20261105 2v2 mid dMean=-0.1397 by2_n=206 ceil_n=232 over=0 short=1 mean=1.9816
+SEED pending_tx 20261105 2v2 late dMean=-0.1544 by2_n=170 ceil_n=202 over=0 short=1 mean=2.2868
+SEED pending_half 20261105 1v1 mid dMean=-0.0551 by2_n=66 ceil_n=90 over=0 short=1 mean=3.5074
+SEED pending_half 20261105 1v1 late dMean=-0.0735 by2_n=31 ceil_n=52 over=0 short=1 mean=4.0993
+SEED pending_half 20261105 2v2 mid dMean=-0.0993 by2_n=202 ceil_n=232 over=0 short=1 mean=2.0221
+SEED pending_half 20261105 2v2 late dMean=-0.1103 by2_n=169 ceil_n=202 over=0 short=1 mean=2.3309
+SEED pending_skip 20261105 1v1 mid dMean=-0.0993 by2_n=66 ceil_n=90 over=0 short=1 mean=3.4632
+SEED pending_skip 20261105 1v1 late dMean=-0.1213 by2_n=31 ceil_n=52 over=0 short=1 mean=4.0515
+SEED pending_skip 20261105 2v2 mid dMean=-0.1029 by2_n=200 ceil_n=232 over=0 short=1 mean=2.0184
+SEED pending_skip 20261105 2v2 late dMean=-0.1140 by2_n=169 ceil_n=202 over=0 short=1 mean=2.3272
+SEED sparks_gate 20261105 1v1 mid dMean=0.0000 by2_n=66 ceil_n=90 over=0 short=0 mean=3.5625
+SEED sparks_gate 20261105 1v1 late dMean=-0.0074 by2_n=31 ceil_n=52 over=0 short=0 mean=4.1654
+SEED sparks_gate 20261105 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1213
+SEED sparks_gate 20261105 2v2 late dMean=0.0000 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4412
+SEED pool 20261105 1v1 mid dMean=-0.0221 by2_n=66 ceil_n=90 over=0 short=1 mean=3.5404
+SEED pool 20261105 1v1 late dMean=0.0147 by2_n=31 ceil_n=52 over=0 short=0 mean=4.1875
+SEED pool 20261105 2v2 mid dMean=-0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1140
+SEED pool 20261105 2v2 late dMean=-0.0074 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4338
+SEED pool_gate 20261105 1v1 mid dMean=0.0184 by2_n=66 ceil_n=90 over=0 short=0 mean=3.5809
+SEED pool_gate 20261105 1v1 late dMean=0.0846 by2_n=31 ceil_n=52 over=0 short=0 mean=4.2574
+SEED pool_gate 20261105 2v2 mid dMean=0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1287
+SEED pool_gate 20261105 2v2 late dMean=0.0257 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4669
+SEED dry 20261105 1v1 mid dMean=0.0000 by2_n=66 ceil_n=90 over=0 short=0 mean=3.5625
+SEED dry 20261105 1v1 late dMean=0.0000 by2_n=31 ceil_n=52 over=0 short=0 mean=4.1728
+SEED dry 20261105 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1213
+SEED dry 20261105 2v2 late dMean=0.0000 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4412
+SEED stack 20261105 1v1 mid dMean=-0.0037 by2_n=72 ceil_n=90 over=0 short=0 mean=3.5588
+SEED stack 20261105 1v1 late dMean=0.0074 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1801
+SEED stack 20261105 2v2 mid dMean=0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1287
+SEED stack 20261105 2v2 late dMean=-0.0110 by2_n=163 ceil_n=202 over=0 short=0 mean=2.4301
+SEED stack_cost 20261105 1v1 mid dMean=0.0074 by2_n=70 ceil_n=90 over=0 short=0 mean=3.5699
+SEED stack_cost 20261105 1v1 late dMean=0.0074 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1801
+SEED stack_cost 20261105 2v2 mid dMean=0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1287
+SEED stack_cost 20261105 2v2 late dMean=-0.0074 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4338
+SEED denial_stack 20261105 1v1 mid dMean=0.5772 by2_n=72 ceil_n=90 over=0 short=0 mean=4.1397
+SEED denial_stack 20261105 1v1 late dMean=0.6471 by2_n=37 ceil_n=52 over=0 short=0 mean=4.8199
+SEED denial_stack 20261105 2v2 mid dMean=0.4191 by2_n=172 ceil_n=232 over=0 short=0 mean=2.5404
+SEED denial_stack 20261105 2v2 late dMean=0.4228 by2_n=145 ceil_n=202 over=0 short=0 mean=2.8640
+SEED dsg 20261106 1v1 mid dMean=-0.0110 by2_n=65 ceil_n=90 over=0 short=0 mean=3.5919
+SEED dsg 20261106 1v1 late dMean=0.0000 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1691
+SEED dsg 20261106 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1103
+SEED dsg 20261106 2v2 late dMean=0.0037 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4449
+SEED spark_post 20261106 1v1 mid dMean=0.0000 by2_n=61 ceil_n=90 over=0 short=0 mean=3.6029
+SEED spark_post 20261106 1v1 late dMean=-0.0074 by2_n=32 ceil_n=52 over=0 short=0 mean=4.1618
+SEED spark_post 20261106 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1103
+SEED spark_post 20261106 2v2 late dMean=0.0000 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4412
+SEED chip_post 20261106 1v1 mid dMean=-0.2206 by2_n=73 ceil_n=90 over=0 short=1 mean=3.3824
+SEED chip_post 20261106 1v1 late dMean=-0.2463 by2_n=40 ceil_n=52 over=0 short=1 mean=3.9228
+SEED chip_post 20261106 2v2 mid dMean=-0.1324 by2_n=204 ceil_n=232 over=0 short=1 mean=1.9779
+SEED chip_post 20261106 2v2 late dMean=-0.1471 by2_n=170 ceil_n=202 over=0 short=1 mean=2.2941
+SEED pending_tx 20261106 1v1 mid dMean=-0.2279 by2_n=73 ceil_n=90 over=0 short=1 mean=3.3750
+SEED pending_tx 20261106 1v1 late dMean=-0.2610 by2_n=40 ceil_n=52 over=0 short=1 mean=3.9081
+SEED pending_tx 20261106 2v2 mid dMean=-0.1397 by2_n=206 ceil_n=232 over=0 short=1 mean=1.9706
+SEED pending_tx 20261106 2v2 late dMean=-0.1544 by2_n=170 ceil_n=202 over=0 short=1 mean=2.2868
+SEED pending_half 20261106 1v1 mid dMean=-0.0662 by2_n=63 ceil_n=90 over=0 short=1 mean=3.5368
+SEED pending_half 20261106 1v1 late dMean=-0.0588 by2_n=32 ceil_n=52 over=0 short=1 mean=4.1103
+SEED pending_half 20261106 2v2 mid dMean=-0.1029 by2_n=202 ceil_n=232 over=0 short=1 mean=2.0074
+SEED pending_half 20261106 2v2 late dMean=-0.1066 by2_n=169 ceil_n=202 over=0 short=1 mean=2.3346
+SEED pending_skip 20261106 1v1 mid dMean=-0.1029 by2_n=61 ceil_n=90 over=0 short=1 mean=3.5000
+SEED pending_skip 20261106 1v1 late dMean=-0.1103 by2_n=32 ceil_n=52 over=0 short=1 mean=4.0588
+SEED pending_skip 20261106 2v2 mid dMean=-0.1029 by2_n=200 ceil_n=232 over=0 short=1 mean=2.0074
+SEED pending_skip 20261106 2v2 late dMean=-0.1103 by2_n=168 ceil_n=202 over=0 short=1 mean=2.3309
+SEED sparks_gate 20261106 1v1 mid dMean=0.0000 by2_n=61 ceil_n=90 over=0 short=0 mean=3.6029
+SEED sparks_gate 20261106 1v1 late dMean=-0.0074 by2_n=32 ceil_n=52 over=0 short=0 mean=4.1618
+SEED sparks_gate 20261106 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1103
+SEED sparks_gate 20261106 2v2 late dMean=0.0000 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4412
+SEED pool 20261106 1v1 mid dMean=-0.0294 by2_n=61 ceil_n=90 over=0 short=1 mean=3.5735
+SEED pool 20261106 1v1 late dMean=0.0147 by2_n=32 ceil_n=52 over=0 short=0 mean=4.1838
+SEED pool 20261106 2v2 mid dMean=-0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1029
+SEED pool 20261106 2v2 late dMean=-0.0074 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4338
+SEED pool_gate 20261106 1v1 mid dMean=0.0147 by2_n=61 ceil_n=90 over=0 short=0 mean=3.6176
+SEED pool_gate 20261106 1v1 late dMean=0.0772 by2_n=32 ceil_n=52 over=0 short=0 mean=4.2463
+SEED pool_gate 20261106 2v2 mid dMean=0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1176
+SEED pool_gate 20261106 2v2 late dMean=0.0221 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4632
+SEED dry 20261106 1v1 mid dMean=0.0000 by2_n=61 ceil_n=90 over=0 short=0 mean=3.6029
+SEED dry 20261106 1v1 late dMean=0.0000 by2_n=32 ceil_n=52 over=0 short=0 mean=4.1691
+SEED dry 20261106 2v2 mid dMean=0.0000 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1103
+SEED dry 20261106 2v2 late dMean=0.0000 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4412
+SEED stack 20261106 1v1 mid dMean=-0.0110 by2_n=67 ceil_n=90 over=0 short=0 mean=3.5919
+SEED stack 20261106 1v1 late dMean=0.0110 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1801
+SEED stack 20261106 2v2 mid dMean=0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1176
+SEED stack 20261106 2v2 late dMean=-0.0147 by2_n=164 ceil_n=202 over=0 short=0 mean=2.4265
+SEED stack_cost 20261106 1v1 mid dMean=-0.0037 by2_n=65 ceil_n=90 over=0 short=0 mean=3.5993
+SEED stack_cost 20261106 1v1 late dMean=0.0110 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1801
+SEED stack_cost 20261106 2v2 mid dMean=0.0074 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1176
+SEED stack_cost 20261106 2v2 late dMean=-0.0074 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4338
+SEED denial_stack 20261106 1v1 mid dMean=0.5625 by2_n=67 ceil_n=90 over=0 short=0 mean=4.1654
+SEED denial_stack 20261106 1v1 late dMean=0.6397 by2_n=37 ceil_n=52 over=0 short=0 mean=4.8088
+SEED denial_stack 20261106 2v2 mid dMean=0.4191 by2_n=172 ceil_n=232 over=0 short=0 mean=2.5294
+SEED denial_stack 20261106 2v2 late dMean=0.4191 by2_n=146 ceil_n=202 over=0 short=0 mean=2.8603
+SEED dsg 20261107 1v1 mid dMean=-0.0147 by2_n=68 ceil_n=90 over=0 short=0 mean=3.5699
+SEED dsg 20261107 1v1 late dMean=-0.0037 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1691
+SEED dsg 20261107 2v2 mid dMean=0.0000 by2_n=195 ceil_n=232 over=0 short=0 mean=2.1250
+SEED dsg 20261107 2v2 late dMean=0.0037 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4338
+SEED spark_post 20261107 1v1 mid dMean=-0.0037 by2_n=64 ceil_n=90 over=0 short=0 mean=3.5809
+SEED spark_post 20261107 1v1 late dMean=-0.0074 by2_n=31 ceil_n=52 over=0 short=0 mean=4.1654
+SEED spark_post 20261107 2v2 mid dMean=0.0000 by2_n=195 ceil_n=232 over=0 short=0 mean=2.1250
+SEED spark_post 20261107 2v2 late dMean=0.0037 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4338
+SEED chip_post 20261107 1v1 mid dMean=-0.2243 by2_n=76 ceil_n=90 over=0 short=1 mean=3.3603
+SEED chip_post 20261107 1v1 late dMean=-0.2463 by2_n=39 ceil_n=52 over=0 short=1 mean=3.9265
+SEED chip_post 20261107 2v2 mid dMean=-0.1324 by2_n=203 ceil_n=232 over=0 short=1 mean=1.9926
+SEED chip_post 20261107 2v2 late dMean=-0.1434 by2_n=170 ceil_n=202 over=0 short=1 mean=2.2868
+SEED pending_tx 20261107 1v1 mid dMean=-0.2316 by2_n=76 ceil_n=90 over=0 short=1 mean=3.3529
+SEED pending_tx 20261107 1v1 late dMean=-0.2610 by2_n=39 ceil_n=52 over=0 short=1 mean=3.9118
+SEED pending_tx 20261107 2v2 mid dMean=-0.1397 by2_n=205 ceil_n=232 over=0 short=1 mean=1.9853
+SEED pending_tx 20261107 2v2 late dMean=-0.1507 by2_n=170 ceil_n=202 over=0 short=1 mean=2.2794
+SEED pending_half 20261107 1v1 mid dMean=-0.0662 by2_n=65 ceil_n=90 over=0 short=1 mean=3.5184
+SEED pending_half 20261107 1v1 late dMean=-0.0551 by2_n=31 ceil_n=52 over=0 short=1 mean=4.1176
+SEED pending_half 20261107 2v2 mid dMean=-0.0993 by2_n=201 ceil_n=232 over=0 short=1 mean=2.0257
+SEED pending_half 20261107 2v2 late dMean=-0.1029 by2_n=168 ceil_n=202 over=0 short=1 mean=2.3272
+SEED pending_skip 20261107 1v1 mid dMean=-0.1066 by2_n=64 ceil_n=90 over=0 short=1 mean=3.4779
+SEED pending_skip 20261107 1v1 late dMean=-0.1103 by2_n=31 ceil_n=52 over=0 short=1 mean=4.0625
+SEED pending_skip 20261107 2v2 mid dMean=-0.1029 by2_n=199 ceil_n=232 over=0 short=1 mean=2.0221
+SEED pending_skip 20261107 2v2 late dMean=-0.1103 by2_n=169 ceil_n=202 over=0 short=1 mean=2.3199
+SEED sparks_gate 20261107 1v1 mid dMean=0.0000 by2_n=64 ceil_n=90 over=0 short=0 mean=3.5846
+SEED sparks_gate 20261107 1v1 late dMean=-0.0074 by2_n=31 ceil_n=52 over=0 short=0 mean=4.1654
+SEED sparks_gate 20261107 2v2 mid dMean=0.0000 by2_n=195 ceil_n=232 over=0 short=0 mean=2.1250
+SEED sparks_gate 20261107 2v2 late dMean=0.0000 by2_n=163 ceil_n=202 over=0 short=0 mean=2.4301
+SEED pool 20261107 1v1 mid dMean=-0.0221 by2_n=64 ceil_n=90 over=0 short=1 mean=3.5625
+SEED pool 20261107 1v1 late dMean=0.0147 by2_n=31 ceil_n=52 over=0 short=0 mean=4.1875
+SEED pool 20261107 2v2 mid dMean=-0.0074 by2_n=195 ceil_n=232 over=0 short=0 mean=2.1176
+SEED pool 20261107 2v2 late dMean=-0.0074 by2_n=163 ceil_n=202 over=0 short=0 mean=2.4228
+SEED pool_gate 20261107 1v1 mid dMean=0.0184 by2_n=64 ceil_n=90 over=0 short=0 mean=3.6029
+SEED pool_gate 20261107 1v1 late dMean=0.0809 by2_n=31 ceil_n=52 over=0 short=0 mean=4.2537
+SEED pool_gate 20261107 2v2 mid dMean=0.0074 by2_n=195 ceil_n=232 over=0 short=0 mean=2.1324
+SEED pool_gate 20261107 2v2 late dMean=0.0221 by2_n=163 ceil_n=202 over=0 short=0 mean=2.4522
+SEED dry 20261107 1v1 mid dMean=0.0000 by2_n=64 ceil_n=90 over=0 short=0 mean=3.5846
+SEED dry 20261107 1v1 late dMean=0.0000 by2_n=31 ceil_n=52 over=0 short=0 mean=4.1728
+SEED dry 20261107 2v2 mid dMean=0.0000 by2_n=195 ceil_n=232 over=0 short=0 mean=2.1250
+SEED dry 20261107 2v2 late dMean=0.0000 by2_n=163 ceil_n=202 over=0 short=0 mean=2.4301
+SEED stack 20261107 1v1 mid dMean=-0.0184 by2_n=70 ceil_n=90 over=0 short=0 mean=3.5662
+SEED stack 20261107 1v1 late dMean=0.0147 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1875
+SEED stack 20261107 2v2 mid dMean=0.0037 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1287
+SEED stack 20261107 2v2 late dMean=-0.0074 by2_n=163 ceil_n=202 over=0 short=0 mean=2.4228
+SEED stack_cost 20261107 1v1 mid dMean=-0.0110 by2_n=68 ceil_n=90 over=0 short=0 mean=3.5735
+SEED stack_cost 20261107 1v1 late dMean=0.0147 by2_n=37 ceil_n=52 over=0 short=0 mean=4.1875
+SEED stack_cost 20261107 2v2 mid dMean=0.0037 by2_n=196 ceil_n=232 over=0 short=0 mean=2.1287
+SEED stack_cost 20261107 2v2 late dMean=-0.0037 by2_n=162 ceil_n=202 over=0 short=0 mean=2.4265
+SEED denial_stack 20261107 1v1 mid dMean=0.5588 by2_n=70 ceil_n=90 over=0 short=0 mean=4.1434
+SEED denial_stack 20261107 1v1 late dMean=0.6581 by2_n=37 ceil_n=52 over=0 short=0 mean=4.8309
+SEED denial_stack 20261107 2v2 mid dMean=0.4154 by2_n=172 ceil_n=232 over=0 short=0 mean=2.5404
+SEED denial_stack 20261107 2v2 late dMean=0.4265 by2_n=145 ceil_n=202 over=0 short=0 mean=2.8566
+SEEDSPAN dsg 1v1 mid dMin=-0.0147 dMax=0.0000 by2min=64 by2max=70 overs=0 shorts=0 seeds=4
+SEEDSPAN dsg 1v1 late dMin=-0.0037 dMax=0.0147 by2min=37 by2max=37 overs=0 shorts=0 seeds=4
+SEEDSPAN dsg 2v2 mid dMin=0.0000 dMax=0.0000 by2min=195 by2max=196 overs=0 shorts=0 seeds=4
+SEEDSPAN dsg 2v2 late dMin=0.0037 dMax=0.0074 by2min=162 by2max=162 overs=0 shorts=0 seeds=4
+SEEDSPAN spark_post 1v1 mid dMin=-0.0037 dMax=0.0037 by2min=60 by2max=66 overs=0 shorts=0 seeds=4
+SEEDSPAN spark_post 1v1 late dMin=-0.0074 dMax=-0.0074 by2min=31 by2max=32 overs=0 shorts=0 seeds=4
+SEEDSPAN spark_post 2v2 mid dMin=0.0000 dMax=0.0000 by2min=195 by2max=196 overs=0 shorts=0 seeds=4
+SEEDSPAN spark_post 2v2 late dMin=0.0000 dMax=0.0037 by2min=162 by2max=162 overs=0 shorts=0 seeds=4
+SEEDSPAN chip_post 1v1 mid dMin=-0.2243 dMax=-0.2169 by2min=72 by2max=78 overs=0 shorts=4 seeds=4
+SEEDSPAN chip_post 1v1 late dMin=-0.2574 dMax=-0.2463 by2min=39 by2max=40 overs=0 shorts=4 seeds=4
+SEEDSPAN chip_post 2v2 mid dMin=-0.1324 dMax=-0.1324 by2min=203 by2max=204 overs=0 shorts=4 seeds=4
+SEEDSPAN chip_post 2v2 late dMin=-0.1471 dMax=-0.1434 by2min=170 by2max=170 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_tx 1v1 mid dMin=-0.2316 dMax=-0.2243 by2min=72 by2max=78 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_tx 1v1 late dMin=-0.2757 dMax=-0.2610 by2min=39 by2max=40 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_tx 2v2 mid dMin=-0.1397 dMax=-0.1397 by2min=205 by2max=206 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_tx 2v2 late dMin=-0.1544 dMax=-0.1507 by2min=170 by2max=170 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_half 1v1 mid dMin=-0.0662 dMax=-0.0551 by2min=61 by2max=66 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_half 1v1 late dMin=-0.0735 dMax=-0.0551 by2min=31 by2max=32 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_half 2v2 mid dMin=-0.1029 dMax=-0.0956 by2min=201 by2max=202 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_half 2v2 late dMin=-0.1103 dMax=-0.1029 by2min=168 by2max=169 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_skip 1v1 mid dMin=-0.1066 dMax=-0.0993 by2min=60 by2max=66 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_skip 1v1 late dMin=-0.1213 dMax=-0.1103 by2min=31 by2max=32 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_skip 2v2 mid dMin=-0.1029 dMax=-0.1029 by2min=199 by2max=200 overs=0 shorts=4 seeds=4
+SEEDSPAN pending_skip 2v2 late dMin=-0.1140 dMax=-0.1103 by2min=168 by2max=169 overs=0 shorts=4 seeds=4
+SEEDSPAN sparks_gate 1v1 mid dMin=0.0000 dMax=0.0000 by2min=60 by2max=66 overs=0 shorts=0 seeds=4
+SEEDSPAN sparks_gate 1v1 late dMin=-0.0074 dMax=-0.0074 by2min=31 by2max=32 overs=0 shorts=0 seeds=4
+SEEDSPAN sparks_gate 2v2 mid dMin=0.0000 dMax=0.0000 by2min=195 by2max=196 overs=0 shorts=0 seeds=4
+SEEDSPAN sparks_gate 2v2 late dMin=0.0000 dMax=0.0000 by2min=162 by2max=163 overs=0 shorts=0 seeds=4
+SEEDSPAN pool 1v1 mid dMin=-0.0294 dMax=-0.0221 by2min=60 by2max=66 overs=0 shorts=4 seeds=4
+SEEDSPAN pool 1v1 late dMin=0.0147 dMax=0.0147 by2min=31 by2max=32 overs=0 shorts=0 seeds=4
+SEEDSPAN pool 2v2 mid dMin=-0.0074 dMax=-0.0074 by2min=195 by2max=196 overs=0 shorts=0 seeds=4
+SEEDSPAN pool 2v2 late dMin=-0.0074 dMax=-0.0074 by2min=162 by2max=163 overs=0 shorts=0 seeds=4
+SEEDSPAN pool_gate 1v1 mid dMin=0.0147 dMax=0.0184 by2min=60 by2max=66 overs=0 shorts=0 seeds=4
+SEEDSPAN pool_gate 1v1 late dMin=0.0772 dMax=0.0846 by2min=31 by2max=32 overs=0 shorts=0 seeds=4
+SEEDSPAN pool_gate 2v2 mid dMin=0.0074 dMax=0.0074 by2min=195 by2max=196 overs=0 shorts=0 seeds=4
+SEEDSPAN pool_gate 2v2 late dMin=0.0221 dMax=0.0257 by2min=162 by2max=163 overs=0 shorts=0 seeds=4
+SEEDSPAN dry 1v1 mid dMin=0.0000 dMax=0.0000 by2min=60 by2max=66 overs=0 shorts=0 seeds=4
+SEEDSPAN dry 1v1 late dMin=0.0000 dMax=0.0000 by2min=31 by2max=32 overs=0 shorts=0 seeds=4
+SEEDSPAN dry 2v2 mid dMin=0.0000 dMax=0.0000 by2min=195 by2max=196 overs=0 shorts=0 seeds=4
+SEEDSPAN dry 2v2 late dMin=0.0000 dMax=0.0000 by2min=162 by2max=163 overs=0 shorts=0 seeds=4
+SEEDSPAN stack 1v1 mid dMin=-0.0184 dMax=0.0000 by2min=64 by2max=72 overs=0 shorts=0 seeds=4
+SEEDSPAN stack 1v1 late dMin=0.0074 dMax=0.0221 by2min=37 by2max=37 overs=0 shorts=0 seeds=4
+SEEDSPAN stack 2v2 mid dMin=0.0037 dMax=0.0074 by2min=196 by2max=196 overs=0 shorts=0 seeds=4
+SEEDSPAN stack 2v2 late dMin=-0.0147 dMax=-0.0074 by2min=162 by2max=164 overs=0 shorts=0 seeds=4
+SEEDSPAN stack_cost 1v1 mid dMin=-0.0110 dMax=0.0074 by2min=64 by2max=70 overs=0 shorts=0 seeds=4
+SEEDSPAN stack_cost 1v1 late dMin=0.0074 dMax=0.0257 by2min=37 by2max=37 overs=0 shorts=0 seeds=4
+SEEDSPAN stack_cost 2v2 mid dMin=0.0037 dMax=0.0074 by2min=196 by2max=196 overs=0 shorts=0 seeds=4
+SEEDSPAN stack_cost 2v2 late dMin=-0.0074 dMax=-0.0037 by2min=162 by2max=162 overs=0 shorts=0 seeds=4
+SEEDSPAN denial_stack 1v1 mid dMin=0.5588 dMax=0.5772 by2min=64 by2max=72 overs=0 shorts=0 seeds=4
+SEEDSPAN denial_stack 1v1 late dMin=0.6397 dMax=0.6581 by2min=37 by2max=37 overs=0 shorts=0 seeds=4
+SEEDSPAN denial_stack 2v2 mid dMin=0.4154 dMax=0.4191 by2min=172 by2max=172 overs=0 shorts=0 seeds=4
+SEEDSPAN denial_stack 2v2 late dMin=0.4191 dMax=0.4338 by2min=144 by2max=146 overs=0 shorts=0 seeds=4

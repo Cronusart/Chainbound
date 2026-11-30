@@ -98,6 +98,7 @@ namespace SignalJam.UI.MenuNavigation
                 continueButton.interactable = false;
             }
 
+            SetCardVisible(true);
             presenter?.Prepare(data);
             gameObject.SetActive(true);
             if (canvasGroup != null)
@@ -162,10 +163,18 @@ namespace SignalJam.UI.MenuNavigation
                 graphic.raycastTarget = true;
         }
 
+        /// <summary>Multi-roll swaps the headline card for the batch grid without leaving the result panel.</summary>
+        public void SetCardVisible(bool visible)
+        {
+            if (presenter != null)
+                presenter.gameObject.SetActive(visible);
+        }
+
         public void Hide()
         {
             DOTween.Kill(this);
             presenter?.Clear();
+            SetCardVisible(true);
             if (continueButton != null)
             {
                 continueButton.gameObject.SetActive(false);

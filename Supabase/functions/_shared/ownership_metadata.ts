@@ -1,17 +1,17 @@
 import { PNG as PngJs } from "npm:pngjs@7.0.0";
 import { Buffer } from "npm:buffer@6.0.3";
 import gifenc from "npm:gifenc@1.0.3";
+import { MODIFIER_CARD_CATALOG, MOVE_CARD_CATALOG } from "./ownership_card_catalog.generated.ts";
 import {
+  CARD_LAYER_STORE,
   LEARNED_CARD_FRONT_PNG_BASE64,
-  LEARNED_MOVE_CARD_DELTA_PNG_BASE64,
-  MODIFIER_CARD_CATALOG,
-  MODIFIER_INK_PNG_BASE64,
-  MOVE_CARD_CATALOG,
-  MOVE_CARD_PNG_BASE64,
+  LEARNED_MOVE_CARD_DELTA_LAYERS,
+  MODIFIER_INK_LAYERS,
+  MOVE_CARD_LAYERS,
   RARITY_DOT_PNG_BASE64,
   SCANLINE_FRAME_PNG_BASE64,
-  TYPE_STICKER_PNG_BASE64,
-} from "./ownership_card_catalog.generated.ts";
+  TYPE_STICKER_LAYERS,
+} from "./ownership_card_layers.generated.ts";
 import {
   formatLockedModifierEffect,
   formatLockedNumber,
@@ -57,11 +57,16 @@ type StorageClient = {
       upload(path: string, body: Uint8Array | string, options: Record<string, unknown>): Promise<{
         error: { message?: string } | null;
       }>;
+      download(path: string): Promise<{ data: Blob | null; error: { message?: string } | null }>;
     };
   };
 };
 
+/** Reads one Storage object by path. Bytes are verified against the manifest hash before use. */
+export type CardLayerFetcher = (path: string) => Promise<Uint8Array>;
+
 const RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"] as const;
+const LAYER_FETCH_ATTEMPTS = 3;
 
 interface PngImage {
   width: number;
@@ -73,6 +78,18 @@ interface EncodedLayer {
   x: number;
   y: number;
   png: string;
+}
+
+interface StoredLayer {
+  x: number;
+  y: number;
+  sha256: string;
+}
+
+interface FetchedLayer {
+  x: number;
+  y: number;
+  png: Uint8Array;
 }
 
 const PNG = PngJs as unknown as {
@@ -125,6 +142,60 @@ function pngFromBase64(value: string): PngImage {
   return PNG.sync.read(Buffer.from(value, "base64"));
 }
 
+function pngFromBytes(value: Uint8Array): PngImage {
+  return PNG.sync.read(Buffer.from(value));
+}
+
+export function cardLayerPath(sha256Hex: string): string {
+  return `${CARD_LAYER_STORE.prefix}/${sha256Hex}.png`;
+}
+
+export function storageCardLayerFetcher(supabase: StorageClient): CardLayerFetcher {
+  return async (path) => {
+    const { data, error } = await supabase.storage.from(CARD_LAYER_STORE.bucket).download(path);
+    if (error || !data) throw new Error(`metadata_layer_download_failed:${path}:${error?.message ?? "empty"}`);
+    return new Uint8Array(await data.arrayBuffer());
+  };
+}
+
+// Verified layer bytes per isolate, keyed by content hash. Failures are evicted so the next render retries.
+const cardLayerCache = new Map<string, Promise<Uint8Array>>();
+
+export function clearCardLayerCache(): void {
+  cardLayerCache.clear();
+}
+
+async function fetchVerifiedLayer(fetchLayer: CardLayerFetcher, expectedHash: string): Promise<Uint8Array> {
+  const path = cardLayerPath(expectedHash);
+  let lastError: unknown;
+  for (let attempt = 0; attempt < LAYER_FETCH_ATTEMPTS; attempt++) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 150 * attempt));
+    try {
+      const bytes = await fetchLayer(path);
+      if (await sha256(bytes) === expectedHash) return bytes;
+      lastError = new Error(`metadata_layer_hash_mismatch:${path}`);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+function loadLayerBytes(fetchLayer: CardLayerFetcher, expectedHash: string): Promise<Uint8Array> {
+  const cached = cardLayerCache.get(expectedHash);
+  if (cached) return cached;
+  const pending = fetchVerifiedLayer(fetchLayer, expectedHash);
+  cardLayerCache.set(expectedHash, pending);
+  pending.catch(() => {
+    if (cardLayerCache.get(expectedHash) === pending) cardLayerCache.delete(expectedHash);
+  });
+  return pending;
+}
+
+async function loadStoredLayer(fetchLayer: CardLayerFetcher, layer: StoredLayer): Promise<FetchedLayer> {
+  return { x: layer.x, y: layer.y, png: await loadLayerBytes(fetchLayer, layer.sha256) };
+}
+
 function alphaComposite(base: PngImage, overlay: PngImage): void {
   if (base.width !== overlay.width || base.height !== overlay.height) throw new Error("metadata_layer_size_mismatch");
   alphaCompositeAt(base, overlay, 0, 0);
@@ -149,18 +220,19 @@ function alphaCompositeAt(base: PngImage, overlay: PngImage, offsetX: number, of
   }
 }
 
-function decodeLayer(layer: EncodedLayer): { image: PngImage; x: number; y: number } {
-  return { image: pngFromBase64(layer.png), x: layer.x, y: layer.y };
+function decodeLayer(layer: EncodedLayer | FetchedLayer): { image: PngImage; x: number; y: number } {
+  const image = typeof layer.png === "string" ? pngFromBase64(layer.png) : pngFromBytes(layer.png);
+  return { image, x: layer.x, y: layer.y };
 }
 
-function compositeLayer(base: PngImage, layer: EncodedLayer): void {
+function compositeLayer(base: PngImage, layer: EncodedLayer | FetchedLayer): void {
   const decoded = decodeLayer(layer);
   alphaCompositeAt(base, decoded.image, decoded.x, decoded.y);
 }
 
 function tintAndCompositeLayer(
   base: PngImage,
-  layer: EncodedLayer,
+  layer: FetchedLayer,
   tint?: { red: number; green: number; blue: number },
 ): void {
   const decoded = decodeLayer(layer);
@@ -236,31 +308,39 @@ function renderAnimation(card: PngImage): Uint8Array {
   return gif.bytes();
 }
 
-export function renderStampLibraryCard(
+export async function renderStampLibraryCard(
   input: StampMetadataInput,
-): { master: Uint8Array; market: Uint8Array } {
+  fetchLayer: CardLayerFetcher,
+): Promise<{ master: Uint8Array; market: Uint8Array }> {
   const learned = normalizeAcquisition(input.acquisition ?? "") === "progression_learn";
-  const moveCards = MOVE_CARD_PNG_BASE64 as Record<string, string>;
-  const learnedMoveDeltas = LEARNED_MOVE_CARD_DELTA_PNG_BASE64 as Record<string, EncodedLayer>;
-  const typeStickerLayers = TYPE_STICKER_PNG_BASE64 as Record<string, EncodedLayer>;
-  const modifierLayers = MODIFIER_INK_PNG_BASE64 as Record<string, EncodedLayer>;
+  const moveCards = MOVE_CARD_LAYERS as Record<string, { sha256: string }>;
+  const learnedMoveDeltas = LEARNED_MOVE_CARD_DELTA_LAYERS as Record<string, StoredLayer>;
+  const typeStickerLayers = TYPE_STICKER_LAYERS as Record<string, StoredLayer>;
+  const modifierLayers = MODIFIER_INK_LAYERS as Record<string, StoredLayer>;
   const rarityLayers = RARITY_DOT_PNG_BASE64 as Record<string, EncodedLayer>;
-  const moveCard = learned ? LEARNED_CARD_FRONT_PNG_BASE64 : moveCards[input.moveId];
-  if (!moveCard) throw new Error(`metadata_move_card_missing:${input.moveId}`);
+  const moveCardHash = learned ? undefined : moveCards[input.moveId]?.sha256;
+  if (!learned && !moveCardHash) throw new Error(`metadata_move_card_missing:${input.moveId}`);
   const learnedMoveDelta = learned ? learnedMoveDeltas[input.moveId] : undefined;
   if (learned && !learnedMoveDelta) throw new Error(`metadata_learned_move_layer_missing:${input.moveId}`);
   const modifierId = input.modifierIds[0] ?? "";
   const modifierLayer = modifierLayers[modifierId];
   if (!modifierLayer) throw new Error(`metadata_modifier_layer_missing:${modifierId}`);
-
-  const card = pngFromBase64(moveCard);
-  if (learned && learnedMoveDelta) compositeLayer(card, learnedMoveDelta);
   const typeStickerLayer = typeStickerLayers[String(moveInfo(input.moveId, input.basePower).typeId)];
   if (!typeStickerLayer) throw new Error(`metadata_type_sticker_missing:${input.moveId}`);
-  compositeLayer(card, typeStickerLayer);
+
+  const [moveCardBytes, learnedDelta, typeSticker, modifier] = await Promise.all([
+    moveCardHash ? loadLayerBytes(fetchLayer, moveCardHash) : undefined,
+    learnedMoveDelta ? loadStoredLayer(fetchLayer, learnedMoveDelta) : undefined,
+    loadStoredLayer(fetchLayer, typeStickerLayer),
+    loadStoredLayer(fetchLayer, modifierLayer),
+  ]);
+
+  const card = moveCardBytes ? pngFromBytes(moveCardBytes) : pngFromBase64(LEARNED_CARD_FRONT_PNG_BASE64);
+  if (learnedDelta) compositeLayer(card, learnedDelta);
+  compositeLayer(card, typeSticker);
   tintAndCompositeLayer(
     card,
-    modifierLayer,
+    modifier,
     learned ? { red: 158, green: 69, blue: 57 } : undefined,
   );
   compositeLayer(card, rarityLayers[String(input.rarity)] ?? rarityLayers["0"]);
@@ -441,7 +521,7 @@ export async function publishStampedMetadata(
   const target = storageTarget(metadataUriBase);
   const prefix = `stamped/v${renderVersion}/${input.assetAddress}`;
   const uris = stampedMetadataPublicUris(metadataUriBase, input.assetAddress, renderVersion);
-  const rendered = renderStampLibraryCard(input);
+  const rendered = await renderStampLibraryCard(input, storageCardLayerFetcher(supabase));
   await uploadImmutable(
     supabase,
     target.bucket,

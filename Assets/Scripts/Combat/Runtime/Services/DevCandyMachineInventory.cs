@@ -17,12 +17,14 @@ namespace Chainbound.Combat
             public readonly string moveId;
             public readonly string displayName;
             public readonly RarityTier rarity;
+            public readonly bool bossOnly;
 
-            public CatalogMove(string moveId, string displayName, RarityTier rarity)
+            public CatalogMove(string moveId, string displayName, RarityTier rarity, bool bossOnly = false)
             {
                 this.moveId = moveId;
                 this.displayName = displayName;
                 this.rarity = rarity;
+                this.bossOnly = bossOnly;
             }
         }
 
@@ -71,7 +73,7 @@ namespace Chainbound.Combat
                 for (int i = 0; i < catalogMoves.Count; i++)
                 {
                     CatalogMove move = catalogMoves[i];
-                    if (!string.IsNullOrWhiteSpace(move.moveId))
+                    if (!string.IsNullOrWhiteSpace(move.moveId) && !move.bossOnly)
                         moves.Add(move);
                 }
             }
@@ -157,6 +159,25 @@ namespace Chainbound.Combat
             KnownMoveRecord record = CreateKnown(pick.moveId);
             known.Add(record);
             return Task.FromResult(record);
+        }
+
+        public Task<IReadOnlyList<KnownMoveRecord>> GetKnownBundleAsync(string idempotencyKey, int pullCount)
+        {
+            if (pullCount < 1 || pullCount > OwnershipSpineService.MaxKnownBundlePulls)
+                throw new ArgumentOutOfRangeException(nameof(pullCount));
+            if (moves.Count == 0)
+                throw new InvalidOperationException("No moves are loaded in the candy catalog.");
+
+            // Same all-or-nothing rule as the server bundle: price every pull before rolling any.
+            SpendRam(RamCostGetKnown * pullCount, "Get Known");
+            var records = new List<KnownMoveRecord>(pullCount);
+            for (int i = 0; i < pullCount; i++)
+            {
+                KnownMoveRecord record = CreateKnown(PickMove().moveId);
+                known.Add(record);
+                records.Add(record);
+            }
+            return Task.FromResult<IReadOnlyList<KnownMoveRecord>>(records);
         }
 
         public Task RefreshKnownAsync() => Task.CompletedTask;
@@ -266,8 +287,8 @@ namespace Chainbound.Combat
                 return "Odds unavailable.";
 
             return
-                $"Common {weights[0]:0.#}% | Uncommon {weights[1]:0.#}% | Rare {weights[2]:0.#}% | " +
-                $"Epic {weights[3]:0.#}% | Legendary {weights[4]:0.#}% | Mythic {weights[5]:0.#}%";
+                $"Common {weights[0]:0.##}% | Uncommon {weights[1]:0.##}% | Rare {weights[2]:0.##}% | " +
+                $"Epic {weights[3]:0.##}% | Legendary {weights[4]:0.##}% | Mythic {weights[5]:0.##}%";
         }
 
         public CatalogMove ResolveMove(string moveId)
@@ -327,7 +348,7 @@ namespace Chainbound.Combat
                     return moves[i];
             }
 
-            return new CatalogMove(moveId, moveId, RarityTier.Common);
+            throw new InvalidOperationException($"Move '{moveId}' is not available in the candy catalog.");
         }
 
         private CatalogMove PickMove()
@@ -374,14 +395,19 @@ namespace Chainbound.Combat
                     string.IsNullOrWhiteSpace(definition.displayName)
                         ? definition.moveId
                         : definition.displayName,
-                    definition.rarity));
+                    definition.rarity,
+                    MoveAvailability.IsBossOnly(definition)));
             }
             return result;
         }
 
         private static bool IsExcludedFromCandyCatalog(MoveDefinitionSO definition)
         {
-            if (definition?.tags == null)
+            if (definition == null)
+                return false;
+            if (MoveAvailability.IsBossOnly(definition))
+                return true;
+            if (definition.tags == null)
                 return false;
 
             for (int i = 0; i < definition.tags.Count; i++)

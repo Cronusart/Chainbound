@@ -12,6 +12,12 @@ namespace Chainbound.Combat
         public const string ProgramId = "9312ay7VrpvNYmyEx8TYCqhafbZ2Y5WGVbt6Qp772uUQ";
         public const string GameConfigSeed = "game_config";
 
+        public const string AcceptProgramAuthority = "accept_program_authority";
+        public static readonly byte[] AcceptProgramAuthorityDiscriminator = { 224, 193, 101, 195, 243, 34, 10, 108 };
+        public static readonly string[] AcceptProgramAuthorityAccounts = { "authority_transfer", "game_config", "pending_authority", "current_authority" };
+        public static readonly bool[] AcceptProgramAuthorityWritable = { true, true, false, true };
+        public static readonly bool[] AcceptProgramAuthoritySigner = { false, false, true, false };
+
         public const string AddChainlingFromCapture = "add_chainling_from_capture";
         public static readonly byte[] AddChainlingFromCaptureDiscriminator = { 192, 82, 146, 130, 87, 148, 119, 183 };
         public static readonly string[] AddChainlingFromCaptureAccounts = { "vault", "config", "result_authority" };
@@ -36,17 +42,47 @@ namespace Chainbound.Combat
         public static readonly bool[] BurnKnownMoveForRamWritable = { true, true, false, false };
         public static readonly bool[] BurnKnownMoveForRamSigner = { false, false, false, true };
 
+        public const string CancelProgramAuthorityTransfer = "cancel_program_authority_transfer";
+        public static readonly byte[] CancelProgramAuthorityTransferDiscriminator = { 171, 55, 192, 147, 223, 119, 211, 212 };
+        public static readonly string[] CancelProgramAuthorityTransferAccounts = { "authority_transfer", "game_config", "program_authority" };
+        public static readonly bool[] CancelProgramAuthorityTransferWritable = { true, false, true };
+        public static readonly bool[] CancelProgramAuthorityTransferSigner = { false, false, true };
+
         public const string CancelRamReservation = "cancel_ram_reservation";
         public static readonly byte[] CancelRamReservationDiscriminator = { 187, 16, 38, 226, 202, 185, 140, 135 };
         public static readonly string[] CancelRamReservationAccounts = { "reservation", "config", "result_authority" };
         public static readonly bool[] CancelRamReservationWritable = { true, false, true };
         public static readonly bool[] CancelRamReservationSigner = { false, false, true };
 
+        public const string CancelRoll = "cancel_roll";
+        public static readonly byte[] CancelRollDiscriminator = { 17, 175, 33, 37, 26, 207, 87, 199 };
+        public static readonly string[] CancelRollAccounts = { "roll_request", "game_config", "result_authority" };
+        public static readonly bool[] CancelRollWritable = { true, false, false };
+        public static readonly bool[] CancelRollSigner = { false, false, true };
+
+        public const string CloseEncounterRequest = "close_encounter_request";
+        public static readonly byte[] CloseEncounterRequestDiscriminator = { 91, 131, 91, 161, 201, 224, 90, 142 };
+        public static readonly string[] CloseEncounterRequestAccounts = { "encounter_request", "owner" };
+        public static readonly bool[] CloseEncounterRequestWritable = { true, true };
+        public static readonly bool[] CloseEncounterRequestSigner = { false, false };
+
+        public const string CloseRoll = "close_roll";
+        public static readonly byte[] CloseRollDiscriminator = { 34, 110, 251, 171, 221, 168, 78, 59 };
+        public static readonly string[] CloseRollAccounts = { "roll_request", "game_config", "result_authority" };
+        public static readonly bool[] CloseRollWritable = { true, false, true };
+        public static readonly bool[] CloseRollSigner = { false, false, true };
+
         public const string ConsumeEncounterRandomness = "consume_encounter_randomness";
         public static readonly byte[] ConsumeEncounterRandomnessDiscriminator = { 7, 114, 169, 20, 163, 95, 27, 181 };
         public static readonly string[] ConsumeEncounterRandomnessAccounts = { "encounter_request", "owner" };
         public static readonly bool[] ConsumeEncounterRandomnessWritable = { true, false };
         public static readonly bool[] ConsumeEncounterRandomnessSigner = { false, true };
+
+        public const string ConsumeRoll = "consume_roll";
+        public static readonly byte[] ConsumeRollDiscriminator = { 72, 170, 70, 253, 92, 234, 18, 1 };
+        public static readonly string[] ConsumeRollAccounts = { "roll_request", "game_config", "result_authority" };
+        public static readonly bool[] ConsumeRollWritable = { true, false, false };
+        public static readonly bool[] ConsumeRollSigner = { false, false, true };
 
         public const string CreateChainling = "create_chainling";
         public static readonly byte[] CreateChainlingDiscriminator = { 183, 200, 202, 25, 7, 99, 222, 84 };
@@ -90,6 +126,12 @@ namespace Chainbound.Combat
         public static readonly bool[] FulfillEncounterWritable = { false, true };
         public static readonly bool[] FulfillEncounterSigner = { true, false };
 
+        public const string FulfillRoll = "fulfill_roll";
+        public static readonly byte[] FulfillRollDiscriminator = { 138, 152, 214, 200, 136, 138, 64, 105 };
+        public static readonly string[] FulfillRollAccounts = { "vrf_program_identity", "roll_request" };
+        public static readonly bool[] FulfillRollWritable = { false, true };
+        public static readonly bool[] FulfillRollSigner = { true, false };
+
         public const string GrantRam = "grant_ram";
         public static readonly byte[] GrantRamDiscriminator = { 178, 154, 17, 238, 34, 122, 206, 163 };
         public static readonly string[] GrantRamAccounts = { "receipt", "profile", "owner", "config", "result_authority", "system_program" };
@@ -120,11 +162,29 @@ namespace Chainbound.Combat
         public static readonly bool[] InitializeOwnershipConfigWritable = { true, false, true, false };
         public static readonly bool[] InitializeOwnershipConfigSigner = { false, false, true, false };
 
+        public const string InitializeRollOdds = "initialize_roll_odds";
+        public static readonly byte[] InitializeRollOddsDiscriminator = { 34, 206, 209, 47, 17, 242, 20, 29 };
+        public static readonly string[] InitializeRollOddsAccounts = { "roll_odds", "game_config", "program_authority", "system_program" };
+        public static readonly bool[] InitializeRollOddsWritable = { true, false, true, false };
+        public static readonly bool[] InitializeRollOddsSigner = { false, false, true, false };
+
+        public const string PrepareProfileStampTicket = "prepare_profile_stamp_ticket";
+        public static readonly byte[] PrepareProfileStampTicketDiscriminator = { 14, 195, 234, 21, 25, 158, 57, 144 };
+        public static readonly string[] PrepareProfileStampTicketAccounts = { "ticket", "ownership_config", "owner", "game_config", "result_authority", "system_program" };
+        public static readonly bool[] PrepareProfileStampTicketWritable = { true, false, false, false, true, false };
+        public static readonly bool[] PrepareProfileStampTicketSigner = { false, false, false, false, true, false };
+
         public const string PrepareStampTicket = "prepare_stamp_ticket";
         public static readonly byte[] PrepareStampTicketDiscriminator = { 244, 254, 92, 75, 125, 49, 21, 158 };
         public static readonly string[] PrepareStampTicketAccounts = { "ticket", "vault", "ownership_config", "owner", "game_config", "result_authority", "system_program" };
         public static readonly bool[] PrepareStampTicketWritable = { true, false, false, false, false, true, false };
         public static readonly bool[] PrepareStampTicketSigner = { false, false, false, false, false, true, false };
+
+        public const string ProposeProgramAuthority = "propose_program_authority";
+        public static readonly byte[] ProposeProgramAuthorityDiscriminator = { 179, 255, 15, 233, 89, 2, 16, 114 };
+        public static readonly string[] ProposeProgramAuthorityAccounts = { "authority_transfer", "game_config", "program_authority", "system_program" };
+        public static readonly bool[] ProposeProgramAuthorityWritable = { true, false, true, false };
+        public static readonly bool[] ProposeProgramAuthoritySigner = { false, false, true, false };
 
         public const string ReconcileRamDelta = "reconcile_ram_delta";
         public static readonly byte[] ReconcileRamDeltaDiscriminator = { 0, 109, 140, 149, 153, 119, 226, 15 };
@@ -143,6 +203,12 @@ namespace Chainbound.Combat
         public static readonly string[] RequestEncounterAccounts = { "encounter_request", "payer", "oracle_queue", "program_identity", "vrf_program", "slot_hashes", "system_program" };
         public static readonly bool[] RequestEncounterWritable = { true, true, true, false, false, false, false };
         public static readonly bool[] RequestEncounterSigner = { false, true, false, false, false, false, false };
+
+        public const string RequestRoll = "request_roll";
+        public static readonly byte[] RequestRollDiscriminator = { 98, 118, 98, 29, 96, 208, 255, 97 };
+        public static readonly string[] RequestRollAccounts = { "roll_request", "roll_odds", "game_config", "result_authority", "oracle_queue", "program_identity", "vrf_program", "slot_hashes", "system_program" };
+        public static readonly bool[] RequestRollWritable = { true, false, false, true, true, false, false, false, false };
+        public static readonly bool[] RequestRollSigner = { false, false, false, true, false, false, false, false, false };
 
         public const string RollKnownMove = "roll_known_move";
         public static readonly byte[] RollKnownMoveDiscriminator = { 42, 140, 118, 198, 71, 101, 152, 152 };
@@ -168,6 +234,12 @@ namespace Chainbound.Combat
         public static readonly bool[] StampKnownMoveWritable = { true, true, true, true, true, false, false, true, true, false, false };
         public static readonly bool[] StampKnownMoveSigner = { true, false, false, false, false, false, false, false, false, false, false };
 
+        public const string StampProfileKnownMove = "stamp_profile_known_move";
+        public static readonly byte[] StampProfileKnownMoveDiscriminator = { 158, 107, 90, 125, 109, 128, 171, 210 };
+        public static readonly string[] StampProfileKnownMoveAccounts = { "owner", "ticket", "ownership_config", "core_authority", "stamped_asset", "moves_collection", "core_program", "system_program" };
+        public static readonly bool[] StampProfileKnownMoveWritable = { true, true, false, false, true, true, false, false };
+        public static readonly bool[] StampProfileKnownMoveSigner = { true, false, false, false, false, false, false, false };
+
         public const string UpdateGameConfig = "update_game_config";
         public static readonly byte[] UpdateGameConfigDiscriminator = { 180, 82, 7, 205, 89, 182, 61, 128 };
         public static readonly string[] UpdateGameConfigAccounts = { "config", "program_authority" };
@@ -186,12 +258,19 @@ namespace Chainbound.Combat
         public static readonly bool[] UpdatePositionWritable = { true, true };
         public static readonly bool[] UpdatePositionSigner = { false, true };
 
+        public const string UpdateRollOdds = "update_roll_odds";
+        public static readonly byte[] UpdateRollOddsDiscriminator = { 250, 25, 203, 180, 12, 115, 173, 230 };
+        public static readonly string[] UpdateRollOddsAccounts = { "roll_odds", "game_config", "program_authority" };
+        public static readonly bool[] UpdateRollOddsWritable = { true, false, false };
+        public static readonly bool[] UpdateRollOddsSigner = { false, false, true };
+
         public const string UpdateWinsLosses = "update_wins_losses";
         public static readonly byte[] UpdateWinsLossesDiscriminator = { 248, 192, 181, 104, 80, 81, 248, 70 };
         public static readonly string[] UpdateWinsLossesAccounts = { "profile", "config", "result_authority" };
         public static readonly bool[] UpdateWinsLossesWritable = { true, false, false };
         public static readonly bool[] UpdateWinsLossesSigner = { false, false, true };
 
+        public static readonly byte[] AuthorityTransferAccountDiscriminator = { 43, 243, 199, 71, 139, 255, 231, 113 };
         public static readonly byte[] BindReceiptAccountDiscriminator = { 178, 55, 40, 1, 22, 166, 212, 254 };
         public static readonly byte[] ChainlingAccountAccountDiscriminator = { 126, 210, 27, 85, 136, 74, 53, 142 };
         public static readonly byte[] ChainlingVaultAccountDiscriminator = { 249, 254, 142, 175, 246, 71, 53, 95 };
@@ -207,6 +286,8 @@ namespace Chainbound.Combat
         public static readonly byte[] RamPurchaseReceiptAccountDiscriminator = { 37, 105, 212, 100, 110, 164, 29, 144 };
         public static readonly byte[] RamReconciliationReceiptAccountDiscriminator = { 242, 112, 40, 70, 115, 180, 87, 215 };
         public static readonly byte[] RamReservationAccountDiscriminator = { 171, 186, 0, 107, 1, 255, 131, 148 };
+        public static readonly byte[] RollOddsAccountDiscriminator = { 54, 95, 136, 210, 223, 136, 92, 250 };
+        public static readonly byte[] RollRequestAccountDiscriminator = { 204, 253, 122, 192, 160, 91, 16, 202 };
         public static readonly byte[] StampTicketAccountDiscriminator = { 27, 188, 81, 247, 225, 23, 30, 219 };
 
         public static List<AccountMeta> BuildAccounts(string[] names, bool[] writable, bool[] signer, IReadOnlyDictionary<string, PublicKey> addresses)

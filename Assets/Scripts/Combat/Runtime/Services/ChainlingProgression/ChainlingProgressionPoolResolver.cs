@@ -150,7 +150,14 @@ namespace Chainbound.Combat
                 int authoredWeight = source.weight;
                 if (starIndex >= CombatConstants.STAR_MAX && source.useWeightAtStarFive)
                     authoredWeight = source.weightAtStarFive;
-                int weight = Mathf.Max(0, Mathf.RoundToInt(authoredWeight * rarityWeight));
+                int weight = 0;
+                if (authoredWeight > 0 && rarityWeight > 0f)
+                {
+                    // Learn rarity weights are authored on a 1000 scale (ProgressionConfigSO), so the smallest
+                    // product is 8 x 17.7 = 142 and tiers never tie. Max(1, ...) is only a guard; the validator
+                    // rejects a curve that would let it bind.
+                    weight = Mathf.Max(1, Mathf.RoundToInt(authoredWeight * rarityWeight));
+                }
                 if (weight <= 0)
                     continue;
 
@@ -208,6 +215,8 @@ namespace Chainbound.Combat
             HashSet<string> ownedMoveIds)
         {
             if (entry == null || entry.move == null || string.IsNullOrWhiteSpace(entry.move.moveId))
+                return false;
+            if (!MoveAvailability.IsPlayerObtainable(entry.move))
                 return false;
 
             int minStar = Mathf.Clamp(entry.minStar, 0, CombatConstants.STAR_MAX);

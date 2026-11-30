@@ -1,0 +1,191 @@
+PASS C01 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:381 contains 'var actionQueue = BuildActionQueue(state, actions0, actions1);'
+PASS C02 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:337 contains 'ProcessPreSelectionTurnStart(state);'
+PASS C03 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:485 contains 'private void ProcessPreSelectionTurnStart'
+PASS C04 turn start is regen/statuses, then turn-start passives, then Fee Collector, then the block snapshot
+PASS C05 Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:370 contains 'float stageMult = stat == CoreStat.MaxHP ? 1f : StageMultiplier(stageValue);'
+PASS C06 Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:372 contains 'int finalInt = stat == CoreStat.MaxHP'
+PASS C07 Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:374 contains ': Math.Max(1, (int)(preStage * stageMult * statusMult));'
+PASS C08 Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:371 contains 'float statusMult = 1f; // Reserved for future status-based scalar modifiers.'
+PASS C09 Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:487 contains 'return (2f + stage) / 2f;'
+PASS C10 Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:489 contains 'return 2f / (2f + Math.Abs(stage));'
+PASS C11 Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:33 contains 'public const int STAGE_MIN = -6;'
+PASS C12 Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:34 contains 'public const int STAGE_MAX = 6;'
+PASS C13 Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:82 contains 'public const int SLOWED_SPEED_STAGES = -2;'
+PASS C14 Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:10 contains 'public const int AP_PER_TURN = 2;'
+PASS C15 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:936 contains 'if (a.speed != b.speed)'
+PASS C16 primary key is speed desc, then stars desc, then rebirth desc, then instance id
+PASS C17 ProgressionTieBreakScore is stored on the queue entry and is not a sort key
+PASS C18 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:967 contains 'float roll = _rng.NextFloat();'
+PASS C19 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1068 contains 'tieBreakRuleUsed = "speed -> stars -> rebirth -> 50/50 rng"'
+PASS C20 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1060 contains 'executionOrder.AddRange(swapPhase);'
+PASS C21 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1061 contains 'executionOrder.AddRange(priorityBlock);'
+PASS C22 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1062 contains 'executionOrder.AddRange(combatPhase);'
+PASS C23 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1063 contains 'executionOrder.AddRange(capturePhase);'
+PASS C24 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1436 contains 'incomingCanActThisTurn = false'
+PASS C25 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:568 contains 'TickBenchedRecharge(team, turn);'
+PASS C26 Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:318 contains 'Recharge from a used move keeps counting on the bench. Other statuses stay paused.'
+PASS C27 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:901 contains 'speed = speedBreakdown.finalInt'
+PASS C28 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:384 action loop does not re-read speed or re-sort
+PASS C29 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7712 contains 'move.tags.Contains("PRIOR") || move.tags.Contains("PRIO")'
+PASS C30 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7719 contains 'mod.sectionId.Equals("4.3-a"'
+PASS C31 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7720 contains 'mod.sectionId.Equals("4.3-b"'
+PASS C32 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7726 contains 'mod.sectionId.Equals("1.1-a"'
+PASS C33 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7750 contains 'mod.sectionId.Equals("1.2-a"'
+PASS C34 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7730 contains 'float chance = RollModifierPercent(mod, 0.08f);'
+PASS C35 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:6773 contains 'return actor.currentHP * 100f / actor.EffectiveMaxHP < threshold;'
+PASS C36 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1873 contains 'TrySpendCost(actor, effectiveApCost, state.currentTurn, "MoveCost"'
+PASS C37 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2218 contains 'DispatchOnTargeted(state, opposingTeam, attacker, move, targets);'
+PASS C38 damaging OnTargeted runs after the move has paid AP
+PASS C39 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:4429 contains 'OnTargeted: once per foe action'
+PASS C40 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:529 contains 'CheckPassiveTriggers(active, turn, PassiveTriggerPoint.EndOfTurn);'
+PASS C41 end-step passives run before status ticks
+PASS C42 on a hit, chemistry resolves before the damage number is applied
+PASS C43 file header still says damage then chemistry; the hit path does chemistry first (see C42)
+PASS C44 Assets/Scripts/Combat/Runtime/Engine/StatusClock.cs:30 contains 'return duration == 1 || (target != null && target.hasActedThisTurn);'
+PASS C45 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1635 contains 'actor.hasActedThisTurn = true;'
+PASS C46 Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:480 contains 'chainling.hasActedThisTurn = false;'
+PASS C47 Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:819 contains 'target.SetStage(CoreStat.Speed, oldSpeed + requested);'
+PASS C48 Assets/Scripts/Combat/Runtime/Engine/ChemistryResolver.cs:552 contains 'recipient.SetStage(CoreStat.Speed, oldSpeed + requested);'
+PASS C49 Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:397 contains 'chainling.SetStage(CoreStat.Speed, before - _resolverConfig.slowedSpeedStages);'
+PASS C50 Assets/Scripts/Combat/Runtime/Engine/UtilityEffectExecutor.cs:663 contains 'if (target == null || !target.isAlive || requested <= 0)'
+PASS C51 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:3396 contains 'if (output == null || target == null || !target.isAlive)'
+PASS C52 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1164 contains 'Slot order is selection order. Resolution speed must not change which'
+PASS C53 Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:116 contains 'return new BlockTargetEvaluation(false, "BlockAlreadyQueued");'
+PASS C54 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7309 contains 'candidate.currentAP > best.currentAP ||'
+PASS C55 Fee Collector ties on equal AP go to higher finalInt speed, then the earlier slot; stars and rebirth are not consulted
+PASS C56 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7114 contains 'newActive.currentAP = slotAp;'
+PASS C57 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:592 contains 'FormatPlayerFacingRecharge'
+PASS C58 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:598 contains 'int skippedTurns = Math.Max(0, rechargeTurns - 1);'
+PASS C59 Assets/Scripts/Combat/Runtime/Data/MoveResolveProfile.cs:718 contains 'bool passed = count <= (int)condition.threshold;'
+PASS C60 the target counter increments before the OnTargeted passive, so AtMost 1 passes on the first foe action
+PASS C61 Moves.csv:4 Quick Jab typeless Common power 16 AP 1 tags include PRIOR
+PASS C62 Moves.csv:14 Blink Lunge typeless Common power 26 AP 2 PRIOR
+PASS C63 Moves.csv:117 Rapid Strike Forked Rare power 24 AP 1 PRIOR
+PASS C64 Moves.csv:24 Speed Boost is not PRIOR; card says act sooner; stage is Speed +1
+PASS C65 Moves.csv:29 Speed Reduction is not PRIOR; card says win turn order; stage is Speed -1
+PASS C66 Moves.csv:163 Automated Pressure is OnTargeted, once per turn, DrainAP 1, Bot, not in a learn pool check follows
+PASS C67 Statuses.csv:28 Slowed is chemistry, duration 2, Speed -2 is applied by the resolver not the stage column
+PASS C68 Statuses.csv:18 Dusted duration 2 includes Speed -3
+PASS C69 Statuses.csv:38 FUD duration 2 includes Speed -1
+PASS C70 Statuses.csv:40 51% Attacked duration 2 Speed -1
+PASS C71 Modifiers.csv:93 1.1-a text includes 'within speed tier'
+PASS C72 Modifiers.csv:133 1.3-a text includes 'within speed tier'
+PASS C73 Modifiers.csv:32 4.3-a text includes 'Gain priority'
+PASS C74 Modifiers.csv:94 1.2-a text includes 'may act first'
+INVENTORY_PRIOR
+PRIOR row=4 id=baseline_jab name=Quick Jab type=None rarity=Common ap=1 power=16 cat=DamagingMelee pools=rattlestake,crackett
+PRIOR row=14 id=quick_lunge name=Blink Lunge type=None rarity=Common ap=2 power=26 cat=DamagingMelee pools=-
+PRIOR row=35 id=position_swap name=Position Swap type=None rarity=Common ap=1 power=0 cat=StatusUtility pools=-
+PRIOR row=42 id=barrier_wall name=Buffer Barrier type=None rarity=Uncommon ap=1 power=0 cat=Support pools=humpacked
+PRIOR row=78 id=vapor_barrier name=Vapor Barrier type=Gas rarity=Uncommon ap=1 power=0 cat=Support pools=-
+PRIOR row=83 id=blockade name=Blockade type=Block rarity=Uncommon ap=3 power=0 cat=Support pools=blockwyrm
+PRIOR row=102 id=ash_guard name=Ash Barrier type=Burned rarity=Uncommon ap=2 power=0 cat=Support pools=-
+PRIOR row=106 id=ember_wall name=Ember Wall type=Burned rarity=Legendary ap=2 power=0 cat=Support pools=cinislug
+PRIOR row=111 id=ice_wall name=Ice Wall type=Frozen rarity=Uncommon ap=2 power=0 cat=Support pools=gilarime
+PRIOR row=117 id=rapid_strike name=Rapid Strike type=Forked rarity=Rare ap=1 power=24 cat=DamagingMelee pools=-
+PRIOR row=143 id=compound_guard name=Compound Barrier type=Staked rarity=Uncommon ap=2 power=0 cat=Support pools=rattlestake,cofi_lootwak
+PRIOR row=189 id=lattice_guard name=Lattice Barrier type=Shard rarity=Uncommon ap=2 power=0 cat=Support pools=-
+PRIOR row=207 id=bean_sip name=Bean Sip type=Staked rarity=Epic ap=1 power=0 cat=StatusUtility pools=cofi_lootwak
+INVENTORY_SPEED
+SPEED row=24 id=speed_boost name=Speed Boost type=None rarity=Common ap=1 cat=StatusUtility stages=Speed:1:1.0:true util= pools=-
+SPEED row=29 id=speed_reduction name=Speed Reduction type=None rarity=Common ap=1 cat=StatusUtility stages=Speed:-1:1.0:false util= pools=-
+SPEED row=45 id=rally_cry name=Rally Cry type=None rarity=Uncommon ap=3 cat=Support stages=Speed:1:1.0:false util= pools=-
+SPEED row=56 id=low_ap_surge name=Low AP Surge type=None rarity=Rare ap=0 cat=Passive stages= util=ChangeStage:Speed:1:100%:Self:6:false:low_ap_surge pools=-
+SPEED row=60 id=momentum_shift name=Momentum Shift type=None rarity=Epic ap=1 cat=StatusUtility stages=Speed:2:1.0:true|MeleeAtk:1:1.0:true util= pools=-
+SPEED row=68 id=network_response name=Network Response type=Node rarity=Epic ap=1 cat=StatusUtility stages= util=ArmUtilityWindow:EnemyMiss:1:1:1:0%:Speed:1:Self:0%:false:0:network_response pools=-
+SPEED row=73 id=slipstream name=Slipstream type=Gas rarity=Common ap=1 cat=StatusUtility stages=Speed:2:1.0:true|MeleeDef:-1:1.0:true util= pools=deghoul,balloom
+SPEED row=80 id=chain_seal name=Chain Seal type=Block rarity=Common ap=1 cat=StatusUtility stages=Speed:-1:1.0:false util=ChangeStage:Evasion:-1:100%:SingleEnemy:-6:false:chain_seal pools=-
+SPEED row=82 id=solid_strike name=Solid Strike type=Block rarity=Rare ap=2 cat=DamagingMelee stages=Speed:-1:0.25:false util= pools=kodiax
+SPEED row=85 id=stone_barrage name=Stone Barrage type=Block rarity=Common ap=2 cat=DamagingMelee stages=Speed:-1:0.2:false util= pools=blockwyrm
+SPEED row=95 id=memory_leak name=Memory Leak type=Encrypted rarity=Legendary ap=2 cat=StatusUtility stages=Speed:2:1.0:true util=ArmUtilityWindow:OwnerTurnStart:1:1:-2:0%:MeleeAtk:0:SingleEnemy:0%:false:0:memo pools=keyper
+SPEED row=108 id=cold_snap name=Cold Snap type=Frozen rarity=Common ap=1 cat=StatusUtility stages=Speed:-2:1.0:false util= pools=crackett
+SPEED row=110 id=stasis_field name=Stasis Field type=Frozen rarity=Rare ap=2 cat=StatusUtility stages= util=FieldEntryStageChange:Speed:-1:2:100%:stasis_field pools=-
+SPEED row=111 id=ice_wall name=Ice Wall type=Frozen rarity=Uncommon ap=2 cat=Support stages= util=BlockWindow:40%:Melee:2:wall_ice|GainApOnDamageIfSpeedHigher:1:1:1:wall_ice_ap pools=gilarime
+SPEED row=112 id=frost_shot name=Frost Shot type=Frozen rarity=Rare ap=2 cat=DamagingRanged stages=Speed:-1:0.25:false util= pools=gilarime
+SPEED row=114 id=frost_shards name=Frost Shards type=Frozen rarity=Common ap=2 cat=DamagingRanged stages=Speed:-1:0.2:false util= pools=gilarime
+SPEED row=116 id=crystal_focus name=Crystal Focus type=Frozen rarity=Common ap=0 cat=StatusUtility stages=Speed:1:1.0:true util= pools=-
+SPEED row=121 id=chain_arc name=Chain Arc type=Forked rarity=Rare ap=3 cat=DamagingMelee stages=Speed:1:0.25:true util= pools=forkrook
+SPEED row=122 id=voltage_rush name=Voltage Rush type=Forked rarity=Mythic ap=1 cat=StatusUtility stages=Speed:3:1.0:true util=NextMoveAPSurcharge:1:25%:Self:voltage_rush pools=-
+SPEED row=125 id=pivot_line name=Pivot Line type=Forked rarity=Epic ap=1 cat=StatusUtility stages=Speed:1:1.0:true util=ChangeStage:Accuracy:1:100%:Self:6:false:pivot_line_acc|ChangeStage:Evasion:1:10 pools=-
+SPEED row=129 id=surge_recovery name=Surge Recovery type=Forked rarity=Uncommon ap=2 cat=Support stages= util=BonusHealPercentIfSpeedHigher:10 pools=-
+SPEED row=152 id=compression_trade name=Compression Trade type=Compressed rarity=Common ap=1 cat=StatusUtility stages=MeleeAtk:2:1.0:true|Speed:-1:1.0:true util= pools=humpacked
+SPEED row=158 id=zipped_strikes name=Zipped Strikes type=Compressed rarity=Common ap=2 cat=DamagingRanged stages=Speed:1:0.2:true util= pools=humpacked
+SPEED row=177 id=data_scramble name=Data Scramble type=Glitched rarity=Mythic ap=1 cat=StatusUtility stages=MeleeAtk:-1:1.0:true|Speed:-1:1.0:true util=ChangeStage:MeleeAtk:-1:100%:SingleEnemy:-6:false:data_scramble_atk|ChangeStage: pools=-
+SPEED row=186 id=parallel_passive name=Parallel Passive type=Shard rarity=Rare ap=0 cat=Passive stages= util=ChangeStage:Speed:1:25%:Self:2:false:parallel_passive pools=crackett
+SPEED row=195 id=wildcard_swap name=Wildcard Swap type=Meme rarity=Common ap=2 cat=DamagingMelee stages=Speed:-1:0.15:false|Speed:1:0.15:true util= pools=-
+SPEED row=202 id=pack_rally name=Pack Rally type=Node rarity=Uncommon ap=3 cat=Support stages=MeleeAtk:1:1.0:false|Speed:1:1.0:false util= pools=validape
+SPEED row=203 id=cryo_ray name=Cryo Ray type=Frozen rarity=Legendary ap=3 cat=DamagingRanged stages=Speed:-2:1.0:false util= pools=gilarime
+SPEED row=204 id=gecko_guard name=Gecko Guard type=Frozen rarity=Legendary ap=0 cat=Passive stages=MeleeDef:2:1.0:true|Speed:1:1.0:true util= pools=-
+SPEED row=207 id=bean_sip name=Bean Sip type=Staked rarity=Epic ap=1 cat=StatusUtility stages=Speed:1:1.0:true util=GainAP:1:100%:Self:bean_sip pools=cofi_lootwak
+SPEED row=208 id=civet_beam name=Bean Beam type=Staked rarity=Uncommon ap=2 cat=DamagingRanged stages=Speed:-1:0.75:false util= pools=cofi_lootwak
+SPEED row=215 id=grind_tax name=Grind Tax type=Staked rarity=Legendary ap=6 cat=DamagingRanged stages=Speed:-1:1.0:false util= pools=-
+INVENTORY_EMPTY
+EMPTY row=35 id=position_swap name=Position Swap type=None rarity=Common ap=1 cat=StatusUtility pools=-
+EMPTY row=40 id=ap_donation name=AP Donation type=None rarity=Uncommon ap=2 cat=Support pools=-
+EMPTY row=41 id=damage_intercept name=Damage Intercept type=None rarity=Uncommon ap=2 cat=Support pools=-
+EMPTY row=43 id=effect_relay name=Effect Relay type=None rarity=Uncommon ap=2 cat=Support pools=-
+EMPTY row=44 id=ap_redistribution name=AP Redistribution type=None rarity=Uncommon ap=2 cat=Support pools=-
+EMPTY row=61 id=relay_packet name=Relay Packet type=Node rarity=Uncommon ap=2 cat=Support pools=-
+TYPE_PRIOR_COVERAGE
+TYPE None prior=4 pooled=2 ids=baseline_jab,quick_lunge,position_swap,barrier_wall
+TYPE Node prior=0 pooled=0 ids=-
+TYPE Gas prior=1 pooled=0 ids=vapor_barrier
+TYPE Block prior=1 pooled=1 ids=blockade
+TYPE Encrypted prior=0 pooled=0 ids=-
+TYPE Burned prior=2 pooled=1 ids=ash_guard,ember_wall
+TYPE Frozen prior=1 pooled=1 ids=ice_wall
+TYPE Forked prior=1 pooled=0 ids=rapid_strike
+TYPE Mined prior=0 pooled=0 ids=-
+TYPE Staked prior=2 pooled=2 ids=compound_guard,bean_sip
+TYPE Compressed prior=0 pooled=0 ids=-
+TYPE Bot prior=0 pooled=0 ids=-
+TYPE Glitched prior=0 pooled=0 ids=-
+TYPE Shard prior=1 pooled=0 ids=lattice_guard
+TYPE Meme prior=0 pooled=0 ids=-
+PASS C75 Automated Pressure has no learn-pool holder
+PASS C76 counted 13 PRIOR moves and 32 speed-stage moves
+SPECIES_SPEED
+SPD id=balloom type=Gas rarity=0 base=52 int0=52 int+1=78 int-1=34 int-2=26 ok playable=yes
+SPD id=blockwyrm type=Block rarity=4 base=24 int0=24 int+1=36 int-1=16 int-2=12 ok playable=yes
+SPD id=cinislug type=Burned rarity=0 base=28 int0=28 int+1=42 int-1=18 int-2=14 ok playable=yes
+SPD id=cofi_lootwak type=Staked rarity=0 base=16 int0=16 int+1=24 int-1=10 int-2=8 ok playable=no
+SPD id=crackett type=Shard rarity=3 base=92 int0=92 int+1=138 int-1=61 int-2=46 ok playable=yes
+SPD id=deghoul type=Gas rarity=0 base=72 int0=72 int+1=108 int-1=48 int-2=36 ok playable=yes
+SPD id=forkrook type=Forked rarity=1 base=88 int0=88 int+1=132 int-1=58 int-2=44 ok playable=yes
+SPD id=ghost type=Meme rarity=0 base=0 int0=1 int+1=1 int-1=1 int-2=1 DEAD_PLUS1 playable=no
+SPD id=gilarime type=Frozen rarity=0 base=49 int0=49 int+1=73 int-1=32 int-2=24 ok playable=yes
+SPD id=hopoch type=Staked rarity=2 base=58 int0=58 int+1=87 int-1=38 int-2=29 ok playable=yes
+SPD id=humpacked type=Compressed rarity=1 base=44 int0=44 int+1=66 int-1=29 int-2=22 ok playable=yes
+SPD id=keyper type=Encrypted rarity=0 base=68 int0=68 int+1=102 int-1=45 int-2=34 ok playable=yes
+SPD id=kitsauto type=Bot rarity=0 base=82 int0=82 int+1=123 int-1=54 int-2=41 ok playable=yes
+SPD id=kodiax type=Mined rarity=1 base=46 int0=46 int+1=69 int-1=30 int-2=23 ok playable=yes
+SPD id=kreechank type=Glitched rarity=0 base=52 int0=52 int+1=78 int-1=34 int-2=26 ok playable=yes
+SPD id=marrowhead type=Shard rarity=1 base=64 int0=64 int+1=96 int-1=42 int-2=32 ok playable=yes
+SPD id=minefolk type=Mined rarity=2 base=48 int0=48 int+1=72 int-1=32 int-2=24 ok playable=yes
+SPD id=rattlestake type=Staked rarity=0 base=57 int0=57 int+1=85 int-1=38 int-2=28 ok playable=yes
+SPD id=validape type=Node rarity=0 base=60 int0=60 int+1=90 int-1=40 int-2=30 ok playable=yes
+PASS C77 stage +1 changes finalInt for every authored base speed; dead=['ghost']
+BASE_SPEED_TIES 52:balloom,kreechank
+PASS C78 playable=17 base-speed tie groups=1
+POOL_SIGNATURES
+POOL row=5 species=validape signature=hammer_sync sig_rarity=Legendary sig_type=Node members=3
+POOL row=6 species=gilarime signature=cryo_ray sig_rarity=Legendary sig_type=Frozen members=4
+POOL row=7 species=kitsauto signature=fox_feint sig_rarity=Epic sig_type=Bot members=3
+POOL row=8 species=kreechank signature=bug_payoff sig_rarity=Epic sig_type=Glitched members=5
+POOL row=9 species=cinislug signature=ember_wall sig_rarity=Legendary sig_type=Burned members=5
+POOL row=10 species=rattlestake signature=ap_reserve sig_rarity=Legendary sig_type=Staked members=5
+POOL row=11 species=humpacked signature=streamlined_flow sig_rarity=Legendary sig_type=Compressed members=5
+POOL row=12 species=crackett signature=shard_partition sig_rarity=Epic sig_type=Shard members=5
+POOL row=13 species=keyper signature=memory_leak sig_rarity=Legendary sig_type=Encrypted members=5
+POOL row=14 species=deghoul signature=transaction_tax sig_rarity=Epic sig_type=Gas members=5
+POOL row=15 species=forkrook signature=fork_split sig_rarity=Legendary sig_type=Forked members=5
+POOL row=17 species=blockwyrm signature=immutable_ledger sig_rarity=Legendary sig_type=Block members=5
+POOL row=18 species=hopoch signature=yield_spike sig_rarity=Legendary sig_type=Staked members=5
+POOL row=19 species=minefolk signature=deep_reap sig_rarity=Legendary sig_type=Mined members=5
+POOL row=20 species=marrowhead signature=field_split sig_rarity=Legendary sig_type=Shard members=5
+POOL row=21 species=kodiax signature=ore_strike sig_rarity=Rare sig_type=Mined members=5
+POOL row=22 species=balloom signature=gas_cloud sig_rarity=Epic sig_type=Gas members=5
+PASS C79 1.1-a and 1.3-a say within speed tier; ResolvePriorityForAction returns the full priority block (C29-C34)
+PASS C80 Speed Boost and Speed Reduction apply a stage during resolve, after BuildActionQueue has snapshotted finalInt (C27, C28, C64, C65)
+PASS C81 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7750 Last Gasp grants the priority block whenever HP is under the threshold; the modifier row's once-per-battle intent is not in this function
+TALLY pass=81 fail=0 total=81

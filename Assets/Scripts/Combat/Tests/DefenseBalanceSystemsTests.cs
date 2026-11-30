@@ -22,13 +22,13 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void CycleHp_UsesFivePercentOfSpeciesBase()
+        public void CycleHp_UsesFivePercentAutoAndThreePercentPicks()
         {
-            // base 120, Cycle 3, 2 MaxHP picks → auto +18, pick +12
+            // base 120, Cycle 3, 2 MaxHP picks -> auto +18, pick +7
             int[] picks = { 2, 0, 0, 0, 0, 0 };
             Assert.AreEqual(18, ChainlingProgressionUtility.GetCycleAutoFlat(CoreStat.MaxHP, 3, 120));
-            Assert.AreEqual(12, ChainlingProgressionUtility.GetCyclePickFlat(CoreStat.MaxHP, picks, 120));
-            Assert.AreEqual(150, ChainlingProgressionUtility.ComputeProgressedStat(120, 0, CoreStat.MaxHP, 3, picks));
+            Assert.AreEqual(7, ChainlingProgressionUtility.GetCyclePickFlat(CoreStat.MaxHP, picks, 120));
+            Assert.AreEqual(145, ChainlingProgressionUtility.ComputeProgressedStat(120, 0, CoreStat.MaxHP, 3, picks));
         }
 
         [Test]
@@ -74,28 +74,41 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void PassiveMaxHpUtility_SumsAndClampsPercentBonus()
+        public void PassiveMaxHpUtility_SumsWithoutClamp()
         {
             var chainling = CombatFactory.CreateTestChainling("Dur", ChainlingType.Bot, hp: 100);
-            chainling.moves.Add(new MoveInstance
+            var passiveA = new MoveInstance
             {
                 definitionId = "passive_a",
                 category = MoveCategory.Passive,
                 modifier1SectionId = "8.1-e",
+            };
+            passiveA.modifiers.Add(new ModifierInstance
+            {
+                definitionSectionId = "8.1-e",
+                effectValue = 16f,
+                effectValueLocked = true,
             });
-            chainling.moves.Add(new MoveInstance
+            var passiveB = new MoveInstance
             {
                 definitionId = "passive_b",
                 category = MoveCategory.Passive,
-                modifier1SectionId = "8.1-d",
+                modifier1SectionId = "8.1-e",
+            };
+            passiveB.modifiers.Add(new ModifierInstance
+            {
+                definitionSectionId = "8.1-e",
+                effectValue = 16f,
+                effectValueLocked = true,
             });
+            chainling.moves.Add(passiveA);
+            chainling.moves.Add(passiveB);
 
             var catalog = CreateCatalog(
-                Durability("8.1-d", 18f, 25f),
-                Durability("8.1-e", 25f, 33f));
+                Durability("8.1-e", 12f, 16f));
 
             int bonus = PassiveMaxHpUtility.ComputeFlatBonus(chainling, catalog);
-            Assert.AreEqual(50, bonus); // 50% clamp of base 100
+            Assert.AreEqual(32, bonus);
         }
 
         [Test]

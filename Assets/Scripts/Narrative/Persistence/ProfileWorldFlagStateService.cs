@@ -112,6 +112,7 @@ public sealed class ProfileWorldFlagStateService : MonoBehaviour
     public bool IsHydrated { get; private set; }
     public event Action<bool> OnReadyChanged;
     public event Action<string, bool> OnFlagChanged;
+    public event Action<string, bool> OnFlagPersisted;
 
     public static WorldPresenceConfigSO AssignedPresenceConfig => assignedPresenceConfig;
     public WorldPresenceConfigSO PresenceConfig => WorldPresenceConfigRuntime.Current;
@@ -384,6 +385,7 @@ public sealed class ProfileWorldFlagStateService : MonoBehaviour
                 queue.mutations.RemoveAll(item =>
                     item != null && string.Equals(item.mutationId, mutation.mutationId, StringComparison.Ordinal));
                 SaveOutbox(queue);
+                OnFlagPersisted?.Invoke(mutation.key, mutation.value);
             }
         }
         finally

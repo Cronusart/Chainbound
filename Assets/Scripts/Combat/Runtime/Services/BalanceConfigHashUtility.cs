@@ -34,7 +34,7 @@ namespace Chainbound.Combat
             Append(sb, "mitCap", config.mitigationSingleSourceCap);
             Append(sb, "mitFloor", config.mitigationFloor);
             Append(sb, "exclBar", config.exclusiveBarriersAndWalls ? 1 : 0);
-            Append(sb, "maxHpBonus", config.maxPassiveMaxHpBonusPercent);
+            Append(sb, "sustainAnchor", (int)config.sustainAnchor);
             Append(sb, "rekt", config.rektLoseActionChance);
             Append(sb, "glitch", config.glitchedMindMisactChance);
             Append(sb, "slowed", config.slowedLoseActionChance);
@@ -49,6 +49,9 @@ namespace Chainbound.Combat
             Append(sb, "ruggedCap", config.ruggedTickCap);
             Append(sb, "fomoDot", config.fomoSelfDotPercent);
             Append(sb, "turnLimit", config.turnActionTimeLimitSeconds);
+            // Appended only when set, so a config with chain marks off keeps its existing hash.
+            if (config.enableChainMarks)
+                Append(sb, "chainMarks", 1);
             return HashUtf8(sb.ToString());
         }
 

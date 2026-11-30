@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using Chainbound.Combat;
 
@@ -7,9 +10,12 @@ namespace Chainbound.Combat.Tests
 {
     public class CasualPvpSpineTests
     {
-        private const string PinnedMatchmakingHash = "f7354f292abebd03a5a1fee545d2f967ae8945339cf11bb78ad330a535800a43";
+        private const string PinnedMatchmakingHash = "cba2e8806029769710320bbea5e1a985cf40e899f43ae19cbce9a57e5d61886c";
 
-        private readonly List<Object> created = new List<Object>();
+        private const string HandTypedStamp = "9a0fa3f5c1246f460338afe07540a214047428b05e61a09629252b98b8bf2e8f";
+        private const string MoveDatabaseGuid = "d112e1ae5104c074285be2f6993c1978";
+
+        private readonly List<UnityEngine.Object> created = new List<UnityEngine.Object>();
 
         [TearDown]
         public void TearDown()
@@ -17,7 +23,7 @@ namespace Chainbound.Combat.Tests
             for (int i = 0; i < created.Count; i++)
             {
                 if (created[i] != null)
-                    Object.DestroyImmediate(created[i]);
+                    UnityEngine.Object.DestroyImmediate(created[i]);
             }
 
             created.Clear();
@@ -25,11 +31,79 @@ namespace Chainbound.Combat.Tests
         }
 
         [Test]
-        public void EditorAndDeviceShareTheCommittedBuildStamp()
+        public void BuildStampIsTheContentHashADeviceBuildShips()
         {
-            Assert.AreEqual(64, PvpBuildStamp.Value.Length);
-            Assert.AreNotEqual("editor", PvpBuildStamp.Value);
-            StringAssert.IsMatch("^[0-9a-f]{64}$", PvpBuildStamp.Value);
+            string live = PvpBuildStamp.Current;
+            StringAssert.IsMatch("^[0-9a-f]{64}$", live);
+            Assert.AreNotEqual(HandTypedStamp, live);
+            Assert.AreEqual(ComputeEditorStamp(), live, "The Editor stamp is the uncached content hash.");
+            Assert.AreEqual(live, ComputeEditorStamp(), "The content hash is deterministic.");
+
+            // Player builds rewrite this copy from the same function in a preprocess step.
+            TextAsset shipped = Resources.Load<TextAsset>(PvpBuildStamp.ResourcePath);
+            Assert.IsNotNull(shipped, "Run Chainbound > PvP > Refresh Build Stamp.");
+            Assert.IsTrue(PvpBuildStamp.IsContentHash(shipped.text.Trim()));
+            Assert.IsFalse(PvpBuildStamp.IsContentHash(PvpBuildStamp.Missing));
+        }
+
+        [Test]
+        public void BuildStampChangesWhenMoveDataChanges()
+        {
+            MoveDatabaseSO database = AssetDatabase.LoadAssetAtPath<MoveDatabaseSO>(
+                AssetDatabase.GUIDToAssetPath(MoveDatabaseGuid));
+            Assert.IsNotNull(database);
+            MoveDefinitionSO move = database.moves.Find(m => m != null);
+            Assert.IsNotNull(move);
+
+            string before = ComputeEditorStamp();
+            int power = move.power;
+            try
+            {
+                move.power = power + 1;
+                Assert.AreNotEqual(before, ComputeEditorStamp());
+            }
+            finally
+            {
+                move.power = power;
+            }
+
+            Assert.AreEqual(before, ComputeEditorStamp());
+        }
+
+        [Test]
+        public void RejoinSkipsAMatchWhoseLocalBattleAlreadyEnded()
+        {
+            PvpEdgeResponse snapshot = InProgressSnapshot("match-ended", "b");
+            Assert.IsFalse(PvpPartyMapper.HasSubmittedOwnResult(snapshot));
+            snapshot.forensic_hash_a = "opponent-hash";
+            Assert.IsFalse(PvpPartyMapper.HasSubmittedOwnResult(snapshot), "Only this seat's hash counts.");
+
+            var host = new GameObject("casual-rejoin-test");
+            created.Add(host);
+            var service = host.AddComponent<SupabaseMatchmakingService>();
+            int published = 0;
+            service.OnMatchFound += _ => published++;
+            MethodInfo publish = typeof(SupabaseMatchmakingService).GetMethod(
+                "TryPublishMatch",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(publish);
+
+            Assert.IsTrue((bool)publish.Invoke(service, new object[] { snapshot, true }), "A live match still rejoins.");
+            Assert.AreEqual(1, published);
+
+            // The local battle ended; the server keeps the match in progress through the result window.
+            service.MarkLocalBattleEnded("match-ended");
+            Assert.IsFalse((bool)publish.Invoke(service, new object[] { snapshot, true }));
+
+            // After an app restart the local set is empty, but this seat's hash is on the server.
+            var restartedHost = new GameObject("casual-rejoin-restarted");
+            created.Add(restartedHost);
+            var restarted = restartedHost.AddComponent<SupabaseMatchmakingService>();
+            restarted.OnMatchFound += _ => published++;
+            snapshot.forensic_hash_b = "own-hash";
+            Assert.IsTrue(PvpPartyMapper.HasSubmittedOwnResult(snapshot));
+            Assert.IsFalse((bool)publish.Invoke(restarted, new object[] { snapshot, true }));
+            Assert.AreEqual(1, published);
         }
 
         [Test]
@@ -130,6 +204,32 @@ namespace Chainbound.Combat.Tests
             Assert.IsFalse(PvpPartyMapper.IsTerminal("in_progress"));
         }
 
+        private static string ComputeEditorStamp()
+        {
+            Type generator = Type.GetType("Chainbound.Combat.Editor.PvpBuildStampGenerator, Chainbound.Combat.Editor");
+            Assert.IsNotNull(generator, "PvpBuildStampGenerator is missing from the Combat Editor assembly.");
+            return (string)generator.GetMethod("Compute", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+        }
+
+        private static PvpEdgeResponse InProgressSnapshot(string matchId, string seat)
+        {
+            const string party = "{\"teamName\":\"T\",\"chainlings\":[{\"speciesId\":\"mirrorling\",\"moveIds\":[\"baseline_jab\"]}]}";
+            return new PvpEdgeResponse
+            {
+                success = true,
+                phase = "matched",
+                match_id = matchId,
+                seat = seat,
+                seed = 17,
+                state = "in_progress",
+                turn_index = 4,
+                party_a_json = party,
+                party_b_json = party,
+                forensic_hash_a = string.Empty,
+                forensic_hash_b = string.Empty,
+            };
+        }
+
         private CombatResolver CreateResolver(int seed)
         {
             var matrix = Track(ScriptableObject.CreateInstance<TypeChemistryMatrixSO>());
@@ -138,7 +238,7 @@ namespace Chainbound.Combat.Tests
             return new CombatResolver(matrix, catalog, seed, chemistryStrictMode: true);
         }
 
-        private T Track<T>(T asset) where T : Object
+        private T Track<T>(T asset) where T : UnityEngine.Object
         {
             created.Add(asset);
             return asset;

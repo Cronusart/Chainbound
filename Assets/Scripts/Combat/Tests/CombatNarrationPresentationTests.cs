@@ -13,10 +13,15 @@ namespace Chainbound.Combat.Tests
     public sealed class CombatNarrationPresentationTests
     {
         private GameObject _testRoot;
+        private EventSystem _liveEventSystem;
 
         [TearDown]
         public void TearDown()
         {
+            if (_liveEventSystem != null)
+                InvokeEventSystemLifecycle(_liveEventSystem, "OnDisable");
+            _liveEventSystem = null;
+
             if (_testRoot != null)
                 UnityEngine.Object.DestroyImmediate(_testRoot);
         }
@@ -105,7 +110,7 @@ namespace Chainbound.Combat.Tests
         public void DialogueView_SelectedChoiceSubmit_CommitsSelectedIndex()
         {
             DialogueBoxView view = CreateDialogueView();
-            _testRoot.AddComponent<EventSystem>();
+            AddLiveEventSystem();
             view.InitializeHidden();
             view.Show();
 
@@ -122,7 +127,7 @@ namespace Chainbound.Combat.Tests
         public void DialogueView_ChoiceNavigation_MovesRightThenBackWithoutWrapping()
         {
             DialogueBoxView view = CreateDialogueView();
-            _testRoot.AddComponent<EventSystem>();
+            AddLiveEventSystem();
             view.InitializeHidden();
             view.Show();
 
@@ -178,24 +183,80 @@ namespace Chainbound.Combat.Tests
             Assert.IsFalse(view.IsWaitingForChoice);
         }
 
+        [Test]
+        public void NarrationProfile_DefaultWaitsForConfirmationWithoutSkipLockout()
+        {
+            CombatNarrationProfileSO profile = ScriptableObject.CreateInstance<CombatNarrationProfileSO>();
+            Assert.AreEqual(CombatNarrationAdvanceMode.ConfirmEveryPage, profile.AdvanceMode);
+            Assert.AreEqual(0f, profile.EffectPageSkipLockoutSeconds, 0.0001f);
+            UnityEngine.Object.DestroyImmediate(profile);
+        }
+
         [UnityTest]
-        public IEnumerator NarrationBox_AutomaticallyCompletesZeroHoldPage()
+        public IEnumerator NarrationBox_WaitsForConfirmationAfterFullText()
         {
             _testRoot = new GameObject("CombatBattleCanvas", typeof(RectTransform), typeof(Canvas));
             CombatNarrationBoxController controller = _testRoot.AddComponent<CombatNarrationBoxController>();
+            CombatNarrationProfileSO profile = ScriptableObject.CreateInstance<CombatNarrationProfileSO>();
+            controller.SetProfile(profile);
             var page = new CombatNarrationPage
             {
-                kind = CombatNarrationPageKind.Action,
+                kind = CombatNarrationPageKind.Resolution,
                 speaker = "BATTLE LINK",
                 text = "A",
                 minimumDisplaySeconds = 0f,
+                skipLockoutSeconds = 0f,
             };
 
-            yield return controller.PresentPage(page);
+            IEnumerator routine = controller.PresentPage(page);
+            try
+            {
+                for (int i = 0; i < 4; i++)
+                    Assert.IsTrue(routine.MoveNext(), "Narration advanced without player confirmation.");
 
-            Assert.IsTrue(controller.IsVisible);
-            controller.HideForSelection();
-            Assert.IsFalse(controller.IsVisible);
+                bool finished = false;
+                for (int press = 0; press < 2 && !finished; press++)
+                {
+                    SetAdvanceRequested(controller);
+                    finished = !routine.MoveNext();
+                }
+
+                Assert.IsTrue(finished, "Confirming the full line did not advance narration.");
+                Assert.IsTrue(controller.IsVisible);
+                controller.HideForSelection();
+                Assert.IsFalse(controller.IsVisible);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(profile);
+            }
+
+            yield break;
+        }
+
+        private static void SetAdvanceRequested(CombatNarrationBoxController controller)
+        {
+            FieldInfo field = typeof(CombatNarrationBoxController).GetField(
+                "_advanceRequested",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(field, "CombatNarrationBoxController._advanceRequested was not found.");
+            field.SetValue(controller, true);
+        }
+
+        // EditMode never calls EventSystem.OnEnable, so EventSystem.current stays null and choice
+        // selection has nothing to track. Register it by hand; TearDown unregisters it.
+        private void AddLiveEventSystem()
+        {
+            _liveEventSystem = _testRoot.AddComponent<EventSystem>();
+            InvokeEventSystemLifecycle(_liveEventSystem, "OnEnable");
+            EventSystem.current = _liveEventSystem;
+        }
+
+        private static void InvokeEventSystemLifecycle(EventSystem eventSystem, string methodName)
+        {
+            MethodInfo method = typeof(EventSystem).GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(method, $"EventSystem.{methodName} was not found.");
+            method.Invoke(eventSystem, null);
         }
 
         private DialogueBoxView CreateDialogueView()

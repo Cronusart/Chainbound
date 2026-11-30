@@ -1,0 +1,254 @@
+NCLK 1v1 early n=272 by2_n=104 by2=0.3824 mean=2.912 median=3.00 past7=0.0000 published_by2=0.382
+NCLK 2v2 early n=272 by2_n=240 by2=0.8824 mean=1.794 median=2.00 past7=0.0000 published_by2=0.882
+NCLK 1v1 mid n=272 by2_n=90 by2=0.3309 mean=3.147 median=3.00 past7=0.0074 published_by2=0.331
+NCLK 2v2 mid n=272 by2_n=232 by2=0.8529 mean=1.860 median=2.00 past7=0.0000 published_by2=0.853
+NCLK 1v1 late n=272 by2_n=52 by2=0.1912 mean=3.647 median=3.00 past7=0.0147 published_by2=0.191
+NCLK 2v2 late n=272 by2_n=202 by2=0.7426 mean=2.118 median=2.00 past7=0.0000 published_by2=0.743
+CTRL 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.390 median=3.00 past7=0.0147
+CTRL 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 median=2.00 past7=0.0000
+CTRL 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.596 median=3.00 past7=0.0147
+CTRL 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 median=2.00 past7=0.0000
+CTRL 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.169 median=4.00 past7=0.0368
+CTRL 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 median=2.00 past7=0.0000
+TRIG mid1v1 fights=272 patience_holder_turns=106 patience_def_raises=82 flow_above70_turns=70 flow_def_drops=60 ledger_holder_turns=168 ledger_first_hits=136
+ARM 1v1 early n=272 by2_n=76 by2=0.2794 mean=3.382 median=3.00 past7=0.0147 name=dsg_keep_patience d_by2_n=4 d_mean=-0.007
+ARM 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 median=2.00 past7=0.0000 name=dsg_keep_patience d_by2_n=0 d_mean=+0.000
+ARM 1v1 mid n=272 by2_n=66 by2=0.2426 mean=3.588 median=3.00 past7=0.0147 name=dsg_keep_patience d_by2_n=4 d_mean=-0.007
+ARM 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 median=2.00 past7=0.0000 name=dsg_keep_patience d_by2_n=0 d_mean=+0.000
+ARM 1v1 late n=272 by2_n=38 by2=0.1397 mean=4.176 median=4.00 past7=0.0368 name=dsg_keep_patience d_by2_n=6 d_mean=+0.007
+ARM 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 median=2.00 past7=0.0000 name=dsg_keep_patience d_by2_n=0 d_mean=+0.000
+GATE dsg_keep_patience M6 PASS under N by2 SAME_ENGINE FAIL 1v1 late: by2_n 38>32 vs control | 1v1 mid: by2_n 66>62 vs control
+JITTER dsg_keep_patience seed=20261104 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER dsg_keep_patience seed=20261104 1v1 late d_by2_n=4 d_mean=+0.022
+JITTER dsg_keep_patience seed=20261104 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER dsg_keep_patience seed=20261104 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER dsg_keep_patience seed=20261105 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER dsg_keep_patience seed=20261105 1v1 late d_by2_n=6 d_mean=-0.007
+JITTER dsg_keep_patience seed=20261105 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER dsg_keep_patience seed=20261105 2v2 late d_by2_n=0 d_mean=+0.007
+JITTER dsg_keep_patience seed=20261106 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER dsg_keep_patience seed=20261106 1v1 late d_by2_n=6 d_mean=-0.007
+JITTER dsg_keep_patience seed=20261106 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER dsg_keep_patience seed=20261106 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER dsg_keep_patience seed=20261107 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER dsg_keep_patience seed=20261107 1v1 late d_by2_n=6 d_mean=+0.015
+JITTER dsg_keep_patience seed=20261107 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER dsg_keep_patience seed=20261107 2v2 late d_by2_n=0 d_mean=+0.007
+ARM 1v1 early n=272 by2_n=76 by2=0.2794 mean=3.382 median=3.00 past7=0.0147 name=dsg_drop_patience d_by2_n=4 d_mean=-0.007
+ARM 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 median=2.00 past7=0.0000 name=dsg_drop_patience d_by2_n=0 d_mean=+0.000
+ARM 1v1 mid n=272 by2_n=66 by2=0.2426 mean=3.588 median=3.00 past7=0.0147 name=dsg_drop_patience d_by2_n=4 d_mean=-0.007
+ARM 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 median=2.00 past7=0.0000 name=dsg_drop_patience d_by2_n=0 d_mean=+0.000
+ARM 1v1 late n=272 by2_n=38 by2=0.1397 mean=4.169 median=4.00 past7=0.0368 name=dsg_drop_patience d_by2_n=6 d_mean=+0.000
+ARM 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 median=2.00 past7=0.0000 name=dsg_drop_patience d_by2_n=0 d_mean=+0.000
+GATE dsg_drop_patience M6 PASS under N by2 SAME_ENGINE FAIL 1v1 late: by2_n 38>32 vs control | 1v1 mid: by2_n 66>62 vs control
+JITTER dsg_drop_patience seed=20261104 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER dsg_drop_patience seed=20261104 1v1 late d_by2_n=4 d_mean=+0.015
+JITTER dsg_drop_patience seed=20261104 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER dsg_drop_patience seed=20261104 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER dsg_drop_patience seed=20261105 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER dsg_drop_patience seed=20261105 1v1 late d_by2_n=6 d_mean=-0.015
+JITTER dsg_drop_patience seed=20261105 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER dsg_drop_patience seed=20261105 2v2 late d_by2_n=0 d_mean=+0.007
+JITTER dsg_drop_patience seed=20261106 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER dsg_drop_patience seed=20261106 1v1 late d_by2_n=4 d_mean=-0.007
+JITTER dsg_drop_patience seed=20261106 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER dsg_drop_patience seed=20261106 2v2 late d_by2_n=2 d_mean=-0.007
+JITTER dsg_drop_patience seed=20261107 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER dsg_drop_patience seed=20261107 1v1 late d_by2_n=6 d_mean=+0.015
+JITTER dsg_drop_patience seed=20261107 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER dsg_drop_patience seed=20261107 2v2 late d_by2_n=0 d_mean=+0.007
+ARM 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.390 median=3.00 past7=0.0147 name=patience_cap2 d_by2_n=0 d_mean=+0.000
+ARM 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 median=2.00 past7=0.0000 name=patience_cap2 d_by2_n=0 d_mean=+0.000
+ARM 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.596 median=3.00 past7=0.0147 name=patience_cap2 d_by2_n=0 d_mean=+0.000
+ARM 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 median=2.00 past7=0.0000 name=patience_cap2 d_by2_n=0 d_mean=+0.000
+ARM 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.169 median=4.00 past7=0.0368 name=patience_cap2 d_by2_n=0 d_mean=+0.000
+ARM 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 median=2.00 past7=0.0000 name=patience_cap2 d_by2_n=0 d_mean=+0.000
+GATE patience_cap2 M6 PASS under N by2 SAME_ENGINE PASS
+JITTER patience_cap2 seed=20261104 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261104 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261104 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261104 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261105 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261105 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261105 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261105 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261106 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261106 1v1 late d_by2_n=0 d_mean=+0.007
+JITTER patience_cap2 seed=20261106 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261106 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261107 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261107 1v1 late d_by2_n=0 d_mean=+0.007
+JITTER patience_cap2 seed=20261107 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER patience_cap2 seed=20261107 2v2 late d_by2_n=0 d_mean=+0.000
+ARM 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.390 median=3.00 past7=0.0147 name=honest_flow d_by2_n=0 d_mean=+0.000
+ARM 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 median=2.00 past7=0.0000 name=honest_flow d_by2_n=0 d_mean=+0.000
+ARM 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.596 median=3.00 past7=0.0147 name=honest_flow d_by2_n=0 d_mean=+0.000
+ARM 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 median=2.00 past7=0.0000 name=honest_flow d_by2_n=0 d_mean=+0.000
+ARM 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.169 median=4.00 past7=0.0368 name=honest_flow d_by2_n=0 d_mean=+0.000
+ARM 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 median=2.00 past7=0.0000 name=honest_flow d_by2_n=0 d_mean=+0.000
+GATE honest_flow M6 PASS under N by2 SAME_ENGINE PASS
+JITTER honest_flow seed=20261104 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261104 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261104 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261104 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261105 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261105 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261105 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261105 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261106 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261106 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261106 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261106 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261107 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261107 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261107 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER honest_flow seed=20261107 2v2 late d_by2_n=0 d_mean=+0.000
+ARM 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.404 median=3.00 past7=0.0147 name=gecko_live d_by2_n=0 d_mean=+0.015
+ARM 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 median=2.00 past7=0.0000 name=gecko_live d_by2_n=0 d_mean=+0.000
+ARM 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.610 median=3.00 past7=0.0221 name=gecko_live d_by2_n=0 d_mean=+0.015
+ARM 2v2 mid n=272 by2_n=194 by2=0.7132 mean=2.125 median=2.00 past7=0.0000 name=gecko_live d_by2_n=-2 d_mean=+0.007
+ARM 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.184 median=4.00 past7=0.0441 name=gecko_live d_by2_n=0 d_mean=+0.015
+ARM 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 median=2.00 past7=0.0000 name=gecko_live d_by2_n=0 d_mean=+0.000
+GATE gecko_live M6 PASS under N by2 SAME_ENGINE PASS
+JITTER gecko_live seed=20261104 1v1 mid d_by2_n=0 d_mean=+0.015
+JITTER gecko_live seed=20261104 1v1 late d_by2_n=0 d_mean=+0.015
+JITTER gecko_live seed=20261104 2v2 mid d_by2_n=-2 d_mean=+0.007
+JITTER gecko_live seed=20261104 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER gecko_live seed=20261105 1v1 mid d_by2_n=0 d_mean=+0.015
+JITTER gecko_live seed=20261105 1v1 late d_by2_n=0 d_mean=+0.015
+JITTER gecko_live seed=20261105 2v2 mid d_by2_n=-2 d_mean=+0.007
+JITTER gecko_live seed=20261105 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER gecko_live seed=20261106 1v1 mid d_by2_n=0 d_mean=+0.015
+JITTER gecko_live seed=20261106 1v1 late d_by2_n=0 d_mean=+0.015
+JITTER gecko_live seed=20261106 2v2 mid d_by2_n=-2 d_mean=+0.007
+JITTER gecko_live seed=20261106 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER gecko_live seed=20261107 1v1 mid d_by2_n=0 d_mean=+0.015
+JITTER gecko_live seed=20261107 1v1 late d_by2_n=0 d_mean=+0.022
+JITTER gecko_live seed=20261107 2v2 mid d_by2_n=-2 d_mean=+0.007
+JITTER gecko_live seed=20261107 2v2 late d_by2_n=0 d_mean=+0.000
+ARM 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.390 median=3.00 past7=0.0147 name=gecko_speed d_by2_n=0 d_mean=+0.000
+ARM 2v2 early n=272 by2_n=206 by2=0.7574 mean=2.037 median=2.00 past7=0.0000 name=gecko_speed d_by2_n=0 d_mean=+0.000
+ARM 1v1 mid n=272 by2_n=62 by2=0.2279 mean=3.596 median=3.00 past7=0.0147 name=gecko_speed d_by2_n=0 d_mean=+0.000
+ARM 2v2 mid n=272 by2_n=196 by2=0.7206 mean=2.118 median=2.00 past7=0.0000 name=gecko_speed d_by2_n=0 d_mean=+0.000
+ARM 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.169 median=4.00 past7=0.0368 name=gecko_speed d_by2_n=0 d_mean=+0.000
+ARM 2v2 late n=272 by2_n=162 by2=0.5956 mean=2.434 median=2.00 past7=0.0000 name=gecko_speed d_by2_n=0 d_mean=+0.000
+GATE gecko_speed M6 PASS under N by2 SAME_ENGINE PASS
+JITTER gecko_speed seed=20261104 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261104 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261104 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261104 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261105 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261105 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261105 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261105 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261106 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261106 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261106 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261106 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261107 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261107 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261107 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER gecko_speed seed=20261107 2v2 late d_by2_n=0 d_mean=+0.000
+ARM 1v1 early n=272 by2_n=82 by2=0.3015 mean=3.316 median=3.00 past7=0.0147 name=hashrate d_by2_n=10 d_mean=-0.074
+ARM 2v2 early n=272 by2_n=210 by2=0.7721 mean=2.022 median=2.00 past7=0.0000 name=hashrate d_by2_n=4 d_mean=-0.015
+ARM 1v1 mid n=272 by2_n=74 by2=0.2721 mean=3.500 median=3.00 past7=0.0147 name=hashrate d_by2_n=12 d_mean=-0.096
+ARM 2v2 mid n=272 by2_n=200 by2=0.7353 mean=2.096 median=2.00 past7=0.0000 name=hashrate d_by2_n=4 d_mean=-0.022
+ARM 1v1 late n=272 by2_n=40 by2=0.1471 mean=4.051 median=4.00 past7=0.0368 name=hashrate d_by2_n=8 d_mean=-0.118
+ARM 2v2 late n=272 by2_n=166 by2=0.6103 mean=2.419 median=2.00 past7=0.0000 name=hashrate d_by2_n=4 d_mean=-0.015
+GATE hashrate M6 PASS under N by2 SAME_ENGINE FAIL 1v1 late: by2_n 40>32 vs control; mean 4.051<4.149 | 2v2 late: by2_n 166>162 vs control | 1v1 mid: by2_n 74>62 vs control; mean 3.500<3.576 | 2v2 mid: by2_n 200>196 vs control; mean 2.096<2.098
+JITTER hashrate seed=20261104 1v1 mid d_by2_n=10 d_mean=-0.088
+JITTER hashrate seed=20261104 1v1 late d_by2_n=8 d_mean=-0.125
+JITTER hashrate seed=20261104 2v2 mid d_by2_n=4 d_mean=-0.015
+JITTER hashrate seed=20261104 2v2 late d_by2_n=4 d_mean=-0.015
+JITTER hashrate seed=20261105 1v1 mid d_by2_n=10 d_mean=-0.088
+JITTER hashrate seed=20261105 1v1 late d_by2_n=8 d_mean=-0.118
+JITTER hashrate seed=20261105 2v2 mid d_by2_n=4 d_mean=-0.022
+JITTER hashrate seed=20261105 2v2 late d_by2_n=4 d_mean=-0.015
+JITTER hashrate seed=20261106 1v1 mid d_by2_n=12 d_mean=-0.096
+JITTER hashrate seed=20261106 1v1 late d_by2_n=8 d_mean=-0.118
+JITTER hashrate seed=20261106 2v2 mid d_by2_n=4 d_mean=-0.022
+JITTER hashrate seed=20261106 2v2 late d_by2_n=4 d_mean=-0.015
+JITTER hashrate seed=20261107 1v1 mid d_by2_n=10 d_mean=-0.088
+JITTER hashrate seed=20261107 1v1 late d_by2_n=8 d_mean=-0.118
+JITTER hashrate seed=20261107 2v2 mid d_by2_n=4 d_mean=-0.022
+JITTER hashrate seed=20261107 2v2 late d_by2_n=4 d_mean=-0.015
+ARM 1v1 early n=272 by2_n=72 by2=0.2647 mean=3.537 median=3.00 past7=0.0221 name=deep_sustain d_by2_n=0 d_mean=+0.147
+ARM 2v2 early n=272 by2_n=202 by2=0.7426 mean=2.066 median=2.00 past7=0.0000 name=deep_sustain d_by2_n=-4 d_mean=+0.029
+ARM 1v1 mid n=272 by2_n=54 by2=0.1985 mean=3.743 median=3.00 past7=0.0368 name=deep_sustain d_by2_n=-8 d_mean=+0.147
+ARM 2v2 mid n=272 by2_n=188 by2=0.6912 mean=2.154 median=2.00 past7=0.0000 name=deep_sustain d_by2_n=-8 d_mean=+0.037
+ARM 1v1 late n=272 by2_n=24 by2=0.0882 mean=4.441 median=4.00 past7=0.0515 name=deep_sustain d_by2_n=-8 d_mean=+0.272
+ARM 2v2 late n=272 by2_n=160 by2=0.5882 mean=2.471 median=2.00 past7=0.0074 name=deep_sustain d_by2_n=-2 d_mean=+0.037
+GATE deep_sustain M6 PASS under N by2 SAME_ENGINE PASS
+JITTER deep_sustain seed=20261104 1v1 mid d_by2_n=-6 d_mean=+0.147
+JITTER deep_sustain seed=20261104 1v1 late d_by2_n=-6 d_mean=+0.265
+JITTER deep_sustain seed=20261104 2v2 mid d_by2_n=-12 d_mean=+0.044
+JITTER deep_sustain seed=20261104 2v2 late d_by2_n=-2 d_mean=+0.029
+JITTER deep_sustain seed=20261105 1v1 mid d_by2_n=-6 d_mean=+0.154
+JITTER deep_sustain seed=20261105 1v1 late d_by2_n=-6 d_mean=+0.265
+JITTER deep_sustain seed=20261105 2v2 mid d_by2_n=-12 d_mean=+0.066
+JITTER deep_sustain seed=20261105 2v2 late d_by2_n=-2 d_mean=+0.044
+JITTER deep_sustain seed=20261106 1v1 mid d_by2_n=-8 d_mean=+0.154
+JITTER deep_sustain seed=20261106 1v1 late d_by2_n=-4 d_mean=+0.250
+JITTER deep_sustain seed=20261106 2v2 mid d_by2_n=-8 d_mean=+0.037
+JITTER deep_sustain seed=20261106 2v2 late d_by2_n=0 d_mean=+0.029
+JITTER deep_sustain seed=20261107 1v1 mid d_by2_n=-5 d_mean=+0.143
+JITTER deep_sustain seed=20261107 1v1 late d_by2_n=-6 d_mean=+0.272
+JITTER deep_sustain seed=20261107 2v2 mid d_by2_n=-10 d_mean=+0.051
+JITTER deep_sustain seed=20261107 2v2 late d_by2_n=-2 d_mean=+0.044
+ARM 1v1 early n=272 by2_n=70 by2=0.2574 mean=3.971 median=3.00 past7=0.0956 name=denial d_by2_n=-2 d_mean=+0.581
+ARM 2v2 early n=272 by2_n=182 by2=0.6691 mean=2.441 median=2.00 past7=0.0221 name=denial d_by2_n=-24 d_mean=+0.404
+ARM 1v1 mid n=272 by2_n=62 by2=0.2279 mean=4.191 median=3.00 past7=0.0956 name=denial d_by2_n=0 d_mean=+0.596
+ARM 2v2 mid n=272 by2_n=170 by2=0.6250 mean=2.559 median=2.00 past7=0.0221 name=denial d_by2_n=-26 d_mean=+0.441
+ARM 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.794 median=4.00 past7=0.1324 name=denial d_by2_n=0 d_mean=+0.625
+ARM 2v2 late n=272 by2_n=144 by2=0.5294 mean=2.868 median=2.00 past7=0.0221 name=denial d_by2_n=-18 d_mean=+0.434
+GATE denial M6 PASS under N by2 SAME_ENGINE PASS
+ARM 1v1 early n=272 by2_n=70 by2=0.2574 mean=3.971 median=3.00 past7=0.0956 name=denial_dry_fire d_by2_n=0 d_mean=+0.000
+ARM 2v2 early n=272 by2_n=182 by2=0.6691 mean=2.441 median=2.00 past7=0.0221 name=denial_dry_fire d_by2_n=0 d_mean=+0.000
+ARM 1v1 mid n=272 by2_n=62 by2=0.2279 mean=4.191 median=3.00 past7=0.0956 name=denial_dry_fire d_by2_n=0 d_mean=+0.000
+ARM 2v2 mid n=272 by2_n=170 by2=0.6250 mean=2.559 median=2.00 past7=0.0221 name=denial_dry_fire d_by2_n=0 d_mean=+0.000
+ARM 1v1 late n=272 by2_n=32 by2=0.1176 mean=4.794 median=4.00 past7=0.1324 name=denial_dry_fire d_by2_n=0 d_mean=+0.000
+ARM 2v2 late n=272 by2_n=144 by2=0.5294 mean=2.868 median=2.00 past7=0.0221 name=denial_dry_fire d_by2_n=0 d_mean=+0.000
+GATE denial_dry_fire M6 PASS under N by2 SAME_ENGINE PASS
+JITTER denial_dry_fire seed=20261104 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261104 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261104 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261104 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261105 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261105 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261105 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261105 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261106 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261106 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261106 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261106 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261107 1v1 mid d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261107 1v1 late d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261107 2v2 mid d_by2_n=0 d_mean=+0.000
+JITTER denial_dry_fire seed=20261107 2v2 late d_by2_n=0 d_mean=+0.000
+ARM 1v1 early n=272 by2_n=74 by2=0.2721 mean=3.963 median=3.00 past7=0.0956 name=denial_dsg d_by2_n=4 d_mean=-0.007
+ARM 2v2 early n=272 by2_n=182 by2=0.6691 mean=2.419 median=2.00 past7=0.0221 name=denial_dsg d_by2_n=0 d_mean=-0.022
+ARM 1v1 mid n=272 by2_n=66 by2=0.2426 mean=4.184 median=3.00 past7=0.0956 name=denial_dsg d_by2_n=4 d_mean=-0.007
+ARM 2v2 mid n=272 by2_n=170 by2=0.6250 mean=2.537 median=2.00 past7=0.0221 name=denial_dsg d_by2_n=0 d_mean=-0.022
+ARM 1v1 late n=272 by2_n=38 by2=0.1397 mean=4.794 median=4.00 past7=0.1324 name=denial_dsg d_by2_n=6 d_mean=+0.000
+ARM 2v2 late n=272 by2_n=144 by2=0.5294 mean=2.868 median=2.00 past7=0.0221 name=denial_dsg d_by2_n=0 d_mean=+0.000
+GATE denial_dsg M6 PASS under N by2 SAME_ENGINE FAIL 1v1 late: by2_n 38>32 vs control | 1v1 mid: by2_n 66>62 vs control | 2v2 mid: mean 2.537<2.539
+JITTER denial_dsg seed=20261104 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER denial_dsg seed=20261104 1v1 late d_by2_n=4 d_mean=+0.015
+JITTER denial_dsg seed=20261104 2v2 mid d_by2_n=0 d_mean=-0.022
+JITTER denial_dsg seed=20261104 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER denial_dsg seed=20261105 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER denial_dsg seed=20261105 1v1 late d_by2_n=6 d_mean=-0.015
+JITTER denial_dsg seed=20261105 2v2 mid d_by2_n=0 d_mean=-0.022
+JITTER denial_dsg seed=20261105 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER denial_dsg seed=20261106 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER denial_dsg seed=20261106 1v1 late d_by2_n=6 d_mean=-0.015
+JITTER denial_dsg seed=20261106 2v2 mid d_by2_n=0 d_mean=-0.022
+JITTER denial_dsg seed=20261106 2v2 late d_by2_n=0 d_mean=+0.000
+JITTER denial_dsg seed=20261107 1v1 mid d_by2_n=4 d_mean=-0.007
+JITTER denial_dsg seed=20261107 1v1 late d_by2_n=6 d_mean=+0.007
+JITTER denial_dsg seed=20261107 2v2 mid d_by2_n=0 d_mean=-0.022
+JITTER denial_dsg seed=20261107 2v2 late d_by2_n=0 d_mean=+0.000
+ALLOW dsg=1 script=1 both=1 cold=0
+SLOT hopoch_dsg_keep_patience passives=patience_passive,double_spend_guard
+SLOT hopoch_dsg_drop_patience passives=status_resistance,double_spend_guard
+SLOT kitsauto_dry_fire passives=automated_pressure,dry_fire

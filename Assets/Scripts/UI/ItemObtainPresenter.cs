@@ -109,11 +109,34 @@ public sealed class ItemObtainPresenter : MonoBehaviour, IItemObtainPresenter
         EnsureRuntimeUi();
         BindCopy(normalized, qty);
 
+        OpenOverlay(normalized);
+    }
+
+    public void ShowDailyGiftResult(DailyLoginRewardService.Gift gift)
+    {
+        if (gift.ok && gift.already_claimed) return;
+        EnsureRuntimeUi();
+        string itemId = gift.item_id ?? "signal_orb";
+        BindCopy(itemId, Mathf.Max(1, gift.item_quantity));
+        if (gift.ok)
+            SetTextPreserveColor(promptText, $"{gift.ram_amount} RAM");
+        else
+        {
+            SetTextPreserveColor(titleText, "Daily gift");
+            SetTextPreserveColor(promptText, gift.error == "stack_full"
+                ? "Your Signal Orb stack is full. Use one, then claim today's gift."
+                : "Couldn’t claim the daily gift. Check Events and try again.");
+        }
+        OpenOverlay(gift.ok ? itemId : null);
+    }
+
+    private void OpenOverlay(string normalized)
+    {
         IsShowing = true;
         showGeneration++;
         dismissArmed = false;
         gameObject.SetActive(true);
-        PlayObtainSound(normalized);
+        if (normalized != null) PlayObtainSound(normalized);
         if (panelReveal != null)
             panelReveal.Reveal();
         else if (canvasGroup != null)

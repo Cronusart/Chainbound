@@ -141,6 +141,12 @@ public class InteractableObject : MonoBehaviour, IInteractable
         FireInteraction();
     }
 
+    public void AddInteractionListener(UnityAction listener)
+    {
+        if (onInteracted == null) onInteracted = new UnityEvent();
+        onInteracted.AddListener(listener);
+    }
+
     private void FireInteraction()
     {
         EnsureAvailabilitySettings();

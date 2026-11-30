@@ -24,6 +24,9 @@ public class ProjectionAlphaFlicker : MonoBehaviour
     [Range(0f, 1f)][SerializeField] private float spikeChance = 0.18f;
     [SerializeField] private float spikeMultiplier = 1.25f;
 
+    [Tooltip("Hard floor: the flicker never takes the alpha below this, spikes included, and while it runs any other fade on the same CanvasGroup is held at or above it too.")]
+    [Range(0f, 1f)][SerializeField] private float opacityFloor = 0.4f;
+
     [Header("Runtime")]
     [SerializeField] private bool playOnEnable = true;
     [Tooltip("Delay before starting flicker. Use ~0.35s when sharing a CanvasGroup with ProjectedPanelReveal to avoid alpha conflicts.")]
@@ -88,12 +91,18 @@ public class ProjectionAlphaFlicker : MonoBehaviour
         KillDelay();
         Stop();
         canvasGroup.DOKill();
-        canvasGroup.alpha = baseAlpha;
+        float floor = Mathf.Clamp01(opacityFloor);
+        float rest = Mathf.Max(floor, baseAlpha);
+        canvasGroup.alpha = rest;
 
         _seq = DOTween.Sequence()
             .SetUpdate(ignoreTimeScale)
             .SetAutoKill(false);
 
+        // Each step fades from the previous step's target, never from whatever the CanvasGroup read when the
+        // sequence first started: a looped sequence replays its first-loop start values, so a start read
+        // mid-reveal (alpha still near 0) would dip the panel on every loop.
+        float from = rest;
         for (int i = 0; i < stepsPerLoop; i++)
         {
             float t = Random.Range(minStepDuration, maxStepDuration);
@@ -104,17 +113,27 @@ public class ProjectionAlphaFlicker : MonoBehaviour
             if (Random.value < spikeChance)
             {
                 float spike = (Random.value < 0.5f) ? -1f : 1f;
-                target = Mathf.Clamp01(target * (1f + spike * (spikeMultiplier - 1f)));
+                target *= 1f + spike * (spikeMultiplier - 1f);
             }
 
-            _seq.Append(FadeCanvasGroup(canvasGroup, target, t).SetEase(Ease.Linear));
+            target = Mathf.Clamp(target, floor, 1f);
+            _seq.Append(FadeCanvasGroup(canvasGroup, from, target, t).SetEase(Ease.Linear));
+            from = target;
         }
 
         // Ease back toward base at end of loop chunk (feels less “random noise”)
-        _seq.Append(FadeCanvasGroup(canvasGroup, baseAlpha, 0.08f).SetEase(Ease.OutSine));
+        _seq.Append(FadeCanvasGroup(canvasGroup, from, rest, 0.08f).SetEase(Ease.OutSine));
 
         _seq.SetLoops(-1);
         _seq.Play();
+    }
+
+    private void LateUpdate()
+    {
+        // Other fades on this CanvasGroup (the panel's reveal fades its children from 0) must not take
+        // the flickering layer under the floor while the flicker runs.
+        if (_seq != null && canvasGroup && canvasGroup.alpha < opacityFloor)
+            canvasGroup.alpha = opacityFloor;
     }
 
     public void Stop()
@@ -126,10 +145,11 @@ public class ProjectionAlphaFlicker : MonoBehaviour
         }
     }
 
-    private static Tweener FadeCanvasGroup(CanvasGroup target, float endValue, float duration)
+    /// <summary>A fade with a fixed start value, so every loop of the sequence replays the same curve.</summary>
+    private static Tweener FadeCanvasGroup(CanvasGroup target, float startValue, float endValue, float duration)
     {
         return DOTween
-            .To(() => target.alpha, x => target.alpha = x, endValue, duration)
+            .To(() => startValue, x => { if (target) target.alpha = x; }, endValue, duration)
             .SetTarget(target);
     }
 }

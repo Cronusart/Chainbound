@@ -212,9 +212,11 @@ namespace Chainbound.Combat.Tests
             onKo.triggerCondition = PassiveTriggerCondition.OnKO;
             onKo.utilityEffects.Add(GainApPayload("eot_on_ko", 1));
             attacker.moves.Add(onKo);
+            // The defender takes a no-op move rather than Rest, since Rest would cleanse its FUD.
+            defender.moves.Add(CreateMove("idle", MoveCategory.Support, MoveTargeting.Self, 0, 0));
 
             CombatState state = resolver.InitializeBattle(CreateTeam(0, attacker), CreateTeam(1, defender));
-            resolver.ExecuteTurn(state, CombatAction.Pass(0), CombatAction.Pass(1));
+            resolver.ExecuteTurn(state, CombatAction.Pass(0), CombatAction.UseMove(1, 0));
 
             Assert.IsFalse(defender.isAlive);
             Assert.AreEqual(3, attacker.currentAP, "baseline +2, end-of-turn KO +1");

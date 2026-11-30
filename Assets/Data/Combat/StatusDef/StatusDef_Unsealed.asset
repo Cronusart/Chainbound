@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: StatusDef_Unsealed
   m_EditorClassIdentifier: 
   statusId: 307
-  displayName: Unsealed
-  effectSummary: 50% chance to bypass single-hit barriers per hit
+  displayName: 'Unsealed [Deprecated]'
+  effectSummary: Deprecated; no producer
   statusClass: 0
   origin: 1
   defaultDuration: 2

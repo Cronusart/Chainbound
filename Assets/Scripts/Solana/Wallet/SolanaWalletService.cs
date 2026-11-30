@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -9,7 +10,7 @@ namespace Chainbound.Combat
     /// transaction sign-and-send to the official Mobile Wallet Adapter native bridge.
     /// No private key, mnemonic, or local player wallet is created by this service.
     /// </summary>
-    public sealed class SolanaWalletService : IWalletService, IWalletRequestCancellation, IDisposable
+    public sealed class SolanaWalletService : IWalletService, IWalletSignInProvider, IWalletRequestCancellation, IDisposable
     {
         private const string LastPublicKeyPreference = "SolWallet_LastPubkey";
         private const string LegacyAuthTokenStorageKey = "mwa.authToken";
@@ -49,7 +50,7 @@ namespace Chainbound.Combat
         public string PublicKey => _publicKey;
         public bool SupportsSignAndSend =>
 #if UNITY_EDITOR
-            false;
+            _usingDesktopBridge && DesktopWalletBridge.Instance.IsConnected;
 #else
             _mobileBridge.IsAvailable;
 #endif
@@ -101,6 +102,88 @@ namespace Chainbound.Combat
             PersistAuthorizationToken(authorization.AuthToken);
             SetConnected(authorization.PublicKey);
             return _publicKey;
+#endif
+        }
+
+        public bool SupportsSignIn =>
+#if UNITY_EDITOR
+            _config == null || _config.useDesktopBridgeInEditor;
+#else
+            _mobileBridge.IsAvailable && _config != null;
+#endif
+
+        public string SignInDomain
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return SupportsSignIn ? DesktopWalletBridge.Instance.SignInDomain : "";
+#else
+                // MWA wallets compare the SIWS domain with the dApp identity URI.
+                return _config != null && Uri.TryCreate(_config.mwaIdentityUri, UriKind.Absolute, out Uri identity)
+                    ? identity.Authority
+                    : "";
+#endif
+            }
+        }
+
+        /// <summary>
+        /// Connects and signs a Sign-In With Solana message in one wallet approval:
+        /// the browser wallet's signIn in the Editor, MWA 2.0 sign_in_payload on Android.
+        /// </summary>
+        public async Task<WalletSignInResult> SignInAsync(WalletSignInRequest request)
+        {
+            if (request == null)
+                return WalletSignInResult.Failed("Sign-in input is required.");
+            await SolanaClusterGuard.EnsureExpectedClusterAsync(_config);
+#if UNITY_EDITOR
+            if (!SupportsSignIn)
+                return WalletSignInResult.Unsupported("", WalletProviderType.None);
+
+            DesktopWalletSignIn signIn = await DesktopWalletBridge.Instance.SignInAsync(JsonUtility.ToJson(request));
+            if (signIn == null || string.IsNullOrWhiteSpace(signIn.PublicKey))
+                return WalletSignInResult.Failed("Browser wallet bridge is unavailable.");
+
+            _usingDesktopBridge = true;
+            SetConnected(signIn.PublicKey.Trim());
+            if (!signIn.SignedIn)
+                return WalletSignInResult.Unsupported(_publicKey, WalletProviderType.None);
+
+            return new WalletSignInResult
+            {
+                success = true,
+                walletPublicKey = _publicKey,
+                signedMessage = Encoding.UTF8.GetString(signIn.SignedMessage ?? Array.Empty<byte>()),
+                signature = signIn.Signature,
+            };
+#else
+            ValidateMobileIdentity();
+            if (!_mobileBridge.IsAvailable)
+                return WalletSignInResult.Unsupported("", WalletProviderType.None);
+
+            IsWalletUiActive = true;
+            MobileWalletSignIn signIn;
+            try
+            {
+                signIn = await _mobileBridge.SignInAsync(
+                    _mwaCluster,
+                    _config.mwaIdentityUri,
+                    _config.mwaIconUri,
+                    _config.mwaIdentityName,
+                    _authToken,
+                    request);
+            }
+            finally { IsWalletUiActive = false; }
+
+            PersistAuthorizationToken(signIn.AuthToken);
+            SetConnected(signIn.PublicKey);
+            return new WalletSignInResult
+            {
+                success = true,
+                walletPublicKey = _publicKey,
+                signedMessage = Encoding.UTF8.GetString(signIn.SignedMessage ?? Array.Empty<byte>()),
+                signature = signIn.Signature,
+            };
 #endif
         }
 
@@ -162,8 +245,9 @@ namespace Chainbound.Combat
             EnsureConnected();
             await SolanaClusterGuard.EnsureExpectedClusterAsync(_config);
 #if UNITY_EDITOR
-            await Task.Yield();
-            throw new NotSupportedException("The Editor browser bridge supports sign-only transactions.");
+            if (_usingDesktopBridge && DesktopWalletBridge.Instance.IsConnected)
+                return await DesktopWalletBridge.Instance.SignAndSendTransactionAsync(transactionBytes);
+            throw new NotSupportedException("Connect a browser wallet through the Editor bridge to sign and send.");
 #else
             ValidateMobileIdentity();
             IsWalletUiActive = true;

@@ -67,6 +67,9 @@ namespace Chainbound.Combat
         public int captureMutationRarityRank;
 
         // â”€â”€ Base Stats (from species + IVs) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        /// <summary>Raw pre-taper species MaxHP used by Cycle HP growth and DUR. Zero falls back to baseMaxHP.</summary>
+        public int rawBaseMaxHP;
+        /// <summary>Tapered species MaxHP used as the combat body's base.</summary>
         public int baseMaxHP;
         public int baseMeleeAtk;
         public int baseMeleeDef;
@@ -91,6 +94,16 @@ namespace Chainbound.Combat
         public int currentHP;
         public int currentAP;
         public bool isAlive;
+
+        /// <summary>
+        /// Thread Lock cannot be applied again until this turn number.
+        /// Set when a Thread Lock expires, so the following turn is still blocked.
+        /// </summary>
+        public int threadLockBlockedUntilTurn;
+
+        /// <summary>Most recent combatant that drained AP, used to explain same-turn affordability failures.</summary>
+        public string lastApDrainSourceName;
+        public int lastApDrainTurn = -1;
 
         // ── Display Vitals (HUD snapshot) ───────────────────────────────
         /// <summary>HP shown on the HUD. Updated by the presenter at impact time.</summary>
@@ -169,6 +182,74 @@ namespace Chainbound.Combat
         /// <summary>Temporary AP surcharge consumed by the next successfully executed non-passive move.</summary>
         public int nextMoveApSurcharge;
 
+        /// <summary>
+        /// Turn the surcharge was granted, for the next-action clock: it survives that turn's end
+        /// step and expires at the end of the following turn if unused. -1 never expires.
+        /// </summary>
+        public int nextMoveApSurchargeGrantedTurn = -1;
+
+        /// <summary>AP discount on the next non-recharge move (Signature Compressed). Can reach 0 AP.</summary>
+        public int nextMoveApDiscount;
+
+        /// <summary>Turn the discount was granted. Same next-action clock as the surcharge.</summary>
+        public int nextMoveApDiscountGrantedTurn = -1;
+
+        /// <summary>Highest surcharge wins (D15). Refreshes the next-action clock.</summary>
+        public void GrantNextMoveApSurcharge(int amount, int turn)
+        {
+            if (amount <= 0)
+                return;
+            nextMoveApSurcharge = Math.Max(nextMoveApSurcharge, amount);
+            nextMoveApSurchargeGrantedTurn = turn;
+        }
+
+        public void GrantNextMoveApDiscount(int amount, int turn)
+        {
+            if (amount <= 0)
+                return;
+            nextMoveApDiscount = Math.Max(nextMoveApDiscount, amount);
+            nextMoveApDiscountGrantedTurn = turn;
+        }
+
+        /// <summary>Harness-only Prime (V3 §8): the type of the last advantage hit on this Chainling.</summary>
+        public ChainlingType chainPrimeType = ChainlingType.None;
+        public string chainPrimeSourceId = string.Empty;
+        public int chainPrimeTurn = -1;
+        /// <summary>Turn this Chainling's prime was last detonated (once per target per turn).</summary>
+        public int chainSurgeTurn = -1;
+
+        public bool HasChainPrime => chainPrimeType != ChainlingType.None;
+
+        public void ClearChainPrime()
+        {
+            chainPrimeType = ChainlingType.None;
+            chainPrimeSourceId = string.Empty;
+            chainPrimeTurn = -1;
+        }
+
+        /// <summary>A prime lasts through the turn after it lands, then fades at that end step.</summary>
+        public void ExpireStaleChainPrime(int turn)
+        {
+            if (HasChainPrime && turn > chainPrimeTurn)
+                ClearChainPrime();
+        }
+
+        /// <summary>End-step expiry for unused next-move AP adjustments granted before this turn.</summary>
+        public void ExpireStaleNextMoveApAdjustments(int turn)
+        {
+            if (nextMoveApSurcharge > 0 && nextMoveApSurchargeGrantedTurn >= 0 && turn > nextMoveApSurchargeGrantedTurn)
+            {
+                nextMoveApSurcharge = 0;
+                nextMoveApSurchargeGrantedTurn = -1;
+            }
+
+            if (nextMoveApDiscount > 0 && nextMoveApDiscountGrantedTurn >= 0 && turn > nextMoveApDiscountGrantedTurn)
+            {
+                nextMoveApDiscount = 0;
+                nextMoveApDiscountGrantedTurn = -1;
+            }
+        }
+
         // â”€â”€ Equipped Moves â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         public List<MoveInstance> moves;
 
@@ -187,6 +268,12 @@ namespace Chainbound.Combat
 
         /// <summary>Connecting hits taken this turn. Immutable Ledger uses only the first.</summary>
         public int hitsTakenThisTurn;
+
+        /// <summary>Foe actions this turn that resolved with this Chainling as a target. Read by OnTargeted passives.</summary>
+        public int targetedCountThisTurn;
+
+        /// <summary>Turn that <see cref="targetedCountThisTurn"/> belongs to.</summary>
+        public int targetedCountTurn = -1;
 
         /// <summary>Once-per-turn passive keys. Cleared when the stamped turn changes.</summary>
         public int oncePerTurnStamp = -1;
@@ -240,6 +327,26 @@ namespace Chainbound.Combat
         public int ProgressionTieBreakScore => ChainlingProgressionUtility.GetProgressionTieBreakScore(stars, rebirthCount);
 
         /// <summary>Effective MaxHP after Cycle flats.</summary>
+        public int ProgressionBaseMaxHP => rawBaseMaxHP > 0 ? rawBaseMaxHP : baseMaxHP;
+
+        /// <summary>
+        /// Sustain anchor: tapered base + HP IV + Cycle-auto HP. Excludes Cycle picks and DUR.
+        /// PvP stat mutators apply to Core and Max identically.
+        /// </summary>
+        public int CoreMaxHP
+        {
+            get
+            {
+                int core = Math.Max(1,
+                    baseMaxHP + ivMaxHP +
+                    ChainlingProgressionUtility.GetCycleAutoFlat(
+                        CoreStat.MaxHP, rebirthCount, ProgressionBaseMaxHP));
+                if (battleRuleset != null)
+                    core = battleRuleset.ApplyStatMutator(CoreStat.MaxHP, core);
+                return core;
+            }
+        }
+
         public int EffectiveMaxHP => ComputeEffectiveStat(CoreStat.MaxHP);
 
         /// <summary>Effective stat after base + IV + Cycle flats (before stages).</summary>
@@ -254,10 +361,10 @@ namespace Chainbound.Combat
             int baseValue = GetBaseValue(stat);
             int ivValue = GetIvValue(stat);
             int basePlusIv = baseValue + ivValue;
-            int cycleAuto = ChainlingProgressionUtility.GetCycleAutoFlat(stat, rebirthCount, baseValue);
-            int cyclePick = ChainlingProgressionUtility.GetCyclePickFlat(stat, rebirthIvBonuses, baseValue);
-            int preStage = ChainlingProgressionUtility.ComputeProgressedStat(
-                baseValue, ivValue, stat, rebirthCount, rebirthIvBonuses);
+            int progressionBase = stat == CoreStat.MaxHP ? ProgressionBaseMaxHP : baseValue;
+            int cycleAuto = ChainlingProgressionUtility.GetCycleAutoFlat(stat, rebirthCount, progressionBase);
+            int cyclePick = ChainlingProgressionUtility.GetCyclePickFlat(stat, rebirthIvBonuses, progressionBase);
+            int preStage = Math.Max(1, baseValue + ivValue + cycleAuto + cyclePick);
             int passiveMaxHp = stat == CoreStat.MaxHP ? Math.Max(0, passiveMaxHpBonus) : 0;
             int stageValue = stat == CoreStat.MaxHP ? 0 : GetStage(stat);
             float stageMult = stat == CoreStat.MaxHP ? 1f : StageMultiplier(stageValue);
@@ -319,6 +426,7 @@ namespace Chainbound.Combat
         {
             CombatResolverConfigSO config = BalanceConfigRuntime.ResolverConfig;
             value = Math.Max(config.stageMin, Math.Min(config.stageMax, value));
+            NoteStageSource(ToStageSourceIndex(stat), GetStage(stat), value);
             switch (stat)
             {
                 case CoreStat.MeleeAtk:  stageMeleeAtk = value; break;
@@ -349,6 +457,7 @@ namespace Chainbound.Combat
         {
             CombatResolverConfigSO config = BalanceConfigRuntime.ResolverConfig;
             value = Math.Max(config.stageMin, Math.Min(config.stageMax, value));
+            NoteStageSource((int)stat, GetCombatStage(stat), value);
             switch (stat)
             {
                 case CombatStageStat.MeleeAtk: stageMeleeAtk = value; break;
@@ -402,6 +511,43 @@ namespace Chainbound.Combat
                 return new[] { primaryType, secondaryType };
 
             return new[] { primaryType };
+        }
+
+        /// <summary>
+        /// Type of the move or reaction that last moved each <see cref="CombatStageStat"/>, indexed by the enum.
+        /// Presentation only: tints the HUD stat arrow. Written inside a <see cref="CombatEffectSource"/> scope.
+        /// </summary>
+        [NonSerialized] public ChainlingType[] stageSourceTypes;
+
+        public ChainlingType GetStageSourceType(CombatStageStat stat)
+        {
+            int index = (int)stat;
+            return stageSourceTypes != null && index >= 0 && index < stageSourceTypes.Length
+                ? stageSourceTypes[index]
+                : ChainlingType.None;
+        }
+
+        private void NoteStageSource(int index, int before, int after)
+        {
+            if (index < 0 || before == after || !CombatEffectSource.IsActive)
+                return;
+            if (stageSourceTypes == null)
+                stageSourceTypes = new ChainlingType[8];
+            if (index < stageSourceTypes.Length)
+                stageSourceTypes[index] = CombatEffectSource.Current;
+        }
+
+        private static int ToStageSourceIndex(CoreStat stat)
+        {
+            switch (stat)
+            {
+                case CoreStat.MeleeAtk: return (int)CombatStageStat.MeleeAtk;
+                case CoreStat.MeleeDef: return (int)CombatStageStat.MeleeDef;
+                case CoreStat.RangedAtk: return (int)CombatStageStat.RangedAtk;
+                case CoreStat.RangedDef: return (int)CombatStageStat.RangedDef;
+                case CoreStat.Speed: return (int)CombatStageStat.Speed;
+                default: return -1;
+            }
         }
 
         /// <summary>Reset all stages to 0.</summary>
@@ -501,6 +647,76 @@ namespace Chainbound.Combat
         }
 
         /// <summary>
+        /// Add a one-hit Wall or Barrier without disturbing ordinary mitigation such as Armor.
+        /// Explicit overrides are reserved for resolver/passive effects; normal move legality
+        /// prevents replacing an intact block.
+        /// </summary>
+        public bool AddBlock(MitigationSource source, bool @override = false)
+        {
+            if (source == null || source.blockKind == BlockKind.None || source.turnsRemaining <= 0 || source.hitsRemaining == 0)
+                return false;
+
+            float sourceCap = BalanceConfigRuntime.ResolverConfig.mitigationSingleSourceCap;
+            source.mitigation = Math.Max(0f, Math.Min(sourceCap, source.mitigation));
+            if (source.mitigation <= 0f)
+                return false;
+
+            if (mitigationSources == null)
+                mitigationSources = new List<MitigationSource>();
+
+            for (int i = mitigationSources.Count - 1; i >= 0; i--)
+            {
+                MitigationSource existing = mitigationSources[i];
+                if (!IsMitigationSourceActive(existing) || existing.blockKind == BlockKind.None)
+                    continue;
+                if (!@override)
+                    return false;
+
+                mitigationSources.RemoveAt(i);
+            }
+
+            source.hitsRemaining = 1;
+            source.attackerApDrainOnHit = Math.Max(0, source.attackerApDrainOnHit);
+            source.apGainOnConsumeIfFaster = Math.Max(0, source.apGainOnConsumeIfFaster);
+            source.reflectPercent = Math.Max(0f, Math.Min(1f, source.reflectPercent));
+            source.stackKey = source.stackKey?.Trim() ?? string.Empty;
+            source.sourceTag = source.sourceTag ?? string.Empty;
+            source.sourceMoveId = source.sourceMoveId ?? string.Empty;
+            source.blockTier = ResolveBlockTier(source.mitigation);
+            mitigationSources.Add(source);
+            return true;
+        }
+
+        public bool HasIntactBlock()
+        {
+            if (mitigationSources == null)
+                return false;
+            for (int i = 0; i < mitigationSources.Count; i++)
+            {
+                MitigationSource source = mitigationSources[i];
+                if (IsMitigationSourceActive(source) && source.blockKind != BlockKind.None)
+                    return true;
+            }
+            return false;
+        }
+
+        public bool TryGetIntactBlock(ContactType contactType, out MitigationSource block)
+        {
+            block = null;
+            if (mitigationSources == null)
+                return false;
+            for (int i = mitigationSources.Count - 1; i >= 0; i--)
+            {
+                MitigationSource source = mitigationSources[i];
+                if (!IsMitigationSourceActive(source) || source.blockKind == BlockKind.None || !AppliesToContact(source, contactType))
+                    continue;
+                block = source;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Get total active mitigation after multiplicative stacking.
         /// </summary>
         public float GetTotalMitigation()
@@ -539,6 +755,15 @@ namespace Chainbound.Combat
 
         public int ConsumeMitigationHitBudgets(ContactType contactType)
         {
+            return ConsumeMitigationHitBudgets(contactType, consumeBlocks: true, out _);
+        }
+
+        public int ConsumeMitigationHitBudgets(
+            ContactType contactType,
+            bool consumeBlocks,
+            out MitigationSource consumedBlock)
+        {
+            consumedBlock = null;
             if (mitigationSources == null || mitigationSources.Count == 0)
                 return 0;
 
@@ -562,6 +787,10 @@ namespace Chainbound.Combat
 
                 if (source.hitsRemaining > 0 && AppliesToContact(source, contactType))
                 {
+                    if (source.blockKind != BlockKind.None && !consumeBlocks)
+                        continue;
+                    if (source.blockKind != BlockKind.None && consumedBlock == null)
+                        consumedBlock = source;
                     source.hitsRemaining--;
                     if (!IsMitigationSourceActive(source))
                     {
@@ -572,6 +801,40 @@ namespace Chainbound.Combat
             }
 
             return removed;
+        }
+
+        public void ClearTemporaryDefenses()
+        {
+            mitigationSources?.Clear();
+            barriers?.Clear();
+        }
+
+        /// <summary>Who raised each wall or barrier on this Chainling, keyed by source tag. Narration only.</summary>
+        [NonSerialized] private Dictionary<string, string> _wallCasterIds;
+
+        public void RecordWallCaster(string sourceTag, string casterInstanceId)
+        {
+            if (string.IsNullOrEmpty(sourceTag) || string.IsNullOrEmpty(casterInstanceId))
+                return;
+            _wallCasterIds ??= new Dictionary<string, string>();
+            _wallCasterIds[sourceTag] = casterInstanceId;
+        }
+
+        public string ResolveWallCaster(string sourceTag)
+        {
+            if (string.IsNullOrEmpty(sourceTag) || _wallCasterIds == null)
+                return string.Empty;
+            return _wallCasterIds.TryGetValue(sourceTag, out string caster) ? caster : string.Empty;
+        }
+
+        private static BlockTier ResolveBlockTier(float mitigation)
+        {
+            float percent = mitigation <= 1f ? mitigation * 100f : mitigation;
+            if (percent <= 30f)
+                return BlockTier.Lower;
+            if (percent <= 50f)
+                return BlockTier.Mid;
+            return BlockTier.Greater;
         }
 
         private static bool AppliesToContact(MitigationSource source, ContactType contactType)
@@ -867,6 +1130,16 @@ namespace Chainbound.Combat
             out int reflectedDamage,
             out int attackerApDrain)
         {
+            return ApplyBarrierAbsorption(incomingDamage, bypassBarriers, ContactType.None, out reflectedDamage, out attackerApDrain);
+        }
+
+        public int ApplyBarrierAbsorption(
+            int incomingDamage,
+            bool bypassBarriers,
+            ContactType contactType,
+            out int reflectedDamage,
+            out int attackerApDrain)
+        {
             reflectedDamage = 0;
             attackerApDrain = 0;
             if (barriers == null || barriers.Count == 0 || bypassBarriers)
@@ -878,6 +1151,8 @@ namespace Chainbound.Combat
             {
                 if (remaining <= 0) break;
                 var barrier = barriers[i];
+                if (!AppliesToContact(barrier, contactType))
+                    continue;
 
                 if (barrier.barrierType == BarrierType.SingleHit && barrier.hitsRemaining != 0)
                 {
@@ -911,6 +1186,17 @@ namespace Chainbound.Combat
             }
 
             return remaining;
+        }
+
+        private static bool AppliesToContact(BarrierInstance barrier, ContactType contactType)
+        {
+            if (barrier == null || barrier.contactFilter == UtilityContactFilter.Any)
+                return true;
+            if (barrier.contactFilter == UtilityContactFilter.Contact)
+                return contactType == ContactType.Contact;
+            if (barrier.contactFilter == UtilityContactFilter.Projectile)
+                return contactType == ContactType.Projectile;
+            return contactType == ContactType.None;
         }
 
         /// <summary>
@@ -970,12 +1256,12 @@ namespace Chainbound.Combat
         /// <summary>Compute effective base stat with IVs, Cycle flats, and passive MaxHP bonus.</summary>
         private int ComputeEffectiveStat(CoreStat stat)
         {
-            int progressed = ChainlingProgressionUtility.ComputeProgressedStat(
-                GetBaseValue(stat),
-                GetIvValue(stat),
-                stat,
-                rebirthCount,
-                rebirthIvBonuses);
+            int baseValue = GetBaseValue(stat);
+            int progressionBase = stat == CoreStat.MaxHP ? ProgressionBaseMaxHP : baseValue;
+            int progressed = Math.Max(1,
+                baseValue + GetIvValue(stat) +
+                ChainlingProgressionUtility.GetCycleAutoFlat(stat, rebirthCount, progressionBase) +
+                ChainlingProgressionUtility.GetCyclePickFlat(stat, rebirthIvBonuses, progressionBase));
             if (stat == CoreStat.MaxHP)
                 progressed = Math.Max(1, progressed + Math.Max(0, passiveMaxHpBonus));
             if (battleRuleset != null)
@@ -1014,6 +1300,11 @@ namespace Chainbound.Combat
         public string sourceTag;
         public int attackerApDrainOnHit;
         public UtilityContactFilter contactFilter = UtilityContactFilter.Any;
+        public BlockKind blockKind;
+        public BlockTier blockTier;
+        public string sourceMoveId;
+        public float reflectPercent;
+        public int apGainOnConsumeIfFaster;
     }
 
     [Serializable]

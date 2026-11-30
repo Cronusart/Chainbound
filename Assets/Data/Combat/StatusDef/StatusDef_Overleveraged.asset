@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: StatusDef_Overleveraged
   m_EditorClassIdentifier: 
   statusId: 208
-  displayName: Overleveraged
-  effectSummary: Next heavy hit causes recoil
+  displayName: '[Deprecated] Overleveraged'
+  effectSummary: Deprecated; no producer.
   statusClass: 3
   origin: 1
   defaultDuration: 2

@@ -131,7 +131,7 @@ namespace Chainbound.Combat
             float autoHold = Mathf.Max(0f, page.minimumDisplaySeconds);
             CombatNarrationAdvanceMode mode = profile != null
                 ? profile.AdvanceMode
-                : CombatNarrationAdvanceMode.AutoWithOptionalAdvance;
+                : CombatNarrationAdvanceMode.ConfirmEveryPage;
 
             while (true)
             {

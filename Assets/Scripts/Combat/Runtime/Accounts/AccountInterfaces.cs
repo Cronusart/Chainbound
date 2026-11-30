@@ -51,6 +51,20 @@ namespace Chainbound.Combat
     }
 
     /// <summary>
+    /// Optional wallet capability: connect and prove ownership in one Sign-In With
+    /// Solana approval (Wallet Standard solana:signIn, MWA 2.0 sign_in_payload).
+    /// Callers fall back to ConnectAsync + SignMessageAsync when it is missing,
+    /// unsupported, or the wallet reports signInUnsupported.
+    /// </summary>
+    public interface IWalletSignInProvider
+    {
+        bool SupportsSignIn { get; }
+        /// <summary>The SIWS domain this wallet will see as the requesting origin.</summary>
+        string SignInDomain { get; }
+        Task<WalletSignInResult> SignInAsync(WalletSignInRequest request);
+    }
+
+    /// <summary>
     /// Owns the Supabase Auth credential. Profile authority always comes from this
     /// JWT; installation and wallet values are never accepted as profile authority.
     /// </summary>
@@ -60,6 +74,7 @@ namespace Chainbound.Combat
         string AccessToken { get; }
         string AuthUserId { get; }
         Task<AccountAuthSessionResult> BootstrapAsync(SupabaseConfigSO config);
+        Task<AccountAuthSessionResult> RefreshSessionAsync(SupabaseConfigSO config, bool forceRefresh = false);
         void ClearSession();
     }
 

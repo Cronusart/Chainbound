@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   statusId: 125
   displayName: Isolated
-  effectSummary: Cannot receive ally Support, AP transfer, healing, or stage buffs
-    from allies
+  effectSummary: Cannot receive ally Support, AP transfer, healing, or stage buffs from allies
   statusClass: 0
   origin: 0
   defaultDuration: 2
