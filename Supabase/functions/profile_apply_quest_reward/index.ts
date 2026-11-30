@@ -62,6 +62,7 @@ serve(async (req: Request) => {
       requested_ram: result.requestedRam ?? 0,
       applied_ram: result.appliedRam ?? 0,
       reason: str(result.reason),
+      equipment: result.equipment ?? null,
       error: "",
     });
   } catch (error) {
