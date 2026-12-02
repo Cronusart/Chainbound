@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "recipes": [
+    {"definition_id": "tidebound_headband","name": "Tidebound Headband","slot": "head","rarity": "common","primary": "gas","secondary": "encrypted","effects": ["favor","movement_speed"]},
+    {"definition_id": "apprentices_cap","name": "Apprentice's Cap","slot": "head","rarity": "common","primary": "glitched","secondary": "gas","effects": ["party_xp","field_healing"]},
+    {"definition_id": "surveyors_goggles","name": "Surveyor's Goggles","slot": "head","rarity": "uncommon","primary": "mined","secondary": "burned","effects": ["material_find","scan"]},
+    {"definition_id": "trailkeepers_hood","name": "Trailkeeper's Hood","slot": "head","rarity": "uncommon","primary": "staked","secondary": "gas","effects": ["quiet_travel","movement_speed"]},
+    {"definition_id": "signal_visor","name": "Signal Visor","slot": "head","rarity": "rare","primary": "encrypted","secondary": "glitched","effects": ["scan","capture_band_width"]},
+    {"definition_id": "prism_seeker_lens","name": "Prism-Seeker Lens","slot": "head","rarity": "rare","primary": "shard","secondary": "gas","effects": ["rare_encounters","favor"]},
+    {"definition_id": "tutors_headset","name": "Tutor's Headset","slot": "head","rarity": "epic","primary": "encrypted","secondary": "staked","effects": ["bench_training","party_xp"]},
+    {"definition_id": "salvage_foremans_helm","name": "Salvage Foreman's Helm","slot": "head","rarity": "epic","primary": "mined","secondary": "forked","effects": ["material_find","craftsmanship"]},
+    {"definition_id": "cinderwatch_crown","name": "Cinderwatch Crown","slot": "head","rarity": "legendary","primary": "burned","secondary": "shard","effects": ["rare_encounters","capture_stability"]},
+    {"definition_id": "forkreaders_circlet","name": "Forkreader's Circlet","slot": "head","rarity": "legendary","primary": "mined","secondary": "burned","effects": ["capture_lock_rate","scan"]},
+    {"definition_id": "courier_jacket","name": "Courier Jacket","slot": "body","rarity": "common","primary": "burned","secondary": "mined","effects": ["movement_speed","quiet_travel"]},
+    {"definition_id": "field_medic_apron","name": "Field Medic Apron","slot": "body","rarity": "common","primary": "gas","secondary": "glitched","effects": ["field_healing","party_xp"]},
+    {"definition_id": "salvagers_high_collar_coat","name": "Salvager's High-Collar Coat","slot": "body","rarity": "uncommon","primary": "encrypted","secondary": "gas","effects": ["capture_stability","material_find"]},
+    {"definition_id": "handlers_vest","name": "Handler's Vest","slot": "body","rarity": "uncommon","primary": "staked","secondary": "gas","effects": ["bench_training","capture_time"]},
+    {"definition_id": "reserve_field_rig","name": "Reserve Field Rig","slot": "body","rarity": "rare","primary": "forked","secondary": "staked","effects": ["capture_time","capture_band_width"]},
+    {"definition_id": "salvage_mesh_bib","name": "Salvage Mesh Bib","slot": "body","rarity": "rare","primary": "glitched","secondary": "encrypted","effects": ["material_find","craftsmanship"]},
+    {"definition_id": "ledgerkeepers_waistcoat","name": "Ledgerkeeper's Waistcoat","slot": "body","rarity": "epic","primary": "encrypted","secondary": "mined","effects": ["daily_ram_capacity","party_xp"]},
+    {"definition_id": "pathfinders_mantle","name": "Pathfinder's Mantle","slot": "body","rarity": "epic","primary": "gas","secondary": "forked","effects": ["rare_encounters","quiet_travel"]},
+    {"definition_id": "deepcore_smock","name": "Deepcore Smock","slot": "body","rarity": "legendary","primary": "mined","secondary": "burned","effects": ["daily_ram_capacity","material_find"]},
+    {"definition_id": "emberline_rescue_coat","name": "Emberline Rescue Coat","slot": "body","rarity": "legendary","primary": "burned","secondary": "shard","effects": ["field_healing","capture_lock_rate"]}
+  ],
+  "effects": [
+    {"id": "party_xp","min": 4,"max": 8,"cap": 15,"name": "Party XP","category": "Training","unit": "%","description": "Increases the eligible PvE battle XP pool."},
+    {"id": "bench_training","min": 3,"max": 6,"cap": 10,"name": "Bench training","category": "Training","unit": " pp","description": "Adds percentage points to the bench XP share."},
+    {"id": "daily_ram_capacity","min": 5,"max": 10,"cap": 10,"name": "Daily RAM capacity","category": "Economy","unit": " RAM","description": "Raises the UTC daily earn cap during the confirmed 24-hour body lock."},
+    {"id": "favor","min": 4,"max": 10,"cap": 20,"name": "Favor","category": "Discovery","unit": " pts","description": "Adds Favor to the wild species roll."},
+    {"id": "rare_encounters","min": 6,"max": 12,"cap": 20,"name": "Rare encounters","category": "Discovery","unit": " pts","description": "Biases the species roll toward rarer eligible wild Chainlings."},
+    {"id": "material_find","min": 5,"max": 12,"cap": 20,"name": "Material find","category": "Gathering","unit": "%","description": "Raises each material grade’s drop chance by a relative percentage."},
+    {"id": "movement_speed","min": 2,"max": 5,"cap": 10,"name": "Movement speed","category": "Exploration","unit": "%","description": "Increases overworld movement speed."},
+    {"id": "quiet_travel","min": 8,"max": 15,"cap": 25,"name": "Quiet travel","category": "Exploration","unit": "%","description": "Reduces the chance for travel checks to start wild encounters."},
+    {"id": "field_healing","min": 5,"max": 12,"cap": 20,"name": "Field healing","category": "Exploration","unit": "%","description": "Increases HP restored by eligible field healing items."},
+    {"id": "capture_stability","min": 3,"max": 8,"cap": 15,"name": "Capture stability","category": "Capture","unit": "%","description": "Increases stability during capture."},
+    {"id": "capture_band_width","min": 3,"max": 8,"cap": 15,"name": "Capture band width","category": "Capture","unit": "%","description": "Widens the capture band."},
+    {"id": "capture_time","min": 3,"max": 8,"cap": 15,"name": "Capture time","category": "Capture","unit": "%","description": "Adds to the capture time allowance."},
+    {"id": "capture_lock_rate","min": 3,"max": 8,"cap": 15,"name": "Capture lock rate","category": "Capture","unit": "%","description": "Speeds up capture locking."},
+    {"id": "scan","min": 1,"max": 2,"cap": 2,"name": "Scan","category": "Capture","unit": " tier","description": "Raises the scanner tier. Equipped tiers use the highest value."},
+    {"id": "craftsmanship","min": 8,"max": 16,"cap": 25,"name": "Craftsmanship","category": "Crafting","unit": "%","description": "Chance to keep the better of two strength rolls when crafting gear or adding modifiers."}
+  ],
+  "bills": [
+    {"rarity": "common","primary": [4,0,0,0],"secondary": [2,0,0,0]},
+    {"rarity": "uncommon","primary": [8,2,0,0],"secondary": [4,0,0,0]},
+    {"rarity": "rare","primary": [12,4,1,0],"secondary": [0,2,0,0]},
+    {"rarity": "epic","primary": [18,6,3,1],"secondary": [0,0,1,0]},
+    {"rarity": "legendary","primary": [26,10,3,3],"secondary": [0,0,2,0]}
+  ],
+  "families": [
+    {"id": "glitched","name": "Frayed Filament","species": ["kreechank"],"source": "Loomville grass"},
+    {"id": "gas","name": "Float Membrane","species": ["balloom","deghoul"],"source": "Loomville grass or Jungle bush"},
+    {"id": "encrypted","name": "Cipher Foil","species": ["keyper"],"source": "Loomville grass"},
+    {"id": "shard","name": "Prism Splinter","species": ["crackett","marrowhead","gilarime"],"source": "Loomville grass, Link 1 grass, or Gilarime’s icy hide in Starter Grove grass"},
+    {"id": "burned","name": "Ember Husk","species": ["cinislug"],"source": "Link 1 grass"},
+    {"id": "mined","name": "Ore Flake","species": ["kodiax","minefolk","validape","blockwyrm"],"source": "Link 1 grass, Validape’s hammer in Starter Grove grass, or Blockwyrm’s shield in Jungle bush at dusk or night"},
+    {"id": "staked","name": "Anchor Fiber","species": ["rattlestake","hopoch"],"source": "Jungle bush"},
+    {"id": "forked","name": "Split Quill","species": ["forkrook"],"source": "Jungle bush"}
+  ],
+  "grades": [
+    {"id": "raw","chance_bps": 7000},
+    {"id": "refined","chance_bps": 2000},
+    {"id": "pristine","chance_bps": 700},
+    {"id": "resonant","chance_bps": 250}
+  ],
+  "pools": [
+    {"id": "training","effects": ["party_xp","bench_training"]},
+    {"id": "expedition","effects": ["movement_speed","quiet_travel","field_healing"]},
+    {"id": "prospecting","effects": ["material_find","favor","rare_encounters"]},
+    {"id": "capture","effects": ["capture_stability","capture_band_width","capture_time","capture_lock_rate"]}
+  ]
+}
