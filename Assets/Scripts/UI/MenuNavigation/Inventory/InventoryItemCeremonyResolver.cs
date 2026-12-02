@@ -11,6 +11,8 @@ namespace SignalJam.UI.MenuNavigation
         ItemInspect = 4,
         UtilityGearEquip = 5,
         CaptureBoostConfirm = 6,
+        /// <summary>Permanent drop: quantity stepper, then press (or hold) A. Not mapped from any effect family.</summary>
+        DropConfirm = 7,
     }
 
     /// <summary>

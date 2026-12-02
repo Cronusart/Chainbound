@@ -65,6 +65,12 @@ namespace Chainbound.Combat
                 return PlayerItemUseResult.Failed("target_required");
             }
 
+            // One key per intent (item + target), kept until the server answers: a retry after a timeout replays the
+            // first use instead of spending a second unit.
+            InventoryMutationJournal journal = InventoryMutationJournal.Shared;
+            string fingerprint = InventoryMutationJournal.UseFingerprint(def.itemId, request.targetChainlingId);
+            string requestKey = journal.Begin(profileId, fingerprint);
+
             try
             {
                 string json = JsonUtility.ToJson(new FieldItemUseRequest
@@ -73,13 +79,16 @@ namespace Chainbound.Combat
                     wallet_address = wallet,
                     item_id = def.itemId,
                     target_chainling_id = request.targetChainlingId ?? "",
-                    idempotency_key = $"field-item-{Guid.NewGuid():N}",
+                    idempotency_key = "field-item-" + requestKey,
                 });
 
                 SupabaseClient.Response response = await SupabaseClient.PostJsonAsync(
                     supabaseConfig,
                     "profile_use_field_item",
                     json);
+
+                if (InventoryMutationJournal.IsSettled(response.statusCode))
+                    journal.Complete(profileId, fingerprint);
 
                 if (!response.IsSuccess)
                 {
@@ -202,69 +211,8 @@ namespace Chainbound.Combat
                 core.ClearItemInventoryCache();
         }
 
-        private InventorySnapshot BuildInventoryFromPayload(FieldItemUseResponse payload, string wallet)
-        {
-            var snapshot = new InventorySnapshot
-            {
-                connectivity = MenuConnectivityState.Ready,
-                ramBalance = payload.ram_balance,
-                cluster = FirstNonEmpty(payload.cluster, "devnet"),
-                walletPublicKey = FirstNonEmpty(payload.wallet_public_key, wallet),
-                stacks = new List<MenuInventoryItemStack>(),
-                consumableIds = new List<string>(),
-                cosmeticAssetIds = new List<string>(),
-            };
-
-            ItemStackPayload[] rows = payload.stacks;
-            if (rows == null)
-                return snapshot;
-
-            for (int i = 0; i < rows.Length; i++)
-            {
-                ItemStackPayload row = rows[i];
-                if (row == null || string.IsNullOrWhiteSpace(row.item_id) || row.quantity <= 0)
-                    continue;
-
-                MenuInventoryItemStack stack = ResolveStack(row);
-                snapshot.stacks.Add(stack);
-                snapshot.consumableIds.Add(stack.itemId);
-            }
-
-            return snapshot;
-        }
-
-        private static MenuInventoryItemStack ResolveStack(ItemStackPayload row)
-        {
-            string itemId = row.item_id.Trim();
-            PlayerItemCatalogSeed.TryGet(itemId, out PlayerItemDefinition def);
-
-            var ownership = PlayerItemOwnershipKind.ProfileStack;
-            if (!string.IsNullOrWhiteSpace(row.core_asset_id))
-                ownership = PlayerItemOwnershipKind.CoreCollectible;
-            else if (def != null)
-                ownership = def.ownershipKind;
-
-            return new MenuInventoryItemStack
-            {
-                itemId = itemId,
-                quantity = row.quantity,
-                coreAssetId = (row.core_asset_id ?? "").Trim(),
-                ownershipKind = ownership,
-                categoryKey = !string.IsNullOrWhiteSpace(row.category)
-                    ? row.category.Trim()
-                    : def != null
-                        ? PlayerItemCategoryKeys.ToKey(def.category)
-                        : PlayerItemCategoryKeys.Field,
-                displayName = !string.IsNullOrWhiteSpace(row.display_name)
-                    ? row.display_name.Trim()
-                    : def != null
-                        ? def.displayName
-                        : itemId,
-                effectFamilyKey = def != null
-                    ? PlayerItemCategoryKeys.ToKey(def.effectFamily)
-                    : "",
-            };
-        }
+        private static InventorySnapshot BuildInventoryFromPayload(FieldItemUseResponse payload, string wallet) =>
+            ItemInventoryPayloadMapper.Build(payload.stacks, payload.ram_balance, payload.cluster, payload.wallet_public_key, wallet);
 
         private static List<FieldItemHpPatch> BuildHpPatches(HpPatchPayload[] rows)
         {
@@ -338,7 +286,7 @@ namespace Chainbound.Combat
             public int favor_duration_battles;
             public int remaining_quantity;
             public long ram_balance;
-            public ItemStackPayload[] stacks;
+            public ItemStackPayloadRow[] stacks;
             public string wallet_public_key;
             public string cluster;
         }
@@ -349,16 +297,6 @@ namespace Chainbound.Combat
             public string chainling_id;
             public int current_hp;
             public int healed_amount;
-        }
-
-        [Serializable]
-        private class ItemStackPayload
-        {
-            public string item_id;
-            public int quantity;
-            public string core_asset_id;
-            public string category;
-            public string display_name;
         }
     }
 }

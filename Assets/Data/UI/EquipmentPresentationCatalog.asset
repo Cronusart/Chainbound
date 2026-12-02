@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aac2fd84a7147b048b8a38a79629f7de, type: 3}
+  m_Name: EquipmentPresentationCatalog
+  m_EditorClassIdentifier: SignalJam.UI.MenuNavigation::SignalJam.UI.MenuNavigation.EquipmentPresentationCatalogSO
+  families:
+  - affinity: glitched
+    portrait: {fileID: 21300000, guid: 6014c27cd57c44b29bfec83851ea9e14, type: 3}
+  - affinity: gas
+    portrait: {fileID: 21300000, guid: f40f7131f0b240478b6e578045f8b4ad, type: 3}
+  - affinity: encrypted
+    portrait: {fileID: 21300000, guid: 6ee640e07428497095319779616df619, type: 3}
+  - affinity: shard
+    portrait: {fileID: 21300000, guid: cfce68dc705144918fb58ffa9d3cc05f, type: 3}
+  - affinity: burned
+    portrait: {fileID: 21300000, guid: 1ab365caaaf5479fb2da2f790454e492, type: 3}
+  - affinity: mined
+    portrait: {fileID: 21300000, guid: 39914befcba94883b279638939d5df49, type: 3}
+  - affinity: staked
+    portrait: {fileID: 21300000, guid: 6e106da9557b4cd5b062cb0829ff50d5, type: 3}
+  - affinity: forked
+    portrait: {fileID: 21300000, guid: be0b9cb74f134dcda2e9bdaec0bc85f1, type: 3}
+  grades:
+  - grade: raw
+    overlay: {fileID: 21300000, guid: 9dbd2e70c480450381f288b28f539d89, type: 3}
+  - grade: refined
+    overlay: {fileID: 21300000, guid: 1876fd05533b499d815e1ca0d75d7f29, type: 3}
+  - grade: pristine
+    overlay: {fileID: 21300000, guid: 7a99d53a0910406facee9386ac4c96ec, type: 3}
+  - grade: resonant
+    overlay: {fileID: 21300000, guid: b0cb3a2365cf4aa9afd9042bea23e83d, type: 3}
+  wearables:
+  - definitionId: apprentices_cap
+    icon: {fileID: 21300000, guid: 5a66ea96619642f392b32241ef99e92b, type: 3}
+  - definitionId: cinderwatch_crown
+    icon: {fileID: 21300000, guid: 7c5b275156ff4e2db55476ee3d2526e3, type: 3}
+  - definitionId: courier_jacket
+    icon: {fileID: 21300000, guid: ad0f243a60124e899fe2515a93ab7730, type: 3}
+  - definitionId: deepcore_smock
+    icon: {fileID: 21300000, guid: c78dc3c64f394128a4c02fb6c58b0015, type: 3}
+  - definitionId: emberline_rescue_coat
+    icon: {fileID: 21300000, guid: deaec73e46b340078849bf230fd313e8, type: 3}
+  - definitionId: field_medic_apron
+    icon: {fileID: 21300000, guid: 9a1f32b68dbf463c93ac96e66ed8acbe, type: 3}
+  - definitionId: forkreaders_circlet
+    icon: {fileID: 21300000, guid: 2be799fe58ec4e18b9d207a5a73917b0, type: 3}
+  - definitionId: handlers_vest
+    icon: {fileID: 21300000, guid: 4fea40dc16dd4ea4af30fb6266abb2a2, type: 3}
+  - definitionId: ledgerkeepers_waistcoat
+    icon: {fileID: 21300000, guid: 08cee86a5f10421eb7e9ab649602d0d5, type: 3}
+  - definitionId: pathfinders_mantle
+    icon: {fileID: 21300000, guid: 6b38ca83763c4b7e8ccddb4c92f1c2a6, type: 3}
+  - definitionId: prism_seeker_lens
+    icon: {fileID: 21300000, guid: 9906d6a7554c4592ac716d9d74e67c96, type: 3}
+  - definitionId: reserve_field_rig
+    icon: {fileID: 21300000, guid: 383c41ea66d14ea2b597c86f7b09f7a6, type: 3}
+  - definitionId: salvage_foremans_helm
+    icon: {fileID: 21300000, guid: b8225a90060a41b4bf2e9f297f1aa26a, type: 3}
+  - definitionId: salvage_mesh_bib
+    icon: {fileID: 21300000, guid: e7702c87b9bd41ab82ba2fac290fb28f, type: 3}
+  - definitionId: salvagers_high_collar_coat
+    icon: {fileID: 21300000, guid: d5ce1ed277fb4b4492fcf93c84e74746, type: 3}
+  - definitionId: signal_visor
+    icon: {fileID: 21300000, guid: 3a33624ba60644b4847cb7a7f22c48ba, type: 3}
+  - definitionId: surveyors_goggles
+    icon: {fileID: 21300000, guid: 6117371e960b45a49ee687e72b1fc376, type: 3}
+  - definitionId: tidebound_headband
+    icon: {fileID: 21300000, guid: af0f79e358ab4d6ba001202c3e70b142, type: 3}
+  - definitionId: trailkeepers_hood
+    icon: {fileID: 21300000, guid: 2e51169736b4459e813b7e921d576f5a, type: 3}
+  - definitionId: tutors_headset
+    icon: {fileID: 21300000, guid: 511784fd063c432490225af7f5200f7b, type: 3}
+  gradePip: {fileID: 21300000, guid: 26a7df69cd8e4d66b66de973f9b526e3, type: 3}

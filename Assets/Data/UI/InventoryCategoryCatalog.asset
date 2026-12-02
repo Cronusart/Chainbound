@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2100e7959f782a94f91b6a5fb11ae9d2, type: 3}
+  m_Name: InventoryCategoryCatalog
+  m_EditorClassIdentifier: SignalJam.UI.MenuNavigation::SignalJam.UI.MenuNavigation.InventoryCategoryCatalogSO
+  categories:
+  - key: field
+    label: Field
+    source: 0
+    visibility: 0
+  - key: capture
+    label: Capture
+    source: 0
+    visibility: 0
+  - key: utility
+    label: Utility
+    source: 0
+    visibility: 0
+  - key: favor
+    label: Favor
+    source: 0
+    visibility: 0
+  - key: bindery
+    label: Bindery
+    source: 0
+    visibility: 0
+  - key: archive
+    label: Archive
+    source: 0
+    visibility: 0
+  - key: cosmetic
+    label: Cosmetics
+    source: 2
+    visibility: 0
+  - key: materials
+    label: Materials
+    source: 1
+    visibility: 0
+  - key: moves
+    label: Moves
+    source: 3
+    visibility: 0
+  - key: quest
+    label: Quest
+    source: 0
+    visibility: 0
+  - key: workbench
+    label: Workbench
+    source: 4
+    visibility: 1

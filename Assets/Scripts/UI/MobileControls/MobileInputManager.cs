@@ -109,6 +109,8 @@ namespace SignalJam.UI.MobileControls
         public event Action OnBReleased;
         /// <summary>Raw mobile A button press. In overworld this maps to Interact; in menus, Confirm.</summary>
         public event Action OnAPressed;
+        /// <summary>True while the mobile A button is held down (hold-to-confirm prompts read it).</summary>
+        public bool IsAHeld { get; private set; }
         /// <summary>Raw mobile Y button press. In overworld this maps to player menu; in menus, Details.</summary>
         public event Action OnYPressed;
 
@@ -443,6 +445,7 @@ namespace SignalJam.UI.MobileControls
         private void HandleAPressed()
         {
             if (!CanRouteHudButtonInput) return;
+            IsAHeld = true;
             OnAPressed?.Invoke();
             OnPrimaryInteract?.Invoke();
             if (enableDebugLogs) Debug.Log("[MobileInputManager] A pressed / primary interact (mobile)");
@@ -450,6 +453,7 @@ namespace SignalJam.UI.MobileControls
 
         private void HandleAReleased()
         {
+            IsAHeld = false;
             if (!CanRouteHudButtonInput) return;
             if (enableDebugLogs) Debug.Log("[MobileInputManager] A released (mobile)");
         }

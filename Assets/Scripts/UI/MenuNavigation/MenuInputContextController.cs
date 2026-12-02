@@ -75,6 +75,13 @@ namespace SignalJam.UI.MenuNavigation
         private InputAction cancelAction;
         private InputAction navigateAction;
         private InputAction submitAction;
+
+        /// <summary>True while Submit is held: keyboard, gamepad A, or the mobile HUD A when it presses Submit.
+        /// Hold-to-confirm prompts poll it.</summary>
+        public bool IsSubmitHeld =>
+            (submitAction != null && submitAction.enabled && submitAction.IsPressed()) ||
+            (mobileAPressesSubmit && mobileInputManager != null && mobileInputManager.IsAHeld);
+
         private InputAction detailedViewAction;
         private InputAction closeMenuAction;
         private InputAction specialInteractionAction;

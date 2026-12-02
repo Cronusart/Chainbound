@@ -33,6 +33,125 @@ namespace SignalJam.UI.MenuNavigation
         public Vector2 RestAnchoredPosition { get; private set; }
         private bool isBuilding;
 
+        private const int MaxGradePips = 4;
+        private const float GradePipSize = 9f;
+        private RectTransform gradePipRoot;
+        private readonly Image[] gradePips = new Image[MaxGradePips];
+
+        /// <summary>Number of grade pips showing (materials only).</summary>
+        public int VisibleGradePips
+        {
+            get
+            {
+                int count = 0;
+                foreach (Image pip in gradePips)
+                {
+                    if (pip != null && pip.enabled)
+                        count++;
+                }
+
+                return count;
+            }
+        }
+
+        /// <summary>
+        /// Entry extras, applied after <see cref="Bind"/>. The chip (EQUIPPED, IN LOADOUT, KNOWN, ...) takes the
+        /// ownership label's place, single pieces hide "x1", and a material shows its grade as pips: as many as its
+        /// rank, tinted with the grade's screen ink, so grade never relies on colour alone.
+        /// </summary>
+        public void ApplyEntry(InventoryEntry entry, Sprite pip)
+        {
+            EnsureBuilt();
+            if (entry == null)
+            {
+                SetGradePips(0, Color.white, pip);
+                return;
+            }
+
+            if (ownershipLabel != null && (entry.Kind != InventoryEntryKind.BagItem || !string.IsNullOrEmpty(entry.Chip)))
+                ownershipLabel.text = entry.Kind == InventoryEntryKind.Material ? "" : entry.Chip;
+            if (quantityLabel != null && (entry.Kind == InventoryEntryKind.Wearable || entry.Kind == InventoryEntryKind.Move))
+                quantityLabel.text = "";
+            SetGradePips(entry.Kind == InventoryEntryKind.Material ? entry.GradeRank : 0,
+                EquipmentGradeStyle.ScreenInk(entry.Grade), pip);
+        }
+
+        /// <summary>
+        /// Editor authoring: adds the GradePips node (four hidden pips under the authored ownership label) when it is
+        /// missing, so the row template carries it and each row finds it instead of building one. Deliberately skips
+        /// <see cref="EnsureBuilt"/>, which re-applies the row's default colours and size over authored values.
+        /// </summary>
+        public void EnsureGradePipNodesForEditor()
+        {
+            if (EnsureGradePipNodes())
+            {
+                foreach (Image pip in gradePips)
+                {
+                    if (pip != null)
+                        pip.enabled = false;
+                }
+            }
+        }
+
+        private void SetGradePips(int count, Color ink, Sprite pip)
+        {
+            if (count <= 0 && FindGradePipRoot() == null)
+                return;
+            if (!EnsureGradePipNodes())
+                return;
+
+            for (int i = 0; i < MaxGradePips; i++)
+            {
+                gradePips[i].sprite = pip;
+                gradePips[i].color = ink;
+                gradePips[i].enabled = i < count;
+            }
+        }
+
+        private RectTransform FindGradePipRoot()
+        {
+            if (gradePipRoot == null && ownershipLabel != null)
+                gradePipRoot = ownershipLabel.transform.Find("GradePips") as RectTransform;
+            return gradePipRoot;
+        }
+
+        private bool EnsureGradePipNodes()
+        {
+            if (FindGradePipRoot() == null)
+            {
+                if (ownershipLabel == null)
+                    return false;
+                var rootObject = new GameObject("GradePips", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+                gradePipRoot = (RectTransform)rootObject.transform;
+                gradePipRoot.SetParent(ownershipLabel.transform, false);
+                gradePipRoot.anchorMin = gradePipRoot.anchorMax = gradePipRoot.pivot = new Vector2(1f, 0.5f);
+                gradePipRoot.anchoredPosition = Vector2.zero;
+                gradePipRoot.sizeDelta = new Vector2(MaxGradePips * GradePipSize + (MaxGradePips - 1) * 2f, GradePipSize);
+                var layout = rootObject.GetComponent<HorizontalLayoutGroup>();
+                layout.childAlignment = TextAnchor.MiddleRight;
+                layout.spacing = 2f;
+                layout.childControlWidth = layout.childControlHeight = false;
+                layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            }
+
+            for (int i = 0; i < MaxGradePips; i++)
+            {
+                if (gradePips[i] == null)
+                    gradePips[i] = gradePipRoot.Find($"Pip{i + 1}")?.GetComponent<Image>();
+                if (gradePips[i] == null)
+                {
+                    var pipObject = new GameObject($"Pip{i + 1}", typeof(RectTransform), typeof(Image));
+                    var rect = (RectTransform)pipObject.transform;
+                    rect.SetParent(gradePipRoot, false);
+                    rect.sizeDelta = new Vector2(GradePipSize, GradePipSize);
+                    gradePips[i] = pipObject.GetComponent<Image>();
+                    gradePips[i].raycastTarget = false;
+                }
+            }
+
+            return true;
+        }
+
         private void Awake()
         {
             EnsureBuilt();

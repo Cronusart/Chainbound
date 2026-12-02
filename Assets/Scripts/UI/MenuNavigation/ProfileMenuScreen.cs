@@ -15,7 +15,7 @@ namespace SignalJam.UI.MenuNavigation
     /// Stats bind from <see cref="IPlayerStatsProvider"/> and <see cref="GameSessionContext"/>.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ProfileMenuScreen : MenuScreen
+    public sealed class ProfileMenuScreen : MenuScreen, IPlayerMenuTabRequestReceiver
     {
         public const string ProfileScreenId = "profile";
 
@@ -85,20 +85,63 @@ namespace SignalJam.UI.MenuNavigation
 
         public override void Show()
         {
+            EquipmentWorkbench.Changed -= BindEquippedCosmetics;
+            EquipmentWorkbench.Changed += BindEquippedCosmetics;
             ResolveAuthoredReferencesFromHierarchy();
             WireShareButton();
             EnsureCaptureUtilityUi();
             BindSessionIdentity();
             base.Show();
             Refresh();
+            // A switch from another tab (for example equipping gear in the Inventory) names what to look at.
+            ShowFocusLine(pendingRequest != null ? pendingRequest.FocusLine : "");
+            pendingRequest = null;
+        }
+
+        private PlayerMenuTabRequest pendingRequest;
+
+        public void ReceiveTabRequest(PlayerMenuTabRequest request)
+        {
+            pendingRequest = request;
         }
 
         public override void Refresh()
         {
             ResolveAuthoredReferencesFromHierarchy();
             BindSessionIdentity();
+            BindEquippedCosmetics();
+            EquipmentWorkbench.SessionStarted();
             _ = RefreshStatsAsync(++statsRequestVersion);
             _ = RefreshCaptureLoadoutAsync(++loadoutRequestVersion);
+        }
+
+        public override void Hide()
+        {
+            EquipmentWorkbench.Changed -= BindEquippedCosmetics;
+            base.Hide();
+        }
+
+        private void OnDestroy() => EquipmentWorkbench.Changed -= BindEquippedCosmetics;
+
+        private void BindEquippedCosmetics()
+        {
+            if (cosmeticHintLabel == null)
+                return;
+            cosmeticHintLabel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 36f);
+            var state = EquipmentWorkbench.Current;
+            cosmeticHintLabel.text = state == null
+                ? "EQUIPPED COSMETICS"
+                : $"{DescribeSlot(state, "head")}\n{DescribeSlot(state, "body")}";
+        }
+
+        private static string DescribeSlot(EquipmentState state, string slot)
+        {
+            var equipped = state.Equipped(slot);
+            string label = slot == "head" ? "Head" : "Body";
+            if (equipped == null)
+                return $"{label} · Empty";
+            var recipe = state.Recipe(equipped.definition_id);
+            return $"{label} · {recipe?.display_name ?? equipped.definition_id.Replace('_', ' ')}";
         }
 
         protected override void CollectNavigationSelectables(List<Selectable> order)

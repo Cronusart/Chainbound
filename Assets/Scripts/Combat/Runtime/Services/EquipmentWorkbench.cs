@@ -77,6 +77,21 @@ namespace Chainbound.Combat
         public string action, request_id, definition_id, instance_id, slot, pool, player_profile_id, battle_id, wallet;
         public int modifier_slot;
         public bool confirm_lock;
+        /// <summary>discard_material only: the material family, its grade and how many to drop.</summary>
+        public string affinity, grade;
+        public int quantity;
+    }
+
+    /// <summary>A workbench command the server refused or could not run. <see cref="Code"/> is the server's error code
+    /// (for example item_equipped), empty when the failure was local or the connection dropped.</summary>
+    public sealed class EquipmentCommandException : InvalidOperationException
+    {
+        public string Code { get; }
+
+        public EquipmentCommandException(string code, string message) : base(message)
+        {
+            Code = code ?? "";
+        }
     }
 
     public static class EquipmentWorkbench
@@ -216,9 +231,11 @@ namespace Chainbound.Combat
                     ? JsonUtility.FromJson<EquipmentState>(response.body) : null;
                 if (!response.IsSuccess || next == null || !next.success)
                 {
-                    if (mutates && !chain && response.statusCode == 409)
+                    // A 4xx refusal applied nothing, so the command must not stay pending (a 400 or 404 would
+                    // otherwise block every later command). No answer, 408, 429 and 5xx keep it for the retry.
+                    if (mutates && !chain && response.statusCode >= 400 && InventoryMutationJournal.IsSettled(response.statusCode))
                         ForgetPending(command.player_profile_id);
-                    throw new InvalidOperationException(string.IsNullOrWhiteSpace(next?.error)
+                    throw new EquipmentCommandException(next?.error, string.IsNullOrWhiteSpace(next?.error)
                         ? "Workbench unavailable. Check the connection and retry." : next.error.Replace('_', ' '));
                 }
                 if (next.player_profile_id != command.player_profile_id || next.items == null || next.recipes == null || next.active_effects == null)

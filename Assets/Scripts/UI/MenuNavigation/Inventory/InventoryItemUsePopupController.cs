@@ -17,19 +17,53 @@ namespace SignalJam.UI.MenuNavigation
         AoeConfirm = 3,
         SelfConfirm = 4,
         Inspect = 5,
+        DropConfirm = 6,
     }
 
     /// <summary>
-    /// Shared Inventory Use/Inspect shell: party_target, party_aoe_confirm, self_confirm, item_inspect.
-    /// Invalid Use keeps consumable ceremonies open in their confirm/browse mode.
+    /// Shared Inventory Use/Inspect shell: party_target, party_aoe_confirm, self_confirm, item_inspect, and the
+    /// permanent-drop confirm. Invalid Use keeps consumable ceremonies open in their confirm/browse mode.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class InventoryItemUsePopupController : MonoBehaviour
     {
+        /// <summary>How long A must stay held to confirm a high-value drop.</summary>
+        public const float DropHoldSeconds = 1.1f;
+
         public event Action UseRequested;
         public event Action CancelRequested;
         public event Action ContinueRequested;
         public event Action<int> TargetIndexChanged;
+
+        /// <summary>The drop stepper moved; the screen re-checks the drop rules for the new quantity.</summary>
+        public event Action<int> DropQuantityChanged;
+
+        [Header("Drop Confirm")]
+        [SerializeField] private RectTransform dropRoot;
+        [SerializeField] private TMP_Text dropQuantityLabel;
+        [SerializeField] private TMP_Text dropOfLabel;
+        [SerializeField] private TMP_Text dropStepHintLabel;
+        [SerializeField] private TMP_Text dropHoldHintLabel;
+        [Tooltip("Touch steppers (pointer only: no navigation, so A never submits them).")]
+        [SerializeField] private Button dropMinusButton;
+        [SerializeField] private Button dropPlusButton;
+        [SerializeField] private Button dropMaxButton;
+        [Tooltip("Nine-slice for the touch -, + and MAX buttons: the Inventory action buttons' gray slice.")]
+        [SerializeField] private Sprite dropButtonSprite;
+        [Tooltip("Pencil-circle frames (drawing order, finished mark last) that circle the hold hint as A is held.")]
+        [SerializeField] private Sprite[] dropHoldFrames = new Sprite[0];
+        private DossierPencilMark dropHoldMark;
+
+        private int dropQuantity = 1;
+        private int dropMax = 1;
+        private bool dropNeedsHold;
+        private bool dropHolding;
+        private float dropHoldProgress;
+        private Func<bool> dropSubmitHeld;
+
+        public int DropQuantity => dropQuantity;
+        public bool DropHolding => dropHolding;
+        public float DropHoldProgress => dropHoldProgress;
 
         [Header("Root")]
         [SerializeField] private CanvasGroup rootGroup;
@@ -211,6 +245,7 @@ namespace SignalJam.UI.MenuNavigation
 
             EnsureSelfConfirmBody(panel);
             EnsureInspectBody(panel);
+            EnsureDropBody(panel);
 
             // Legacy hint node — hide; dialogue lives in Message.
             TMP_Text hint = FindText(panel, "Hint");
@@ -551,6 +586,8 @@ namespace SignalJam.UI.MenuNavigation
             if (inspectBodyLabel == null && inspectRoot != null)
                 inspectBodyLabel = FindText(inspectRoot, "InspectBodyText");
 
+            ResolveDropBody(panel);
+
             RectTransform dialogueRoot = panel.Find("DialoguePanel") as RectTransform;
             if (dialoguePanel == null && dialogueRoot != null)
                 dialoguePanel = dialogueRoot.GetComponent<Image>();
@@ -618,7 +655,9 @@ namespace SignalJam.UI.MenuNavigation
             {
                 titleLabel.text = activeCeremony == InventoryItemCeremonyId.ItemInspect
                     ? $"Inspect {itemDisplayName}"
-                    : $"Use {itemDisplayName}";
+                    : activeCeremony == InventoryItemCeremonyId.DropConfirm
+                        ? $"Drop {itemDisplayName}"
+                        : $"Use {itemDisplayName}";
             }
 
             SetEffectLabel(context.EffectLabel);
@@ -649,6 +688,11 @@ namespace SignalJam.UI.MenuNavigation
                     BindInspect(context);
                     SetDialogue(InventoryItemUseMessageUtility.FormatInspectHint());
                     mode = InventoryItemUsePopupMode.Inspect;
+                    break;
+                case InventoryItemCeremonyId.DropConfirm:
+                    ClearPartySlots();
+                    mode = InventoryItemUsePopupMode.DropConfirm;
+                    RefreshDropTexts();
                     break;
                 default:
                     mode = InventoryItemUsePopupMode.Hidden;
@@ -758,6 +802,154 @@ namespace SignalJam.UI.MenuNavigation
             inspectRoot.gameObject.SetActive(false);
         }
 
+        /// <summary>
+        /// Editor authoring, add-if-missing: the drop confirm's body in the popup's title font, with the gray slice on
+        /// its buttons when <see cref="dropButtonSprite"/> is set. Returns whether any node was added.
+        /// </summary>
+        public bool EnsureDropBodyForEditor()
+        {
+            ResolveAuthoredReferencesFromHierarchy();
+            RectTransform panel = root != null ? root.Find("UsePopupPanel") as RectTransform : null;
+            if (panel == null)
+                return false;
+            bool complete = dropRoot != null && dropQuantityLabel != null && dropOfLabel != null &&
+                            dropStepHintLabel != null && dropHoldHintLabel != null && dropMinusButton != null &&
+                            dropPlusButton != null && dropMaxButton != null;
+            EnsureDropBody(panel);
+            return !complete;
+        }
+
+        private static readonly Color DropInk = Color.white;
+        private static readonly Color DropMutedInk = new Color(0.6392157f, 0.72156864f, 0.81960785f, 1f);
+        private static readonly Color DropButtonInk = new Color(0.18039216f, 0.13333334f, 0.18431373f, 1f);
+
+        private void ResolveDropBody(RectTransform panel)
+        {
+            if (dropRoot == null && panel != null)
+                dropRoot = panel.Find("DropBody") as RectTransform;
+            if (dropRoot == null)
+                return;
+            if (dropQuantityLabel == null)
+                dropQuantityLabel = FindText(dropRoot, "DropQuantity");
+            if (dropOfLabel == null)
+                dropOfLabel = FindText(dropRoot, "DropOf");
+            if (dropStepHintLabel == null)
+                dropStepHintLabel = FindText(dropRoot, "DropStepHint");
+            if (dropHoldHintLabel == null)
+                dropHoldHintLabel = FindText(dropRoot, "DropHoldHint");
+            if (dropMinusButton == null)
+                dropMinusButton = dropRoot.Find("DropMinus")?.GetComponent<Button>();
+            if (dropPlusButton == null)
+                dropPlusButton = dropRoot.Find("DropPlus")?.GetComponent<Button>();
+            if (dropMaxButton == null)
+                dropMaxButton = dropRoot.Find("DropMax")?.GetComponent<Button>();
+        }
+
+        /// <summary>
+        /// The drop confirm's own body, in the popup's pixel font: the quantity with touch −, + and MAX around it,
+        /// the D-pad step line, and the press/hold hint that the pencil circles while A is held. Only missing nodes
+        /// are created; an authored body keeps its layout.
+        /// </summary>
+        private void EnsureDropBody(RectTransform panel)
+        {
+            if (panel == null)
+                return;
+
+            ResolveDropBody(panel);
+            TMP_FontAsset font = titleLabel != null ? titleLabel.font : null;
+            if (dropRoot == null)
+            {
+                dropRoot = PlayerMenuUiFactory.CreateRect("DropBody", panel);
+                PlayerMenuUiFactory.Stretch(dropRoot, 36f, 150f, 36f, 150f);
+            }
+
+            if (dropQuantityLabel == null)
+                dropQuantityLabel = CreateDropText("DropQuantity", font, 96f, DropInk, new Vector2(0f, 170f), new Vector2(320f, 120f));
+            if (dropOfLabel == null)
+                dropOfLabel = CreateDropText("DropOf", font, 28f, DropMutedInk, new Vector2(0f, 85f), new Vector2(640f, 44f));
+            if (dropMaxButton == null)
+                dropMaxButton = CreateDropButton("DropMax", "Max", font, 32f, new Vector2(0f, -10f), new Vector2(200f, 88f));
+            // PixeloidSans draws - and + small for their size, so these labels run large to read at thumb size.
+            if (dropMinusButton == null)
+                dropMinusButton = CreateDropButton("DropMinus", "-", font, 88f, new Vector2(-230f, 170f), new Vector2(96f, 96f));
+            if (dropPlusButton == null)
+                dropPlusButton = CreateDropButton("DropPlus", "+", font, 88f, new Vector2(230f, 170f), new Vector2(96f, 96f));
+            if (dropStepHintLabel == null)
+                dropStepHintLabel = CreateDropText("DropStepHint", font, 22f, DropMutedInk, new Vector2(0f, -100f), new Vector2(1000f, 40f));
+            if (dropHoldHintLabel == null)
+                dropHoldHintLabel = CreateDropText("DropHoldHint", font, 40f, DropInk, new Vector2(0f, -230f), new Vector2(900f, 64f));
+
+            WireDropButton(dropMinusButton, OnDropMinusClicked);
+            WireDropButton(dropPlusButton, OnDropPlusClicked);
+            WireDropButton(dropMaxButton, OnDropMaxClicked);
+            dropRoot.gameObject.SetActive(false);
+        }
+
+        private TMP_Text CreateDropText(string name, TMP_FontAsset font, float size, Color ink, Vector2 position, Vector2 box)
+        {
+            TMP_Text text = PlayerMenuUiFactory.CreateText(name, dropRoot, "", size, TextAlignmentOptions.Center, false);
+            if (font != null)
+                text.font = font;
+            text.fontStyle = FontStyles.UpperCase;
+            text.color = ink;
+            RectTransform rect = text.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = box;
+            return text;
+        }
+
+        private Button CreateDropButton(string name, string label, TMP_FontAsset font, float size, Vector2 position, Vector2 box)
+        {
+            Button button = PlayerMenuUiFactory.CreateButton(name, dropRoot, label, PlayerMenuUiFactory.PanelAlt);
+            RectTransform rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = box;
+            Image image = button.GetComponent<Image>();
+            if (dropButtonSprite != null)
+            {
+                image.sprite = dropButtonSprite;
+                image.type = Image.Type.Sliced;
+                image.pixelsPerUnitMultiplier = 0.2f;
+                image.color = new Color(1f, 1f, 1f, 0.94f);
+            }
+
+            ColorBlock colors = ColorBlock.defaultColorBlock;
+            colors.highlightedColor = colors.selectedColor = new Color(0.96f, 0.96f, 0.96f, 1f);
+            colors.pressedColor = new Color(0.78f, 0.78f, 0.78f, 1f);
+            colors.disabledColor = new Color(0.78f, 0.78f, 0.78f, 0.45f);
+            button.colors = colors;
+            // Pointer only: never part of D-pad navigation, so A can't submit a stepper behind the drop confirm.
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+
+            TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
+            if (text != null)
+            {
+                if (font != null)
+                    text.font = font;
+                text.fontSize = size;
+                text.fontStyle = FontStyles.Bold | FontStyles.UpperCase;
+                text.color = dropButtonSprite != null ? DropButtonInk : DropInk;
+            }
+
+            return button;
+        }
+
+        private static void WireDropButton(Button button, UnityEngine.Events.UnityAction onClick)
+        {
+            if (button == null)
+                return;
+            button.onClick.RemoveListener(onClick);
+            button.onClick.AddListener(onClick);
+        }
+
+        private void OnDropMinusClicked() => TryStepDrop(-1);
+
+        private void OnDropPlusClicked() => TryStepDrop(1);
+
+        private void OnDropMaxClicked() => TryDropMax();
+
         private void SetBodyVisibility(InventoryItemCeremonyId ceremony)
         {
             bool party = InventoryItemCeremonyResolver.NeedsPartySlots(ceremony);
@@ -765,6 +957,8 @@ namespace SignalJam.UI.MenuNavigation
                 targetRowRoot.gameObject.SetActive(party);
             if (selfConfirmRoot != null)
                 selfConfirmRoot.gameObject.SetActive(ceremony == InventoryItemCeremonyId.SelfConfirm);
+            if (dropRoot != null)
+                dropRoot.gameObject.SetActive(ceremony == InventoryItemCeremonyId.DropConfirm);
             if (inspectRoot != null)
                 inspectRoot.gameObject.SetActive(ceremony == InventoryItemCeremonyId.ItemInspect);
             if (selectionFrame != null && ceremony != InventoryItemCeremonyId.PartyTarget)
@@ -908,8 +1102,18 @@ namespace SignalJam.UI.MenuNavigation
                 mode = InventoryItemUsePopupMode.SelfConfirm;
             else if (activeCeremony == InventoryItemCeremonyId.ItemInspect)
                 mode = InventoryItemUsePopupMode.Inspect;
+            else if (activeCeremony == InventoryItemCeremonyId.DropConfirm)
+                mode = InventoryItemUsePopupMode.DropConfirm;
             else
                 mode = InventoryItemUsePopupMode.TargetBrowse;
+
+            if (mode == InventoryItemUsePopupMode.DropConfirm)
+            {
+                // A refused drop stays a drop confirm: the stepper and the hold still apply to a retry.
+                dropHolding = false;
+                dropHoldProgress = 0f;
+                RefreshDropTexts();
+            }
 
             SetDialogue(message ?? "");
             RefreshSelectionVisuals(false);
@@ -1042,7 +1246,198 @@ namespace SignalJam.UI.MenuNavigation
 
             activeCeremony = InventoryItemCeremonyId.None;
             mode = InventoryItemUsePopupMode.Hidden;
+            dropHolding = false;
+            dropHoldProgress = 0f;
+            dropSubmitHeld = null;
+            dropHoldMark?.Hide();
             SetRootVisible(false);
+        }
+
+        /// <summary>
+        /// Opens the permanent-drop confirm. ←/→ step the quantity by 1 and ↑/↓ by 10 (<see cref="TryStepDrop"/>).
+        /// A confirms, or, when <paramref name="needsHold"/> is set, A must stay held for <see cref="DropHoldSeconds"/>
+        /// while <paramref name="submitHeld"/> reports it down.
+        /// </summary>
+        public void OpenDrop(InventoryItemCeremonyContext context, int quantity, int max, bool needsHold, Func<bool> submitHeld)
+        {
+            if (context == null)
+                return;
+            dropMax = Mathf.Max(1, max);
+            dropQuantity = Mathf.Clamp(quantity, 1, dropMax);
+            dropNeedsHold = needsHold;
+            dropHolding = false;
+            dropHoldProgress = 0f;
+            dropSubmitHeld = submitHeld;
+            context.Ceremony = InventoryItemCeremonyId.DropConfirm;
+            OpenCeremony(context);
+        }
+
+        /// <summary>
+        /// A short notice (a drop refused or done, gear that could not change): title and message only. A or B
+        /// continues, which the screen handles like closing a result.
+        /// </summary>
+        public void ShowNotice(string title, string message)
+        {
+            KillHealTween();
+            KillSelectionFrameTweens();
+            gameObject.SetActive(true);
+            EnsureDefaultLayout(transform as RectTransform, hideWhenDone: false);
+            activeCeremony = InventoryItemCeremonyId.None;
+            itemDisplayName = string.IsNullOrWhiteSpace(title) ? "Inventory" : title.Trim();
+            dropHolding = false;
+            dropHoldProgress = 0f;
+            dropHoldMark?.Hide();
+            targets.Clear();
+            ClearPartySlots();
+            SetBodyVisibility(InventoryItemCeremonyId.None);
+            if (titleLabel != null)
+                titleLabel.text = itemDisplayName;
+            SetDialogue(message ?? "");
+            mode = InventoryItemUsePopupMode.Result;
+            SetRootVisible(true);
+        }
+
+        /// <summary>Updates whether this quantity needs a hold (the last units of a stack do).</summary>
+        public void SetDropNeedsHold(bool needsHold)
+        {
+            if (mode != InventoryItemUsePopupMode.DropConfirm || dropNeedsHold == needsHold)
+                return;
+            dropNeedsHold = needsHold;
+            CancelDropHold();
+        }
+
+        /// <summary>Steps the drop quantity, clamped to 1..max. Returns false when nothing changed.</summary>
+        public bool TryStepDrop(int delta)
+        {
+            if (mode != InventoryItemUsePopupMode.DropConfirm || dropMax <= 1 || delta == 0)
+                return false;
+            int next = Mathf.Clamp(dropQuantity + delta, 1, dropMax);
+            if (next == dropQuantity)
+                return false;
+            dropQuantity = next;
+            dropHolding = false;
+            dropHoldProgress = 0f;
+            RefreshDropTexts();
+            DropQuantityChanged?.Invoke(dropQuantity);
+            return true;
+        }
+
+        /// <summary>Steps the drop quantity to the whole stack (the touch MAX button).</summary>
+        public bool TryDropMax() => TryStepDrop(dropMax - dropQuantity);
+
+        private void Update() => AdvanceDropHold(Time.unscaledDeltaTime);
+
+        /// <summary>
+        /// Advances a held drop confirm by <paramref name="seconds"/> (called every frame; public for tests). Letting go
+        /// before <see cref="DropHoldSeconds"/> cancels the hold; reaching it confirms once.
+        /// </summary>
+        public void AdvanceDropHold(float seconds)
+        {
+            if (mode != InventoryItemUsePopupMode.DropConfirm || !dropHolding)
+                return;
+
+            if (dropSubmitHeld == null || !dropSubmitHeld())
+            {
+                CancelDropHold();
+                return;
+            }
+
+            dropHoldProgress = Mathf.Min(1f, dropHoldProgress + Mathf.Max(0f, seconds) / DropHoldSeconds);
+            if (dropHoldProgress >= 1f)
+            {
+                dropHolding = false;
+                RefreshDropTexts();
+                UseRequested?.Invoke();
+                return;
+            }
+
+            RefreshDropTexts();
+        }
+
+        private void CancelDropHold()
+        {
+            dropHolding = false;
+            dropHoldProgress = 0f;
+            RefreshDropTexts();
+        }
+
+        private void RefreshDropTexts()
+        {
+            if (mode != InventoryItemUsePopupMode.DropConfirm)
+                return;
+            SetDialogue(InventoryDropCopy.Confirm(itemDisplayName, dropQuantity));
+            bool stack = dropMax > 1;
+            if (dropQuantityLabel != null)
+                dropQuantityLabel.text = dropQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (dropOfLabel != null)
+                dropOfLabel.text = stack ? InventoryDropCopy.OfMax(dropMax) : InventoryDropCopy.JustOne;
+            if (dropStepHintLabel != null)
+            {
+                dropStepHintLabel.text = InventoryDropCopy.StepHint;
+                dropStepHintLabel.gameObject.SetActive(stack);
+            }
+
+            SetDropStepper(dropMinusButton, stack, dropQuantity > 1);
+            SetDropStepper(dropPlusButton, stack, dropQuantity < dropMax);
+            SetDropStepper(dropMaxButton, stack, dropQuantity < dropMax);
+
+            bool marked = EnsureDropHoldMark();
+            if (dropHoldHintLabel != null)
+            {
+                dropHoldHintLabel.text = dropHolding
+                    ? marked
+                        ? InventoryDropCopy.KeepHolding
+                        : $"{InventoryDropCopy.KeepHolding} {Mathf.RoundToInt(dropHoldProgress * 100f)}%"
+                    : dropNeedsHold
+                        ? InventoryDropCopy.HoldHint
+                        : InventoryDropCopy.PressHint;
+            }
+
+            if (marked)
+            {
+                // The red pencil circles the hint as A is held; a finished hold leaves the full circle until close.
+                FitDropHoldMark();
+                dropHoldMark.SetProgress(dropHolding || dropHoldProgress >= 1f ? dropHoldProgress : 0f);
+            }
+        }
+
+        private static void SetDropStepper(Button button, bool visible, bool interactable)
+        {
+            if (button == null)
+                return;
+            button.gameObject.SetActive(visible);
+            button.interactable = interactable;
+        }
+
+        private bool EnsureDropHoldMark()
+        {
+            if (dropHoldMark != null)
+                return true;
+            if (dropHoldFrames == null || dropHoldFrames.Length == 0 || dropHoldHintLabel == null)
+                return false;
+
+            var markObject = new GameObject("DropHoldMark", typeof(RectTransform), typeof(Image), typeof(DossierPencilMark));
+            var rect = (RectTransform)markObject.transform;
+            rect.SetParent(dropHoldHintLabel.transform, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            Image image = markObject.GetComponent<Image>();
+            image.raycastTarget = false;
+            dropHoldMark = markObject.GetComponent<DossierPencilMark>();
+            dropHoldMark.SetFrames(dropHoldFrames);
+            dropHoldMark.Hide();
+            return true;
+        }
+
+        /// <summary>Sizes the circle to the hint's rendered words, with room for the pencil's loop, whatever the label's alignment.</summary>
+        private void FitDropHoldMark()
+        {
+            dropHoldHintLabel.ForceMeshUpdate();
+            Bounds words = dropHoldHintLabel.textBounds;
+            var rect = (RectTransform)dropHoldMark.transform;
+            Vector2 pivotOffset = (dropHoldHintLabel.rectTransform.pivot - new Vector2(0.5f, 0.5f)) *
+                                  dropHoldHintLabel.rectTransform.rect.size;
+            rect.anchoredPosition = (Vector2)words.center + pivotOffset;
+            rect.sizeDelta = new Vector2(words.size.x + 96f, Mathf.Max(words.size.y + 56f, 84f));
         }
 
         public bool TryMoveSelection(int delta)
@@ -1058,6 +1453,23 @@ namespace SignalJam.UI.MenuNavigation
 
         public bool TryHandleSubmit()
         {
+            if (mode == InventoryItemUsePopupMode.DropConfirm)
+            {
+                if (!dropNeedsHold)
+                {
+                    UseRequested?.Invoke();
+                }
+                else if (!dropHolding)
+                {
+                    // The press starts the hold; Update completes it while A stays down.
+                    dropHolding = true;
+                    dropHoldProgress = 0f;
+                    RefreshDropTexts();
+                }
+
+                return true;
+            }
+
             if (mode == InventoryItemUsePopupMode.TargetBrowse
                 || mode == InventoryItemUsePopupMode.AoeConfirm
                 || mode == InventoryItemUsePopupMode.SelfConfirm)
@@ -1077,6 +1489,14 @@ namespace SignalJam.UI.MenuNavigation
 
         public bool TryHandleCancel()
         {
+            if (mode == InventoryItemUsePopupMode.DropConfirm)
+            {
+                dropHolding = false;
+                dropHoldProgress = 0f;
+                CancelRequested?.Invoke();
+                return true;
+            }
+
             if (mode == InventoryItemUsePopupMode.Result || mode == InventoryItemUsePopupMode.Inspect)
             {
                 ContinueRequested?.Invoke();

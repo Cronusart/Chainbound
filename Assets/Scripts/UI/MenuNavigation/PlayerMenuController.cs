@@ -374,6 +374,30 @@ namespace SignalJam.UI.MenuNavigation
             OpenAtTab(IsValidDefinition(tabIndex) ? tabIndex : ResolveDefaultTabIndex());
         }
 
+        /// <summary>
+        /// From inside a tab, opens another tab's screen on top of the current one, so B comes back to exactly where
+        /// the player was (the RAM shop works the same way). The request reaches the target screen before it shows.
+        /// Works only in content mode, for a valid, visible and unlocked tab; returns false otherwise.
+        /// </summary>
+        public bool SwitchToTab(string tabId, PlayerMenuTabRequest request = null)
+        {
+            if (!IsOpen || !isContentMode || openingSequencePlaying || closingSequencePlaying || panelTransitionPlaying)
+                return false;
+            int index = ResolveTabIndex(tabId);
+            if (!IsValidTab(index) || !IsMenuTabIndexAllowed(index) || (tabBar != null && tabBar.IsLocked(index)))
+                return false;
+            MenuScreen screen = tabScreens[index];
+            if (screen == null || screenStack == null || screenStack.Current == null || screenStack.Current == screen)
+                return false;
+
+            if (request != null && screen is IPlayerMenuTabRequestReceiver receiver)
+                receiver.ReceiveTabRequest(request);
+            screenStack.Push(screen);
+            ApplyContentNavigation(screen);
+            PlaySfxCue(PlayerMenuSfxCue.PanelSwitch);
+            return true;
+        }
+
         public int ResolveTabIndex(string tabId)
         {
             if (string.IsNullOrWhiteSpace(tabId) || tabDefinitions == null)

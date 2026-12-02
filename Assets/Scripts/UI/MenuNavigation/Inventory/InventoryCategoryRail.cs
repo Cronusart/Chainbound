@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Chainbound.Combat;
 using DG.Tweening;
 using SignalJam.UI.MenuNavigation.PartyTab;
@@ -23,7 +24,9 @@ namespace SignalJam.UI.MenuNavigation
             PlayerItemCategoryKeys.Bindery,
             PlayerItemCategoryKeys.Archive,
             PlayerItemCategoryKeys.Cosmetic,
+            "materials",
             PlayerItemCategoryKeys.Quest,
+            "workbench",
         };
 
         [Header("Collapsed View")]
@@ -90,6 +93,7 @@ namespace SignalJam.UI.MenuNavigation
         private UnityAction collapsedClickHandler;
         private string activeCategory = PlayerItemCategoryKeys.Field;
         private string focusedCategory = PlayerItemCategoryKeys.Field;
+        private Func<string, string> labelResolver;
         private bool isArmed;
         private bool isCarouselOpen;
         private Action<string> onCategorySelected;
@@ -166,6 +170,22 @@ namespace SignalJam.UI.MenuNavigation
             RefreshCollapsedLabel();
             RefreshPromptLabel(false);
             RefreshCarouselVisuals(false, false);
+        }
+
+        public void SetWorkbenchAvailable(bool available)
+        {
+            const string workbench = "workbench";
+            if (categories.Contains(workbench) == available)
+                return;
+            if (available)
+                categories.Add(workbench);
+            else
+                categories.Remove(workbench);
+            if (!available && activeCategory == workbench)
+                activeCategory = PlayerItemCategoryKeys.Cosmetic;
+            if (!available && focusedCategory == workbench)
+                focusedCategory = activeCategory;
+            RefreshRuntimeState();
         }
 
         public void SetCategory(string categoryKey, bool notify)
@@ -333,7 +353,7 @@ namespace SignalJam.UI.MenuNavigation
         {
             if (collapsedButton == null)
             {
-                collapsedButton = PlayerMenuUiFactory.CreateButton("CategoryButton", transform, ToLabel(activeCategory), PlayerMenuUiFactory.PanelAlt);
+                collapsedButton = PlayerMenuUiFactory.CreateButton("CategoryButton", transform, LabelOf(activeCategory), PlayerMenuUiFactory.PanelAlt);
                 RectTransform rect = collapsedButton.GetComponent<RectTransform>();
                 rect.anchorMin = new Vector2(0.5f, 0.5f);
                 rect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -513,7 +533,7 @@ namespace SignalJam.UI.MenuNavigation
             EnsureShimmer(button, index);
             TMP_Text label = FindButtonLabel(button);
             if (label != null && index < categories.Count)
-                label.text = ToLabel(categories[index]);
+                label.text = LabelOf(categories[index]);
 
             // Match Chainlings view rail draw order: shimmer behind, label on top.
             EnsureExpandedButtonDrawOrder(button, overlayImage, index < shimmerImages.Count ? shimmerImages[index] : null, label);
@@ -633,7 +653,7 @@ namespace SignalJam.UI.MenuNavigation
         private void RefreshCollapsedLabel()
         {
             if (collapsedButtonLabel != null)
-                collapsedButtonLabel.text = ToLabel(activeCategory);
+                collapsedButtonLabel.text = LabelOf(activeCategory);
         }
 
         private void RefreshCarouselVisuals(bool animate, bool stagger)
@@ -647,6 +667,11 @@ namespace SignalJam.UI.MenuNavigation
                 Button button = categoryButtons[i];
                 if (button == null)
                     continue;
+                if (i >= categories.Count)
+                {
+                    button.gameObject.SetActive(false);
+                    continue;
+                }
 
                 RectTransform rect = button.transform as RectTransform;
                 CanvasGroup group = i < categoryRowGroups.Count ? categoryRowGroups[i] : null;
@@ -903,26 +928,67 @@ namespace SignalJam.UI.MenuNavigation
             return distance;
         }
 
-        private static string NormalizeCategory(string categoryKey)
-        {
-            return PlayerItemCategoryKeys.TryParse(categoryKey, out PlayerItemCategory category)
-                ? PlayerItemCategoryKeys.ToKey(category)
-                : PlayerItemCategoryKeys.Field;
-        }
+        private static string NormalizeCategory(string categoryKey) => InventoryCategoryKeys.Normalize(categoryKey);
 
         public static string ToLabel(string key)
         {
             switch (NormalizeCategory(key))
             {
                 case PlayerItemCategoryKeys.Capture: return "Capture";
+                case PlayerItemCategoryKeys.Utility: return "Utility";
                 case PlayerItemCategoryKeys.Favor: return "Favor";
                 case PlayerItemCategoryKeys.Bindery: return "Bindery";
                 case PlayerItemCategoryKeys.Archive: return "Archive";
-                case PlayerItemCategoryKeys.Cosmetic: return "Cosmetic";
+                case PlayerItemCategoryKeys.Cosmetic: return "Cosmetics";
                 case PlayerItemCategoryKeys.Quest: return "Quest";
+                case InventoryCategoryKeys.Workbench: return "Workbench";
+                case InventoryCategoryKeys.Materials: return "Materials";
+                case InventoryCategoryKeys.Moves: return "Moves";
                 default: return "Field";
             }
         }
+
+        /// <summary>This rail's label for a key: the catalog's label when one was supplied, else <see cref="ToLabel"/>.</summary>
+        public string LabelOf(string key)
+        {
+            string label = labelResolver?.Invoke(NormalizeCategory(key));
+            return string.IsNullOrWhiteSpace(label) ? ToLabel(key) : label;
+        }
+
+        /// <summary>
+        /// Replaces the categories (rail order) and, optionally, their labels. When the active or focused category is
+        /// no longer listed, the first category takes its place.
+        /// </summary>
+        public void SetCategories(IReadOnlyList<string> keys, Func<string, string> labelOf = null)
+        {
+            labelResolver = labelOf;
+            var next = new List<string>();
+            if (keys != null)
+            {
+                foreach (string key in keys)
+                {
+                    string normalized = NormalizeCategory(key);
+                    if (!next.Contains(normalized))
+                        next.Add(normalized);
+                }
+            }
+
+            if (next.Count == 0)
+                next.AddRange(DefaultCategories);
+            if (!next.SequenceEqual(categories))
+            {
+                categories.Clear();
+                categories.AddRange(next);
+            }
+
+            if (!categories.Contains(activeCategory))
+                activeCategory = categories[0];
+            if (!categories.Contains(focusedCategory))
+                focusedCategory = activeCategory;
+            RefreshRuntimeState();
+        }
+
+        public IReadOnlyList<string> Categories => categories;
 
         private static TMP_Text FindButtonLabel(Button button)
         {

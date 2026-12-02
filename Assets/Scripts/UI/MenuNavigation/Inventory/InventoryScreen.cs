@@ -35,6 +35,12 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private SupabaseConfigSO supabaseConfig;
         [SerializeField] private PlayerItemCatalogSO catalogOverride;
         [SerializeField] private InventoryItemPresentationCatalogSO presentationCatalog;
+        [SerializeField] private InventoryCategoryCatalogSO categoryCatalog;
+        [SerializeField] private EquipmentPresentationCatalogSO equipmentPresentation;
+        [Tooltip("Supplies the Moves category. When empty: found in the scene, or created from the Supabase config.")]
+        [SerializeField] private MonoBehaviour moveInventoryProviderBehaviour;
+        [Tooltip("Optional: move display names for the Moves category.")]
+        [SerializeField] private MoveDatabaseSO moveDatabase;
 
         [Header("Layout")]
         [SerializeField] private RectTransform safeContent;
@@ -100,6 +106,17 @@ namespace SignalJam.UI.MenuNavigation
 
         private readonly List<InventoryItemRowDisplay> rowDisplays = new List<InventoryItemRowDisplay>();
         private readonly List<MenuInventoryItemStack> visibleRows = new List<MenuInventoryItemStack>();
+        private readonly List<InventoryEntry> visibleEntries = new List<InventoryEntry>();
+        private BagCategorySource bagSource;
+        private MaterialsCategorySource materialsSource;
+        private CosmeticsCategorySource cosmeticsSource;
+        private MovesCategorySource movesSource;
+        private MoveInventorySnapshot moveSnapshot;
+        private Task moveFetchTask;
+        private IInventoryDiscardService onlineDiscardService;
+        private IInventoryDiscardService offlineDiscardService;
+        private Image gradeOverlay;
+        private bool resumeListOnShow;
         private readonly List<Selectable> navigationOrder = new List<Selectable>();
         private readonly List<Button> actionButtons = new List<Button>(3);
         private readonly List<CanvasGroup> sectionGroups = new List<CanvasGroup>(3);
@@ -114,6 +131,8 @@ namespace SignalJam.UI.MenuNavigation
         private MenuInputContextController activeInputContext;
         private MonoBehaviour cachedSfxPlayerBehaviour;
         private bool busy;
+        private EquipmentWorkbenchPanel workbench;
+        private bool WorkbenchOpen => workbench != null && workbench.isActiveAndEnabled;
         private Task reloadTask;
         private bool buttonsWired;
         private bool sectionChromeWired;
@@ -165,9 +184,23 @@ namespace SignalJam.UI.MenuNavigation
             PlayerRamBalanceStore.BalanceChanged += HandleRamBalanceChanged;
             EnsureBuilt();
             WireRuntimeHandlers();
+            EquipmentWorkbench.Changed -= RefreshEquipmentCategories;
+            EquipmentWorkbench.Changed += RefreshEquipmentCategories;
+            RefreshEquipmentCategories();
             categoryRail?.SetCategory(selectedCategory, false);
-            // Enter already confirmed into the category carousel (skip CategorySection arming click).
-            EnterCategoryEditing(animate: false);
+            bool resume = resumeListOnShow;
+            resumeListOnShow = false;
+            if (resume)
+            {
+                // Back from a screen this one opened (the equip jump): land on the same row.
+                EnterListEditing(false, fromCategoryCarousel: false);
+            }
+            else
+            {
+                // Enter already confirmed into the category carousel (skip CategorySection arming click).
+                EnterCategoryEditing(animate: false);
+            }
+
             base.Show();
 
             EnsureServices();
@@ -186,11 +219,17 @@ namespace SignalJam.UI.MenuNavigation
             }
 
             _ = ReloadAsync();
+            moveSnapshot = null;
+            if (selectedCategory == InventoryCategoryKeys.Moves)
+                EnsureMovesLoaded();
+            EquipmentWorkbench.SessionStarted();
         }
 
         public override void Hide()
         {
             PlayerRamBalanceStore.BalanceChanged -= HandleRamBalanceChanged;
+            EquipmentWorkbench.Changed -= RefreshEquipmentCategories;
+            if (workbench != null) workbench.gameObject.SetActive(false);
             StopRowPresentationRoutine();
             UnwireRuntimeHandlers();
             if (activeInputContext != null)
@@ -203,6 +242,28 @@ namespace SignalJam.UI.MenuNavigation
         private void OnDestroy()
         {
             PlayerRamBalanceStore.BalanceChanged -= HandleRamBalanceChanged;
+            EquipmentWorkbench.Changed -= RefreshEquipmentCategories;
+        }
+
+        private void RefreshEquipmentCategories()
+        {
+            bool unlocked = EquipmentWorkbench.Current?.workbench_unlocked == true;
+            categoryRail?.SetCategories(
+                InventoryCategoryCatalogSO.VisibleKeys(categoryCatalog, unlocked),
+                key => InventoryCategoryCatalogSO.LabelFor(categoryCatalog, key));
+            if (!unlocked && selectedCategory == InventoryCategoryKeys.Workbench)
+            {
+                HandleCategoryChanged(PlayerItemCategoryKeys.Cosmetic);
+                return;
+            }
+
+            // Material and wearable rows follow the workbench state once the bag has loaded.
+            InventoryCategorySourceKind source = InventoryCategoryCatalogSO.SourceFor(categoryCatalog, selectedCategory);
+            if (snapshot != null && isActiveAndEnabled &&
+                (source == InventoryCategorySourceKind.Materials || source == InventoryCategorySourceKind.Cosmetics))
+            {
+                Render();
+            }
         }
 
         private void HandleRamBalanceChanged(string playerProfileId, long balance)
@@ -240,6 +301,7 @@ namespace SignalJam.UI.MenuNavigation
 
         public bool TryHandleCancelInput()
         {
+            if (WorkbenchOpen) { workbench.Back(); return true; }
             if (phase == InventoryNavigationPhase.UsePopup && usePopup != null && usePopup.IsOpen)
                 return usePopup.TryHandleCancel();
 
@@ -280,11 +342,21 @@ namespace SignalJam.UI.MenuNavigation
 
         public bool TryHandleMove(Vector2 move)
         {
+            if (WorkbenchOpen) { workbench.Move(move); return true; }
             if (move.sqrMagnitude < 0.01f)
                 return false;
 
             if (phase == InventoryNavigationPhase.UsePopup && usePopup != null && usePopup.IsOpen)
             {
+                if (usePopup.Mode == InventoryItemUsePopupMode.DropConfirm)
+                {
+                    bool horizontal = Mathf.Abs(move.x) > Mathf.Abs(move.y);
+                    int step = horizontal ? (move.x > 0f ? 1 : -1) : (move.y > 0f ? 10 : -10);
+                    if (usePopup.TryStepDrop(step))
+                        PlaySfxCue(PlayerMenuSfxCue.CarouselMove);
+                    return true;
+                }
+
                 // Vertical row picker: prefer Y for browse; ignore X.
                 if (Mathf.Abs(move.y) >= Mathf.Abs(move.x) && Mathf.Abs(move.y) > 0.01f)
                 {
@@ -355,14 +427,14 @@ namespace SignalJam.UI.MenuNavigation
 
         public bool TryHandleSubmit()
         {
+            if (WorkbenchOpen) { workbench.Submit(); return true; }
             switch (phase)
             {
                 case InventoryNavigationPhase.CategorySection:
                     EnterCategoryEditing(animate: true);
                     return true;
                 case InventoryNavigationPhase.CategoryEditing:
-                    if (categoryRail != null && categoryRail.ConfirmCarousel(true))
-                        EnterListEditing(true, fromCategoryCarousel: true);
+                    categoryRail?.ConfirmCarousel(true);
                     return true;
                 case InventoryNavigationPhase.ListSection:
                     EnterListEditing(true, fromCategoryCarousel: false);
@@ -387,6 +459,7 @@ namespace SignalJam.UI.MenuNavigation
 
         public bool TryHandleDetailedView()
         {
+            if (WorkbenchOpen) return true;
             if (selectedStack == null || busy)
                 return false;
             OpenInspectCeremonyForSelectedItem();
@@ -396,6 +469,7 @@ namespace SignalJam.UI.MenuNavigation
 
         public bool TryHandleSpecialInteraction()
         {
+            if (WorkbenchOpen) return true;
             OnRefreshClicked();
             return true;
         }
@@ -794,7 +868,14 @@ namespace SignalJam.UI.MenuNavigation
             busy = false;
 
             if (selectedStack != null)
-                selectedStack = FindStack(selectedStack.itemId, selectedStack.coreAssetId);
+            {
+                // Bag rows re-resolve against the fresh bag. Materials, wearables and moves are stand-in rows the bag
+                // never holds: keep them, and RebuildRows finds the same item again by key (B back from the equip
+                // jump reloads here and must land on the row the player left).
+                InventoryEntry current = FindEntry(selectedStack);
+                if (current == null || current.Kind == InventoryEntryKind.BagItem)
+                    selectedStack = FindStack(selectedStack.itemId, selectedStack.coreAssetId);
+            }
 
             if (selectedStack == null)
                 selectedRowIndex = 0;
@@ -948,8 +1029,19 @@ namespace SignalJam.UI.MenuNavigation
         {
             StopRowPresentationRoutine();
             motionController?.ResetRowAnimation(rowDisplays);
+            // Keep the selection on the same item when the list re-sorts (equipping moves a piece to the top).
+            string keepKey = selectedStack != null ? selectedStack.itemId : null;
+            visibleEntries.Clear();
+            visibleEntries.AddRange(BuildEntries(selectedCategory));
             visibleRows.Clear();
-            visibleRows.AddRange(FilterStacks(selectedCategory));
+            foreach (InventoryEntry entry in visibleEntries)
+                visibleRows.Add(entry.Row);
+            if (!string.IsNullOrEmpty(keepKey))
+            {
+                int keep = visibleRows.FindIndex(row => row.itemId == keepKey);
+                if (keep >= 0)
+                    selectedRowIndex = keep;
+            }
 
             if (itemRowsRoot == null || itemRowTemplate == null)
                 return;
@@ -970,10 +1062,14 @@ namespace SignalJam.UI.MenuNavigation
                 row.gameObject.SetActive(true);
                 row.BuildDefaultLayoutForEditor();
                 PrepareRowForLayout(row);
+                InventoryEntry entry = visibleEntries[i];
                 PlayerItemDefinition definition = ResolveDefinition(visibleRows[i]);
-                InventoryItemPresentationEntry presentation = ResolvePresentation(visibleRows[i], definition);
+                InventoryItemPresentationEntry presentation = entry.Kind == InventoryEntryKind.BagItem
+                    ? ResolvePresentation(visibleRows[i], definition)
+                    : EntryPresentation(entry);
                 Sprite fallbackIcon = presentationCatalog != null ? presentationCatalog.FallbackRowIcon : null;
                 row.Bind(visibleRows[i], definition, categoryColor, presentation, fallbackIcon);
+                row.ApplyEntry(entry, equipmentPresentation != null ? equipmentPresentation.GradePip : null);
                 int captured = i;
                 row.Button.onClick.AddListener(() => HandleRowConfirmed(captured));
                 rowDisplays.Add(row);
@@ -987,7 +1083,7 @@ namespace SignalJam.UI.MenuNavigation
             if (emptyListLabel != null)
                 emptyListLabel.gameObject.SetActive(visibleRows.Count == 0);
             if (categorySummaryLabel != null)
-                categorySummaryLabel.text = $"{InventoryCategoryRail.ToLabel(selectedCategory)} - {visibleRows.Count} stack(s)";
+                categorySummaryLabel.text = $"{InventoryCategoryCatalogSO.LabelFor(categoryCatalog, selectedCategory)} - {visibleRows.Count} stack(s)";
 
             RefreshRowSelection(false);
             QueueRowsInPresentation();
@@ -1062,8 +1158,12 @@ namespace SignalJam.UI.MenuNavigation
         private void RenderDetails()
         {
             Color categoryColor = ResolveCategoryColor(selectedCategory);
+            InventoryEntry entry = SelectedEntry;
+            bool standIn = entry != null && entry.Kind != InventoryEntryKind.BagItem;
             PlayerItemDefinition definition = ResolveDefinition(selectedStack);
-            InventoryItemPresentationEntry presentation = ResolvePresentation(selectedStack, definition);
+            InventoryItemPresentationEntry presentation = standIn
+                ? EntryPresentation(entry)
+                : ResolvePresentation(selectedStack, definition);
             if (itemPortrait != null)
             {
                 Sprite portrait = selectedStack != null && presentation != null && presentation.detailPortrait != null
@@ -1080,6 +1180,7 @@ namespace SignalJam.UI.MenuNavigation
                     : emptyPortraitColor;
             }
 
+            SetGradeOverlay(selectedStack != null ? entry : null);
             motionController?.PlayDetailUpdate(itemPortraitGroup, itemPortrait != null ? itemPortrait.transform : null);
             if (detailPanelGroup != null)
             {
@@ -1093,7 +1194,7 @@ namespace SignalJam.UI.MenuNavigation
                     detailNameLabel.text = "No Item Selected";
                 if (detailBodyLabel != null)
                     detailBodyLabel.text = visibleRows.Count == 0
-                        ? "This category is empty."
+                        ? EmptyCategoryText()
                         : "Select an item to inspect its use, ownership, and Core provenance.";
                 if (detailMetaLabel != null)
                     detailMetaLabel.text = "";
@@ -1101,24 +1202,11 @@ namespace SignalJam.UI.MenuNavigation
             }
 
             if (detailNameLabel != null)
-                detailNameLabel.text = ResolveDisplayName(selectedStack, definition);
-
+                detailNameLabel.text = standIn ? entry.DisplayName : ResolveDisplayName(selectedStack, definition);
             if (detailBodyLabel != null)
-                detailBodyLabel.text = definition != null && !string.IsNullOrWhiteSpace(definition.description)
-                    ? definition.description
-                    : "No catalog description available.";
-
+                detailBodyLabel.text = DetailBody(entry, definition);
             if (detailMetaLabel != null)
-            {
-                detailMetaLabel.text =
-                    $"id: {selectedStack.itemId}\n" +
-                    $"qty: {selectedStack.quantity}\n" +
-                    $"category: {selectedStack.categoryKey}\n" +
-                    $"ownership: {selectedStack.ownershipKind}" +
-                    (string.IsNullOrWhiteSpace(selectedStack.coreAssetId)
-                        ? ""
-                        : $"\ncore asset:\n{selectedStack.coreAssetId}");
-            }
+                detailMetaLabel.text = entry != null ? DetailMeta(entry) : "";
         }
 
         private void RefreshActionState()
@@ -1128,11 +1216,17 @@ namespace SignalJam.UI.MenuNavigation
             bool showActions = Application.isPlaying
                 ? phase == InventoryNavigationPhase.ActionsSection && selectedStack != null
                 : true;
+            InventoryEntry entry = SelectedEntry;
+            bool entryWearable = entry != null && entry.Kind == InventoryEntryKind.Wearable;
             bool canUse = selectedStack != null &&
                 selectedStack.quantity > 0 &&
                 !busy &&
-                ceremony != InventoryItemCeremonyId.None;
-            bool canSelectLockedDrop = selectedStack != null && selectedStack.quantity > 0 && !busy;
+                (entry == null || entry.Kind == InventoryEntryKind.BagItem
+                    ? ceremony != InventoryItemCeremonyId.None
+                    : entryWearable);
+            // Drop stays selectable on refused entries so pressing it can say why; reference-only rows have no drop.
+            bool canSelectLockedDrop = selectedStack != null && selectedStack.quantity > 0 && !busy &&
+                (entry == null || !entry.InspectOnly);
 
             if (actionButtonsGroup != null)
             {
@@ -1169,7 +1263,7 @@ namespace SignalJam.UI.MenuNavigation
                             actionPromptLabel.text = "Use or Detailed View inspects this item.";
                             break;
                         case InventoryItemCeremonyId.UtilityGearEquip:
-                            actionPromptLabel.text = "Equip assigns this item to its Head or Body utility slot.";
+                            actionPromptLabel.text = UtilityEquipPrompt(definition);
                             break;
                         case InventoryItemCeremonyId.CaptureBoostConfirm:
                             actionPromptLabel.text = "Activate starts its real-time capture boost.";
@@ -1180,6 +1274,9 @@ namespace SignalJam.UI.MenuNavigation
                     }
                 }
             }
+
+            if (actionPromptLabel != null && entry != null && entry.Kind != InventoryEntryKind.BagItem)
+                actionPromptLabel.text = EntryActionPrompt(entry);
 
             if (useButton != null)
                 useButton.interactable = canUse;
@@ -1193,6 +1290,8 @@ namespace SignalJam.UI.MenuNavigation
             if (useButtonLabel != null)
                 useButtonLabel.text = busy
                     ? "Busy"
+                    : entryWearable
+                        ? entry.Equipped ? "Unequip" : "Equip"
                     : ceremony == InventoryItemCeremonyId.UtilityGearEquip
                         ? "Equip"
                         : ceremony == InventoryItemCeremonyId.CaptureBoostConfirm
@@ -1613,6 +1712,12 @@ namespace SignalJam.UI.MenuNavigation
 
         private void HandleCategoryRailClosed()
         {
+            if (selectedCategory == InventoryCategoryKeys.Workbench)
+            {
+                if (workbench == null) workbench = EquipmentWorkbenchPanel.Create(transform, () => EnterCategoryEditing(false));
+                workbench.Open(selectedCategory);
+                return;
+            }
             // Confirm path only (Submit on carousel) — land confirmed in the item list.
             EnterListEditing(true, fromCategoryCarousel: true);
         }
@@ -1626,15 +1731,24 @@ namespace SignalJam.UI.MenuNavigation
             selectedCategory = normalized;
             selectedRowIndex = 0;
             selectedStack = null;
-            SetStatus($"{InventoryCategoryRail.ToLabel(selectedCategory)} inventory.");
+            if (selectedCategory == InventoryCategoryKeys.Moves)
+                EnsureMovesLoaded();
+            SetStatus($"{InventoryCategoryCatalogSO.LabelFor(categoryCatalog, selectedCategory)} inventory.");
             Render();
         }
 
-        private void OnRefreshClicked() => _ = ReloadAsync();
+        private void OnRefreshClicked()
+        {
+            moveSnapshot = null;
+            if (selectedCategory == InventoryCategoryKeys.Moves)
+                EnsureMovesLoaded();
+            _ = ReloadAsync();
+        }
 
         private void OnDropClicked()
         {
-            if (selectedStack == null || busy)
+            InventoryEntry entry = SelectedEntry;
+            if (selectedStack == null || entry == null || busy)
             {
                 SetStatus("Select an item first.");
                 PlaySfxCue(PlayerMenuSfxCue.Invalid);
@@ -1642,13 +1756,34 @@ namespace SignalJam.UI.MenuNavigation
                 return;
             }
 
-            SetStatus("Drop is locked until server-safe inventory mutation is available.");
-            PlaySfxCue(PlayerMenuSfxCue.Invalid);
-            motionController?.PlayActionFeedback(dropButton != null ? dropButton.transform : null, statusLabel, false);
+            InventoryDropVerdict verdict = entry.Drop(1);
+            if (!verdict.Allowed)
+            {
+                ShowNotice($"Can't drop {entry.DisplayName}",
+                    InventoryDropCopy.Refusal(verdict.Error, "", entry.Move?.equippedChainlingName));
+                PlaySfxCue(PlayerMenuSfxCue.Invalid);
+                return;
+            }
+
+            OpenDropCeremony(entry, verdict);
         }
 
         private void OnUseClicked()
         {
+            InventoryEntry useEntry = SelectedEntry;
+            if (useEntry != null && useEntry.Kind != InventoryEntryKind.BagItem && !busy)
+            {
+                if (useEntry.Kind == InventoryEntryKind.Wearable)
+                {
+                    _ = ToggleWearableAsync(useEntry);
+                    return;
+                }
+
+                ShowNotice(useEntry.DisplayName, EntryActionPrompt(useEntry));
+                PlaySfxCue(PlayerMenuSfxCue.Invalid);
+                return;
+            }
+
             if (selectedStack == null || busy)
             {
                 SetStatus("Select an item first.");
@@ -1692,16 +1827,20 @@ namespace SignalJam.UI.MenuNavigation
             AuthoritativeCombatSessionService service = FindFirstObjectByType<AuthoritativeCombatSessionService>(FindObjectsInactive.Include);
             if (service == null || !service.IsRolloutEnabled)
             {
-                SetStatus("Capture utility changes require online game services.");
+                // The status strip isn't shown in this layout, so refusals and results go through the popup.
+                ShowNotice(definition.displayName, "Connect to change capture gear.");
                 PlaySfxCue(PlayerMenuSfxCue.Invalid);
                 return;
             }
 
+            bool equip = ceremony == InventoryItemCeremonyId.UtilityGearEquip;
+            string replaced = equip ? ReplacedInSlot(definition.utilitySlot, "", definition.itemId) : "";
             busy = true;
             RefreshActionState();
             try
             {
-                if (ceremony == InventoryItemCeremonyId.UtilityGearEquip)
+                string boostLine = "";
+                if (equip)
                 {
                     await service.EquipAsync(definition.utilitySlot, definition.itemId);
                     SetStatus($"Equipped {definition.displayName} to {definition.utilitySlot}.");
@@ -1718,9 +1857,10 @@ namespace SignalJam.UI.MenuNavigation
                                 expiry = loadout.ActiveBoosts[i].ExpiresAtUnixMilliseconds;
                         }
                     }
-                    SetStatus(expiry > 0
+                    boostLine = expiry > 0
                         ? $"{definition.displayName} active until {DateTimeOffset.FromUnixTimeMilliseconds(expiry).ToLocalTime():t}."
-                        : $"Activated {definition.displayName}.");
+                        : $"Activated {definition.displayName}.";
+                    SetStatus(boostLine);
                 }
 
                 PlaySfxCue(PlayerMenuSfxCue.Confirm);
@@ -1728,13 +1868,30 @@ namespace SignalJam.UI.MenuNavigation
                     inventory.ClearItemInventoryCache();
                 busy = false;
                 await ReloadAsync();
+                if (equip)
+                {
+                    // Utility gear shares the head and body slots with wearables: refresh the workbench state too, then
+                    // show the gear on the Profile (B comes back to this row).
+                    EquipmentWorkbench.SessionStarted();
+                    JumpToProfile(definition.displayName, definition.itemId, definition.utilitySlot, replaced);
+                }
+                else
+                {
+                    ShowNotice(definition.displayName, boostLine);
+                }
+
                 return;
             }
             catch (Exception exception)
             {
-                SetStatus(exception is AuthoritativeCombatServiceException authorityError && authorityError.Code == "time_authority_stale"
+                string code = exception is AuthoritativeCombatServiceException authorityError ? authorityError.Code : "";
+                ShowNotice(definition.displayName, code == "time_authority_stale"
                     ? "Network time is stale. Nothing was consumed; try again shortly."
-                    : exception.Message);
+                    : equip
+                        ? InventoryGearSlots.EquipRefusal(code, exception.Message)
+                        : string.IsNullOrWhiteSpace(exception.Message)
+                            ? "Couldn't start the boost. Try again."
+                            : exception.Message);
                 PlaySfxCue(PlayerMenuSfxCue.Invalid);
             }
 
@@ -1782,6 +1939,21 @@ namespace SignalJam.UI.MenuNavigation
                 return;
 
             EnsureUsePopup();
+            InventoryEntry entry = SelectedEntry;
+            if (entry != null && entry.Kind != InventoryEntryKind.BagItem)
+            {
+                // Materials, wearables and moves have no catalog entry: inspect shows their detail lines.
+                OpenCeremonyPopup(new InventoryItemCeremonyContext
+                {
+                    Ceremony = InventoryItemCeremonyId.ItemInspect,
+                    ItemDisplayName = entry.DisplayName,
+                    Stack = entry.Row,
+                    Presentation = EntryPresentation(entry),
+                    InspectBodyText = DetailBody(entry, null) + "\n\n" + DetailMeta(entry),
+                });
+                return;
+            }
+
             OpenCeremonyPopup(BuildCeremonyContext(InventoryItemCeremonyId.ItemInspect));
         }
 
@@ -1884,6 +2056,12 @@ namespace SignalJam.UI.MenuNavigation
                 return;
 
             InventoryItemCeremonyId ceremony = usePopup.ActiveCeremony;
+            if (ceremony == InventoryItemCeremonyId.DropConfirm)
+            {
+                await ApplyDropAsync();
+                return;
+            }
+
             if (ceremony == InventoryItemCeremonyId.ItemInspect)
             {
                 OnUsePopupContinueRequested();
@@ -2238,9 +2416,10 @@ namespace SignalJam.UI.MenuNavigation
         private void OnUsePopupCancelRequested()
         {
             bool wasInspect = usePopup != null && usePopup.ActiveCeremony == InventoryItemCeremonyId.ItemInspect;
+            bool wasDrop = usePopup != null && usePopup.ActiveCeremony == InventoryItemCeremonyId.DropConfirm;
             usePopup?.Close();
             SetPhase(InventoryNavigationPhase.ListEditing, true);
-            SetStatus(wasInspect ? "Inspect closed." : "Use cancelled.");
+            SetStatus(wasInspect ? "Inspect closed." : wasDrop ? "Drop cancelled." : "Use cancelled.");
             PlaySfxCue(PlayerMenuSfxCue.Cancel);
             Render();
         }
@@ -2248,9 +2427,13 @@ namespace SignalJam.UI.MenuNavigation
         private void OnUsePopupContinueRequested()
         {
             usePopup?.Close();
-            selectedStack = selectedStack != null
-                ? FindStack(selectedStack.itemId, selectedStack.coreAssetId)
-                : null;
+            // Materials, wearables and moves are not bag stacks: keep them selected as they are.
+            InventoryEntry continued = FindEntry(selectedStack);
+            selectedStack = continued != null && continued.Kind != InventoryEntryKind.BagItem
+                ? selectedStack
+                : selectedStack != null
+                    ? FindStack(selectedStack.itemId, selectedStack.coreAssetId)
+                    : null;
             SetPhase(InventoryNavigationPhase.ListEditing, true);
             SetStatus(selectedStack != null
                 ? $"{ResolveDisplayName(selectedStack, ResolveDefinition(selectedStack))} ready."
@@ -2291,6 +2474,8 @@ namespace SignalJam.UI.MenuNavigation
             usePopup.UseRequested += OnUsePopupUseRequested;
             usePopup.CancelRequested += OnUsePopupCancelRequested;
             usePopup.ContinueRequested += OnUsePopupContinueRequested;
+            usePopup.DropQuantityChanged -= HandleDropQuantityChanged;
+            usePopup.DropQuantityChanged += HandleDropQuantityChanged;
         }
 
         private bool NeedsTargetForSelectedItem()
@@ -2399,29 +2584,10 @@ namespace SignalJam.UI.MenuNavigation
 
         private List<MenuInventoryItemStack> FilterStacks(string categoryKey)
         {
-            var filtered = new List<MenuInventoryItemStack>();
-            if (snapshot?.stacks == null)
-                return filtered;
-
-            string normalized = NormalizeCategory(categoryKey);
-            for (int i = 0; i < snapshot.stacks.Count; i++)
-            {
-                MenuInventoryItemStack stack = snapshot.stacks[i];
-                if (stack == null || stack.quantity <= 0)
-                    continue;
-                if (!string.Equals(NormalizeCategory(stack.categoryKey), normalized, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                PlayerItemDefinition definition = ResolveDefinition(stack);
-                if (definition != null && definition.effectFamily == PlayerItemEffectFamily.UtilityGear &&
-                    (string.Equals(stack.itemId, equippedCaptureHeadItemId, StringComparison.Ordinal) ||
-                     string.Equals(stack.itemId, equippedCaptureBodyItemId, StringComparison.Ordinal)))
-                {
-                    continue;
-                }
-                filtered.Add(stack);
-            }
-
-            return filtered;
+            var rows = new List<MenuInventoryItemStack>();
+            foreach (InventoryEntry entry in BuildEntries(categoryKey))
+                rows.Add(entry.Row);
+            return rows;
         }
 
         private MenuInventoryItemStack FindStack(string itemId, string coreAssetId)
@@ -2576,12 +2742,7 @@ namespace SignalJam.UI.MenuNavigation
             }
         }
 
-        private static string NormalizeCategory(string categoryKey)
-        {
-            return PlayerItemCategoryKeys.TryParse(categoryKey, out PlayerItemCategory category)
-                ? PlayerItemCategoryKeys.ToKey(category)
-                : PlayerItemCategoryKeys.Field;
-        }
+        private static string NormalizeCategory(string categoryKey) => InventoryCategoryKeys.Normalize(categoryKey);
 
         private TMP_Text FindText(string path) => FindComponent<TMP_Text>(path);
 
@@ -3048,6 +3209,609 @@ namespace SignalJam.UI.MenuNavigation
                 || phase == InventoryNavigationPhase.ListSection;
             sectionChrome.SetActiveSection(ResolveFocusedSection(), sectionBrowsing);
         }
+
+        // ---- P4: category sources, entry details, wearables, drops and moves ----
+
+        private InventoryEntry SelectedEntry => FindEntry(selectedStack);
+
+        private InventoryEntry FindEntry(MenuInventoryItemStack row)
+        {
+            if (row == null)
+                return null;
+            foreach (InventoryEntry entry in visibleEntries)
+            {
+                if (ReferenceEquals(entry.Row, row))
+                    return entry;
+            }
+
+            return null;
+        }
+
+        private void EnsureSources()
+        {
+            if (bagSource != null)
+                return;
+            bagSource = new BagCategorySource(
+                () => snapshot,
+                ResolveDefinition,
+                itemId => !string.IsNullOrEmpty(itemId) &&
+                          (string.Equals(itemId, equippedCaptureHeadItemId, StringComparison.Ordinal) ||
+                           string.Equals(itemId, equippedCaptureBodyItemId, StringComparison.Ordinal)));
+            materialsSource = new MaterialsCategorySource(() => EquipmentWorkbench.Current, () => EquipmentWorkbench.Catalog);
+            cosmeticsSource = new CosmeticsCategorySource(() => EquipmentWorkbench.Current, bagSource);
+            movesSource = new MovesCategorySource(() => moveSnapshot, ResolveMoveName);
+        }
+
+        private List<InventoryEntry> BuildEntries(string categoryKey)
+        {
+            EnsureSources();
+            switch (InventoryCategoryCatalogSO.SourceFor(categoryCatalog, categoryKey))
+            {
+                case InventoryCategorySourceKind.Materials:
+                    return materialsSource.BuildEntries(categoryKey);
+                case InventoryCategorySourceKind.Cosmetics:
+                    return cosmeticsSource.BuildEntries(categoryKey);
+                case InventoryCategorySourceKind.Moves:
+                    return movesSource.BuildEntries(categoryKey);
+                case InventoryCategorySourceKind.Workbench:
+                    return new List<InventoryEntry>();
+                default:
+                    return bagSource.BuildEntries(categoryKey);
+            }
+        }
+
+        private string ResolveMoveName(string moveId)
+        {
+            MoveDefinitionSO definition = moveDatabase != null && !string.IsNullOrWhiteSpace(moveId)
+                ? moveDatabase.GetById(moveId)
+                : null;
+            return definition != null ? definition.displayName : "";
+        }
+
+        /// <summary>Row icon and detail portrait for a material (family portrait) or wearable (its icon).</summary>
+        private InventoryItemPresentationEntry EntryPresentation(InventoryEntry entry)
+        {
+            if (entry == null || equipmentPresentation == null)
+                return null;
+            Sprite art = entry.Kind == InventoryEntryKind.Material
+                ? equipmentPresentation.FamilyPortrait(entry.Affinity)
+                : entry.Kind == InventoryEntryKind.Wearable
+                    ? equipmentPresentation.WearableIcon(entry.Wearable?.definition_id)
+                    : null;
+            return art == null
+                ? null
+                : new InventoryItemPresentationEntry { itemId = entry.Key, rowIcon = art, detailPortrait = art };
+        }
+
+        /// <summary>The grade overlay sits on the portrait's 64×64 grid, so it shares the portrait's rect.</summary>
+        private void SetGradeOverlay(InventoryEntry entry)
+        {
+            Sprite overlay = entry != null && entry.Kind == InventoryEntryKind.Material && equipmentPresentation != null
+                ? equipmentPresentation.GradeOverlay(entry.Grade)
+                : null;
+            if (overlay == null)
+            {
+                if (gradeOverlay != null)
+                    gradeOverlay.enabled = false;
+                return;
+            }
+
+            if (!EnsureGradeOverlayNode())
+                return;
+
+            gradeOverlay.sprite = overlay;
+            gradeOverlay.color = Color.white;
+            gradeOverlay.enabled = true;
+        }
+
+        /// <summary>The GradeOverlay child of the detail portrait: found when authored, created when missing.</summary>
+        private bool EnsureGradeOverlayNode()
+        {
+            if (gradeOverlay != null)
+                return true;
+            if (itemPortrait == null)
+                return false;
+            gradeOverlay = itemPortrait.transform.Find("GradeOverlay")?.GetComponent<Image>();
+            if (gradeOverlay != null)
+                return true;
+
+            var overlayObject = new GameObject("GradeOverlay", typeof(RectTransform), typeof(Image));
+            var rect = (RectTransform)overlayObject.transform;
+            rect.SetParent(itemPortrait.transform, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            gradeOverlay = overlayObject.GetComponent<Image>();
+            gradeOverlay.raycastTarget = false;
+            gradeOverlay.preserveAspect = true;
+            return true;
+        }
+
+        /// <summary>
+        /// Editor authoring for the equipment pieces, add-if-missing only: the detail portrait's GradeOverlay, the row
+        /// template's GradePips, and the drop confirm's body. Existing nodes and their layout are left alone.
+        /// </summary>
+        public string EnsureEquipmentNodesForEditor()
+        {
+            var added = new List<string>();
+            if (itemPortrait != null && itemPortrait.transform.Find("GradeOverlay") == null && EnsureGradeOverlayNode())
+            {
+                gradeOverlay.enabled = false;
+                added.Add("GradeOverlay");
+            }
+
+            if (itemRowTemplate != null)
+            {
+                bool hadPips = false;
+                foreach (Transform child in itemRowTemplate.GetComponentsInChildren<Transform>(true))
+                    hadPips |= child.name == "GradePips";
+                itemRowTemplate.EnsureGradePipNodesForEditor();
+                if (!hadPips)
+                    added.Add("GradePips");
+            }
+
+            InventoryItemUsePopupController popup = usePopup != null
+                ? usePopup
+                : GetComponentInChildren<InventoryItemUsePopupController>(true);
+            if (popup != null && popup.EnsureDropBodyForEditor())
+                added.Add("DropBody");
+            return added.Count == 0 ? "nothing missing" : "added " + string.Join(", ", added);
+        }
+
+        private string EmptyCategoryText()
+        {
+            switch (InventoryCategoryCatalogSO.SourceFor(categoryCatalog, selectedCategory))
+            {
+                case InventoryCategorySourceKind.Moves when moveSnapshot == null:
+                    return "Loading your moves...";
+                case InventoryCategorySourceKind.Materials when EquipmentWorkbench.Current == null:
+                case InventoryCategorySourceKind.Cosmetics when EquipmentWorkbench.Current == null:
+                    return "Connect to see your workbench materials and gear.";
+                default:
+                    return "This category is empty.";
+            }
+        }
+
+        private static string DetailBody(InventoryEntry entry, PlayerItemDefinition definition)
+        {
+            if (entry == null || entry.Kind == InventoryEntryKind.BagItem)
+            {
+                return definition != null && !string.IsNullOrWhiteSpace(definition.description)
+                    ? definition.description
+                    : "No catalog description available.";
+            }
+
+            switch (entry.Kind)
+            {
+                case InventoryEntryKind.Material:
+                    return $"{EquipmentGradeStyle.Label(entry.Grade)} crafting material. You have {entry.Quantity}.";
+                case InventoryEntryKind.Wearable:
+                    string slot = entry.Slot == "body" ? "body" : "head";
+                    string piece = string.IsNullOrWhiteSpace(entry.Rarity)
+                        ? $"{char.ToUpperInvariant(slot[0])}{slot.Substring(1)} piece."
+                        : $"{InventoryNames.Pretty(entry.Rarity)} {slot} piece.";
+                    return string.IsNullOrWhiteSpace(entry.Wearable?.effect_id)
+                        ? piece
+                        : piece + "\n" + EquipmentWorkbench.DisplayEffect(entry.Wearable.effect_id, entry.Wearable.strength);
+                default:
+                    return entry.Move.tier == MoveTier.Stamped ? "Stamped move, minted on-chain." : "Known move.";
+            }
+        }
+
+        private static string DetailMeta(InventoryEntry entry)
+        {
+            var lines = new List<string>();
+            switch (entry.Kind)
+            {
+                case InventoryEntryKind.BagItem:
+                    lines.Add($"Owned: {entry.Quantity}");
+                    if (entry.Equipped)
+                        lines.Add("Equipped as capture gear.");
+                    if (entry.InspectOnly)
+                        lines.Add("Core cosmetic, shown for reference.");
+                    else if (!string.IsNullOrWhiteSpace(entry.Row.coreAssetId))
+                        lines.Add("Core-backed collectible.");
+                    break;
+                case InventoryEntryKind.Material:
+                    string from = MaterialSources(entry.Affinity);
+                    if (from.Length > 0)
+                        lines.Add("Drops from: " + from);
+                    string crafts = MaterialUses(entry.Affinity);
+                    if (crafts.Length > 0)
+                        lines.Add("Crafts into: " + crafts);
+                    lines.Add("Craft and modify gear at the Workbench.");
+                    break;
+                case InventoryEntryKind.Wearable:
+                    if (entry.Equipped)
+                        lines.Add("You're wearing it.");
+                    if (!string.IsNullOrWhiteSpace(entry.Wearable.asset_address))
+                        lines.Add("Lives on-chain.");
+                    if (entry.EditPending)
+                        lines.Add("A Workbench edit is pending.");
+                    int modifiers = entry.Wearable.modifiers?.Length ?? 0;
+                    if (modifiers > 0)
+                        lines.Add($"Modifiers: {modifiers}");
+                    break;
+                default:
+                    if (entry.Equipped)
+                    {
+                        lines.Add(string.IsNullOrWhiteSpace(entry.Move.equippedChainlingName)
+                            ? "In a loadout."
+                            : $"In {entry.Move.equippedChainlingName}'s loadout.");
+                    }
+
+                    lines.Add("Equip moves from a Chainling's dossier.");
+                    break;
+            }
+
+            return string.Join("\n", lines);
+        }
+
+        private static string MaterialSources(string affinity)
+        {
+            EquipmentFamily[] families = EquipmentWorkbench.Catalog?.families;
+            if (families == null)
+                return "";
+            foreach (EquipmentFamily family in families)
+            {
+                if (family == null || family.id != affinity || family.species == null || family.species.Length == 0)
+                    continue;
+                var names = new List<string>();
+                for (int i = 0; i < family.species.Length && i < 4; i++)
+                    names.Add(InventoryNames.Pretty(family.species[i]));
+                return string.Join(", ", names);
+            }
+
+            return "";
+        }
+
+        private static string MaterialUses(string affinity)
+        {
+            EquipmentRecipe[] recipes = EquipmentWorkbench.Current?.recipes;
+            if (recipes == null)
+                return "";
+            var names = new List<string>();
+            foreach (EquipmentRecipe recipe in recipes)
+            {
+                if (recipe == null || (recipe.primary_affinity != affinity && recipe.secondary_affinity != affinity))
+                    continue;
+                names.Add(string.IsNullOrWhiteSpace(recipe.display_name)
+                    ? InventoryNames.Pretty(recipe.definition_id)
+                    : recipe.display_name.Trim());
+                if (names.Count == 3)
+                    break;
+            }
+
+            return string.Join(", ", names);
+        }
+
+        private string EntryActionPrompt(InventoryEntry entry)
+        {
+            switch (entry.Kind)
+            {
+                case InventoryEntryKind.Material:
+                    return "Drop removes materials for good. Craft and modify at the Workbench.";
+                case InventoryEntryKind.Wearable:
+                    if (entry.Equipped)
+                        return "Unequip takes it off. Drop removes it for good.";
+                    string replaced = ReplacedInSlot(entry.Slot, entry.Wearable?.instance_id, "");
+                    return replaced.Length > 0
+                        ? $"{InventoryGearSlots.ReplacesLine(replaced)} Drop removes it for good."
+                        : "Equip puts it on. Drop removes it for good.";
+                case InventoryEntryKind.Move:
+                    return "Equip moves from a Chainling's dossier. Drop removes a move for good.";
+                default:
+                    return "";
+            }
+        }
+
+        private string UtilityEquipPrompt(PlayerItemDefinition definition)
+        {
+            string replaced = definition != null ? ReplacedInSlot(definition.utilitySlot, "", definition.itemId) : "";
+            return replaced.Length > 0
+                ? InventoryGearSlots.ReplacesLine(replaced)
+                : "Equip assigns this item to its Head or Body utility slot.";
+        }
+
+        /// <summary>What equipping into <paramref name="slot"/> takes off: the worn wearable or the utility gear there.</summary>
+        private string ReplacedInSlot(string slot, string equippingInstanceId, string equippingItemId)
+        {
+            string key = InventoryGearSlots.Normalize(slot);
+            string utility = key == "head" ? equippedCaptureHeadItemId : key == "body" ? equippedCaptureBodyItemId : "";
+            return InventoryGearSlots.Replaced(
+                key,
+                EquipmentWorkbench.Current,
+                utility,
+                ItemDisplayName(utility),
+                equippingInstanceId,
+                equippingItemId);
+        }
+
+        private string ItemDisplayName(string itemId)
+        {
+            if (string.IsNullOrWhiteSpace(itemId))
+                return "";
+            PlayerItemDefinition definition = null;
+            if (catalogOverride != null)
+                catalogOverride.TryGet(itemId, out definition);
+            if (definition == null)
+                PlayerItemCatalogSeed.TryGet(itemId, out definition);
+            return definition != null && !string.IsNullOrWhiteSpace(definition.displayName) ? definition.displayName.Trim() : "";
+        }
+
+        private async Task ToggleWearableAsync(InventoryEntry entry)
+        {
+            if (entry?.Wearable == null || busy)
+                return;
+            bool wearing = entry.Equipped;
+            string replaced = wearing ? "" : ReplacedInSlot(entry.Slot, entry.Wearable.instance_id, "");
+            busy = true;
+            RefreshActionState();
+            try
+            {
+                await EquipmentWorkbench.SendAsync(wearing
+                    ? new EquipmentCommand { action = "unequip", slot = entry.Slot, instance_id = entry.Wearable.instance_id }
+                    : new EquipmentCommand { action = "equip", instance_id = entry.Wearable.instance_id });
+                SetStatus(wearing ? $"Took off {entry.DisplayName}." : $"Wearing {entry.DisplayName}.");
+                PlaySfxCue(PlayerMenuSfxCue.Confirm);
+                if (!wearing)
+                {
+                    busy = false;
+                    Render();
+                    JumpToProfile(entry.DisplayName, entry.Wearable.definition_id, entry.Slot, replaced);
+                    return;
+                }
+            }
+            catch (EquipmentCommandException refused) when (refused.Code == "lock_confirmation_required")
+            {
+                ShowNotice(entry.DisplayName, "This piece locks your body slot for 24 hours. Equip it at the Workbench.");
+                PlaySfxCue(PlayerMenuSfxCue.Invalid);
+            }
+            catch (EquipmentCommandException refused)
+            {
+                ShowNotice(entry.DisplayName, InventoryGearSlots.EquipRefusal(refused.Code, refused.Message));
+                PlaySfxCue(PlayerMenuSfxCue.Invalid);
+            }
+            catch (Exception failed)
+            {
+                ShowNotice(entry.DisplayName,
+                    string.IsNullOrWhiteSpace(failed.Message) ? "Couldn't change your gear. Try again." : failed.Message);
+                PlaySfxCue(PlayerMenuSfxCue.Invalid);
+            }
+            finally
+            {
+                busy = false;
+            }
+
+            Render();
+        }
+
+        /// <summary>After equipping, show the gear on the Profile; B comes back to this row.</summary>
+        /// <param name="replaced">What the equip took off the same slot, named in the Profile's line.</param>
+        private void JumpToProfile(string displayName, string itemId, string slot, string replaced = "")
+        {
+            PlayerMenuController controller = GetComponentInParent<PlayerMenuController>();
+            if (controller == null)
+                return;
+            resumeListOnShow = true;
+            var request = new PlayerMenuTabRequest
+            {
+                Reason = PlayerMenuTabRequest.ReasonEquipped,
+                FocusLine = InventoryGearSlots.NowWearing(displayName, replaced),
+                ItemId = itemId ?? "",
+                Slot = slot ?? "",
+            };
+            if (!controller.SwitchToTab("profile", request))
+                resumeListOnShow = false;
+        }
+
+        private void OpenDropCeremony(InventoryEntry entry, InventoryDropVerdict verdict)
+        {
+            EnsureUsePopup();
+            if (usePopup == null)
+                return;
+
+            var context = new InventoryItemCeremonyContext
+            {
+                ItemDisplayName = entry.DisplayName,
+                Stack = entry.Row,
+                Definition = entry.Definition,
+                Presentation = entry.Kind == InventoryEntryKind.BagItem
+                    ? ResolvePresentation(entry.Row, entry.Definition)
+                    : EntryPresentation(entry),
+                EffectLabel = entry.Quantity > 1 ? $"You have {entry.Quantity}." : "",
+            };
+            usePopup.ConfigureMotion(motionProfile);
+            usePopup.gameObject.SetActive(true);
+            usePopup.transform.SetAsLastSibling();
+            usePopup.OpenDrop(context, 1, verdict.MaxQuantity, entry.Drop(1).HoldToConfirm,
+                () => activeInputContext != null && activeInputContext.IsSubmitHeld);
+            SetPhase(InventoryNavigationPhase.UsePopup, true);
+            SetStatus(InventoryDropCopy.Confirm(entry.DisplayName, 1));
+        }
+
+        private void HandleDropQuantityChanged(int quantity)
+        {
+            InventoryEntry entry = SelectedEntry;
+            if (entry == null || usePopup == null)
+                return;
+            usePopup.SetDropNeedsHold(entry.Drop(quantity).HoldToConfirm);
+            SetStatus(InventoryDropCopy.Confirm(entry.DisplayName, quantity));
+        }
+
+        private async Task ApplyDropAsync()
+        {
+            InventoryEntry entry = SelectedEntry;
+            if (entry == null || busy || usePopup == null)
+                return;
+
+            int quantity = usePopup.DropQuantity;
+            string equippedOn = entry.Move?.equippedChainlingName ?? "";
+            InventoryDropVerdict verdict = entry.Drop(quantity);
+            if (!verdict.Allowed)
+            {
+                usePopup.ShowInvalidMessage(InventoryDropCopy.Refusal(verdict.Error, "", equippedOn));
+                PlaySfxCue(PlayerMenuSfxCue.Invalid);
+                return;
+            }
+
+            IInventoryDiscardService service = ResolveDiscardService();
+            GameSessionContext session = GameSessionContext.Instance;
+            string profileId = session != null ? session.PlayerProfileId : "";
+            string wallet = session != null ? session.WalletAddress : "";
+            busy = true;
+            RefreshActionState();
+            InventoryDiscardResult result;
+            try
+            {
+                result = await service.DiscardAsync(profileId, wallet, entry.DropRequest(quantity));
+            }
+            finally
+            {
+                busy = false;
+            }
+
+            if (!result.Success)
+            {
+                usePopup.ShowInvalidMessage(InventoryDropCopy.Refusal(result.Error, result.Message, equippedOn));
+                PlaySfxCue(PlayerMenuSfxCue.Invalid);
+                RefreshActionState();
+                return;
+            }
+
+            ApplyDropLocally(entry, quantity, result, profileId, wallet);
+            PlaySfxCue(PlayerMenuSfxCue.Confirm);
+            Render();
+            // The popup says it is done; A or B continues back to the list.
+            usePopup.ShowNotice("Dropped", InventoryDropCopy.Dropped(entry.DisplayName, quantity));
+            SetStatus(InventoryDropCopy.Dropped(entry.DisplayName, quantity));
+        }
+
+        /// <summary>A notice in the popup (refusals, results). The status strip is not shown in every layout.</summary>
+        private void ShowNotice(string title, string message)
+        {
+            EnsureUsePopup();
+            if (usePopup == null)
+            {
+                SetStatus(message);
+                return;
+            }
+
+            usePopup.ConfigureMotion(motionProfile);
+            usePopup.gameObject.SetActive(true);
+            usePopup.transform.SetAsLastSibling();
+            usePopup.ShowNotice(title, message);
+            SetPhase(InventoryNavigationPhase.UsePopup, true);
+            SetStatus(message);
+        }
+
+        private void ApplyDropLocally(InventoryEntry entry, int quantity, InventoryDiscardResult result, string profileId, string wallet)
+        {
+            switch (entry.Kind)
+            {
+                case InventoryEntryKind.BagItem:
+                    if (inventoryServiceBehaviour is CoreBagItemInventoryService core)
+                        core.ClearItemInventoryCache();
+                    if (result.Inventory != null)
+                    {
+                        snapshot = result.Inventory;
+                        PlayerProfileReadStore.ResolveOrCreate().PublishInventory(profileId, wallet, snapshot);
+                    }
+                    else
+                    {
+                        // The server answered without the bag: apply its count to this copy, then reload.
+                        entry.Row.quantity = Mathf.Max(0, result.RemainingQuantity);
+                        if (entry.Row.quantity == 0)
+                            snapshot?.stacks?.Remove(entry.Row);
+                        _ = ReloadAsync();
+                    }
+
+                    break;
+                case InventoryEntryKind.Move:
+                    moveSnapshot?.moves?.Remove(entry.Move);
+                    break;
+                default:
+                    // Materials and wearables: EquipmentWorkbench already holds the server's new state.
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Chosen per drop, not once: a drop made before the session is ready must not pin every later drop to the
+        /// offline stub. Online means a signed-in, non-offline session with the Supabase config and no test harness.
+        /// </summary>
+        private IInventoryDiscardService ResolveDiscardService()
+        {
+            GameSessionContext session = GameSessionContext.Instance;
+            bool online = ResolveHarness() == null && supabaseConfig != null && session != null && !session.IsOfflineSession &&
+                          !string.IsNullOrWhiteSpace(session.PlayerProfileId);
+            if (online)
+                return onlineDiscardService ??= new SupabaseInventoryDiscardService(supabaseConfig);
+            return offlineDiscardService ??= new StubInventoryDiscardService(() => snapshot);
+        }
+
+        private void EnsureMovesLoaded()
+        {
+            if (moveSnapshot != null || (moveFetchTask != null && !moveFetchTask.IsCompleted))
+                return;
+            moveFetchTask = FetchMovesAsync();
+        }
+
+        private async Task FetchMovesAsync()
+        {
+            IMoveInventoryProvider provider = ResolveMoveInventoryProvider();
+            if (provider == null)
+            {
+                moveSnapshot = new MoveInventorySnapshot();
+                SetStatus("Moves are unavailable right now.");
+            }
+            else
+            {
+                GameSessionContext session = GameSessionContext.Instance;
+                try
+                {
+                    MoveInventorySnapshot loaded = await provider.FetchMoveInventoryAsync(
+                        session != null ? session.PlayerProfileId : "",
+                        session != null ? session.WalletAddress : "");
+                    moveSnapshot = loaded ?? new MoveInventorySnapshot();
+                }
+                catch (Exception)
+                {
+                    moveSnapshot = new MoveInventorySnapshot();
+                    SetStatus("Couldn't load your moves. Refresh to try again.");
+                }
+            }
+
+            if (this != null && isActiveAndEnabled && selectedCategory == InventoryCategoryKeys.Moves)
+                Render();
+        }
+
+        private IMoveInventoryProvider ResolveMoveInventoryProvider()
+        {
+            if (moveInventoryProviderBehaviour is IMoveInventoryProvider assigned)
+                return assigned;
+
+            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < behaviours.Length; i++)
+            {
+                if (behaviours[i] is IMoveInventoryProvider service)
+                {
+                    moveInventoryProviderBehaviour = behaviours[i];
+                    return service;
+                }
+            }
+
+            if (supabaseConfig == null)
+                return null;
+            // TryGetComponent, not "GetComponent ?? AddComponent": in the Editor a missing component is a fake null.
+            if (!TryGetComponent(out SupabaseMoveInventoryProvider created))
+                created = gameObject.AddComponent<SupabaseMoveInventoryProvider>();
+            created.Configure(supabaseConfig);
+            moveInventoryProviderBehaviour = created;
+            return created;
+        }
+
 
         private static void DestroyUnityObject(UnityEngine.Object target)
         {

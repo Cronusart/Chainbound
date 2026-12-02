@@ -265,6 +265,60 @@ namespace SignalJam.UI.MenuNavigation.Editor
             }
         }
 
+        private const string DropButtonSpritePath = "Assets/Sprites/UI/MainMenu/Buttons/gray_button_slice.png";
+
+        /// <summary>
+        /// Targeted, add-if-missing: the detail portrait's GradeOverlay, the row template's GradePips, and the drop
+        /// confirm's body (quantity, touch −/+/MAX, hint) with the action buttons' gray slice. Nothing authored is
+        /// moved, restyled or removed, so it is safe to re-run after hand edits.
+        /// </summary>
+        [MenuItem("Tools/Chainbound/UI/Player Menu Dev/Ensure Inventory Equipment Nodes", priority = 61)]
+        public static void EnsureInventoryEquipmentNodesMenu()
+        {
+            Debug.Log("[InventoryViewPrefabUtility] " + EnsureInventoryEquipmentNodes());
+        }
+
+        public static string EnsureInventoryEquipmentNodes()
+        {
+            GameObject instance = PrefabUtility.LoadPrefabContents(InventoryPrefabPath);
+            try
+            {
+                InventoryScreen screen = instance.GetComponent<InventoryScreen>();
+                if (screen == null)
+                    return "No InventoryScreen on " + InventoryPrefabPath;
+
+                InventoryItemUsePopupController popup = screen.GetComponentInChildren<InventoryItemUsePopupController>(true);
+                if (popup != null)
+                {
+                    var serializedPopup = new SerializedObject(popup);
+                    SerializedProperty sprite = serializedPopup.FindProperty("dropButtonSprite");
+                    if (sprite != null && sprite.objectReferenceValue == null)
+                    {
+                        Sprite slice = null;
+                        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(DropButtonSpritePath))
+                        {
+                            if (asset is Sprite candidate && (slice == null || candidate.name == "gray_button_slice_0"))
+                                slice = candidate;
+                        }
+
+                        sprite.objectReferenceValue = slice;
+                        serializedPopup.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                }
+
+                string result = screen.EnsureEquipmentNodesForEditor();
+                if (popup != null)
+                    EditorUtility.SetDirty(popup);
+                EditorUtility.SetDirty(screen);
+                PrefabUtility.SaveAsPrefabAsset(instance, InventoryPrefabPath);
+                return result + " on " + InventoryPrefabPath;
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(instance);
+            }
+        }
+
         public static void EnsureCategoryRailAuthoring(InventoryCategoryRail rail)
         {
             if (rail == null)
