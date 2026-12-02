@@ -36,6 +36,10 @@ serve(async (req: Request) => {
     });
 
     if (error) {
+      // Reusing an idempotency key for a different item or target.
+      if (error.message === "request_conflict") {
+        return jsonResponse({ success: false, error: "request_conflict" }, 409);
+      }
       console.error("[profile_use_field_item] rpc", error);
       return jsonResponse(
         { success: false, error: error.message || "field_item_use_failed" },
@@ -74,6 +78,8 @@ serve(async (req: Request) => {
       favor_points: result.favor_points ?? 0,
       favor_duration_battles: result.favor_duration_battles ?? 0,
       remaining_quantity: result.remaining_quantity ?? 0,
+      // True when this response replays an earlier use with the same idempotency key (nothing was used again).
+      replayed: result.replayed === true,
       ram_balance: payload.ok ? payload.ram_balance : Number(profileRow?.ram_balance) || 0,
       stacks: payload.ok ? payload.stacks : [],
       wallet_public_key: payload.ok ? payload.wallet_public_key : "",

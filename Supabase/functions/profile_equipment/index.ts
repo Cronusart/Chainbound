@@ -10,7 +10,17 @@ import {
 } from "../_shared/account_helpers.ts";
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
-const actions = new Set(["state", "craft", "equip", "unequip", "pin_recipe", "claim_tutorial", "battle_drops"]);
+const actions = new Set([
+  "state",
+  "craft",
+  "equip",
+  "unequip",
+  "pin_recipe",
+  "claim_tutorial",
+  "battle_drops",
+  "discard",
+  "discard_material",
+]);
 const expectedErrors = new Set([
   "request_conflict",
   "fieldwork_commission_retired",
@@ -26,6 +36,10 @@ const expectedErrors = new Set([
   "equipped_item_changed",
   "equipment_craft_pending",
   "active_bound_wallet_required",
+  "item_equipped",
+  "item_on_chain",
+  "item_not_discardable",
+  "invalid_quantity",
 ]);
 
 serve(async (req: Request) => {
@@ -52,6 +66,20 @@ serve(async (req: Request) => {
     if (!uuid.test(str(body.instance_id))) return jsonResponse({ success: false, error: "invalid_instance_id" }, 400);
     command.slot = str(body.slot);
     command.instance_id = str(body.instance_id);
+  }
+  // Permanent drops; equipment_command refuses equipped, locked, on-chain, quest-reward and mid-edit gear.
+  if (action === "discard") {
+    if (!uuid.test(str(body.instance_id))) return jsonResponse({ success: false, error: "invalid_instance_id" }, 400);
+    command.instance_id = str(body.instance_id);
+  }
+  if (action === "discard_material") {
+    const quantity = Number(body.quantity);
+    if (!str(body.affinity) || !str(body.grade) || !Number.isInteger(quantity) || quantity < 1 || quantity > 999999) {
+      return jsonResponse({ success: false, error: "invalid_material_discard" }, 400);
+    }
+    command.affinity = str(body.affinity);
+    command.grade = str(body.grade);
+    command.quantity = quantity;
   }
   try {
     const db = supabaseAdmin();
