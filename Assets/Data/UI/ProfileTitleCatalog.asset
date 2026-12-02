@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c748b7745b3adb0479054d809d0180bc, type: 3}
+  m_Name: ProfileTitleCatalog
+  m_EditorClassIdentifier: SignalJam.UI.MenuNavigation::SignalJam.UI.MenuNavigation.ProfileTitleCatalogSO
+  titles:
+  - title: Freshman
+    minCaptures: 0
+    minWins: 0
+    minSpecies: 0
+  - title: Field Recruit
+    minCaptures: 1
+    minWins: 0
+    minSpecies: 0
+  - title: Specimen Collector
+    minCaptures: 0
+    minWins: 0
+    minSpecies: 5
+  - title: Arena Regular
+    minCaptures: 0
+    minWins: 10
+    minSpecies: 5
+  - title: Senior Researcher
+    minCaptures: 25
+    minWins: 0
+    minSpecies: 9
+  - title: Registrar's Pick
+    minCaptures: 60
+    minWins: 40
+    minSpecies: 14
+  - title: Valedictorian
+    minCaptures: 0
+    minWins: 0
+    minSpecies: 18

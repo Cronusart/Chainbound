@@ -297,6 +297,18 @@ namespace SignalJam.UI.MenuNavigation
         }
 
         /// <summary>
+        /// Clears the content handler only while <paramref name="handler"/> still holds it. A screen the stack swaps out
+        /// hides after the incoming screen has already claimed input (PlayerMenuController.SwitchToTab configures the new
+        /// screen before the swap), so an unconditional clear would leave the new screen deaf to the D-pad and A.
+        /// </summary>
+        public void ReleaseContentInputHandler(IMenuContentInputHandler handler)
+        {
+            if (handler == null || !ReferenceEquals(contentInputHandler, handler))
+                return;
+            SetContentInputHandler(null);
+        }
+
+        /// <summary>
         /// Restores the prefab-wired hub tab navigation order.
         /// </summary>
         public void RestoreInspectorNavigation()

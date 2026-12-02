@@ -232,8 +232,9 @@ namespace SignalJam.UI.MenuNavigation
             if (workbench != null) workbench.gameObject.SetActive(false);
             StopRowPresentationRoutine();
             UnwireRuntimeHandlers();
+            // Only our own claim: after an equip jump the Profile tab has already taken input when this hides.
             if (activeInputContext != null)
-                activeInputContext.SetContentInputHandler(null);
+                activeInputContext.ReleaseContentInputHandler(this);
             activeInputContext = null;
             motionController?.ResetRowAnimation(rowDisplays);
             base.Hide();

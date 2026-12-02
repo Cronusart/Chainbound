@@ -347,6 +347,25 @@ namespace Chainbound.Combat
         public int candyMachineRolls;
         public int candyMachineStamps;
         public int uniqueSpeciesCaptured;
+
+        /// <summary>When the profile was created (ISO 8601), or empty when the server didn't send it.</summary>
+        public string enrolledAt = "";
+
+        /// <summary>The player's capture achievements with names and unlock dates (newer servers; may be empty).</summary>
+        public List<CaptureAchievementRecord> captureAchievements = new List<CaptureAchievementRecord>();
+
+        /// <summary>Every enabled capture achievement, earned or not (newer servers; may be empty).</summary>
+        public List<CaptureAchievementRecord> captureAchievementCatalog = new List<CaptureAchievementRecord>();
+    }
+
+    /// <summary>One capture achievement: catalog entry, plus when the player earned it (empty if not).</summary>
+    [Serializable]
+    public class CaptureAchievementRecord
+    {
+        public string id = "";
+        public string name = "";
+        public string description = "";
+        public string unlockedAt = "";
     }
 
     [Serializable]

@@ -92,6 +92,9 @@ namespace Chainbound.Combat
                     candyMachineRolls = stats.candy_machine_rolls,
                     candyMachineStamps = stats.candy_machine_stamps,
                     uniqueSpeciesCaptured = stats.unique_species_captured,
+                    enrolledAt = payload.enrolled_at ?? "",
+                    captureAchievements = Achievements(payload.capture_achievements),
+                    captureAchievementCatalog = Achievements(payload.capture_achievement_catalog),
                 };
 
                 if (!PlayerRamBalanceStore.TryApplyProfileRead(ramRead, CachedStats.ramBalance, payload.ram_balance_version) &&
@@ -137,6 +140,40 @@ namespace Chainbound.Combat
             public ProgressionPayload progression_state;
             public StatsPayload stats;
             public string[] capture_achievement_ids;
+            public string enrolled_at;
+            public AchievementPayload[] capture_achievements;
+            public AchievementPayload[] capture_achievement_catalog;
+        }
+
+        [Serializable]
+        private class AchievementPayload
+        {
+            public string id;
+            public string name;
+            public string description;
+            public string unlocked_at;
+        }
+
+        /// <summary>Older servers send none of these, which leaves the lists empty.</summary>
+        private static System.Collections.Generic.List<CaptureAchievementRecord> Achievements(AchievementPayload[] rows)
+        {
+            var records = new System.Collections.Generic.List<CaptureAchievementRecord>();
+            if (rows == null)
+                return records;
+            foreach (AchievementPayload row in rows)
+            {
+                if (row == null || string.IsNullOrWhiteSpace(row.id))
+                    continue;
+                records.Add(new CaptureAchievementRecord
+                {
+                    id = row.id.Trim(),
+                    name = row.name ?? "",
+                    description = row.description ?? "",
+                    unlockedAt = row.unlocked_at ?? "",
+                });
+            }
+
+            return records;
         }
 
         [Serializable]

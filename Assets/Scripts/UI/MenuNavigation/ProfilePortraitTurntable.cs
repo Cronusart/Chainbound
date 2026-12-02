@@ -38,20 +38,56 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private Sprite[] leftSprites = System.Array.Empty<Sprite>();
         [SerializeField] private float holdSeconds = HoldSeconds;
         [SerializeField] private float idleFramesPerSecond = IdleFramesPerSecond;
+        [Tooltip("Photo mode (the ID card photo): faces down and steps the idle frames, without turning.")]
+        [SerializeField] private bool photoMode;
 
         private int facingIndex;
         private int frameIndex;
         private float holdElapsed;
         private float frameElapsed;
         private bool frozen;
+        private readonly Chainbound.Combat.EquipmentAppearance appearance = new Chainbound.Combat.EquipmentAppearance();
 
         public Facing CurrentFacing => TurnOrder[facingIndex];
 
         public bool IsFrozen => frozen;
 
+        /// <summary>Photo mode: stays on the down facing while its idle frames step; turning it off resumes the turn.</summary>
+        public bool PhotoMode
+        {
+            get => photoMode;
+            set
+            {
+                photoMode = value;
+                if (!value)
+                    return;
+                facingIndex = IndexOf(Facing.Down);
+                frameIndex = 0;
+                frameElapsed = 0f;
+                holdElapsed = 0f;
+                Apply();
+            }
+        }
+
         private void OnEnable()
         {
+            Chainbound.Combat.EquipmentWorkbench.Changed += RefreshEquipment;
+            if (photoMode)
+                facingIndex = IndexOf(Facing.Down);
+            RefreshEquipment();
+        }
+
+        private void RefreshEquipment()
+        {
+            appearance.SetLoadout(Chainbound.Combat.EquipmentWorkbench.HeadDefinitionId,
+                                  Chainbound.Combat.EquipmentWorkbench.BodyDefinitionId);
             Apply();
+        }
+
+        private void OnDisable()
+        {
+            Chainbound.Combat.EquipmentWorkbench.Changed -= RefreshEquipment;
+            appearance.Dispose();
         }
 
         private void Update()
@@ -98,14 +134,17 @@ namespace SignalJam.UI.MenuNavigation
                 }
             }
 
-            float hold = Mathf.Max(0.05f, holdSeconds);
-            holdElapsed += unscaledDelta;
-            while (holdElapsed >= hold)
+            if (!photoMode)
             {
-                holdElapsed -= hold;
-                facingIndex = (facingIndex + 1) % TurnOrder.Length;
-                frameIndex = 0;
-                frameElapsed = 0f;
+                float hold = Mathf.Max(0.05f, holdSeconds);
+                holdElapsed += unscaledDelta;
+                while (holdElapsed >= hold)
+                {
+                    holdElapsed -= hold;
+                    facingIndex = (facingIndex + 1) % TurnOrder.Length;
+                    frameIndex = 0;
+                    frameElapsed = 0f;
+                }
             }
 
             Apply();
@@ -130,7 +169,7 @@ namespace SignalJam.UI.MenuNavigation
         {
             Sprite body = Frame(SpritesFor(CurrentFacing));
             if (bodyImage != null && body != null)
-                bodyImage.sprite = body;
+                bodyImage.sprite = appearance.Resolve(body);
         }
 
         private Sprite[] SpritesFor(Facing facing)

@@ -74,6 +74,41 @@ namespace SignalJam.UI.MenuNavigation.Editor.Tests
             Assert.That(clicks, Is.EqualTo(1));
         }
 
+        [Test]
+        public void ReleaseContentInputHandler_OnlyClearsItsOwnClaim()
+        {
+            var outgoing = new FakeContentHandler();
+            var incoming = new FakeContentHandler();
+
+            // A tab switch: the incoming screen claims input, then the swap hides the outgoing one.
+            context.SetContentInputHandler(outgoing);
+            context.SetContentInputHandler(incoming);
+            context.ReleaseContentInputHandler(outgoing);
+            Assert.That(GetPrivateField("contentInputHandler"), Is.SameAs(incoming), "the outgoing screen can't unregister the new one");
+
+            context.ReleaseContentInputHandler(null);
+            Assert.That(GetPrivateField("contentInputHandler"), Is.SameAs(incoming));
+
+            context.ReleaseContentInputHandler(incoming);
+            Assert.That(GetPrivateField("contentInputHandler"), Is.Null, "a screen still holding input releases it");
+        }
+
+        private sealed class FakeContentHandler : IMenuContentInputHandler
+        {
+            public bool TryHandleCancel() => false;
+            public bool TryHandleMove(Vector2 move) => false;
+            public bool TryHandleSubmit() => false;
+        }
+
+        private object GetPrivateField(string fieldName)
+        {
+            FieldInfo field = typeof(MenuInputContextController).GetField(
+                fieldName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, $"Missing private field {fieldName}.");
+            return field.GetValue(context);
+        }
+
         private void InvokePrivate(string methodName, params object[] arguments)
         {
             MethodInfo method = typeof(MenuInputContextController).GetMethod(

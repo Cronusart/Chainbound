@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 using Chainbound.Combat;
 using Chainbound.Combat.Core;
+using SignalJam.UI.MenuNavigation.PartyTab;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,11 +11,14 @@ using UnityEngine.UI;
 namespace SignalJam.UI.MenuNavigation
 {
     /// <summary>
-    /// Profile career sheet. The portrait turntable owns the dog sprites.
-    /// Stats bind from <see cref="IPlayerStatsProvider"/> and <see cref="GameSessionContext"/>.
+    /// The Profile tab: the player's Chainbound Academy student ID (<see cref="AcademyIdCardView"/>) in the
+    /// unified-dossier centre slot, with the focus line, TURN OVER and SHARE under it (outside the card, so never in the
+    /// shared image). Left/right turns the card over, A shares it, B goes back. The card binds from
+    /// <see cref="IPlayerStatsProvider"/>, the Workbench (worn gear), the capture loadout (utility gear) and the party
+    /// lead; a switch from the Inventory's equip names the piece and stamps its slot NEW.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ProfileMenuScreen : MenuScreen, IPlayerMenuTabRequestReceiver
+    public sealed class ProfileMenuScreen : MenuScreen, IPlayerMenuTabRequestReceiver, IMenuContentInputHandler
     {
         public const string ProfileScreenId = "profile";
 
@@ -24,49 +27,49 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private MonoBehaviour playerStatsProviderBehaviour;
         [SerializeField] private SupabaseConfigSO supabaseConfig;
         [SerializeField] private ProfileShareCopySO shareCopy;
-        [SerializeField] private ProfileCardShareService shareService;
 
-        [Header("Card")]
-        [SerializeField] private RectTransform profileCardRoot;
-        [SerializeField] private TMP_Text nameLabel;
-        [SerializeField] private TMP_Text linkChipLabel;
-        [SerializeField] private TMP_Text uniqueSpeciesValue;
-        [SerializeField] private TMP_Text capturesValue;
-        [SerializeField] private TMP_Text entangledValue;
-        [SerializeField] private TMP_Text winsValue;
-        [SerializeField] private TMP_Text lossesValue;
-        [SerializeField] private TMP_Text kosValue;
-        [SerializeField] private TMP_Text kodValue;
-        [SerializeField] private TMP_Text ramEarnedValue;
-        [SerializeField] private TMP_Text ramSpentValue;
-        [SerializeField] private TMP_Text rebirthsValue;
-        [SerializeField] private TMP_Text starUpsValue;
+        [Header("Academy ID card")]
+        [SerializeField] private AcademyIdCardView idCard;
+        [Tooltip("Holds the fit-to-slot scale; the card's own scale belongs to the flip.")]
+        [SerializeField] private RectTransform cardMount;
         [SerializeField] private TMP_Text focusLine;
-        [SerializeField] private TMP_Text cosmeticHintLabel;
         [SerializeField] private Button shareButton;
+        [SerializeField] private Button turnOverButton;
+        [SerializeField, Min(1)] private int shareScale = ProfileShareCardRenderer.DefaultScale;
 
-        [Header("Capture Utility")]
-        [SerializeField] private GameObject captureRecordDrawer;
-        [SerializeField] private TMP_Text captureRecordLabel;
-        [SerializeField] private Button captureRecordButton;
-        [SerializeField] private Button captureRecordCloseButton;
+        [Header("Card data")]
+        [SerializeField] private ProfileTitleCatalogSO titleCatalog;
+        [SerializeField] private EquipmentPresentationCatalogSO equipmentPresentation;
+        [SerializeField] private InventoryItemPresentationCatalogSO itemPresentation;
+        [SerializeField] private ChainlingPartyTypeChromePaletteSO typeChrome;
+        [SerializeField] private CombatVisualDatabaseSO visualDatabase;
+        [SerializeField] private SpeciesDatabaseSO speciesDatabase;
 
         private IPlayerStatsProvider statsProvider;
+        private MenuInputContextController activeInputContext;
         private int statsRequestVersion;
         private int loadoutRequestVersion;
-        private bool shareWired;
-        private bool captureUiWired;
+        private int rosterRequestVersion;
+        private int lastRefreshFrame = -1;
+        private bool buttonsWired;
+        private bool sharing;
         private PlayerStatsSnapshot lastStats;
         private CaptureLoadoutSnapshot lastLoadout;
+        private PlayerRosterEntry lastLead;
+        private PlayerMenuTabRequest pendingRequest;
+        private string highlightSlot = "";
 
         public bool HasEmbeddedLayout
         {
             get
             {
                 ResolveAuthoredReferencesFromHierarchy();
-                return profileCardRoot != null;
+                return idCard != null;
             }
         }
+
+        public AcademyIdCardView IdCard => idCard;
+        public ProfileCardModel CurrentModel { get; private set; }
 
         public void ConfigureServices(
             SupabaseConfigSO config,
@@ -83,312 +86,252 @@ namespace SignalJam.UI.MenuNavigation
             statsProvider = null;
         }
 
-        public override void Show()
-        {
-            EquipmentWorkbench.Changed -= BindEquippedCosmetics;
-            EquipmentWorkbench.Changed += BindEquippedCosmetics;
-            ResolveAuthoredReferencesFromHierarchy();
-            WireShareButton();
-            EnsureCaptureUtilityUi();
-            BindSessionIdentity();
-            base.Show();
-            Refresh();
-            // A switch from another tab (for example equipping gear in the Inventory) names what to look at.
-            ShowFocusLine(pendingRequest != null ? pendingRequest.FocusLine : "");
-            pendingRequest = null;
-        }
-
-        private PlayerMenuTabRequest pendingRequest;
-
         public void ReceiveTabRequest(PlayerMenuTabRequest request)
         {
             pendingRequest = request;
         }
 
+        public override void Show()
+        {
+            EquipmentWorkbench.Changed -= HandleEquipmentChanged;
+            EquipmentWorkbench.Changed += HandleEquipmentChanged;
+            ResolveAuthoredReferencesFromHierarchy();
+            WireButtons();
+            FitCard();
+
+            PlayerMenuTabRequest request = pendingRequest;
+            pendingRequest = null;
+            highlightSlot = request != null && request.Reason == PlayerMenuTabRequest.ReasonEquipped
+                ? (request.Slot ?? "").Trim().ToLowerInvariant()
+                : "";
+            idCard?.ShowBack(false, false);
+            if (highlightSlot.Length == 0)
+                idCard?.ClearEquipHighlight();
+
+            base.Show();
+            Refresh();
+            ShowFocusLine(request != null ? request.FocusLine : "");
+            // Once per visit: stats, gear and the partner arriving later rebind the card without slamming it again.
+            if (highlightSlot.Length > 0)
+                idCard?.PlayEquipHighlight(highlightSlot);
+        }
+
+        /// <summary>
+        /// Re-reads stats, capture gear and the partner. Show refreshes, and the menu refreshes the tab it opens right
+        /// after; the second call in the same frame is skipped so the stats are fetched once.
+        /// </summary>
         public override void Refresh()
         {
+            if (Application.isPlaying && lastRefreshFrame == Time.frameCount)
+                return;
+            lastRefreshFrame = Time.frameCount;
             ResolveAuthoredReferencesFromHierarchy();
-            BindSessionIdentity();
-            BindEquippedCosmetics();
+            BindCard();
             EquipmentWorkbench.SessionStarted();
             _ = RefreshStatsAsync(++statsRequestVersion);
             _ = RefreshCaptureLoadoutAsync(++loadoutRequestVersion);
+            _ = RefreshPartnerAsync(++rosterRequestVersion);
         }
 
         public override void Hide()
         {
-            EquipmentWorkbench.Changed -= BindEquippedCosmetics;
+            EquipmentWorkbench.Changed -= HandleEquipmentChanged;
+            if (activeInputContext != null)
+                activeInputContext.ReleaseContentInputHandler(this);
+            activeInputContext = null;
             base.Hide();
         }
 
-        private void OnDestroy() => EquipmentWorkbench.Changed -= BindEquippedCosmetics;
+        private void OnDestroy() => EquipmentWorkbench.Changed -= HandleEquipmentChanged;
 
-        private void BindEquippedCosmetics()
+        public override void ConfigureInputContext(MenuInputContextController context)
         {
-            if (cosmeticHintLabel == null)
-                return;
-            cosmeticHintLabel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 36f);
-            var state = EquipmentWorkbench.Current;
-            cosmeticHintLabel.text = state == null
-                ? "EQUIPPED COSMETICS"
-                : $"{DescribeSlot(state, "head")}\n{DescribeSlot(state, "body")}";
-        }
-
-        private static string DescribeSlot(EquipmentState state, string slot)
-        {
-            var equipped = state.Equipped(slot);
-            string label = slot == "head" ? "Head" : "Body";
-            if (equipped == null)
-                return $"{label} · Empty";
-            var recipe = state.Recipe(equipped.definition_id);
-            return $"{label} · {recipe?.display_name ?? equipped.definition_id.Replace('_', ' ')}";
+            base.ConfigureInputContext(context);
+            activeInputContext = context;
+            if (activeInputContext != null)
+                activeInputContext.SetContentInputHandler(this);
         }
 
         protected override void CollectNavigationSelectables(List<Selectable> order)
         {
-            if (captureRecordDrawer != null && captureRecordDrawer.activeSelf)
-            {
-                if (captureRecordCloseButton != null && MenuSelectableNavigation.IsUsable(captureRecordCloseButton))
-                    order.Add(captureRecordCloseButton);
-                return;
-            }
-
-            ProfileCareerRow[] rows = GetComponentsInChildren<ProfileCareerRow>(false);
-            for (int i = 0; i < rows.Length; i++)
-            {
-                Button button = rows[i] != null ? rows[i].GetComponent<Button>() : null;
-                if (button != null && MenuSelectableNavigation.IsUsable(button) && !order.Contains(button))
-                    order.Add(button);
-            }
+            // SHARE and TURN OVER are touch buttons: A shares and left/right turns the card (TryHandleSubmit/Move), so
+            // nothing on this tab takes D-pad focus and A never presses a button twice.
         }
 
-        protected override Selectable ResolveDefaultNavigationSelection(List<Selectable> order)
+        // A switch from another tab hands this screen input before the swap shows it: until the card is on screen,
+        // presses are swallowed rather than turning or sharing a card the player can't see.
+        public bool TryHandleMove(Vector2 move)
         {
-            if (shareButton != null && MenuSelectableNavigation.IsUsable(shareButton))
-                return shareButton;
+            if (!IsVisible)
+                return true;
+            if (Mathf.Abs(move.x) < 0.5f || Mathf.Abs(move.x) < Mathf.Abs(move.y))
+                return false;
+            TurnOver();
+            return true;
+        }
 
-            return base.ResolveDefaultNavigationSelection(order);
+        public bool TryHandleSubmit()
+        {
+            if (IsVisible)
+                ShareCard();
+            return true;
         }
 
         public override bool TryHandleCancel()
         {
-            if (captureRecordDrawer == null || !captureRecordDrawer.activeSelf)
-                return false;
+            return false;
+        }
 
-            SetCaptureRecordVisible(false);
-            return true;
+        public void TurnOver()
+        {
+            if (idCard == null)
+                return;
+            idCard.ShowBack(!idCard.ShowingBack, true);
+            ShowFocusLine(idCard.ShowingBack ? "Career record. Turn over for the ID." : "");
         }
 
         public void ShareCard()
         {
-            if (shareService == null)
-                shareService = GetComponent<ProfileCardShareService>();
-
-            if (shareService == null)
-            {
-                Debug.LogWarning("[ProfileMenuScreen] ProfileCardShareService is missing.", this);
+            if (sharing || idCard == null)
                 return;
-            }
 
-            shareService.Share();
+            sharing = true;
+            try
+            {
+                if (CurrentModel == null)
+                    BindCard();
+                byte[] png = ProfileShareCardRenderer.RenderPng(idCard, CurrentModel, BuildArt(), shareScale);
+                if (png == null)
+                {
+                    ShowFocusLine("Couldn't make the card image. Try again.");
+                    return;
+                }
+
+                string path = ProfileCardNativeShare.WritePng(png);
+                string text = ProfileCardFormatter.FormatShareCopy(
+                    shareCopy != null ? shareCopy.Template : ProfileCardFormatter.DefaultShareTemplate,
+                    CurrentModel != null ? CurrentModel.DisplayName : "");
+                if (!ProfileCardNativeShare.TrySharePng(path, text, out string error) && !string.IsNullOrWhiteSpace(error))
+                {
+                    Debug.Log($"[ProfileMenuScreen] Card saved to {path} ({error}).", this);
+                    ShowFocusLine("Card image saved.");
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"[ProfileMenuScreen] Share failed: {exception.Message}", this);
+                ShowFocusLine("Couldn't share the card. Try again.");
+            }
+            finally
+            {
+                sharing = false;
+            }
         }
 
         public void ShowFocusLine(string line)
         {
             if (focusLine == null)
                 return;
-
-            focusLine.text = string.IsNullOrWhiteSpace(line) ? "CAREER" : line;
+            focusLine.text = string.IsNullOrWhiteSpace(line) ? "" : line.Trim();
         }
 
-        private void BindSessionIdentity()
+        /// <summary>Scales the card down (never up) so it fits the centre slot above the controls on narrower screens.</summary>
+        private void FitCard()
         {
+            if (cardMount == null || !(cardMount.parent is RectTransform stage))
+                return;
+            Vector2 card = AcademyIdCardSize;
+            Vector2 room = stage.rect.size - new Vector2(24f, 140f);
+            if (room.x <= 0f || room.y <= 0f)
+                return;
+            float scale = Mathf.Min(1f, room.x / card.x, room.y / card.y);
+            cardMount.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        private Vector2 AcademyIdCardSize => idCard != null && idCard.Rect.rect.width > 1f
+            ? idCard.Rect.rect.size
+            : new Vector2(1440f, 960f);
+
+        private void HandleEquipmentChanged()
+        {
+            BindCard();
+        }
+
+        private void BindCard()
+        {
+            if (idCard == null)
+                return;
+
             GameSessionContext session = GameSessionContext.Instance;
-            string sessionName = session != null ? session.DisplayName : "";
-            bool guest = session == null || session.IsGuestSession;
-
-            if (nameLabel != null)
-                nameLabel.text = ProfileCardFormatter.FormatDisplayName(sessionName);
-            BindLinkChip(guest);
-        }
-
-        private void BindLinkChip(bool guest)
-        {
-            if (linkChipLabel == null)
-                return;
-
-            linkChipLabel.text = ProfileCardFormatter.FormatLinkChip(guest);
-            linkChipLabel.color = guest ? PlayerMenuUiFactory.Muted : PlayerMenuUiFactory.Accent;
-        }
-
-        private void BindStats(PlayerStatsSnapshot stats)
-        {
-            lastStats = stats;
-            GameSessionContext session = GameSessionContext.Instance;
-            string sessionName = session != null ? session.DisplayName : "";
-            string statsName = stats != null ? stats.displayName : "";
-            bool guest = session == null || session.IsGuestSession;
-
-            if (nameLabel != null)
-                nameLabel.text = ProfileCardFormatter.FormatDisplayName(sessionName, statsName);
-            BindLinkChip(guest);
-
-            SetCount(uniqueSpeciesValue, stats != null ? stats.uniqueSpeciesCaptured : 0);
-            SetCount(capturesValue, stats != null ? stats.totalCaptures : 0);
-            SetCount(entangledValue, stats != null ? stats.entangledCaptures : 0);
-            SetCount(winsValue, stats != null ? stats.battlesWon : 0);
-            SetCount(lossesValue, stats != null ? stats.battlesLost : 0);
-            SetCount(kosValue, stats != null ? stats.totalKosScored : 0);
-            SetCount(kodValue, stats != null ? stats.totalKosTaken : 0);
-            SetRam(ramEarnedValue, stats != null ? stats.totalRamEarned : 0L);
-            SetRam(ramSpentValue, stats != null ? stats.totalRamSpent : 0L);
-            SetCount(rebirthsValue, stats != null ? stats.totalRebirths : 0);
-            SetCount(starUpsValue, stats != null ? stats.totalStarUps : 0);
-
-            RefreshCaptureRecordCopy();
-        }
-
-        private static void SetCount(TMP_Text label, int value)
-        {
-            if (label != null)
-                label.text = ProfileCardFormatter.FormatCount(value);
-        }
-
-        private static void SetRam(TMP_Text label, long value)
-        {
-            if (label != null)
-                label.text = ProfileCardFormatter.FormatRam(value);
-        }
-
-        private async Task RefreshCaptureLoadoutAsync(int requestVersion)
-        {
-            EnsureCaptureUtilityUi();
-            AuthoritativeCombatSessionService service = FindFirstObjectByType<AuthoritativeCombatSessionService>(FindObjectsInactive.Include);
-            if (service == null || !service.IsRolloutEnabled)
+            CurrentModel = ProfileCardModelBuilder.Build(new ProfileCardInputs
             {
-                if (requestVersion == loadoutRequestVersion)
-                    BindCaptureLoadout(null);
-                return;
-            }
+                Stats = lastStats,
+                SessionName = session != null ? session.DisplayName : "",
+                Guest = session == null || session.IsGuestSession,
+                ProfileId = session != null ? session.PlayerProfileId : "",
+                Equipment = EquipmentWorkbench.Current,
+                UtilityHeadItemId = lastLoadout != null ? lastLoadout.HeadItemId ?? "" : "",
+                UtilityBodyItemId = lastLoadout != null ? lastLoadout.BodyItemId ?? "" : "",
+                PartnerEntry = lastLead,
+                SpeciesTotal = speciesDatabase != null && speciesDatabase.species != null && speciesDatabase.species.Count > 0
+                    ? speciesDatabase.species.Count
+                    : ProfileCardModelBuilder.DefaultSpeciesTotal,
+                Titles = titleCatalog != null ? titleCatalog.Titles : null,
+                HighlightSlot = highlightSlot,
+                SpeciesName = SpeciesName,
+                ItemName = ItemName,
+                DescribeEffect = EquipmentWorkbench.DisplayEffect,
+            });
+            idCard.Bind(CurrentModel, BuildArt());
+        }
 
-            try
+        private ProfileCardArt BuildArt()
+        {
+            return new ProfileCardArt
             {
-                CaptureLoadoutSnapshot snapshot = await service.FetchAsync();
-                if (requestVersion == loadoutRequestVersion)
-                    BindCaptureLoadout(snapshot);
-            }
-            catch (Exception exception)
-            {
-                if (requestVersion != loadoutRequestVersion)
-                    return;
-                Debug.LogWarning($"[ProfileMenuScreen] Failed to refresh capture loadout: {exception.Message}", this);
-                BindCaptureLoadout(null);
-            }
+                WearableIcon = id => equipmentPresentation != null ? equipmentPresentation.WearableIcon(id) : null,
+                ItemIcon = ItemIcon,
+                PartnerVisual = PartnerVisual,
+                PartnerStage = snapshot => typeChrome != null ? typeChrome.ResolveBackgroundColor(TypeOf(snapshot)) : Color.gray,
+                PartnerPedestal = snapshot => typeChrome != null ? typeChrome.ResolvePedestalColor(TypeOf(snapshot)) : Color.gray,
+            };
         }
 
-        private void BindCaptureLoadout(CaptureLoadoutSnapshot snapshot)
+        private string SpeciesName(string speciesId)
         {
-            lastLoadout = snapshot;
-            RefreshCaptureRecordCopy();
+            SpeciesDefinitionSO species = speciesDatabase != null ? speciesDatabase.GetById(speciesId) : null;
+            return species != null ? species.displayName : "";
         }
 
-        private void EnsureCaptureUtilityUi()
+        private static string ItemName(string itemId)
         {
-            EnsureCaptureRecordDrawer();
-            if (captureUiWired)
-                return;
-
-            captureRecordButton?.onClick.AddListener(() => SetCaptureRecordVisible(true));
-            captureRecordCloseButton?.onClick.AddListener(() => SetCaptureRecordVisible(false));
-            captureUiWired = true;
+            return PlayerItemCatalogSeed.TryGet(itemId, out PlayerItemDefinition definition) && definition != null
+                ? definition.displayName
+                : "";
         }
 
-        private void EnsureCaptureRecordDrawer()
+        private Sprite ItemIcon(string itemId)
         {
-            if (captureRecordDrawer != null)
-                return;
-
-            Image panel = PlayerMenuUiFactory.CreateImage("CaptureRecordDrawer", transform, new Color(0.025f, 0.055f, 0.09f, 0.98f));
-            captureRecordDrawer = panel.gameObject;
-            RectTransform rect = panel.rectTransform;
-            rect.anchorMin = new Vector2(0.206f, 0.12f);
-            rect.anchorMax = new Vector2(0.794f, 0.9f);
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            panel.raycastTarget = true;
-
-            captureRecordLabel = PlayerMenuUiFactory.CreateText("CaptureRecordCopy", rect, "", 20f, TextAlignmentOptions.TopLeft, true);
-            PlayerMenuUiFactory.Stretch(captureRecordLabel.rectTransform, 28f, 76f, 28f, 28f);
-
-            captureRecordCloseButton = PlayerMenuUiFactory.CreateButton("CloseCaptureRecord", rect, "CLOSE", PlayerMenuUiFactory.PanelAlt);
-            PlayerMenuUiFactory.Bottom(captureRecordCloseButton.transform as RectTransform, 48f, 28f, 28f, 18f);
-            captureRecordDrawer.SetActive(false);
+            return itemPresentation != null && itemPresentation.TryResolve(itemId, out InventoryItemPresentationEntry entry) && entry != null
+                ? entry.rowIcon
+                : null;
         }
 
-        private void SetCaptureRecordVisible(bool visible)
+        private ChainlingType TypeOf(ChainlingSnapshot snapshot)
         {
-            EnsureCaptureUtilityUi();
-            if (captureRecordDrawer == null)
-                return;
-            RefreshCaptureRecordCopy();
-            captureRecordDrawer.SetActive(visible);
-            if (InputContext != null)
-                ConfigureInputContext(InputContext);
-            (visible ? captureRecordCloseButton : captureRecordButton)?.Select();
+            SpeciesDefinitionSO species = snapshot != null && speciesDatabase != null ? speciesDatabase.GetById(snapshot.speciesId) : null;
+            return species != null ? species.primaryType : ChainlingType.None;
         }
 
-        private void RefreshCaptureRecordCopy()
+        private CombatVisualProfileSO PartnerVisual(ChainlingSnapshot snapshot)
         {
-            if (captureRecordLabel == null)
-                return;
-
-            PlayerStatsSnapshot stats = lastStats;
-            int attempts = stats != null ? stats.captureAttempts : 0;
-            int captures = stats != null ? stats.totalCaptures : 0;
-            float rate = attempts > 0 ? captures * 100f / attempts : 0f;
-            var copy = new StringBuilder(320);
-            copy.AppendLine("CAPTURE RECORD");
-            copy.AppendLine($"Captures  {captures} / {attempts} attempts  ({rate:0.0}%)");
-            copy.AppendLine($"Orbs used  {(stats != null ? stats.captureOrbsUsed : 0)}    Timeouts  {(stats != null ? stats.captureTimeouts : 0)}    Escaped  {(stats != null ? stats.captureTargetsEscaped : 0)}");
-            copy.AppendLine($"Perfect locks  {(stats != null ? stats.capturePerfectLocks : 0)}    Above low HP  {(stats != null ? stats.capturesAboveLowHp : 0)}");
-            copy.AppendLine($"Extreme  {(stats != null ? stats.extremeProfileCaptures : 0)}    Entangle Orb  {(stats != null ? stats.entangleOrbCaptures : 0)}");
-            int fastest = stats != null ? stats.fastestCaptureMilliseconds : 0;
-            copy.AppendLine($"Fastest lock  {(fastest > 0 ? $"{fastest / 1000f:0.00}s" : "—")}");
-            copy.AppendLine();
-            copy.AppendLine("ACHIEVEMENTS");
-            if (stats == null || stats.captureAchievementIds == null || stats.captureAchievementIds.Count == 0)
-                copy.AppendLine("No capture achievements yet.");
-            else
-                for (int i = 0; i < stats.captureAchievementIds.Count; i++)
-                    copy.AppendLine("• " + FormatAchievement(stats.captureAchievementIds[i]));
-
-            if (lastLoadout != null && lastLoadout.ActiveBoosts != null && lastLoadout.ActiveBoosts.Count > 0)
-            {
-                copy.AppendLine();
-                copy.AppendLine("ACTIVE BOOSTS");
-                for (int i = 0; i < lastLoadout.ActiveBoosts.Count; i++)
-                {
-                    ActiveCaptureBoost boost = lastLoadout.ActiveBoosts[i];
-                    string name = PlayerItemCatalogSeed.TryGet(boost.ItemId, out PlayerItemDefinition definition)
-                        ? definition.displayName
-                        : boost.ItemId.Replace('_', ' ');
-                    copy.AppendLine($"• {name} — until {DateTimeOffset.FromUnixTimeMilliseconds(boost.ExpiresAtUnixMilliseconds).ToLocalTime():t}");
-                }
-            }
-            captureRecordLabel.text = copy.ToString();
-        }
-
-        private static string FormatAchievement(string id)
-        {
-            switch ((id ?? "").Trim().ToLowerInvariant())
-            {
-                case "first_lock": return "First Lock";
-                case "clean_signal": return "Clean Signal";
-                case "against_the_noise": return "Against the Noise";
-                case "extreme_hunter": return "Extreme Hunter";
-                case "entangler": return "Entangler";
-                default: return (id ?? "").Replace('_', ' ');
-            }
+            if (visualDatabase == null || snapshot == null)
+                return null;
+            ChainlingVisualIdentity identity = ChainlingVisualIdentity.CloneOrDefault(snapshot.visualIdentity);
+            return visualDatabase.GetProfile(
+                snapshot.speciesId,
+                identity != null ? identity.visualVariantId : ChainlingVisualIdentity.BaseVariantId,
+                snapshot.isEntangled ? snapshot.entangledType : ChainlingType.None);
         }
 
         private async Task RefreshStatsAsync(int requestVersion)
@@ -396,7 +339,7 @@ namespace SignalJam.UI.MenuNavigation
             IPlayerStatsProvider provider = ResolveStatsProvider();
             if (provider == null)
             {
-                BindStats(null);
+                BindCard();
                 return;
             }
 
@@ -406,20 +349,95 @@ namespace SignalJam.UI.MenuNavigation
                 PlayerStatsSnapshot stats = await provider.FetchStatsAsync(
                     session != null ? session.PlayerProfileId : "",
                     session != null ? session.WalletAddress : "");
-
                 if (requestVersion != statsRequestVersion)
                     return;
-
-                BindStats(stats);
+                lastStats = stats;
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
                 if (requestVersion != statsRequestVersion)
                     return;
-
-                Debug.LogWarning($"[ProfileMenuScreen] Failed to refresh profile stats: {ex.Message}", this);
-                BindStats(null);
+                Debug.LogWarning($"[ProfileMenuScreen] Failed to refresh profile stats: {exception.Message}", this);
             }
+
+            BindCard();
+        }
+
+        private async Task RefreshCaptureLoadoutAsync(int requestVersion)
+        {
+            AuthoritativeCombatSessionService service = FindFirstObjectByType<AuthoritativeCombatSessionService>(FindObjectsInactive.Include);
+            if (service == null || !service.IsRolloutEnabled)
+                return;
+
+            try
+            {
+                CaptureLoadoutSnapshot snapshot = await service.FetchAsync();
+                if (requestVersion != loadoutRequestVersion)
+                    return;
+                lastLoadout = snapshot;
+                BindCard();
+            }
+            catch (Exception exception)
+            {
+                if (requestVersion == loadoutRequestVersion)
+                    Debug.LogWarning($"[ProfileMenuScreen] Failed to refresh capture loadout: {exception.Message}", this);
+            }
+        }
+
+        /// <summary>The partner is the party lead: the cached roster first, then a fresh read when nothing is cached.</summary>
+        private async Task RefreshPartnerAsync(int requestVersion)
+        {
+            GameSessionContext session = GameSessionContext.Instance;
+            string profileId = session != null ? session.PlayerProfileId : "";
+            string wallet = session != null ? session.WalletAddress : "";
+            PlayerProfileReadStore store = PlayerProfileReadStore.ResolveOrCreate();
+            if (!store.TryGetRoster(profileId, wallet, out PlayerRosterSnapshot roster) || roster == null)
+            {
+                IPlayerRosterProvider provider = FindRosterProvider();
+                if (provider == null)
+                    return;
+                try
+                {
+                    roster = await store.RefreshRosterAsync(provider, profileId, wallet);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning($"[ProfileMenuScreen] Failed to read the party: {exception.Message}", this);
+                    return;
+                }
+            }
+
+            if (requestVersion != rosterRequestVersion)
+                return;
+            lastLead = PartyLead(roster);
+            BindCard();
+        }
+
+        public static PlayerRosterEntry PartyLead(PlayerRosterSnapshot roster)
+        {
+            PlayerRosterEntry lead = null;
+            if (roster?.chainlings == null)
+                return null;
+            foreach (PlayerRosterEntry entry in roster.chainlings)
+            {
+                if (entry == null || !entry.isPartyMember || entry.snapshot == null)
+                    continue;
+                if (lead == null || (entry.partySlot >= 0 && (lead.partySlot < 0 || entry.partySlot < lead.partySlot)))
+                    lead = entry;
+            }
+
+            return lead;
+        }
+
+        private static IPlayerRosterProvider FindRosterProvider()
+        {
+            foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (behaviour is IPlayerRosterProvider provider)
+                    return provider;
+            }
+
+            return null;
         }
 
         private IPlayerStatsProvider ResolveStatsProvider()
@@ -430,18 +448,16 @@ namespace SignalJam.UI.MenuNavigation
             if (playerStatsProviderBehaviour is IPlayerStatsProvider assigned)
                 return statsProvider = assigned;
 
-            MonoBehaviour[] localBehaviours = GetComponentsInChildren<MonoBehaviour>(true);
-            for (int i = 0; i < localBehaviours.Length; i++)
+            foreach (MonoBehaviour behaviour in GetComponentsInChildren<MonoBehaviour>(true))
             {
-                if (localBehaviours[i] is IPlayerStatsProvider localProvider)
-                    return statsProvider = localProvider;
+                if (behaviour is IPlayerStatsProvider local)
+                    return statsProvider = local;
             }
 
-            MonoBehaviour[] behaviours = FindObjectsOfType<MonoBehaviour>(true);
-            for (int i = 0; i < behaviours.Length; i++)
+            foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (behaviours[i] is IPlayerStatsProvider provider)
-                    return statsProvider = provider;
+                if (behaviour is IPlayerStatsProvider found)
+                    return statsProvider = found;
             }
 
             if (supabaseConfig == null)
@@ -453,71 +469,37 @@ namespace SignalJam.UI.MenuNavigation
             return statsProvider = supabaseProvider;
         }
 
-        private void WireShareButton()
+        private void WireButtons()
         {
-            if (shareWired || shareButton == null)
+            if (buttonsWired)
                 return;
+            if (shareButton != null)
+            {
+                shareButton.onClick.RemoveListener(ShareCard);
+                shareButton.onClick.AddListener(ShareCard);
+            }
 
-            shareButton.onClick.RemoveListener(ShareCard);
-            shareButton.onClick.AddListener(ShareCard);
-            shareWired = true;
+            if (turnOverButton != null)
+            {
+                turnOverButton.onClick.RemoveListener(TurnOver);
+                turnOverButton.onClick.AddListener(TurnOver);
+            }
+
+            buttonsWired = true;
         }
 
         private void ResolveAuthoredReferencesFromHierarchy()
         {
-            if (profileCardRoot == null)
-            {
-                Transform sheet = transform.Find("ProfileSheet");
-                if (sheet != null)
-                    profileCardRoot = sheet as RectTransform;
-            }
-
-            if (nameLabel == null)
-                nameLabel = FindChildComponent<TMP_Text>("ProfileSheet/TopCenter/NameLabel");
-            if (linkChipLabel == null)
-                linkChipLabel = FindChildComponent<TMP_Text>("ProfileSheet/TopCenter/ChipLabel");
-            if (uniqueSpeciesValue == null)
-                uniqueSpeciesValue = FindChildComponent<TMP_Text>("ProfileSheet/TopCenter/UniqueSpecies/Value");
-            if (capturesValue == null)
-                capturesValue = FindChildComponent<TMP_Text>("ProfileSheet/TopCenter/Captures/Value");
-            if (entangledValue == null)
-                entangledValue = FindChildComponent<TMP_Text>("ProfileSheet/TopCenter/Entangled/Value");
-            if (winsValue == null)
-                winsValue = FindChildComponent<TMP_Text>("ProfileSheet/TopCenter/Wins/Value");
-            if (lossesValue == null)
-                lossesValue = FindChildComponent<TMP_Text>("ProfileSheet/TopCenter/Losses/Value");
-            if (kosValue == null)
-                kosValue = FindChildComponent<TMP_Text>("ProfileSheet/TopCenter/Kos/Value");
-            if (kodValue == null)
-                kodValue = FindChildComponent<TMP_Text>("ProfileSheet/TopCenter/Kod/Value");
-            if (ramEarnedValue == null)
-                ramEarnedValue = FindChildComponent<TMP_Text>("ProfileSheet/TopRight/RamEarned/Value");
-            if (ramSpentValue == null)
-                ramSpentValue = FindChildComponent<TMP_Text>("ProfileSheet/TopRight/RamSpent/Value");
-            if (rebirthsValue == null)
-                rebirthsValue = FindChildComponent<TMP_Text>("ProfileSheet/TopRight/Rebirths/Value");
-            if (starUpsValue == null)
-                starUpsValue = FindChildComponent<TMP_Text>("ProfileSheet/TopRight/StarUps/Value");
+            if (cardMount == null)
+                cardMount = transform.Find("IdCardStage/CardMount") as RectTransform;
+            if (idCard == null && cardMount != null)
+                idCard = cardMount.GetComponentInChildren<AcademyIdCardView>(true);
             if (focusLine == null)
-                focusLine = FindChildComponent<TMP_Text>("ProfileSheet/DialogueLowerCenter/FocusLine");
-            if (cosmeticHintLabel == null)
-                cosmeticHintLabel = FindChildComponent<TMP_Text>("ProfileSheet/TopLeft/CosmeticHintLabel");
+                focusLine = FindChildComponent<TMP_Text>("IdCardStage/Controls/FocusLine");
             if (shareButton == null)
-            {
-                Transform share = transform.Find("ProfileSheet/DialogueLowerCenter/ShareButton");
-                if (share != null)
-                    shareButton = share.GetComponent<Button>();
-            }
-
-            if (captureRecordButton == null)
-            {
-                Transform captures = transform.Find("ProfileSheet/TopCenter/Captures");
-                if (captures != null)
-                    captureRecordButton = captures.GetComponent<Button>();
-            }
-
-            if (shareService == null)
-                shareService = GetComponent<ProfileCardShareService>();
+                shareButton = FindChildComponent<Button>("IdCardStage/Controls/ShareButton");
+            if (turnOverButton == null)
+                turnOverButton = FindChildComponent<Button>("IdCardStage/Controls/TurnOverButton");
         }
 
         private T FindChildComponent<T>(string path) where T : Component

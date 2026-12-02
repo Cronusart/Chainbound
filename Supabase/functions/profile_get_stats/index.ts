@@ -15,6 +15,18 @@ interface ProfileStatsRow {
   progression_state?: Record<string, unknown> | null;
   ram_balance?: number | null;
   ram_balance_version?: number | null;
+  created_at?: string | null;
+}
+
+interface AchievementCatalogRow {
+  achievement_id?: string | null;
+  display_name?: string | null;
+  description?: string | null;
+}
+
+interface EarnedAchievementRow {
+  achievement_id?: string | null;
+  unlocked_at?: string | null;
 }
 
 interface LifetimeStatsRow {
@@ -65,7 +77,7 @@ serve(async (req: Request) => {
 
     const { data: profileRow, error: profileError } = await supabase
       .from("player_profiles")
-      .select("display_name, progression_state, ram_balance, ram_balance_version")
+      .select("display_name, progression_state, ram_balance, ram_balance_version, created_at")
       .eq("player_profile_id", profile.player_profile_id)
       .maybeSingle();
 
@@ -89,10 +101,34 @@ serve(async (req: Request) => {
 
     const { data: achievementRows, error: achievementError } = await supabase
       .from("profile_capture_achievements")
-      .select("achievement_id")
+      .select("achievement_id, unlocked_at")
       .eq("player_profile_id", profile.player_profile_id)
       .order("unlocked_at", { ascending: true });
     if (achievementError) throw achievementError;
+
+    // The whole enabled catalog, so the ID card can show unearned achievements as blank stamps.
+    const { data: catalogRows, error: catalogError } = await supabase
+      .from("capture_achievement_catalog")
+      .select("achievement_id, display_name, description")
+      .eq("enabled", true);
+    if (catalogError) throw catalogError;
+
+    const catalog = ((catalogRows ?? []) as AchievementCatalogRow[]).map((row) => ({
+      id: str(row.achievement_id),
+      name: str(row.display_name),
+      description: str(row.description),
+    }));
+    const byId = new Map(catalog.map((entry) => [entry.id, entry]));
+    const earned = ((achievementRows ?? []) as EarnedAchievementRow[]).map((row) => {
+      const id = str(row.achievement_id);
+      const entry = byId.get(id);
+      return {
+        id,
+        name: entry?.name ?? "",
+        description: entry?.description ?? "",
+        unlocked_at: str(row.unlocked_at),
+      };
+    });
 
     return jsonResponse({
       success: true,
@@ -102,6 +138,7 @@ serve(async (req: Request) => {
       ram_balance: ramBalance,
       ram_balance_version: Number(profileStats.ram_balance_version ?? 0),
       progression_state: profileStats.progression_state ?? {},
+      enrolled_at: str(profileStats.created_at),
       stats: {
         battles_won: stats.battles_won ?? 0,
         battles_lost: stats.battles_lost ?? 0,
@@ -132,7 +169,9 @@ serve(async (req: Request) => {
         candy_machine_stamps: stats.candy_machine_stamps ?? 0,
         unique_species_captured: stats.unique_species_captured ?? 0,
       },
-      capture_achievement_ids: (achievementRows ?? []).map((row) => str(row.achievement_id)),
+      capture_achievement_ids: earned.map((row) => row.id),
+      capture_achievements: earned,
+      capture_achievement_catalog: catalog,
     });
   } catch (error) {
     console.error("[profile_get_stats]", error);

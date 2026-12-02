@@ -1,0 +1,50 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SignalJam.UI.MenuNavigation
+{
+    /// <summary>A HEAD or BODY slot on the ID card: icon, name and "rarity · effect", or a dashed NOTHING ON FILE.</summary>
+    [DisallowMultipleComponent]
+    public sealed class ProfileGearChipView : MonoBehaviour
+    {
+        [SerializeField] private TMP_Text slotLabel;
+        [SerializeField] private Image icon;
+        [SerializeField] private TMP_Text nameLabel;
+        [SerializeField] private TMP_Text detailLabel;
+        [SerializeField] private Image filledFrame;
+        [SerializeField] private Image emptyFrame;
+
+        public RectTransform Rect => (RectTransform)transform;
+
+        public void Bind(ProfileGearChip chip, Sprite iconSprite)
+        {
+            chip = chip ?? ProfileGearChip.Empty("head");
+            if (slotLabel != null)
+                slotLabel.text = chip.SlotLabel;
+            if (nameLabel != null)
+                nameLabel.text = chip.Name;
+            if (detailLabel != null)
+            {
+                string detail = chip.IsEmpty
+                    ? ""
+                    : string.IsNullOrEmpty(chip.Effect)
+                        ? chip.Rarity
+                        : string.IsNullOrEmpty(chip.Rarity) ? chip.Effect : chip.Rarity + " · " + chip.Effect;
+                detailLabel.text = detail;
+                detailLabel.gameObject.SetActive(detail.Length > 0);
+            }
+
+            if (icon != null)
+            {
+                icon.sprite = chip.IsEmpty ? null : iconSprite;
+                icon.enabled = !chip.IsEmpty && iconSprite != null;
+            }
+
+            if (filledFrame != null)
+                filledFrame.enabled = !chip.IsEmpty;
+            if (emptyFrame != null)
+                emptyFrame.enabled = chip.IsEmpty;
+        }
+    }
+}
