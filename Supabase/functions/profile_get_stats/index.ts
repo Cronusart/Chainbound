@@ -130,6 +130,15 @@ serve(async (req: Request) => {
       };
     });
 
+    // Species register counts (migration 20261202220000). Until that migration is applied the counts are left out
+    // (dex_available false) rather than failing the whole card.
+    const { data: dexRows, error: dexError } = await supabase
+      .from("profile_species_dex")
+      .select("first_caught_at")
+      .eq("player_profile_id", profile.player_profile_id);
+    if (dexError) console.warn("[profile_get_stats] species register unavailable:", dexError.message);
+    const dex = dexError ? [] : (dexRows ?? []) as { first_caught_at?: string | null }[];
+
     return jsonResponse({
       success: true,
       player_profile_id: profile.player_profile_id,
@@ -172,6 +181,9 @@ serve(async (req: Request) => {
       capture_achievement_ids: earned.map((row) => row.id),
       capture_achievements: earned,
       capture_achievement_catalog: catalog,
+      dex_available: !dexError,
+      dex_seen_count: dex.length,
+      dex_filed_count: dex.filter((row) => str(row.first_caught_at) !== "").length,
     });
   } catch (error) {
     console.error("[profile_get_stats]", error);
