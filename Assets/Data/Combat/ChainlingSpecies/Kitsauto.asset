@@ -87,4 +87,5 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 0
   combatRoleOverride: 6
+  dexNumber: 3
   designNotes: 'Starter. One per team in 2v2. Net 460, one step above Legendary. Bot speed shape kept: speed, then melee attack, ranged defense still the floor. Exclusive moves: Fox Feint (once per battle). Spec 06 v1.2.'

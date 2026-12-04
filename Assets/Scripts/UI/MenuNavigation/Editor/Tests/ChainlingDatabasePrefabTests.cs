@@ -15,11 +15,11 @@ namespace SignalJam.UI.MenuNavigation.Editor.Tests
         public void PlayerMenuRoots_AuthorTheDatabaseInProfileBSlots()
         {
             ChainlingDatabaseMenuAuthoring.UpgradeAll();
-            AssertAuthored(PlayerMenuRootPath);
-            AssertAuthored(SandboxRootPath);
+            AssertAuthored(PlayerMenuRootPath, expectRegister: true);
+            AssertAuthored(SandboxRootPath, expectRegister: false);
         }
 
-        static void AssertAuthored(string path)
+        static void AssertAuthored(string path, bool expectRegister)
         {
             GameObject root = PrefabUtility.LoadPrefabContents(path);
             try
@@ -65,13 +65,28 @@ namespace SignalJam.UI.MenuNavigation.Editor.Tests
                 Assert.GreaterOrEqual(zoneRow.GetComponent<LayoutElement>().minHeight, 60f);
                 Assert.IsTrue(HasMotion(zoneRow));
 
+                // The species register replaces the zone list where it is authored: it fills the unified-dossier centre
+                // slot, and the old panels stay authored but off.
+                Transform registerStage = database.transform.Find("RegisterStage");
+                Assert.AreEqual(expectRegister, registerStage != null, path + " RegisterStage");
+                Assert.AreEqual(expectRegister, database.RegisterMode, path + " register wired");
+                if (registerStage != null)
+                {
+                    AssertAnchors(registerStage, new Vector2(0.206f, 0.014f), new Vector2(0.794f, 0.951f));
+                    foreach (string old in new[] { "TopLeft", "TopCenter", "TopRight", "DialogueLowerCenter" })
+                        Assert.IsFalse(database.transform.Find(old).gameObject.activeSelf, path + " " + old + " is off");
+                    foreach (Button button in registerStage.GetComponentsInChildren<Button>(true))
+                        Assert.IsFalse(HasMotion(button), button.name + " keeps its paper look (no menu button motion)");
+                }
+
                 Selectable[] selectables = database.GetComponentsInChildren<Selectable>(true);
                 for (int i = 0; i < selectables.Length; i++)
                 {
                     Transform transform = selectables[i].transform;
                     bool inSafeSlot = transform.IsChildOf(database.transform.Find("TopLeft"))
                         || transform.IsChildOf(database.transform.Find("TopCenter"))
-                        || transform.IsChildOf(database.transform.Find("DatabaseSheet"));
+                        || transform.IsChildOf(database.transform.Find("DatabaseSheet"))
+                        || (registerStage != null && transform.IsChildOf(registerStage));
                     Assert.IsTrue(inSafeSlot, selectables[i].name);
                 }
 

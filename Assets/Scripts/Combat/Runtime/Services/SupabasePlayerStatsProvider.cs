@@ -95,6 +95,9 @@ namespace Chainbound.Combat
                     enrolledAt = payload.enrolled_at ?? "",
                     captureAchievements = Achievements(payload.capture_achievements),
                     captureAchievementCatalog = Achievements(payload.capture_achievement_catalog),
+                    dexAvailable = payload.dex_available,
+                    dexSeenCount = Math.Max(0, payload.dex_seen_count),
+                    dexFiledCount = Math.Max(0, payload.dex_filed_count),
                 };
 
                 if (!PlayerRamBalanceStore.TryApplyProfileRead(ramRead, CachedStats.ramBalance, payload.ram_balance_version) &&
@@ -143,6 +146,9 @@ namespace Chainbound.Combat
             public string enrolled_at;
             public AchievementPayload[] capture_achievements;
             public AchievementPayload[] capture_achievement_catalog;
+            public bool dex_available;
+            public int dex_seen_count;
+            public int dex_filed_count;
         }
 
         [Serializable]

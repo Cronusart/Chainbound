@@ -14,6 +14,9 @@ namespace Chainbound.Combat
         // Per-battle memory for tiered narration: what has been taught and which foe causes are revealed.
         private readonly CombatNarrationMemory _narrationMemory = new CombatNarrationMemory();
 
+        // Species this wild battle shows the player for the first time, for the NEW SIGHTING page after the opening.
+        private System.Collections.Generic.List<string> _firstSightings;
+
         /// <summary>Narration lines composed so far this battle (the in-battle log reads the last turns).</summary>
         public System.Collections.Generic.IReadOnlyList<CombatNarrationTranscriptEntry> NarrationTranscript =>
             _replayData?.narrationTranscript;
@@ -90,6 +93,48 @@ namespace Chainbound.Combat
                 _battleStartNarrationTo,
                 0,
                 -1);
+            QueueFirstSightingNarration();
+        }
+
+        /// <summary>
+        /// A wild battle showing species the player has never met: one page naming them with their register numbers
+        /// ("New sighting! No. 012 Kreechank is in your species register."), kept in the transcript too.
+        /// </summary>
+        private void QueueFirstSightingNarration()
+        {
+            System.Collections.Generic.List<string> sightings = _firstSightings;
+            _firstSightings = null;
+            if (sightings == null || sightings.Count == 0)
+                return;
+
+            var named = new System.Collections.Generic.List<string>();
+            foreach (string speciesId in sightings)
+            {
+                SpeciesDefinitionSO species = speciesDatabase != null ? speciesDatabase.GetById(speciesId) : null;
+                string name = species != null && !string.IsNullOrWhiteSpace(species.displayName) ? species.displayName : speciesId;
+                named.Add(ChainlingDexCopy.Species(SpeciesDexNumbers.Resolve(speciesDatabase, speciesId), name));
+            }
+
+            string text = ChainlingDexCopy.NewSighting(named);
+            if (string.IsNullOrWhiteSpace(text))
+                return;
+
+            var page = new CombatNarrationPage
+            {
+                kind = CombatNarrationPageKind.System,
+                text = text,
+                minimumDisplaySeconds = 1.2f,
+            };
+            var plan = new CombatNarrationActionPlan { turnIndex = 0, actionIndex = -1, actionPage = page };
+            plan.transcriptEntries.Add(new CombatNarrationTranscriptEntry
+            {
+                turnIndex = 0,
+                actionIndex = -1,
+                kind = CombatNarrationPageKind.System,
+                text = text,
+            });
+            _replayData?.AppendNarration(plan.transcriptEntries);
+            presenter?.QueueStandaloneNarration(plan);
         }
 
         private bool ComposeAndQueueNarration(

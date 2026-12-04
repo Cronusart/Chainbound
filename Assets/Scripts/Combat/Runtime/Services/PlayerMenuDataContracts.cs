@@ -356,6 +356,15 @@ namespace Chainbound.Combat
 
         /// <summary>Every enabled capture achievement, earned or not (newer servers; may be empty).</summary>
         public List<CaptureAchievementRecord> captureAchievementCatalog = new List<CaptureAchievementRecord>();
+
+        /// <summary>True when the server sent species register counts (newer servers); otherwise the counts are 0.</summary>
+        public bool dexAvailable;
+
+        /// <summary>Species in the player's register, seen or filed.</summary>
+        public int dexSeenCount;
+
+        /// <summary>Species filed (caught at least once, released or not).</summary>
+        public int dexFiledCount;
     }
 
     /// <summary>One capture achievement: catalog entry, plus when the player earned it (empty if not).</summary>
@@ -388,6 +397,21 @@ namespace Chainbound.Combat
     {
         public List<string> seenSpeciesIds = new List<string>();
         public List<string> caughtSpeciesIds = new List<string>();
+
+        /// <summary>When each species was first seen and first filed, from the server register (empty otherwise).</summary>
+        public List<ChainlingDexEntryRecord> entries = new List<ChainlingDexEntryRecord>();
+
+        /// <summary>True when the server register answered; false when only this device's records are in it.</summary>
+        public bool fromServer;
+    }
+
+    /// <summary>One species in the server register. Times are ISO 8601; caughtAt is empty until the species is filed.</summary>
+    [Serializable]
+    public class ChainlingDexEntryRecord
+    {
+        public string speciesId = "";
+        public string seenAt = "";
+        public string caughtAt = "";
     }
 
     [Serializable]

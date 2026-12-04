@@ -88,4 +88,5 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 2
   combatRoleOverride: 1
+  dexNumber: 14
   designNotes: Rare Staked melee striker. Net 396. Naginata 72, defenses 58/52, speed 58. Not a wall. Signature is Patience Passive. Progression pool is that passive, Yield Spike, Stake Strike, Stake Heal, and Yield Cycle. Deep Reap is the off-type equip exception.

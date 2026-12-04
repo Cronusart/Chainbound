@@ -273,6 +273,8 @@ namespace SignalJam.UI.MenuNavigation
                 UtilityHeadItemId = lastLoadout != null ? lastLoadout.HeadItemId ?? "" : "",
                 UtilityBodyItemId = lastLoadout != null ? lastLoadout.BodyItemId ?? "" : "",
                 PartnerEntry = lastLead,
+                // The register's filed count once the server sends it; older servers fall back to unique captures.
+                DexFiled = lastStats != null && lastStats.dexAvailable ? lastStats.dexFiledCount : (int?)null,
                 SpeciesTotal = speciesDatabase != null && speciesDatabase.species != null && speciesDatabase.species.Count > 0
                     ? speciesDatabase.species.Count
                     : ProfileCardModelBuilder.DefaultSpeciesTotal,

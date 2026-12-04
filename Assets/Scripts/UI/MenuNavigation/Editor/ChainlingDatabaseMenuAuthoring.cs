@@ -71,7 +71,10 @@ namespace SignalJam.UI.MenuNavigation.Editor
                 EncounterCatalogSourceSO catalog = LoadOrCreateCatalog();
                 UpgradePrefab(PlayerMenuRootPath, catalog);
                 UpgradePrefab(SandboxRootPath, catalog);
-                AssetDatabase.SaveAssets();
+                // The prefabs are saved above; the catalog is the only other asset this touches. Saving just it leaves
+                // anything else the user has unsaved alone.
+                if (catalog != null)
+                    AssetDatabase.SaveAssetIfDirty(catalog);
             }
             finally
             {
@@ -273,6 +276,10 @@ namespace SignalJam.UI.MenuNavigation.Editor
             for (int i = 0; i < buttons.Length; i++)
             {
                 if (buttons[i].GetComponent(motionType) != null)
+                    continue;
+                // The species register's cards, filters and page buttons are touch-only paper with their own selection
+                // art; the menu's button motion would swap their sprites for the gray menu buttons.
+                if (buttons[i].GetComponentInParent<ChainlingRegisterView>(true) != null)
                     continue;
 
                 Component motion = buttons[i].gameObject.AddComponent(motionType);

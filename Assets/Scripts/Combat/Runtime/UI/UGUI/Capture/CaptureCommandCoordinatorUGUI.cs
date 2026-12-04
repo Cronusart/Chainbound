@@ -602,6 +602,8 @@ namespace Chainbound.Combat
 
         private IEnumerator FinishLockedOutcome(CaptureOutcome outcome, bool practice, string localTarget)
         {
+            // Read before the battle files this capture (that happens once the outcome is handed back).
+            bool newRegisterEntry = !practice && IsNewRegisterEntry();
             CaptureAttemptDirector director = ResolveAttemptDirector();
             if (director != null)
                 yield return director.PlayResultAndExit(true, localTarget, challengeController);
@@ -612,7 +614,7 @@ namespace Chainbound.Combat
             }
             SetChallengeRootActive(false);
             string fallbackName = selectedTarget != null ? selectedTarget.DisplayName : "Chainling";
-            yield return PresentCapturePortrait(ResolveCapturedSpeciesName(fallbackName));
+            yield return PresentCapturePortrait(ResolveCapturedSpeciesName(fallbackName), newRegisterEntry);
             capturedDisplayName = null;
             capturedNameSaveWarning = "";
             string profileId = GameSessionContext.Instance != null
@@ -1385,7 +1387,7 @@ namespace Chainbound.Combat
             return snapshot;
         }
 
-        private IEnumerator PresentCapturePortrait(string speciesName)
+        private IEnumerator PresentCapturePortrait(string speciesName, bool newRegisterEntry)
         {
             ICaptureSuccessPortraitPresenter presenter = ResolveCapturePortraitPresenter();
             if (presenter == null)
@@ -1402,12 +1404,23 @@ namespace Chainbound.Combat
                     profile = database.GetProfile(target.speciesId, identity.visualVariantId, entangled);
             }
 
+            CombatBattleController battle = newRegisterEntry ? FindFirstObjectByType<CombatBattleController>() : null;
+            int registerNumber = battle != null && target != null ? SpeciesDexNumbers.Resolve(battle.SpeciesDatabase, target.speciesId) : 0;
             yield return presenter.Present(new CaptureSuccessPortraitRequest
             {
                 speciesDisplayName = speciesName,
                 visualProfile = profile,
                 fallbackSprite = profile != null ? profile.portrait : null,
+                newSpeciesEntry = newRegisterEntry,
+                registerNumber = registerNumber > 0 ? SpeciesDexNumbers.Format(registerNumber) : "",
             });
+        }
+
+        /// <summary>The captured species was never filed by this profile (on any device, once the register has synced).</summary>
+        private bool IsNewRegisterEntry()
+        {
+            ChainlingInstance target = selectedTarget != null ? selectedTarget.LocalTarget : null;
+            return target != null && !string.IsNullOrWhiteSpace(target.speciesId) && !ChainlingDexRecords.HasCaught(target.speciesId);
         }
 
         private string ResolveCapturedSpeciesName(string fallbackName)

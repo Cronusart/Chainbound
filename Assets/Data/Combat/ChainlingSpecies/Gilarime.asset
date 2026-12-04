@@ -87,4 +87,5 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 0
   combatRoleOverride: 4
+  dexNumber: 2
   designNotes: 'Starter. One per team in 2v2. Net 460, one step above Legendary. Frozen ranged guard shape kept: melee defense above the ranged shot, speed still the low stat. Exclusive move: Cryo Ray. Spec 06 v1.2.'

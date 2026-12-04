@@ -125,6 +125,10 @@ namespace Chainbound.Combat
         [Tooltip("When set, Party Entry combat-role chip uses this instead of base-stat / pool derivation.")]
         public SpeciesCombatRole combatRoleOverride = SpeciesCombatRole.Unspecified;
 
+        [Tooltip("Species register number (NO. 001 and up), the same on the register and in the dossier. " +
+                 "0 falls back to the species' place in the species database. See SpeciesDexNumbers.")]
+        [Min(0)] public int dexNumber;
+
         [Header("Metadata")]
         [TextArea(2, 4)]
         public string designNotes;

@@ -12,6 +12,12 @@ namespace Chainbound.Combat
         public string speciesDisplayName;
         public CombatVisualProfileSO visualProfile;
         public Sprite fallbackSprite;
+
+        /// <summary>First time this profile files the species: the portrait slams NEW ENTRY.</summary>
+        public bool newSpeciesEntry;
+
+        /// <summary>The species' register number ("NO. 012"), shown on the NEW ENTRY stamp.</summary>
+        public string registerNumber = "";
     }
 
     public interface ICaptureSuccessPortraitPresenter

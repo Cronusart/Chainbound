@@ -87,4 +87,5 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 4
   combatRoleOverride: 2
+  dexNumber: 13
   designNotes: Legendary Block melee guard. Net 440. HP 168, melee defense 86, ranged defense 72, sword 58, speed 24. Signature is Bulwark Blow, a Block contact hit that uses Def. Progression pool is that hit, Immovable Stance, Blockade, Immutable Ledger, and off-type Ice Wall.

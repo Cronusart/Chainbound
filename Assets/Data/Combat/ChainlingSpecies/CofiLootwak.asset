@@ -88,4 +88,5 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 0
   combatRoleOverride: 4
+  dexNumber: 12
   designNotes: Story boss. Uncatchable via encounter capturePolicy Disabled. BST exception 394 including HP (wall soak). Kit is exclusive; Utility AI + Bean Sip recharge 2 yields sip-then-beam cadence.

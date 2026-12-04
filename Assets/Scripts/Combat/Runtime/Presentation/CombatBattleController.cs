@@ -542,7 +542,9 @@ namespace Chainbound.Combat
             if (_casualPvp == null && authoritativeState != null && authoritativeState.vitals != null && authoritativeState.vitals.Count > 0)
                 ApplyAuthoritativeCheckpoint(authoritativeState, authoritativeState.hasActionCheckpoint);
             _battleStarted = true;
-            ChainlingDexRecords.RecordWildEncounter(encounter, IsPvP || IsCasualPvpSession);
+            _firstSightings = ChainlingDexRecords.RecordWildEncounter(encounter, IsPvP || IsCasualPvpSession);
+            if (!IsPvP && !IsCasualPvpSession)
+                ChainlingDexSync.RefreshIfStale();
             _turnCount = authoritativeState != null && authoritativeState.hasActionCheckpoint
                 ? Mathf.Max(1, authoritativeState.turnNumber)
                 : 0;
@@ -1272,7 +1274,9 @@ namespace Chainbound.Combat
 
         private void RecordSuccessfulCapture(ChainlingInstance target, CaptureOutcome outcome)
         {
-            if (target != null)
+            // Only a capture that granted a Chainling files the species, as on the server. A practice capture (a local
+            // battle: no Chainling, no dossier saved) leaves the register alone.
+            if (target != null && outcome != null && !string.IsNullOrWhiteSpace(outcome.GrantedChainlingId))
                 ChainlingDexRecords.RecordCaught(target.speciesId);
 
             float duration = outcome != null ? outcome.DurationSeconds : 0f;

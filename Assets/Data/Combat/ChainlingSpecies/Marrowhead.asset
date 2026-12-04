@@ -88,4 +88,5 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 1
   combatRoleOverride: 3
+  dexNumber: 16
   designNotes: Uncommon Shard ranged striker. Net 376. Bow 78, speed 64, defense floor 42/44. Single-target, not a spreader. Signature is Partition Shot. Progression pool is that shot, Field Split, Shattered Armor, Isolation Tool, and off-type Precision Strike.

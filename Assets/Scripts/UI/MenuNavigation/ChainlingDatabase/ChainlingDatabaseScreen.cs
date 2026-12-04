@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Chainbound.Combat;
+using SignalJam.UI.MenuNavigation.PartyTab;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,11 +12,14 @@ using UnityEngine.UI;
 namespace SignalJam.UI.MenuNavigation
 {
     /// <summary>
-    /// Zone signal log. Unseen slots stay unregistered behind a blank mark.
-    /// A seen or captured row opens the center sheet. Capture is what fills the rest of the file.
+    /// The Database tab. With a <see cref="ChainlingRegisterView"/> wired (the game's menu), it is the species register:
+    /// numbered index cards for every species (unknown, seen or filed), filters, milestones, and a file page per species.
+    /// The D-pad moves the cursor and turns pages, A opens a file (or the dossier of an owned species), B goes back, and
+    /// L/R change the filter. Without one (the Chainlings sandbox and the older tests) it is the zone signal log: unseen
+    /// slots stay unregistered behind a blank mark, and a seen or captured row opens the center sheet.
     /// </summary>
     [DisallowMultipleComponent]
-    public class ChainlingDatabaseScreen : MenuScreen
+    public partial class ChainlingDatabaseScreen : MenuScreen, IMenuContentInputHandler
     {
         enum RowFilter
         {
@@ -30,6 +34,12 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private Sprite selectedButtonSprite;
         [SerializeField] private TMP_FontAsset labelFont;
         [SerializeField] private Texture scanlineTexture;
+
+        [Header("Species register (game menu)")]
+        [SerializeField] private ChainlingRegisterView registerView;
+        [SerializeField] private RectTransform registerMount;
+        [SerializeField] private ChainlingPartyTypeChromePaletteSO typeChrome;
+        [SerializeField] private Material silhouetteMaterial;
 
         public EncounterCatalogSourceSO EncounterCatalog => encounterCatalog;
         public Sprite IdleButtonSprite => idleButtonSprite;
@@ -87,6 +97,12 @@ namespace SignalJam.UI.MenuNavigation
         {
             liveFetchArmed = true;
             int request = ++requestId;
+            if (RegisterMode)
+            {
+                RefreshRegister(request);
+                return;
+            }
+
             EnsureLayoutForEditor();
             speciesDatabase = encounterCatalog != null ? encounterCatalog.speciesDatabase : null;
             catalog = EncounterCatalogIndex.Build(encounterCatalog);
@@ -104,12 +120,22 @@ namespace SignalJam.UI.MenuNavigation
 
         public override void Hide()
         {
+            if (RegisterMode)
+            {
+                HideRegister();
+                base.Hide();
+                return;
+            }
+
             CloseSheet(restoreSelection: false);
             base.Hide();
         }
 
         public override bool TryHandleCancel()
         {
+            if (RegisterMode)
+                return TryCloseRegisterFile();
+
             if (!sheetOpen)
                 return false;
 
@@ -126,10 +152,13 @@ namespace SignalJam.UI.MenuNavigation
             if (pad == null)
                 return;
 
-            if (pad.leftShoulder.wasPressedThisFrame)
-                CycleZone(-1);
-            else if (pad.rightShoulder.wasPressedThisFrame)
-                CycleZone(1);
+            int step = pad.leftShoulder.wasPressedThisFrame ? -1 : pad.rightShoulder.wasPressedThisFrame ? 1 : 0;
+            if (step == 0)
+                return;
+            if (RegisterMode)
+                CycleRegisterFilter(step);
+            else
+                CycleZone(step);
         }
 
         ChainlingDatabaseChrome Chrome()
@@ -184,6 +213,13 @@ namespace SignalJam.UI.MenuNavigation
 
         void BindColumns(bool reopenSheet)
         {
+            // The dex and roster arrive late; in register mode they rebind the register instead.
+            if (RegisterMode)
+            {
+                BindRegister();
+                return;
+            }
+
             BindZoneRail();
             BindSpeciesColumn();
             WireNavigation();
@@ -567,7 +603,7 @@ namespace SignalJam.UI.MenuNavigation
         ChainlingDexSnapshot LoadDex(int request)
         {
             var snapshot = new ChainlingDexSnapshot();
-            IChainlingDexService service = FindService<IChainlingDexService>();
+            IChainlingDexService service = FindService<IChainlingDexService>() ?? EnsureDexService();
             if (service != null)
             {
                 Task<ChainlingDexSnapshot> task = service.FetchDexAsync(SessionProfile(), SessionWallet());
@@ -579,6 +615,19 @@ namespace SignalJam.UI.MenuNavigation
 
             ChainlingDexRecords.UnionInto(snapshot);
             return snapshot;
+        }
+
+        /// <summary>
+        /// No dex service is placed in the game's menu: the screen keeps its own, which reads the server register
+        /// (profile_get_dex) and resolves its Supabase config itself. Play Mode only; tests bind data directly.
+        /// </summary>
+        IChainlingDexService EnsureDexService()
+        {
+            if (!Application.isPlaying)
+                return null;
+            if (!TryGetComponent(out SupabaseChainlingDexService service))
+                service = gameObject.AddComponent<SupabaseChainlingDexService>();
+            return service;
         }
 
         async void ContinueDex(Task<ChainlingDexSnapshot> task, int request)
@@ -619,6 +668,7 @@ namespace SignalJam.UI.MenuNavigation
                     return;
 
                 AddRoster(owned, roster);
+                registerRoster = roster;
                 BindColumns(reopenSheet: sheetOpen);
             }
             catch (Exception exception)

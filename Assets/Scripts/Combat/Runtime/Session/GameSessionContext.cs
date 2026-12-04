@@ -158,6 +158,7 @@ public class GameSessionContext : MonoBehaviour
         DisplayName = displayName ?? "";
         StarterSpeciesId = starterSpeciesId ?? "";
         StarterBackendChainlingId = starterBackendChainlingId ?? "";
+        ChainlingDexSync.SessionStarted();
     }
 
     public void SetFromAccountSession(

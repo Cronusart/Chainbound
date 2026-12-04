@@ -87,4 +87,5 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 0
   combatRoleOverride: 7
+  dexNumber: 1
   designNotes: 'Starter. One per team in 2v2. Net 460, one step above Legendary. Node coordinator shape kept: even combat stats, HP still the bulk. Exclusive moves: Validape Slam. Extend Protocol is a shared Node utility, not a Validape exclusive.'

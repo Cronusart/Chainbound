@@ -87,4 +87,5 @@ MonoBehaviour:
   defaultCaptureProfile: 1
   rarity: 2
   combatRoleOverride: 3
+  dexNumber: 15
   designNotes: Rare Mined ranged striker. Net 396. Rifle 74, melee 48 so FOMO's melee-attack stage has a stat to spend, defenses 52/50, speed 48. Sturdy striker, not a wall. Signature is Deep Reap. Progression pool is that shot, Vector Shot, Pulse Shot, Pickaxe Flurry, and Exploit Window.

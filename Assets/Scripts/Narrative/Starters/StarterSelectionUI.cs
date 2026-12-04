@@ -91,6 +91,11 @@ public class StarterSelectionUI : MonoBehaviour, ICaptureSuccessPortraitPresente
     [SerializeField, Min(0f)] private float portraitDismissDelaySeconds = 1f;
     [Tooltip("{0} is the captured species name. Shown with a per-character reveal on the portrait.")]
     [SerializeField] private string portraitBannerFormat = "CAPTURED!\n{0}";
+    [Tooltip("Resources path of the NEW ENTRY stamp (a DossierStamp prefab) slammed on the portrait the first time a species is filed.")]
+    [SerializeField] private string newEntryStampResource = "UI/Dossier/RegisterNewEntryStamp";
+    [Tooltip("Where the NEW ENTRY stamp lands: its centre, from the portrait frame's lower-right corner (it hangs a little over the frame's edge, clear of the species).")]
+    [SerializeField] private Vector2 newEntryStampOffset = new Vector2(-160f, 76f);
+    [SerializeField] private Color newEntryInk = new Color32(0xB3, 0x38, 0x31, 0xFF);
 
     [Header("Debug")]
     [SerializeField] private bool enableDebugLogs = false;
@@ -98,6 +103,8 @@ public class StarterSelectionUI : MonoBehaviour, ICaptureSuccessPortraitPresente
     private readonly List<StarterOption> registeredOptions = new List<StarterOption>();
     private StarterOption currentOption;
     private bool isShowing;
+    private DossierStamp newEntryStamp;
+    private Sequence newEntrySlam;
     private GameObject runtimeCanvasRoot;
     private InputLockHandle inputLockHandle;
     private bool hasInputLock;
@@ -204,6 +211,7 @@ public class StarterSelectionUI : MonoBehaviour, ICaptureSuccessPortraitPresente
 
     private void OnDestroy()
     {
+        newEntrySlam?.Kill();
         StopPanelPresentation();
         ReleasePortraitDuck();
         UnbindUiEvents();
@@ -225,6 +233,7 @@ public class StarterSelectionUI : MonoBehaviour, ICaptureSuccessPortraitPresente
         EnsureUi();
         if (isShowing)
             HideSelection();
+        HideNewEntry();
 
         portraitReveal = true;
         portraitProfile = request.visualProfile;
@@ -252,6 +261,9 @@ public class StarterSelectionUI : MonoBehaviour, ICaptureSuccessPortraitPresente
             yield return null;
         }
 
+        if (request.newSpeciesEntry)
+            SlamNewEntry(request.registerNumber);
+
         if (portraitDismissDelaySeconds > 0f)
             yield return new WaitForSecondsRealtime(portraitDismissDelaySeconds);
 
@@ -270,6 +282,61 @@ public class StarterSelectionUI : MonoBehaviour, ICaptureSuccessPortraitPresente
 
         if (isShowing)
             yield return DismissSelectionAnimated();
+        HideNewEntry();
+    }
+
+    /// <summary>
+    /// NEW ENTRY, with the register number under it, slammed on the portrait frame's lower-right corner the first time
+    /// this profile files the species. The stamp is the register's kit, loaded from Resources on first use (this panel
+    /// is built in code).
+    /// </summary>
+    private void SlamNewEntry(string registerNumber)
+    {
+        DossierStamp stamp = EnsureNewEntryStamp();
+        if (stamp == null)
+            return;
+
+        string number = string.IsNullOrWhiteSpace(registerNumber) ? "" : "\n<size=62%>" + registerNumber.Trim() + "</size>";
+        stamp.Show(ChainlingDexCopy.NewEntry + number, newEntryInk);
+        var mark = (RectTransform)stamp.transform;
+        mark.SetAsLastSibling();
+        newEntrySlam?.Kill(true);
+        newEntrySlam = Application.isPlaying ? DossierSlam.Play(mark, null, visualFrameRect, 0f, null) : null;
+        if (newEntrySlam == null)
+            DossierSlam.Rest(mark, null);
+    }
+
+    private DossierStamp EnsureNewEntryStamp()
+    {
+        if (newEntryStamp != null)
+            return newEntryStamp;
+
+        CacheVisualFramePose();
+        if (visualFrameRect == null || string.IsNullOrWhiteSpace(newEntryStampResource))
+            return null;
+        DossierStamp prefab = Resources.Load<DossierStamp>(newEntryStampResource);
+        if (prefab == null)
+        {
+            Debug.LogWarning("[StarterSelectionUI] No NEW ENTRY stamp at Resources/" + newEntryStampResource + ".", this);
+            return null;
+        }
+
+        newEntryStamp = Instantiate(prefab, visualFrameRect, false);
+        newEntryStamp.name = "NewEntryStamp";
+        var rect = (RectTransform)newEntryStamp.transform;
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+        rect.anchoredPosition = newEntryStampOffset;
+        newEntryStamp.Hide();
+        return newEntryStamp;
+    }
+
+    private void HideNewEntry()
+    {
+        // Completed, not just killed: a slam cut short would leave the stamp at its drop scale for the next one.
+        newEntrySlam?.Kill(true);
+        newEntrySlam = null;
+        if (newEntryStamp != null)
+            newEntryStamp.Hide();
     }
 
     public void ShowSelection(List<StarterOption> options)
@@ -342,6 +409,7 @@ public class StarterSelectionUI : MonoBehaviour, ICaptureSuccessPortraitPresente
 
     public void HideSelection()
     {
+        HideNewEntry();
         currentOption = null;
         isShowing = false;
         ResetNamingPresentation();
