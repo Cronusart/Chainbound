@@ -13,20 +13,19 @@ public class Step_GrantHandbookAccess : SequenceStep
 
     [Header("Flag")]
     [SerializeField] private string flagKey = "handbook_unlocked";
-    [SerializeField] private string localPrefsKey = "SignalJam_HandbookUnlocked";
 
     public override IEnumerator Execute(SequenceContext context, System.Action<StepOutcome> onComplete)
     {
-        PlayerPrefs.SetInt(localPrefsKey, 1);
-        PlayerPrefs.Save();
-
         GameSessionContext session = GameSessionContext.Instance;
         string playerProfileId = session != null ? session.PlayerProfileId : "";
         string walletAddress = session != null ? session.WalletAddress : "";
 
+        // Unlock for this profile right away (the Big Brain Book tab appears); the server flag below makes it stick.
+        FeatureUnlockRuntime.ReportFlag(playerProfileId, flagKey, true);
+
         if (supabaseConfig == null)
         {
-            Debug.LogWarning("[Step_GrantHandbookAccess] SupabaseConfigSO not assigned. Local unlock was still written.");
+            Debug.LogWarning("[Step_GrantHandbookAccess] SupabaseConfigSO not assigned. Unlocked for this session only.");
             onComplete?.Invoke(StepOutcome.Success("Handbook unlocked locally."));
             yield return null;
             yield break;

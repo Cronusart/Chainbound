@@ -8,6 +8,14 @@ namespace SignalJam.UI.MenuNavigation
         HandbookUnlock,
     }
 
+    public enum PlayerMenuTabVisibilityRule
+    {
+        /// <summary>Always on the tab bar (subject to the Colosseum build rule).</summary>
+        Always = 0,
+        /// <summary>Hidden until <see cref="MenuTabDefinitionSO.FeatureKey"/> unlocks (FeatureUnlockRuntime) and the tab has a screen.</summary>
+        WhenFeatureUnlocked = 1,
+    }
+
     public enum PlayerMenuTabScreenResolveMode
     {
         /// <summary>Use an embedded/scene instance when valid; otherwise prefab/auto-resolve.</summary>
@@ -30,6 +38,12 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private string lockedLabel = "Locked";
         [SerializeField] private Color accentColor = Color.white;
 
+        [Header("Visibility")]
+        [Tooltip("WhenFeatureUnlocked keeps the tab off the bar entirely until its feature unlocks.")]
+        [SerializeField] private PlayerMenuTabVisibilityRule visibilityRule = PlayerMenuTabVisibilityRule.Always;
+        [Tooltip("Feature key in Resources/UI/FeatureUnlocks, e.g. handbook.")]
+        [SerializeField] private string featureKey = "";
+
         [Header("Tab Screen")]
         [Tooltip("Authoring prefab for this tab. Use Tools/Chainbound/UI/Sync Player Menu Tab Screens to embed it on PlayerMenuRoot.")]
         [SerializeField] private MenuScreen tabScreenPrefab;
@@ -44,6 +58,8 @@ namespace SignalJam.UI.MenuNavigation
         public PlayerMenuTabLock LockRule => lockRule;
         public string LockedLabel => lockedLabel;
         public Color AccentColor => accentColor;
+        public PlayerMenuTabVisibilityRule VisibilityRule => visibilityRule;
+        public string FeatureKey => featureKey;
         public MenuScreen TabScreenPrefab => tabScreenPrefab;
         public PlayerMenuTabScreenResolveMode ScreenResolveMode => screenResolveMode;
         public bool AutoResolveTabScreen => autoResolveTabScreen;

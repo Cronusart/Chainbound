@@ -610,6 +610,8 @@ public sealed class ProfileWorldFlagStateService : MonoBehaviour
     {
         mirroredFlagKeys.Add(key);
         WorldState.Instance.SetGlobalFlag(key, value);
+        // Feature gates such as the Big Brain Book tab follow their progression flags (handbook_unlocked).
+        FeatureUnlockRuntime.ReportFlag(currentIdentity != null ? currentIdentity.playerProfileId : "", key, value);
         if (notify)
             OnFlagChanged?.Invoke(key, value);
     }

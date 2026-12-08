@@ -142,7 +142,10 @@ namespace Chainbound.Combat
         public void PublishInventory(string playerProfileId, string walletAddress, InventorySnapshot snapshot)
         {
             if (snapshot != null && TryGetOrCreateEntry(playerProfileId, walletAddress, out Entry entry))
+            {
                 entry.inventory = snapshot;
+                FeatureUnlockRuntime.ReportInventory(entry.profileId, snapshot);
+            }
         }
 
         public void MarkInventoryStale(string playerProfileId, string walletAddress)
@@ -174,7 +177,11 @@ namespace Chainbound.Combat
                 cache.ClearItemInventoryCache();
             InventorySnapshot loaded = await provider.FetchInventoryAsync(entry.profileId, entry.walletAddress);
             if (loaded != null && string.IsNullOrWhiteSpace(loaded.lastError))
+            {
                 entry.inventory = loaded;
+                FeatureUnlockRuntime.ReportInventory(entry.profileId, loaded);
+            }
+
             return loaded ?? entry.inventory;
         }
 

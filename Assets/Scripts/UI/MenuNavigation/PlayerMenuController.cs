@@ -68,6 +68,8 @@ namespace SignalJam.UI.MenuNavigation
         private int currentTabIndex = -1;
         private int focusedTabIndex = -1;
         private bool isContentMode;
+        // A feature unlocked or locked while a tab was open: rebuild the bar when the hub shows again.
+        private bool tabsDirty;
         private IFeatureUnlockService featureUnlockService;
         private bool tabScreensInstalled;
         private bool openingSequencePlaying;
@@ -247,6 +249,7 @@ namespace SignalJam.UI.MenuNavigation
             }
 
             OnScreenKeyboardService.SessionOpened += HandleOnScreenKeyboardOpened;
+            FeatureUnlockRuntime.Changed += HandleFeatureUnlocksChanged;
         }
 
         private void Update()
@@ -272,6 +275,7 @@ namespace SignalJam.UI.MenuNavigation
         private void OnDisable()
         {
             OnScreenKeyboardService.SessionOpened -= HandleOnScreenKeyboardOpened;
+            FeatureUnlockRuntime.Changed -= HandleFeatureUnlocksChanged;
 
             if (tabBar != null)
             {
@@ -307,13 +311,13 @@ namespace SignalJam.UI.MenuNavigation
 
         public void OpenToTab(string tabId)
         {
-            if (!ColosseumMenuVisibility.IsMenuTabAllowed(tabId))
+            int index = ResolveTabIndex(tabId);
+            if (!ColosseumMenuVisibility.IsMenuTabAllowed(tabId) || (index >= 0 && !IsMenuTabIndexAllowed(index)))
             {
                 Open();
                 return;
             }
 
-            int index = ResolveTabIndex(tabId);
             OpenAtTab(index >= 0 ? index : ResolveDefaultTabIndex());
         }
 
@@ -352,7 +356,7 @@ namespace SignalJam.UI.MenuNavigation
                 AcquirePauseAndInput();
                 ConfigureTabs();
                 featureUnlockService = ResolveFeatureUnlockService();
-                ApplyFeatureLocks(featureUnlockService != null && featureUnlockService.IsHandbookUnlocked);
+                ApplyFeatureLocks(IsHandbookUnlocked());
                 _ = RefreshFeatureLocksAsync();
                 RunWithoutNavigationSfx(() => ShowRamShop(shop));
                 PlayOpenBootSequence();
@@ -444,7 +448,7 @@ namespace SignalJam.UI.MenuNavigation
             AcquirePauseAndInput();
             ConfigureTabs();
             featureUnlockService = ResolveFeatureUnlockService();
-            ApplyFeatureLocks(featureUnlockService != null && featureUnlockService.IsHandbookUnlocked);
+            ApplyFeatureLocks(IsHandbookUnlocked());
             _ = RefreshFeatureLocksAsync();
             RunWithoutNavigationSfx(() => EnterHubMode(targetTab));
             PlayOpenBootSequence();
@@ -453,10 +457,10 @@ namespace SignalJam.UI.MenuNavigation
         public int ResolveDefaultTabIndex()
         {
             int tabIdIndex = ResolveTabIndex(defaultTabId);
-            if (IsValidDefinition(tabIdIndex))
+            if (IsShownDefinition(tabIdIndex))
                 return tabIdIndex;
 
-            return IsValidDefinition(defaultTabIndex) ? defaultTabIndex : FirstDefinedTabIndex();
+            return IsShownDefinition(defaultTabIndex) ? defaultTabIndex : FirstDefinedTabIndex();
         }
 
         public void Close()
@@ -584,7 +588,7 @@ namespace SignalJam.UI.MenuNavigation
 
         private async System.Threading.Tasks.Task RefreshFeatureLocksAsync()
         {
-            bool handbookUnlocked = false;
+            bool handbookUnlocked = IsHandbookUnlocked();
 
             featureUnlockService = ResolveFeatureUnlockService();
             if (featureUnlockService != null)
@@ -611,6 +615,7 @@ namespace SignalJam.UI.MenuNavigation
             if (panelTransitionPlaying) return;
             if (!IsOpen) return;
             if (!IsValidTab(index)) return;
+            if (!IsMenuTabIndexAllowed(index)) return;
 
             if (tabBar != null && tabBar.IsLocked(index))
             {
@@ -701,6 +706,12 @@ namespace SignalJam.UI.MenuNavigation
 
             SetHubVisible(true, resetPanelCanvasState);
 
+            if (tabsDirty)
+            {
+                ConfigureTabs();
+                ApplyFeatureLocks(IsHandbookUnlocked());
+            }
+
             int resolvedIndex = ResolveFocusIndex(focusIndex);
             if (resolvedIndex >= 0)
                 ApplyHubFocus(resolvedIndex, playSfx: false);
@@ -741,11 +752,43 @@ namespace SignalJam.UI.MenuNavigation
 
         private void ConfigureTabs()
         {
+            tabsDirty = false;
             if (tabBar != null)
             {
-                tabBar.SetTabs(ColosseumMenuVisibility.ForMenuBar(tabDefinitions));
+                tabBar.SetTabs(PlayerMenuTabVisibility.ForMenuBar(tabDefinitions, IsValidTab));
                 tabBar.SetSelectedIndex(-1);
             }
+        }
+
+        private bool IsHandbookUnlocked()
+        {
+            return FeatureUnlockRuntime.IsUnlocked(FeatureUnlockRuntime.Handbook) ||
+                   (featureUnlockService != null && featureUnlockService.IsHandbookUnlocked);
+        }
+
+        /// <summary>
+        /// A feature locked or unlocked (the Big Brain Book). The hub's tab bar is rebuilt now, or when the hub next shows
+        /// if a tab is open; an open tab that just became hidden returns to the hub.
+        /// </summary>
+        private void HandleFeatureUnlocksChanged()
+        {
+            if (!IsOpen)
+                return;
+
+            if (isContentMode)
+            {
+                tabsDirty = true;
+                if (IsValidTab(currentTabIndex) && !IsMenuTabIndexAllowed(currentTabIndex))
+                    EnterHubMode(FirstAvailableTabIndex());
+                return;
+            }
+
+            ConfigureTabs();
+            ApplyFeatureLocks(IsHandbookUnlocked());
+            int focus = ResolveFocusIndex(focusedTabIndex);
+            if (focus >= 0)
+                RunWithoutNavigationSfx(() => ApplyHubFocus(focus, playSfx: false));
+            SelectFocusedButton();
         }
 
         private void ApplyFeatureLocks(bool handbookUnlocked)
@@ -756,7 +799,7 @@ namespace SignalJam.UI.MenuNavigation
             {
                 MenuTabDefinitionSO definition = tabDefinitions[i];
                 bool locked = definition != null &&
-                    (!ColosseumMenuVisibility.IsMenuTabAllowed(definition.TabId) ||
+                    (!IsMenuTabIndexAllowed(i) ||
                      (definition.LockRule == PlayerMenuTabLock.HandbookUnlock && !handbookUnlocked));
                 tabBar.SetLocked(i, locked);
             }
@@ -780,7 +823,7 @@ namespace SignalJam.UI.MenuNavigation
 
             for (int i = 0; i < tabScreens.Length; i++)
             {
-                if (IsValidTab(i) && (tabBar == null || !tabBar.IsLocked(i)))
+                if (IsValidTab(i) && IsMenuTabIndexAllowed(i) && (tabBar == null || !tabBar.IsLocked(i)))
                     return i;
             }
 
@@ -793,7 +836,7 @@ namespace SignalJam.UI.MenuNavigation
 
             for (int i = 0; i < tabDefinitions.Length; i++)
             {
-                if (IsValidDefinition(i))
+                if (IsShownDefinition(i))
                     return i;
             }
 
@@ -802,14 +845,14 @@ namespace SignalJam.UI.MenuNavigation
 
         private int ResolveFocusIndex(int requestedIndex)
         {
-            if (IsValidDefinition(requestedIndex))
+            if (IsShownDefinition(requestedIndex))
                 return requestedIndex;
 
             int tabIdIndex = ResolveTabIndex(defaultTabId);
-            if (IsValidDefinition(tabIdIndex))
+            if (IsShownDefinition(tabIdIndex))
                 return tabIdIndex;
 
-            if (IsValidDefinition(defaultTabIndex))
+            if (IsShownDefinition(defaultTabIndex))
                 return defaultTabIndex;
 
             return FirstDefinedTabIndex();
@@ -837,7 +880,13 @@ namespace SignalJam.UI.MenuNavigation
                 return true;
 
             MenuTabDefinitionSO definition = tabDefinitions[index];
-            return definition == null || ColosseumMenuVisibility.IsMenuTabAllowed(definition.TabId);
+            return definition == null || PlayerMenuTabVisibility.IsVisible(definition, IsValidTab(index));
+        }
+
+        /// <summary>A defined tab that the tab bar shows.</summary>
+        private bool IsShownDefinition(int index)
+        {
+            return IsValidDefinition(index) && IsMenuTabIndexAllowed(index);
         }
 
         private void SelectFocusedButton()
@@ -1007,17 +1056,8 @@ namespace SignalJam.UI.MenuNavigation
             if (featureUnlockService != null)
                 return featureUnlockService;
 
-            if (featureUnlockServiceBehaviour != null)
-                return featureUnlockServiceBehaviour as IFeatureUnlockService;
-
-            MonoBehaviour[] behaviours = FindObjectsOfType<MonoBehaviour>(true);
-            for (int i = 0; i < behaviours.Length; i++)
-            {
-                if (behaviours[i] is IFeatureUnlockService service)
-                    return service;
-            }
-
-            return null;
+            // Unlock state comes from FeatureUnlockRuntime; an assigned service only adds a server refresh on open.
+            return featureUnlockServiceBehaviour as IFeatureUnlockService;
         }
 
         private static string ResolvePlayerProfileId()

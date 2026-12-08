@@ -19,3 +19,8 @@ MonoBehaviour:
   lockRule: 1
   lockedLabel: Big Brain Book
   accentColor: {r: 1, g: 0.4, b: 0.55, a: 1}
+  visibilityRule: 1
+  featureKey: handbook
+  tabScreenPrefab: {fileID: 0}
+  screenResolveMode: 0
+  autoResolveTabScreen: 0

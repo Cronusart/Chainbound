@@ -106,6 +106,11 @@ namespace Chainbound.Combat
                     CachedStats.ramBalance = currentRamBalance;
                 }
 
+                FeatureUnlockRuntime.ReportFlag(
+                    string.IsNullOrWhiteSpace(CachedStats.playerProfileId) ? profileId : CachedStats.playerProfileId,
+                    "handbook_unlocked",
+                    CachedStats.handbookUnlocked);
+
                 if (enableDebugLogs)
                     Debug.Log($"[SupabasePlayerStatsProvider] Loaded stats for profile={CachedStats.playerProfileId}.", this);
 
