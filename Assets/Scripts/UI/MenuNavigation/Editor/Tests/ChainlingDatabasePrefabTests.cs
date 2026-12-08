@@ -72,7 +72,8 @@ namespace SignalJam.UI.MenuNavigation.Editor.Tests
                 Assert.AreEqual(expectRegister, database.RegisterMode, path + " register wired");
                 if (registerStage != null)
                 {
-                    AssertAnchors(registerStage, new Vector2(0.206f, 0.014f), new Vector2(0.794f, 0.951f));
+                    // PrimaryCenter, below the controller HUD's top-centre notch (0.889).
+                    AssertAnchors(registerStage, new Vector2(0.206f, 0.014f), new Vector2(0.794f, 0.889f));
                     foreach (string old in new[] { "TopLeft", "TopCenter", "TopRight", "DialogueLowerCenter" })
                         Assert.IsFalse(database.transform.Find(old).gameObject.activeSelf, path + " " + old + " is off");
                     foreach (Button button in registerStage.GetComponentsInChildren<Button>(true))

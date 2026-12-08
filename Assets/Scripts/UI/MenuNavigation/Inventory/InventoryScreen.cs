@@ -3386,7 +3386,10 @@ namespace SignalJam.UI.MenuNavigation
             switch (entry.Kind)
             {
                 case InventoryEntryKind.Material:
-                    return $"{EquipmentGradeStyle.Label(entry.Grade)} crafting material. You have {entry.Quantity}.";
+                    // Where it drops rides in the body, which has the room; the meta keeps what it crafts into.
+                    string material = $"{EquipmentGradeStyle.Label(entry.Grade)} crafting material. You have {entry.Quantity}.";
+                    string dropsFrom = MaterialSources(entry.Affinity);
+                    return dropsFrom.Length > 0 ? material + "\nDrops from: " + dropsFrom : material;
                 case InventoryEntryKind.Wearable:
                     string slot = entry.Slot == "body" ? "body" : "head";
                     string piece = string.IsNullOrWhiteSpace(entry.Rarity)
@@ -3415,13 +3418,11 @@ namespace SignalJam.UI.MenuNavigation
                         lines.Add("Core-backed collectible.");
                     break;
                 case InventoryEntryKind.Material:
-                    string from = MaterialSources(entry.Affinity);
-                    if (from.Length > 0)
-                        lines.Add("Drops from: " + from);
+                    // "Drops from" is in the body, and the Workbench hint is the actions panel's own prompt: three
+                    // lines here ran out of the box at every screen shape.
                     string crafts = MaterialUses(entry.Affinity);
                     if (crafts.Length > 0)
                         lines.Add("Crafts into: " + crafts);
-                    lines.Add("Craft and modify gear at the Workbench.");
                     break;
                 case InventoryEntryKind.Wearable:
                     if (entry.Equipped)

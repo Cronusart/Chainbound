@@ -124,7 +124,8 @@ namespace Chainbound.Combat.Tests
             Assert.That(stage.anchorMin.x, Is.GreaterThanOrEqualTo(0.206f - 0.001f));
             Assert.That(stage.anchorMax.x, Is.LessThanOrEqualTo(0.794f + 0.001f));
             Assert.That(stage.anchorMin.y, Is.GreaterThanOrEqualTo(0.014f - 0.001f));
-            Assert.That(stage.anchorMax.y, Is.LessThanOrEqualTo(0.951f + 0.001f));
+            Assert.That(stage.anchorMax.y, Is.LessThanOrEqualTo(0.889f + 0.001f),
+                "below the controller HUD's top-centre notch, so the card's header never runs under it");
             Assert.That(stage.GetComponentInChildren<AcademyIdCardView>(true), Is.Not.Null);
 
             foreach (string name in new[] { "ShareButton", "TurnOverButton" })
@@ -176,6 +177,63 @@ namespace Chainbound.Combat.Tests
             label.text = new string('W', ChainlingDisplayNameRules.MaximumLength);
             label.ForceMeshUpdate();
             Assert.That(label.isTextTruncated, Is.False, "a full-length nickname fits without the ellipsis");
+        }
+
+        [Test]
+        public void GearChips_FitEveryCatalogWearableAndEffect()
+        {
+            var chip = (ProfileGearChipView)new SerializedObject(card).FindProperty("bodyChip").objectReferenceValue;
+            var chipSo = new SerializedObject(chip);
+            var caption = (TMP_Text)chipSo.FindProperty("slotLabel").objectReferenceValue;
+            var name = (TMP_Text)chipSo.FindProperty("nameLabel").objectReferenceValue;
+            var effect = (TMP_Text)chipSo.FindProperty("detailLabel").objectReferenceValue;
+
+            var catalog = JsonUtility.FromJson<CatalogRecipes>(Resources.Load<TextAsset>("Equipment/Catalog").text);
+            Assert.That(catalog.recipes, Is.Not.Empty);
+            var cut = new List<string>();
+            foreach (CatalogRecipe recipe in catalog.recipes)
+            {
+                foreach (string effectId in recipe.effects)
+                {
+                    int strongest = EquipmentWorkbench.FindEffect(effectId)?.cap ?? 0;
+                    chip.Bind(new ProfileGearChip
+                    {
+                        Slot = recipe.slot,
+                        IsEmpty = false,
+                        Name = recipe.name,
+                        Rarity = char.ToUpperInvariant(recipe.rarity[0]) + recipe.rarity.Substring(1),
+                        Effect = EquipmentWorkbench.DisplayEffect(effectId, strongest),
+                    }, null);
+
+                    foreach (TMP_Text label in new[] { name, effect })
+                    {
+                        label.ForceMeshUpdate();
+                        if (label.isTextTruncated && !cut.Contains(label.text))
+                            cut.Add(label.text);
+                    }
+
+                    float captionWidth = caption.GetPreferredValues(caption.text, float.PositiveInfinity, float.PositiveInfinity).x;
+                    if (captionWidth > caption.rectTransform.rect.width && !cut.Contains(caption.text))
+                        cut.Add(caption.text);
+                }
+            }
+
+            Assert.That(cut, Is.Empty, "cut off on the gear chip: " + string.Join(", ", cut));
+        }
+
+        [System.Serializable]
+        private sealed class CatalogRecipes
+        {
+            public CatalogRecipe[] recipes;
+        }
+
+        [System.Serializable]
+        private sealed class CatalogRecipe
+        {
+            public string name;
+            public string slot;
+            public string rarity;
+            public string[] effects;
         }
 
         [Test]

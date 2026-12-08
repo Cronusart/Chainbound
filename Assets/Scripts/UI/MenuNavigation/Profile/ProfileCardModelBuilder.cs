@@ -300,11 +300,13 @@ namespace SignalJam.UI.MenuNavigation
         {
             int attempts = Math.Max(0, stats != null ? stats.captureAttempts : 0);
             int captures = Math.Max(0, stats != null ? stats.totalCaptures : 0);
-            string rate = attempts > 0
-                ? (captures * 100f / attempts).ToString("0", CultureInfo.InvariantCulture) + "%"
-                : "—";
             int fastest = stats != null ? stats.fastestCaptureMilliseconds : 0;
-            model.CaptureRecord.Add($"Captures {captures} of {attempts} tries ({rate})");
+            // Captures come from the career totals and tries from the capture record. When the record holds fewer tries
+            // than there are captures (it started counting later, or the server left it out), a rate would be wrong,
+            // so the line shows the captures alone.
+            model.CaptureRecord.Add(attempts > 0 && attempts >= captures
+                ? $"Captures {captures} of {attempts} tries ({(captures * 100f / attempts).ToString("0", CultureInfo.InvariantCulture)}%)"
+                : $"Captures {captures}");
             model.CaptureRecord.Add($"Perfect locks {Count(stats?.capturePerfectLocks)}   Above low HP {Count(stats?.capturesAboveLowHp)}");
             model.CaptureRecord.Add($"Orbs used {Count(stats?.captureOrbsUsed)}   Timeouts {Count(stats?.captureTimeouts)}   Escaped {Count(stats?.captureTargetsEscaped)}");
             model.CaptureRecord.Add($"Extreme {Count(stats?.extremeProfileCaptures)}   Entangle Orb {Count(stats?.entangleOrbCaptures)}");

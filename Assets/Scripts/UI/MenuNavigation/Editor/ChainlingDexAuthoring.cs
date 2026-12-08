@@ -772,8 +772,10 @@ namespace SignalJam.UI.MenuNavigation.Editor
                     RectTransform stage = Node(screen.transform, "RegisterStage", added, out bool newStage);
                     if (newStage)
                     {
+                        // PrimaryCenter, starting below the controller HUD's top-centre notch (its two menu buttons hang
+                        // down to 0.889 across x 0.397-0.603), so the folder's header never runs under it.
                         stage.anchorMin = new Vector2(0.206f, 0.014f);
-                        stage.anchorMax = new Vector2(0.794f, 0.951f);
+                        stage.anchorMax = new Vector2(0.794f, 0.889f);
                         stage.offsetMin = stage.offsetMax = Vector2.zero;
                     }
 

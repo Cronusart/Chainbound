@@ -23,7 +23,30 @@ namespace Chainbound.Combat.Tests
             Assert.That(card.Achievements.Count, Is.EqualTo(8), "five capture achievements and three species milestones");
             Assert.That(card.EarnedAchievements, Is.Zero);
             Assert.That(card.Career.Count, Is.EqualTo(ProfileCardFormatter.CareerLabels.Length));
-            Assert.That(card.CaptureRecord[0], Is.EqualTo("Captures 0 of 0 tries (—)"));
+            Assert.That(card.CaptureRecord[0], Is.EqualTo("Captures 0"));
+        }
+
+        [Test]
+        public void CaptureRecord_ShowsARateOnlyWhenTheTriesCoverTheCaptures()
+        {
+            string Line(int captures, int attempts) => ProfileCardModelBuilder.Build(new ProfileCardInputs
+            {
+                Stats = new PlayerStatsSnapshot { totalCaptures = captures, captureAttempts = attempts },
+            }).CaptureRecord[0];
+
+            Assert.That(Line(3, 5), Is.EqualTo("Captures 3 of 5 tries (60%)"));
+            Assert.That(Line(42, 0), Is.EqualTo("Captures 42"), "no tries on record");
+            Assert.That(Line(5, 3), Is.EqualTo("Captures 5"), "fewer tries on record than captures");
+        }
+
+        [Test]
+        public void GearCaption_CarriesTheRarityOnceSomethingIsWorn()
+        {
+            Assert.That(ProfileGearChipView.Caption(ProfileGearChip.Empty("body")), Is.EqualTo("Body"));
+            Assert.That(ProfileGearChipView.Caption(new ProfileGearChip { Slot = "head", IsEmpty = false, Name = "Signal Visor", Rarity = "Epic" }),
+                Is.EqualTo("Head · Epic"));
+            Assert.That(ProfileGearChipView.Caption(new ProfileGearChip { Slot = "body", IsEmpty = false, Name = "Wideband Rig" }),
+                Is.EqualTo("Body"));
         }
 
         [Test]

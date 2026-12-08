@@ -12,8 +12,11 @@ Goal: keep Inventory Use from dumping every detail on the list row, while offeri
 | `party_aoe_confirm` | Confirm effect on whole party | `HealParty` (Party Patch) | Same party rows + **EffectLabel** + **PartyGroupFrame** (no per-row selection). Multi HP tween + SFX. |
 | `self_confirm` | Confirm account/self consumable | `FavorBoost` (Favor / Strong / Peak) | Favor status breakdown + apply projection + dialogue. `FavorActivate` SFX. |
 | `item_inspect` | Detailed drill-down (no consume) | Capture, Bindery, Archive/Core, Cosmetic | Portrait + rich body text. Opened via **Use** (inspect-only items) or **Detailed View** (any item). |
+| `DropConfirm` | Drop for good, with a quantity | Any droppable bag item, material, wearable or move ([drop spec](INVENTORY_EQUIPMENT_AND_DROP.md)) | `DropBody`: a big quantity with "of N" or "Just this one", the step line, and the press or hold hint. Touch has −, + and MAX. A firm drop needs A held 1.1 s while the red pencil circle draws in round the hint. |
 
 Shared shell: dim + panel chrome + scanlines + title + **EffectLabel** + dialogue strip; body content swaps by ceremony (`InventoryItemUsePopupController.OpenCeremony`).
+
+**Notices:** results and refusals that used to go to the status strip now open the popup's notice (`ShowNotice(title, message)`; A or B continues). These cover drop results ("Dropped 5 × Chainling Patch."), drop refusals (`InventoryDropCopy.Refusal`) and gear equip failures. A refused drop that the player retries stays in `DropConfirm`, so the stepper and the hold still apply.
 
 Resolver: `InventoryItemCeremonyResolver` maps `PlayerItemEffectFamily` → ceremony ID.
 
@@ -26,6 +29,10 @@ Resolver: `InventoryItemCeremonyResolver` maps `PlayerItemEffectFamily` → cere
 
 - Capture / Bindery / Archive / Cosmetic: `usableInMenu = false` in seed; **Use** opens `item_inspect` (no RPC).
 - **Detailed View** opens `item_inspect` for any selected item (read-only).
+- Materials, wearables and moves (the Materials, Cosmetics and Moves categories) have no Use. Inspect (Y) shows their detail lines:
+  - **Material:** grade, owned count, Drops from, Crafts into.
+  - **Wearable:** rarity, slot, effect, chip.
+  - **Move:** tier and loadout.
 
 ## Favor self_confirm fields
 

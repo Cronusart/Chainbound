@@ -327,7 +327,7 @@ namespace SignalJam.UI.MenuNavigation.Editor
 
             if (New(chip, "Slot", added, out RectTransform slot))
             {
-                Place(slot, 2f, 0f, 240f, 28f);
+                Place(slot, 2f, 0f, GearCaptionWidth, 28f);
                 Text(slot, art, true, 22f, Green, TextAlignmentOptions.MidlineLeft, "Head");
             }
 
@@ -350,6 +350,8 @@ namespace SignalJam.UI.MenuNavigation.Editor
                 Text(detail, art, false, 20f, Teal, TextAlignmentOptions.MidlineLeft, "")
                     .overflowMode = TextOverflowModes.Ellipsis;
             }
+
+            ApplyGearChipFit(itemName.GetComponent<TMP_Text>(), detail.GetComponent<TMP_Text>());
 
             ProfileGearChipView view = Comp<ProfileGearChipView>(chip);
             var so = new SerializedObject(view);
@@ -703,8 +705,10 @@ namespace SignalJam.UI.MenuNavigation.Editor
                     RectTransform stage = Node(root.transform, "IdCardStage", added, out bool newStage);
                     if (newStage)
                     {
+                        // PrimaryCenter, starting below the controller HUD's top-centre notch (its two menu buttons hang
+                        // down to 0.889 across x 0.397-0.603), so the card's header never runs under it.
                         stage.anchorMin = new Vector2(0.206f, 0.014f);
-                        stage.anchorMax = new Vector2(0.794f, 0.951f);
+                        stage.anchorMax = new Vector2(0.794f, 0.889f);
                         stage.offsetMin = stage.offsetMax = Vector2.zero;
                     }
 
@@ -937,6 +941,26 @@ namespace SignalJam.UI.MenuNavigation.Editor
             label.enableAutoSizing = true;
             label.fontSizeMax = 28f;
             label.fontSizeMin = 22f;
+        }
+
+        /// <summary>
+        /// The gear caption carries the slot and rarity ("Body · Legendary"), short of the corner the NEW stamp lands on.
+        /// </summary>
+        public const float GearCaptionWidth = 330f;
+
+        /// <summary>
+        /// Six of the twenty wearables run past the 17 characters that fit at 26 (the longest, Salvager's High-Collar Coat,
+        /// is 27), and effects such as "Daily RAM capacity +10 RAM" outrun the line at 20: both shrink before the ellipsis
+        /// takes over.
+        /// </summary>
+        public static void ApplyGearChipFit(TMP_Text name, TMP_Text effect)
+        {
+            name.enableAutoSizing = true;
+            name.fontSizeMax = 26f;
+            name.fontSizeMin = 18f;
+            effect.enableAutoSizing = true;
+            effect.fontSizeMax = 20f;
+            effect.fontSizeMin = 16f;
         }
 
         private static TMP_Text Text(RectTransform rect, Art art, bool stamp, float size, Color color, TextAlignmentOptions align, string value)

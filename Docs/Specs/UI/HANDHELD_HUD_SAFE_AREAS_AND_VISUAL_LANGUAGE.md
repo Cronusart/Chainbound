@@ -50,6 +50,8 @@ Use this for a single dominant object: Chainling dossier, library card detail, i
 
 The numeric source bounds are inclusive; normalized anchors use the exclusive far edge. Treat these as outer panel bounds. Give text and focus art a further 3 source-pixel inset, or 18 pixels at 1920 x 864, unless the sprite's own transparent padding already supplies it.
 
+**Top-centre notch.** The frame dips into the top of `PrimaryCenter`: art rows 0..15 across x 127..192, which is normalized x 0.397..0.603 down to y 0.889. A stage that fills `PrimaryCenter` loses the middle of a top-edge header under it. Full-height centre stages therefore stop at y 0.889 (the Database species register and the Profile ID card do), or keep the middle of their top band empty. With the 3-pixel inset, header text starts at 0.868, the same line as `TopCenter`'s top in Profile B.
+
 Usage rules:
 
 - The center panel owns the information hierarchy and the only long-form copy.
@@ -78,6 +80,19 @@ Usage rules:
 - Do not duplicate detailed body text in all three upper panels. The lower panel is the shared explanation surface.
 - Collapse or hide irrelevant upper columns during blocking work. A finalization state may show only the mode/status column plus `DialogueLowerCenter`.
 - Do not extend the lower panel toward either bottom corner. Those regions are fully occupied by controller art even when the underlying Canvas is visible.
+
+## Other phone shapes
+
+`controller_hud.png` is stretched over the whole screen (`preserveAspect` off), so every slot above stays the same fraction of the screen on 16:9 and 21:9 phones; only the art's proportions change. The Player Menu's scaler (2670 x 1200, match 0.5) makes a 1920 x 1080 phone a 2387 x 1342 canvas and a 2560 x 1080 phone a 2756 x 1163 canvas.
+
+Anything sized in fixed canvas units inside a slot has to be checked at both of those shapes:
+
+- Anchor frames to the slot instead of giving them a fixed size. The Inventory's list frame was a fixed 1640 x 1000 and overlapped the category rail and actions panel at 16:9.
+- Don't mix fixed offsets and proportional anchors among siblings that share a panel: they line up at one shape only. At 16:9 the Inventory's list area kept a fixed allowance for a detail area that had shrunk with the screen, its scrollbar's size went negative, and its rows sat in a fixed-height box at the bottom of a taller list.
+- Let one-line labels auto-size between a readable minimum and their design size. The Inventory's `No items in this category` ran past its list at 16:9.
+- Scale fixed-layout pages (the ID card, the species register) to fit their stage, and keep everything that must stay readable inside the page.
+
+`PlayerMenuPhoneLayoutTests` checks the Inventory at all three canvases; the register and ID card tests check their stages.
 
 ## Space-efficiency rules
 

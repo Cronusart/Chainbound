@@ -4,7 +4,10 @@ using UnityEngine.UI;
 
 namespace SignalJam.UI.MenuNavigation
 {
-    /// <summary>A HEAD or BODY slot on the ID card: icon, name and "rarity · effect", or a dashed NOTHING ON FILE.</summary>
+    /// <summary>
+    /// A HEAD or BODY slot on the ID card: "Head · Epic" over the frame, then icon, name and effect; or a dashed
+    /// NOTHING ON FILE. The rarity rides on the caption so the effect line keeps the chip's whole width.
+    /// </summary>
     [DisallowMultipleComponent]
     public sealed class ProfileGearChipView : MonoBehaviour
     {
@@ -21,16 +24,12 @@ namespace SignalJam.UI.MenuNavigation
         {
             chip = chip ?? ProfileGearChip.Empty("head");
             if (slotLabel != null)
-                slotLabel.text = chip.SlotLabel;
+                slotLabel.text = Caption(chip);
             if (nameLabel != null)
                 nameLabel.text = chip.Name;
             if (detailLabel != null)
             {
-                string detail = chip.IsEmpty
-                    ? ""
-                    : string.IsNullOrEmpty(chip.Effect)
-                        ? chip.Rarity
-                        : string.IsNullOrEmpty(chip.Rarity) ? chip.Effect : chip.Rarity + " · " + chip.Effect;
+                string detail = chip.IsEmpty ? "" : chip.Effect ?? "";
                 detailLabel.text = detail;
                 detailLabel.gameObject.SetActive(detail.Length > 0);
             }
@@ -45,6 +44,13 @@ namespace SignalJam.UI.MenuNavigation
                 filledFrame.enabled = !chip.IsEmpty;
             if (emptyFrame != null)
                 emptyFrame.enabled = chip.IsEmpty;
+        }
+
+        /// <summary>The slot, then the rarity once something is worn there: "Body · Legendary".</summary>
+        public static string Caption(ProfileGearChip chip)
+        {
+            chip = chip ?? ProfileGearChip.Empty("head");
+            return chip.IsEmpty || string.IsNullOrEmpty(chip.Rarity) ? chip.SlotLabel : chip.SlotLabel + " · " + chip.Rarity;
         }
     }
 }
