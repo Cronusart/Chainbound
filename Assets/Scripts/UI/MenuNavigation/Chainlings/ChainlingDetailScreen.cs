@@ -245,6 +245,7 @@ namespace SignalJam.UI.MenuNavigation
             KillZoomTween();
             KillTurnTween(resetVisuals: false);
             ReleaseBoundBook();
+            coverCache.Dispose();
             pageLanded?.TrySetResult(true);
         }
 

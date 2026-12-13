@@ -12,6 +12,7 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private BoundBookSettings binding = new BoundBookSettings();
         [SerializeField] private MonoBehaviour archiveCoverSource;
         private BoundBookPresenter boundView;
+        private readonly BoundCoverCache coverCache = new BoundCoverCache();
         private RectTransform boundFooter;
         private Vector2 footerHome;
         private readonly Dictionary<Graphic,bool> paperVisibility = new Dictionary<Graphic,bool>();
@@ -32,10 +33,22 @@ namespace SignalJam.UI.MenuNavigation
             if (!preview && archiveCoverSource && archiveCoverSource is IBoundCoverSource source &&
                 !string.IsNullOrWhiteSpace(snapshot.nftMintAddress))
                 art = source.FindCoverForArchive(snapshot.nftMintAddress);
+            bool fetchAtlas = !preview && !art && supabaseConfig && !string.IsNullOrWhiteSpace(snapshot.nftMintAddress);
             if (!art && portraitImage) art = portraitImage.sprite;
 
             ResetBookTransform();
             boundView = BoundBookPresenter.Create(bookPageGroup, binding, art, () => AnimateBinding(true));
+            if (preview) boundView.SetAtlas(binding.previewAtlas);
+            if (fetchAtlas)
+            {
+                string url = BoundCoverCache.AtlasUrl(supabaseConfig.supabaseUrl,
+                    snapshot.bindingCluster,snapshot.bindingCoverAsset);
+                var target = boundView;
+                target.StartCoroutine(coverCache.Resolve(url, atlas =>
+                {
+                    if (target && target == boundView) target.SetAtlas(atlas);
+                }));
+            }
             boundFooter = closeButton.transform.parent as RectTransform;
             if (boundFooter && boundFooter.parent == transform)
             {
@@ -66,6 +79,7 @@ namespace SignalJam.UI.MenuNavigation
 
         private void ReleaseBoundBook()
         {
+            coverCache.Cancel();
             if (!boundView) return;
             boundView.Release();
             boundView = null;
@@ -81,6 +95,7 @@ namespace SignalJam.UI.MenuNavigation
             if (!boundView || pageTurnInProgress || closeInProgress) return;
             BeginPageTurn();
             boundView.BeginMotion();
+            boundView.Print(ResolveFrontSheet(),false);
             PlayCaptureSlideSound();
             turnTween = DOTween.Sequence().SetUpdate(true).SetTarget(this);
             turnTween.Append(DOVirtual.Float(0,1,Mathf.Max(.2f,binding.openSeconds),
@@ -103,15 +118,17 @@ namespace SignalJam.UI.MenuNavigation
             BeginPageTurn();
             boundView.BeginMotion();
             PlayCaptureSlideSound();
+            // Print both faces once. Switch the live source under the departing
+            // paper before lift, so the exposed region already contains new ink.
+            boundView.Print(ResolveFrontSheet(),true);
+            swap?.Invoke();
+            SetBookSheets();
+            boundView.Print(ResolveFrontSheet(),false);
+            boundView.Curl(0,direction);
             float seconds = Mathf.Max(.18f,sheetFanDuration+sheetSlideDuration+sheetSettleDuration);
             turnTween = DOTween.Sequence().SetUpdate(true).SetTarget(this);
             turnTween.Append(DOVirtual.Float(0,.5f,seconds*.5f,
                 t => boundView.Curl(t,direction)).SetEase(Ease.InSine));
-            turnTween.AppendCallback(() =>
-            {
-                swap?.Invoke();
-                SetBookSheets();
-            });
             turnTween.Append(DOVirtual.Float(.5f,1,seconds*.5f,
                 t => boundView.Curl(t,direction)).SetEase(Ease.OutSine));
             turnTween.OnComplete(() =>

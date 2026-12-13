@@ -71,4 +71,60 @@ public sealed class BoundBookInspectionTests
         Assert.That(stack.blocksRaycasts && stack.interactable,Is.True);
         Assert.That(stack.transform.childCount,Is.Zero);
     }
+
+    [TestCase("TomeBody")]
+    [TestCase("TomeBoard")]
+    public void BindingImportsWithReadableUvAndDedicatedTrim(string part)
+    {
+        var model = Resources.Load<GameObject>("BoundTome/" + part);
+        Assert.That(model,Is.Not.Null);
+        var mesh = model.GetComponentInChildren<MeshFilter>().sharedMesh;
+        Assert.That(mesh.isReadable,Is.True);
+        Assert.That(mesh.uv.Length,Is.EqualTo(mesh.vertexCount));
+        var material = model.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+        Assert.That(material.name,Is.EqualTo("TomeTrim"));
+        Assert.That(material.GetTexture("_BaseMap").width,Is.EqualTo(1024));
+        Assert.That(material.GetTexture("_BaseMap").height,Is.EqualTo(512));
+    }
+
+    [Test]
+    public void PreviewWrapIsPerBookAndRejectsFrontOnlyTextures()
+    {
+        var other = (BoundBookPresenter)typeof(BoundBookPresenter)
+            .GetMethod("Create",BindingFlags.Static|BindingFlags.NonPublic)
+            .Invoke(null,new object[]{stack,new BoundBookSettings(),null,(Action)(() => {})});
+        var atlas = typeof(BoundBookPresenter).GetProperty("Atlas",Private);
+        var set = typeof(BoundBookPresenter).GetMethod("SetAtlas",Private);
+        var original = atlas.GetValue(other);
+        var wrap = new Texture2D(1024,512);
+        try
+        {
+            set.Invoke(view,new object[]{Texture2D.blackTexture});
+            Assert.That(atlas.GetValue(view),Is.SameAs(original));
+            set.Invoke(view,new object[]{wrap});
+            Assert.That(atlas.GetValue(view),Is.SameAs(wrap));
+            Assert.That(atlas.GetValue(other),Is.SameAs(original));
+        }
+        finally { UnityEngine.Object.DestroyImmediate(wrap); }
+    }
+
+    [Test]
+    public void CoverRequestRequiresKnownClusterAddressAndAtlasDimensions()
+    {
+        var cache = typeof(BoundBookPresenter).Assembly.GetType("SignalJam.UI.MenuNavigation.BoundCoverCache");
+        var url = cache.GetMethod("AtlasUrl",BindingFlags.Static|BindingFlags.NonPublic);
+        var header = cache.GetMethod("ValidHeader",BindingFlags.Static|BindingFlags.NonPublic);
+        const string host = "https://example.invalid";
+        string key = new string('1',32);
+        string Resolve(string project,string cluster,string address) =>
+            (string)url.Invoke(null,new object[]{project,cluster,address});
+        Assert.That(Resolve(host,"devnet",key),Does.EndWith("/covers/v1/devnet/"+key+".png"));
+        Assert.That(Resolve(host,"other",key),Is.Null);
+        Assert.That(Resolve(host,"devnet","../"+key),Is.Null);
+        Assert.That(Resolve("http://example.invalid","devnet",key),Is.Null);
+        var bytes = System.IO.File.ReadAllBytes("Assets/Resources/BoundTome/TomeTrim.png");
+        Assert.That(header.Invoke(null,new object[]{bytes}),Is.True);
+        bytes[18] = 2;
+        Assert.That(header.Invoke(null,new object[]{bytes}),Is.False);
+    }
 }

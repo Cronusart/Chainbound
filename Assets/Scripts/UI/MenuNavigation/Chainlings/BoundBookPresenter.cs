@@ -19,6 +19,8 @@ namespace SignalJam.UI.MenuNavigation
         public Vector2 inspectionAngle = new Vector2(23, -19);
         [Tooltip("Optional local proof, used only by the Play Mode context menu.")]
         public Sprite previewArt;
+        [Tooltip("Optional full 1024 x 512 wrap, takes priority over Preview Art in Play Mode.")]
+        public Texture2D previewAtlas;
     }
 
     /// <summary>Adapter to the verified archive cache. Never look up the burned input in wallet inventory.</summary>
@@ -47,7 +49,90 @@ namespace SignalJam.UI.MenuNavigation
 
         private RectTransform rect;
         private CanvasGroup pages;
-        private BoundBookGraphic binding, artwork, foil, leaf;
+        private BoundBookGraphic binding, board, latch, artwork, foil, leaf, reverse, stationary, indexRight, indexLeft;
+        private readonly BoundSheetCapture capture = new BoundSheetCapture();
+        internal RenderTexture Outgoing { get; private set; }
+        internal RenderTexture Incoming { get; private set; }
+
+        private Material bookMaterial;
+        internal Texture Atlas => bookMaterial ? bookMaterial.GetTexture("_BaseMap") : Texture2D.whiteTexture;
+        internal bool HasWrap { get; private set; }
+
+        internal bool UseBinding(Material imported)
+        {
+            if (bookMaterial) return true;
+            if (!imported.HasProperty("_BaseMap") || !imported.GetTexture("_BaseMap")) return false;
+            // UI clipping stays with MaskableGraphic. Only the projected UV0
+            // surfaces sample this per-book material's URP base texture.
+            bookMaterial = new Material(imported) { hideFlags = HideFlags.HideAndDontSave };
+            return true;
+        }
+
+        private void OnDestroy()
+        {
+            if (!bookMaterial) return;
+            if (Application.isPlaying) Destroy(bookMaterial);
+            else DestroyImmediate(bookMaterial);
+        }
+
+        internal void SetAtlas(Texture2D atlas)
+        {
+            if (!atlas || atlas.width != 1024 || atlas.height != 512 || !bookMaterial) return;
+            bookMaterial.SetTexture("_BaseMap",atlas);
+            HasWrap = true;
+            Art = null;
+            binding.SetAllDirty();
+            board.SetAllDirty();
+            latch.SetVerticesDirty();
+            artwork.SetAllDirty();
+            foil.SetVerticesDirty();
+        }
+
+        private bool printingTurn;
+
+        internal void Print(RectTransform sheet, bool outgoing)
+        {
+            try
+            {
+                if (outgoing) printingTurn = true;
+                pages.alpha = 1;
+                RenderTexture printed = capture.Snapshot(sheet);
+                if (outgoing) Outgoing = printed;
+                else Incoming = printed;
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("Book snapshot unavailable: " + error.Message, this);
+            }
+            // Keep original geometry valid for capture; only hide the source
+            // after printing both faces or the index.
+            if (!outgoing)
+            {
+                bool turning = printingTurn;
+                if (turning && (!Incoming || !Outgoing)) ReleaseInk();
+                printingTurn = false;
+                pages.alpha = turning || (!Incoming && OpenAmount >= 1) ? 1 : 0;
+            }
+            RefreshInk();
+        }
+
+        private void RefreshInk()
+        {
+            stationary.SetAllDirty();
+            leaf.SetAllDirty();
+            reverse.SetAllDirty();
+            indexRight.SetAllDirty();
+            indexLeft.SetAllDirty();
+        }
+
+        private void ReleaseInk()
+        {
+            printingTurn = false;
+            if (Outgoing) RenderTexture.ReleaseTemporary(Outgoing);
+            if (Incoming) RenderTexture.ReleaseTemporary(Incoming);
+            Outgoing = Incoming = null;
+            if (leaf && reverse && stationary && indexLeft && indexRight) RefreshInk();
+        }
         private Action open;
         private bool busy, moved;
         private int first, second, count;
@@ -73,6 +158,7 @@ namespace SignalJam.UI.MenuNavigation
         {
             count = 0;
             StopMotion();
+            ReleaseInk();
         }
 
         private void SampleMotion()
@@ -132,15 +218,27 @@ namespace SignalJam.UI.MenuNavigation
             view.Art = cover;
             view.open = onOpen;
             view.binding = view.Graphic(BoundBookGraphic.Layer.Case, r);
+            view.indexRight = view.Graphic(BoundBookGraphic.Layer.IndexRight,r);
+            view.board = view.Graphic(BoundBookGraphic.Layer.Board,r);
+            view.latch = view.Graphic(BoundBookGraphic.Layer.Latch,r);
+            view.indexLeft = view.Graphic(BoundBookGraphic.Layer.IndexLeft,r);
             view.artwork = view.Graphic(BoundBookGraphic.Layer.Illustration, r);
             view.foil = view.Graphic(BoundBookGraphic.Layer.Foil, r);
-            view.leaf = view.Graphic(BoundBookGraphic.Layer.Leaf, source.parent);
-            var leafRect = view.leaf.rectTransform;
-            leafRect.anchorMin = r.anchorMin;
-            leafRect.anchorMax = r.anchorMax;
-            leafRect.sizeDelta = r.sizeDelta;
-            leafRect.anchoredPosition = r.anchoredPosition;
-            view.leaf.transform.SetSiblingIndex(source.GetSiblingIndex()+1);
+            BoundBookGraphic Overlay(BoundBookGraphic.Layer layer, int order)
+            {
+                var g = view.Graphic(layer,source.parent);
+                var overlay = g.rectTransform;
+                overlay.anchorMin = r.anchorMin;
+                overlay.anchorMax = r.anchorMax;
+                overlay.pivot = r.pivot;
+                overlay.sizeDelta = r.sizeDelta;
+                overlay.anchoredPosition = r.anchoredPosition;
+                overlay.SetSiblingIndex(source.GetSiblingIndex()+order);
+                return g;
+            }
+            view.stationary = Overlay(BoundBookGraphic.Layer.Stationary,1);
+            view.leaf = Overlay(BoundBookGraphic.Layer.Leaf,2);
+            view.reverse = Overlay(BoundBookGraphic.Layer.Reverse,3);
             view.Inspect();
             return view;
         }
@@ -157,12 +255,14 @@ namespace SignalJam.UI.MenuNavigation
             var g = go.AddComponent<BoundBookGraphic>();
             g.owner = this;
             g.part = part;
+            g.Initialize();
             g.raycastTarget = part == BoundBookGraphic.Layer.Case;
             return g;
         }
 
         internal void Inspect()
         {
+            ReleaseInk();
             busy = false;
             count = 0;
             OpenAmount = 0;
@@ -205,7 +305,9 @@ namespace SignalJam.UI.MenuNavigation
                 Tilt = Settings.inspectionAngle * Mathf.SmoothStep(0,1,Mathf.InverseLerp(.74f,1,time));
             }
             float reveal = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.76f,1,OpenAmount));
-            pages.alpha = reveal;
+            pages.alpha = Incoming ? 0 : reveal;
+            indexLeft.SetVerticesDirty();
+            indexRight.SetVerticesDirty();
             pages.transform.localScale = Vector3.one * Mathf.Lerp(.82f,.91f,reveal);
             Repaint();
         }
@@ -215,10 +317,13 @@ namespace SignalJam.UI.MenuNavigation
             Turn = progress;
             Direction = direction;
             leaf.SetVerticesDirty();
+            reverse.SetVerticesDirty();
+            stationary.SetVerticesDirty();
         }
 
         internal void Read()
         {
+            ReleaseInk();
             busy = false;
             binding.raycastTarget = false;
             pages.transform.localScale = Vector3.one * .91f;
@@ -230,10 +335,12 @@ namespace SignalJam.UI.MenuNavigation
         internal void Release()
         {
             gameObject.SetActive(false);
-            if (leaf)
+            ReleaseInk();
+            foreach (var overlay in new[] {leaf, reverse, stationary})
             {
-                leaf.gameObject.SetActive(false);
-                Destroy(leaf.gameObject);
+                if (!overlay) continue;
+                overlay.gameObject.SetActive(false);
+                Destroy(overlay.gameObject);
             }
             if (pages)
             {
@@ -247,6 +354,8 @@ namespace SignalJam.UI.MenuNavigation
         private void Repaint()
         {
             binding.SetVerticesDirty();
+            board.SetVerticesDirty();
+            latch.SetVerticesDirty();
             artwork.SetVerticesDirty();
             foil.SetVerticesDirty();
         }

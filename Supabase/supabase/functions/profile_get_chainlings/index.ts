@@ -97,8 +97,30 @@ serve(async (req: Request) => {
 
     const rows = (data ?? []) as ChainlingRow[];
     const loadouts = await loadChainlingLoadouts(supabase, rows.map((row) => row.id));
+    // Finalized Bind receipts only. Profiles without Bind support still get a playable roster.
+    const bindings = new Map<string, { archive_asset_address: string; cover_asset_address: string }>();
+    const cluster = Deno.env.get("CHAINBOUND_SOLANA_CLUSTER")?.trim();
+    if (rows.length && (cluster === "mainnet-beta" || cluster === "devnet")) {
+      try {
+        const result = await supabase.from("ownership_chainling_bindings")
+          .select("chainling_id, archive_asset_address, cover_asset_address")
+          .eq("player_profile_id", profile.player_profile_id)
+          .eq("cluster", cluster);
+        if (result.error) throw result.error;
+        for (const receipt of result.data ?? []) {
+          if (receipt.archive_asset_address && receipt.cover_asset_address) {
+            bindings.set(receipt.chainling_id, receipt);
+          }
+        }
+      } catch {
+        console.warn("[profile_get_chainlings] confirmed bindings unavailable");
+      }
+    }
     const chainlings = rows.map((row) => ({
       backend_chainling_id: row.id,
+      archive_asset_id: bindings.get(row.id)?.archive_asset_address ?? "",
+      binding_cover_asset: bindings.get(row.id)?.cover_asset_address ?? "",
+      binding_cluster: bindings.has(row.id) ? cluster : "",
       species_id: row.species_id,
       stars: row.stars ?? 0,
       rebirth_count: row.rebirth_count ?? 0,
@@ -227,4 +249,3 @@ function hudCardSlot(primary: unknown, legacy: unknown): string {
 function stringSlot(value: unknown, fallback: string): string {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : fallback;
 }
-
