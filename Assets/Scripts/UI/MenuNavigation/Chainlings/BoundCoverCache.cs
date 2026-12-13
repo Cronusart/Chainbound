@@ -23,7 +23,7 @@ namespace SignalJam.UI.MenuNavigation
                 string.IsNullOrEmpty(address) || address.Length < 32 || address.Length > 44) return null;
             foreach (char c in address) if (Alphabet.IndexOf(c) < 0) return null;
             return uri.GetLeftPart(UriPartial.Authority) +
-                "/storage/v1/object/public/chainbound-ownership-metadata/covers/v1/" +
+                "/storage/v1/object/public/chainbound-ownership-metadata/covers/v2/" +
                 cluster + "/" + address + ".png";
         }
 
@@ -50,7 +50,7 @@ namespace SignalJam.UI.MenuNavigation
                 byte[] bytes = sink.Finish();
                 if (!ValidHeader(bytes)) yield break;
                 var image = new Texture2D(2, 2, TextureFormat.RGBA32, false)
-                    { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                    { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
                 if (!ImageConversion.LoadImage(image, bytes, true))
                 {
                     UnityEngine.Object.Destroy(image);

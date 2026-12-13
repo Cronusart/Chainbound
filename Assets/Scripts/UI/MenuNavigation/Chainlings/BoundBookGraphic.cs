@@ -11,9 +11,10 @@ namespace SignalJam.UI.MenuNavigation
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class BoundBookGraphic : MaskableGraphic
     {
-        internal enum Layer { Case, Board, Latch, Illustration, Foil, Leaf, Reverse, Stationary, IndexLeft, IndexRight }
+        internal enum Layer { Case, Board, Frame, Illustration, Foil, Leaf, Reverse, Stationary, IndexLeft, IndexRight }
         internal Layer part;
         internal BoundBookPresenter owner;
+        private BoundBookStyle Style => owner.Style;
         private VertexHelper mesh;
         private Rect area;
         private Quaternion pose;
@@ -26,7 +27,7 @@ namespace SignalJam.UI.MenuNavigation
             {
                 if (owner)
                 {
-                    if ((part == Layer.Case || part == Layer.Board) && local != null) return owner.Atlas;
+                    if ((part == Layer.Case || part == Layer.Board) && local != null && owner.HasWrap) return owner.Atlas;
                     if (part == Layer.Illustration && owner.Art) return owner.Art.texture;
                     if ((part == Layer.Leaf || part == Layer.Stationary) && owner.Outgoing) return owner.Outgoing;
                     if ((part == Layer.Reverse || part == Layer.IndexLeft || part == Layer.IndexRight)
@@ -36,10 +37,7 @@ namespace SignalJam.UI.MenuNavigation
             }
         }
 
-        private static readonly Color32 Ink = new Color32(47, 21, 36, 255);
-        private static readonly Color32 Gold = new Color32(232, 163, 68, 255);
         private static readonly Color32 Paper = new Color32(247, 226, 180, 255);
-        private static readonly Color32 Steel = new Color32(152, 146, 163, 255);
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
@@ -49,15 +47,18 @@ namespace SignalJam.UI.MenuNavigation
             area = rectTransform.rect;
             if (area.width <= 0 || area.height <= 0) return;
             float open = owner.OpenAmount;
-            float rest = Mathf.Min(area.width / 181f, area.height / 148f);
-            scale = Mathf.Lerp(rest * owner.Zoom, area.width*.455f/78, open);
-            vertical = Mathf.Lerp(rest * owner.Zoom, area.height*.455f/53, open);
+            // Reserve the longer tail drop before applying tilt. Retract the
+            // hanging portion into the page block as the reading pose settles.
+            float rest = Mathf.Min(area.width / (Style.width + Style.depth + 38),
+                area.height / (Style.height + 60));
+            scale = Mathf.Lerp(rest * owner.Zoom, area.width*Style.ReadScale*.5f/Style.pageWidth, open);
+            vertical = Mathf.Lerp(rest * owner.Zoom, area.height*Style.ReadScale/Style.pageHeight, open);
             offset = area.center + owner.Pan * (1 - open);
-            hinge = -40 * (1 - open);
+            hinge = -Style.width * .5f * (1 - open);
             pose = Quaternion.Slerp(Quaternion.Euler(owner.Tilt.y, owner.Tilt.x, -6), Quaternion.identity, open);
             cosine = Mathf.Cos(open * Mathf.PI);
             sine = Mathf.Sin(open * Mathf.PI);
-            lift = owner.Settings.thickness * (1 - open);
+            lift = Style.depth * (1 - open);
             if (part == Layer.Leaf || part == Layer.Reverse) { DrawLeaf(); return; }
             if (part == Layer.IndexLeft || part == Layer.IndexRight || part == Layer.Stationary)
             {
@@ -66,7 +67,7 @@ namespace SignalJam.UI.MenuNavigation
             }
             if (part == Layer.Illustration) { DrawArt(); return; }
             if (part == Layer.Foil) { DrawFoil(); return; }
-            if (part == Layer.Latch) { DrawLatch(open); return; }
+            if (part == Layer.Frame) { DrawFrame(); return; }
             DrawModel(part == Layer.Board);
         }
 
@@ -101,7 +102,7 @@ namespace SignalJam.UI.MenuNavigation
 
         private Vector3[] local;
         private Vector2[] uv;
-        private int[] indices, order;
+        private int[] indices, order, slots;
 
         // Keep the imported UV0 and independent rigid board. Project into the
         // masked HUD slot without a second scene camera or runtime colliders.
@@ -109,9 +110,13 @@ namespace SignalJam.UI.MenuNavigation
         {
             if (part != Layer.Board && part != Layer.Case) return;
             bool board = part == Layer.Board;
-            var model = Resources.Load<GameObject>(board ? "BoundTome/TomeBoard" : "BoundTome/TomeBody");
+            var model = Resources.Load<GameObject>("BoundTome/" + Style.id + (board ? "Board" : "Body"));
             var filter = model ? model.GetComponentInChildren<MeshFilter>() : null;
-            if (!filter || !filter.sharedMesh || !filter.sharedMesh.isReadable) return;
+            if (!filter || !filter.sharedMesh || !filter.sharedMesh.isReadable)
+            {
+                Debug.LogWarning("Missing or unreadable book mesh: " + Style.id + " / " + part, this);
+                return;
+            }
             var source = filter.sharedMesh;
             var material = filter.GetComponent<MeshRenderer>();
             if (!material || !material.sharedMaterial) return;
@@ -120,6 +125,7 @@ namespace SignalJam.UI.MenuNavigation
             if (uv.Length != source.vertexCount) return;
             indices = source.triangles;
             local = source.vertices;
+            slots = System.Array.ConvertAll(uv,BoundBookStyle.Slot);
             // OBJ handedness varies by importer. The long end is always +X.
             float sign = source.bounds.center.x < 0 ? -1 : 1;
             for (int i=0; i<local.Length; i++)
@@ -142,18 +148,27 @@ namespace SignalJam.UI.MenuNavigation
         {
             if (local == null)
             {
-                if (board) Face(0,-57,82,114,0,cosine<0 ? Paper : owner.Settings.leather);
-                else Face(0,-53,78,106,lift,Paper,false);
+                if (board) Face(0,-Style.height*.5f,Style.width,Style.height,0,cosine<0 ? Paper : Style.Tint(Vector2.zero));
+                else Face(0,-Style.pageHeight*.5f,Style.pageWidth,Style.pageHeight,lift,Paper,false);
                 return;
             }
             // Sort along the part's LOCAL depth, so small raised details on a
             // tilted board never disappear behind its much larger backing quad.
+            float glow = .88f + .12f * Mathf.Cos(owner.Tilt.x * .09f);
             float facing = board ? (pose * new Vector3(-sine,0,cosine)).z : 1;
             for (int i=0;i<local.Length;i++)
             {
                 Vector3 p = local[i];
-                float z = board ? p.z : p.z*lift/24;
-                var shade = !owner.HasWrap && uv[i].x < .83f ? owner.Settings.leather : (Color32)Color.white;
+                float z = board ? p.z : p.z*lift/Style.depth;
+                Color32 shade = owner.HasWrap ? (Color32)Color.white : Style.Trim(slots[i]);
+                // An atlas cell can carry its own painted light/dark ramp.
+                // Keep glow localized to the two dedicated illuminated cells.
+                if (slots[i] >= 38)
+                {
+                    shade = new Color32((byte)(shade.r*glow),(byte)(shade.g*glow),(byte)(shade.b*glow),255);
+                }
+                if (!board && p.y < -Style.height*.5f)
+                    p.y = Mathf.Lerp(p.y,-Style.height*.5f,owner.OpenAmount);
                 mesh.AddVert(Point(p.x,p.y,z,board),shade,uv[i]);
             }
             for (int j=0; j<order.Length; j++)
@@ -163,20 +178,13 @@ namespace SignalJam.UI.MenuNavigation
             }
         }
 
-        private void DrawLatch(float open)
+        private void DrawFrame()
         {
-            if (cosine < 0) return;
-            if (owner.Art)
-            {
-                Face(11,-33,64,66,3,Gold);
-                Face(13,-31,60,62,4,Ink);
-            }
-            float latch = 74 + 7 * Mathf.Clamp01(open * 6);
-            Face(latch,-8,11,16,3,Ink);
-            Face(latch+1,-7,9,14,4,Steel);
-            Face(latch+1,-5,8,10,5,Gold);
-            Face(latch+3,0,4,3,5,Ink);
-            Face(latch+4,-3,2,4,5,Ink);
+            if (cosine <= 0 || !owner.Art) return;
+            float r = Style.PanelRadius;
+            float x = Style.PanelCenter;
+            Face(x-r-2,-r-2,2*r+4,2*r+4,3,Style.Trim(37));
+            Face(x-r-1,-r-1,2*r+2,2*r+2,4,Style.Trim(36));
         }
 
         private void DrawArt()
@@ -185,23 +193,25 @@ namespace SignalJam.UI.MenuNavigation
             if (!sprite || cosine <= 0) return;
             // Only rectangular, non-rotated panel artwork uses this UV path.
             Vector4 uv = UnityEngine.Sprites.DataUtility.GetOuterUV(sprite);
-            float fit = 58 / Mathf.Max(sprite.rect.width, sprite.rect.height);
+            float center = Style.PanelCenter;
+            float fit = 2 * Style.PanelRadius / Mathf.Max(sprite.rect.width, sprite.rect.height);
             float x = sprite.rect.width * fit * .5f, y = sprite.rect.height * fit * .5f;
-            Quad(Point(43-x,-y,4,true),Point(43-x,y,4,true),Point(43+x,y,4,true),
-                Point(43+x,-y,4,true),Color.white,Rect.MinMaxRect(uv.x,uv.y,uv.z,uv.w));
+            Quad(Point(center-x,-y,4,true),Point(center-x,y,4,true),Point(center+x,y,4,true),
+                Point(center+x,-y,4,true),Color.white,Rect.MinMaxRect(uv.x,uv.y,uv.z,uv.w));
         }
 
         private void DrawFoil()
         {
             if (owner.Settings.foilStrength <= 0 || cosine <= 0 || (!owner.Art && !owner.HasWrap)) return;
-            float stripe = 43 + owner.Tilt.x*1.1f + owner.Tilt.y*.5f;
-            for (int row=-29; row<29; row+=2)
+            int radius = Mathf.FloorToInt(Style.PanelRadius);
+            float stripe = Style.PanelCenter + owner.Tilt.x*1.1f + owner.Tilt.y*.5f;
+            for (int row=-radius; row<radius; row+=2)
             {
                 int x = Mathf.RoundToInt(stripe + row*.5f);
                 for (int j=-2;j<=2;j++)
                 {
                     int left = x+j*3;
-                    if (left<14 || left>69) continue;
+                    if (left<Style.PanelCenter-radius || left+3>Style.PanelCenter+radius) continue;
                     Color shade = Color.Lerp(new Color(.4f,1,.85f),new Color(1,.68f,.94f),(j+2)/4f);
                     shade.a = owner.Settings.foilStrength * (1-Mathf.Abs(j)*.4f);
                     Face(left,row,3,2,4,shade);
@@ -215,10 +225,10 @@ namespace SignalJam.UI.MenuNavigation
             if (still ? !owner.Outgoing : (!owner.Incoming || owner.Outgoing)) return;
             bool left = still ? owner.Direction > 0 : part == Layer.IndexLeft;
             if (!still && left && cosine >= 0) return;
-            const float w = 78, h = 53;
+            float w = Style.pageWidth, h = Style.pageHeight*.5f;
             float side = left ? -1 : 1;
             // On opening, the right half stays on the block, the left rides
-            // the inner board. At rest both match the actual .91-scale canvas.
+            // the inner board. At rest both match the live dossier canvas.
             bool moving = left && !still;
             float edge = moving ? w : w*side;
             float z = moving ? -1 : lift;
@@ -232,8 +242,8 @@ namespace SignalJam.UI.MenuNavigation
             float t = owner.Turn;
             bool back = part == Layer.Reverse;
             const int strips = 32;
-            const float halfWidth = 78;
-            const float halfHeight = 53;
+            float halfWidth = Style.pageWidth;
+            float halfHeight = Style.pageHeight*.5f;
             float previous = 0, height = 0;
             for (int i=1; i<=strips; i++)
             {

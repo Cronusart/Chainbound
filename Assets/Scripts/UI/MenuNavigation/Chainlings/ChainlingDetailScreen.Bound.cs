@@ -37,7 +37,9 @@ namespace SignalJam.UI.MenuNavigation
             if (!art && portraitImage) art = portraitImage.sprite;
 
             ResetBookTransform();
-            boundView = BoundBookPresenter.Create(bookPageGroup, binding, art, () => AnimateBinding(true));
+            var style = preview ? BoundBookCatalog.Current.Resolve(binding.previewStyle) :
+                BoundBookCatalog.Current.Resolve("Tome",snapshot.bindingCluster,snapshot.bindingCoverAsset);
+            boundView = BoundBookPresenter.CreateStyled(bookPageGroup,binding,art,() => AnimateBinding(true),style);
             if (preview) boundView.SetAtlas(binding.previewAtlas);
             if (fetchAtlas)
             {

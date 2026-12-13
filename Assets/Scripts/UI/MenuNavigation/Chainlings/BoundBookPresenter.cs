@@ -14,8 +14,8 @@ namespace SignalJam.UI.MenuNavigation
         [Range(0, 1)] public float foilStrength = .32f;
         [Range(1.25f, 4)] public float maximumZoom = 2.7f;
         [Range(0.2f, 1.5f)] public float openSeconds = .74f;
-        [Range(8, 30)] public int thickness = 23;
-        public Color32 leather = new Color32(135, 44, 55, 255);
+        [Tooltip("BookStyles id for the Play Mode preview. Production uses the recorded cover assignment.")]
+        public string previewStyle = "Tome";
         public Vector2 inspectionAngle = new Vector2(23, -19);
         [Tooltip("Optional local proof, used only by the Play Mode context menu.")]
         public Sprite previewArt;
@@ -38,6 +38,7 @@ namespace SignalJam.UI.MenuNavigation
         IDragHandler, IScrollHandler, ISubmitHandler, IInitializePotentialDragHandler
     {
         internal BoundBookSettings Settings { get; private set; }
+        internal BoundBookStyle Style { get; private set; }
         internal Sprite Art { get; private set; }
         internal float OpenAmount { get; private set; }
         internal float Turn { get; private set; }
@@ -49,7 +50,7 @@ namespace SignalJam.UI.MenuNavigation
 
         private RectTransform rect;
         private CanvasGroup pages;
-        private BoundBookGraphic binding, board, latch, artwork, foil, leaf, reverse, stationary, indexRight, indexLeft;
+        private BoundBookGraphic binding, board, frame, artwork, foil, leaf, reverse, stationary, indexRight, indexLeft;
         private readonly BoundSheetCapture capture = new BoundSheetCapture();
         internal RenderTexture Outgoing { get; private set; }
         internal RenderTexture Incoming { get; private set; }
@@ -83,9 +84,9 @@ namespace SignalJam.UI.MenuNavigation
             Art = null;
             binding.SetAllDirty();
             board.SetAllDirty();
-            latch.SetVerticesDirty();
+            frame.SetAllDirty();
             artwork.SetAllDirty();
-            foil.SetVerticesDirty();
+            foil.SetAllDirty();
         }
 
         private bool printingTurn;
@@ -197,7 +198,11 @@ namespace SignalJam.UI.MenuNavigation
         }
 
         internal static BoundBookPresenter Create(CanvasGroup stack, BoundBookSettings settings,
-            Sprite cover, Action onOpen)
+            Sprite cover, Action onOpen) =>
+            CreateStyled(stack,settings,cover,onOpen,BoundBookCatalog.Current.Resolve(settings.previewStyle));
+
+        internal static BoundBookPresenter CreateStyled(CanvasGroup stack, BoundBookSettings settings,
+            Sprite cover, Action onOpen, BoundBookStyle style)
         {
             RectTransform source = (RectTransform)stack.transform;
             var root = new GameObject("Bound encyclopedia", typeof(RectTransform), typeof(RectMask2D));
@@ -215,12 +220,13 @@ namespace SignalJam.UI.MenuNavigation
             view.rect = r;
             view.pages = stack;
             view.Settings = settings;
+            view.Style = style;
             view.Art = cover;
             view.open = onOpen;
             view.binding = view.Graphic(BoundBookGraphic.Layer.Case, r);
             view.indexRight = view.Graphic(BoundBookGraphic.Layer.IndexRight,r);
             view.board = view.Graphic(BoundBookGraphic.Layer.Board,r);
-            view.latch = view.Graphic(BoundBookGraphic.Layer.Latch,r);
+            view.frame = view.Graphic(BoundBookGraphic.Layer.Frame,r);
             view.indexLeft = view.Graphic(BoundBookGraphic.Layer.IndexLeft,r);
             view.artwork = view.Graphic(BoundBookGraphic.Layer.Illustration, r);
             view.foil = view.Graphic(BoundBookGraphic.Layer.Foil, r);
@@ -308,7 +314,7 @@ namespace SignalJam.UI.MenuNavigation
             pages.alpha = Incoming ? 0 : reveal;
             indexLeft.SetVerticesDirty();
             indexRight.SetVerticesDirty();
-            pages.transform.localScale = Vector3.one * Mathf.Lerp(.82f,.91f,reveal);
+            pages.transform.localScale = Vector3.one * Mathf.Lerp(.82f,Style.ReadScale,reveal);
             Repaint();
         }
 
@@ -326,7 +332,7 @@ namespace SignalJam.UI.MenuNavigation
             ReleaseInk();
             busy = false;
             binding.raycastTarget = false;
-            pages.transform.localScale = Vector3.one * .91f;
+            pages.transform.localScale = Vector3.one * Style.ReadScale;
             pages.alpha = 1;
             pages.blocksRaycasts = pages.interactable = true;
             Curl(0,1);
@@ -355,7 +361,7 @@ namespace SignalJam.UI.MenuNavigation
         {
             binding.SetVerticesDirty();
             board.SetVerticesDirty();
-            latch.SetVerticesDirty();
+            frame.SetVerticesDirty();
             artwork.SetVerticesDirty();
             foil.SetVerticesDirty();
         }

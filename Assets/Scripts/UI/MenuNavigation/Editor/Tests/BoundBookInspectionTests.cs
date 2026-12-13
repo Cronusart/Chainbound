@@ -72,8 +72,16 @@ public sealed class BoundBookInspectionTests
         Assert.That(stack.transform.childCount,Is.Zero);
     }
 
-    [TestCase("TomeBody")]
-    [TestCase("TomeBoard")]
+    private static System.Collections.IEnumerable BookParts()
+    {
+        foreach (var stem in new[] { "Tome", "Field", "Oak", "Star", "Iron", "Tide", "Silk", "Ember" })
+        {
+            yield return stem + "Body";
+            yield return stem + "Board";
+        }
+    }
+
+    [TestCaseSource(nameof(BookParts))]
     public void BindingImportsWithReadableUvAndDedicatedTrim(string part)
     {
         var model = Resources.Load<GameObject>("BoundTome/" + part);
@@ -118,7 +126,7 @@ public sealed class BoundBookInspectionTests
         string key = new string('1',32);
         string Resolve(string project,string cluster,string address) =>
             (string)url.Invoke(null,new object[]{project,cluster,address});
-        Assert.That(Resolve(host,"devnet",key),Does.EndWith("/covers/v1/devnet/"+key+".png"));
+        Assert.That(Resolve(host,"devnet",key),Does.EndWith("/covers/v2/devnet/"+key+".png"));
         Assert.That(Resolve(host,"other",key),Is.Null);
         Assert.That(Resolve(host,"devnet","../"+key),Is.Null);
         Assert.That(Resolve("http://example.invalid","devnet",key),Is.Null);
@@ -126,5 +134,30 @@ public sealed class BoundBookInspectionTests
         Assert.That(header.Invoke(null,new object[]{bytes}),Is.True);
         bytes[18] = 2;
         Assert.That(header.Invoke(null,new object[]{bytes}),Is.False);
+    }
+
+    [TestCase("Tome",78,106,24)]
+    [TestCase("Field",65,88,10)]
+    [TestCase("Oak",90,100,28)]
+    [TestCase("Star",74,116,18)]
+    [TestCase("Iron",84,108,36)]
+    [TestCase("Tide",96,90,20)]
+    [TestCase("Silk",68,100,14)]
+    [TestCase("Ember",80,104,32)]
+    [TestCase("missing",78,106,24)]
+    public void PreviewSelectsExpectedPageBlock(string id,int width,int height,int depth)
+    {
+        var book = (BoundBookPresenter)typeof(BoundBookPresenter)
+            .GetMethod("Create",BindingFlags.Static|BindingFlags.NonPublic)
+            .Invoke(null,new object[]{stack,new BoundBookSettings {previewStyle=id},null,(Action)(() => {})});
+        object style = typeof(BoundBookPresenter).GetProperty("Style",Private).GetValue(book);
+        int Dimension(string field) => (int)style.GetType().GetField(field).GetValue(style);
+        Assert.That(Dimension("pageWidth"),Is.EqualTo(width));
+        Assert.That(Dimension("pageHeight"),Is.EqualTo(height));
+        Assert.That(Dimension("depth"),Is.EqualTo(depth));
+        Assert.That(style.GetType().GetField("id").GetValue(style),Is.EqualTo(id=="missing" ? "Tome" : id));
+        var mesh = Resources.Load<GameObject>("BoundTome/"+(id=="missing" ? "Tome" : id)+"Body")
+            .GetComponentInChildren<MeshFilter>().sharedMesh;
+        Assert.That(mesh.bounds.size.z*16, Is.EqualTo(depth+3).Within(.01f));
     }
 }
