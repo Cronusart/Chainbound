@@ -1,0 +1,4 @@
+newmtl scenery
+Kd 1.000000 1.000000 1.000000
+illum 0
+map_Kd ../../SocialLobby/social_lobby_scenery.png

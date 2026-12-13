@@ -25,7 +25,10 @@ public class TimeOfDayManager : MonoBehaviour, ITimeOfDayController
     // ============================================
     
     private static TimeOfDayManager instance;
-    
+    // The missing-instance warning fires once per domain: callers poll Instance every frame (WindowBeamController
+    // runs in Edit Mode too), and a warning per call flooded Editor.log and stalled the Editor's main thread.
+    private static bool warnedMissingInstance;
+
     /// <summary>
     /// Event fired when TimeOfDayManager instance becomes available.
     /// Useful for components that need to connect after scene loads.
@@ -55,8 +58,9 @@ public class TimeOfDayManager : MonoBehaviour, ITimeOfDayController
                     instance = managers[0];
                     Debug.Log($"[TimeOfDayManager] Found instance via FindObjectsOfType: {instance.gameObject.name} (ID: {instance.GetEntityId()})");
                 }
-                else
+                else if (!warnedMissingInstance && Application.isPlaying)
                 {
+                    warnedMissingInstance = true;
                     Debug.LogWarning("[TimeOfDayManager] No instance found in scene! Time-of-day features will not work. " +
                                     "Ensure TimeOfDayManager exists in GameServicesContainer.");
                 }

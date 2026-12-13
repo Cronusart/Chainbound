@@ -40,7 +40,7 @@ namespace Chainbound.Combat
             {
                 if (rankedLock && zeroFavorInRanked)
                     return 0;
-                return AmpouleFavorPoints + PartyFavorPoints;
+                return AmpouleFavorPoints + PartyFavorPoints + (rankedLock ? 0 : EquipmentWorkbench.Bonus("favor"));
             }
         }
 
@@ -117,7 +117,7 @@ namespace Chainbound.Combat
                 ? active.Config
                 : FavorConfigSO.CreateRuntimeDefault();
 
-        public static int CurrentScore => active != null ? active.CurrentFavorScore : 0;
+        public static int CurrentScore => active != null ? active.CurrentFavorScore : EquipmentWorkbench.Bonus("favor");
 
         public static void Register(FavorService service)
         {

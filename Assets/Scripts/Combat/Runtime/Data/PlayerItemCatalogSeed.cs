@@ -74,7 +74,7 @@ namespace Chainbound.Combat
                 Def("chainling_patch", "Chainling Patch", "Applies a small HP patch to one Chainling.", PlayerItemCategory.Field, PlayerItemEffectFamily.HealSingle, heal: 30),
                 Def("chainling_update", "Chainling Update", "Applies a moderate HP update to one Chainling.", PlayerItemCategory.Field, PlayerItemEffectFamily.HealSingle, heal: 70),
                 Def("chainling_reformat", "Chainling Reformat", "Fully restores one Chainling's HP.", PlayerItemCategory.Field, PlayerItemEffectFamily.HealSingle, heal: 9999),
-                Def("system_flush", "System Flush", "Heals and clears common statuses.", PlayerItemCategory.Field, PlayerItemEffectFamily.StatusClear, heal: 40),
+                Def("system_flush", "System Flush", "Restores 40 HP to one Chainling.", PlayerItemCategory.Field, PlayerItemEffectFamily.StatusClear, heal: 40),
                 Def("chainling_reboot", "Chainling Reboot", "Reboots a fainted Chainling.", PlayerItemCategory.Field, PlayerItemEffectFamily.Revive),
                 Def("party_patch", "Party Patch", "Applies a small HP patch to the whole party.", PlayerItemCategory.Field, PlayerItemEffectFamily.HealParty, heal: 15),
                 Def(PlayerMovementSpeedConsumable.ItemId, "Nitro Brew", "A short-burn motor brew. Movement quickens, then settles back to your normal pace.", PlayerItemCategory.Field, PlayerItemEffectFamily.MovementSpeedBoost),
@@ -116,6 +116,7 @@ namespace Chainbound.Combat
                 Def("cold_beer", "Cold Beer", "A cold beer from Momo. Toby wants it with his coffee, still hot.", PlayerItemCategory.Quest, PlayerItemEffectFamily.None, maxStack: 1),
                 Def("tobys_delivery", "Toby's Delivery", "Two brewed blacks and a cold beer, packed for Professor Toby.", PlayerItemCategory.Quest, PlayerItemEffectFamily.None, maxStack: 1),
                 Def("lucky_crayon", "Lucky Crayon", "Fisher-Ape's lucky crayon. He says it catches the strong ones.", PlayerItemCategory.Quest, PlayerItemEffectFamily.None, maxStack: 1),
+                Def("big_brain_book", "Big Brain Book", "Momo's well-thumbed field guide. Opens the Big Brain Book in your menu.", PlayerItemCategory.Quest, PlayerItemEffectFamily.None, maxStack: 1),
             };
         }
 

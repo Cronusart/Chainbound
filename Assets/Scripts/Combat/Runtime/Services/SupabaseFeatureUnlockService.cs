@@ -3,20 +3,22 @@ using UnityEngine;
 
 namespace Chainbound.Combat
 {
+    /// <summary>
+    /// Adapter from the Player Menu's <see cref="IFeatureUnlockService"/> to <see cref="FeatureUnlockRuntime"/>, which owns
+    /// unlock state per profile. Refreshing fetches the server progression flags and reports them to the runtime.
+    /// </summary>
     public class SupabaseFeatureUnlockService : MonoBehaviour, IFeatureUnlockService
     {
+        private const string HandbookFlag = "handbook_unlocked";
+
         [SerializeField] private SupabasePlayerStatsProvider statsProvider;
         [SerializeField] private SupabaseConfigSO supabaseConfig;
-        [SerializeField] private string handbookPrefsKey = "SignalJam_HandbookUnlocked";
+        [Tooltip("Editor/testing only: treat the Big Brain Book as unlocked.")]
         [SerializeField] private bool inspectorHandbookOverride = false;
         [SerializeField] private bool enableDebugLogs = true;
 
-        private bool cachedHandbookUnlocked;
-
         public bool IsHandbookUnlocked =>
-            inspectorHandbookOverride ||
-            cachedHandbookUnlocked ||
-            (!string.IsNullOrWhiteSpace(handbookPrefsKey) && PlayerPrefs.GetInt(handbookPrefsKey, 0) == 1);
+            inspectorHandbookOverride || FeatureUnlockRuntime.IsUnlocked(FeatureUnlockRuntime.Handbook);
 
         private void Awake()
         {
@@ -29,25 +31,14 @@ namespace Chainbound.Combat
         public async Task<bool> RefreshHandbookUnlockedAsync(string playerProfileId, string walletAddress)
         {
             if (inspectorHandbookOverride)
-            {
-                cachedHandbookUnlocked = true;
                 return true;
-            }
 
             SupabasePlayerStatsProvider provider = ResolveStatsProvider();
             if (provider == null)
                 return IsHandbookUnlocked;
 
-            PlayerStatsSnapshot stats = await provider.FetchStatsAsync(playerProfileId, walletAddress);
-            if (stats != null)
-            {
-                cachedHandbookUnlocked = stats.handbookUnlocked;
-                if (cachedHandbookUnlocked && !string.IsNullOrWhiteSpace(handbookPrefsKey))
-                {
-                    PlayerPrefs.SetInt(handbookPrefsKey, 1);
-                    PlayerPrefs.Save();
-                }
-            }
+            // FetchStatsAsync reports the progression flags to FeatureUnlockRuntime.
+            await provider.FetchStatsAsync(playerProfileId, walletAddress);
 
             if (enableDebugLogs)
                 Debug.Log($"[SupabaseFeatureUnlockService] handbookUnlocked={IsHandbookUnlocked}", this);
@@ -57,12 +48,8 @@ namespace Chainbound.Combat
 
         public void SetHandbookUnlockedLocal(bool unlocked)
         {
-            cachedHandbookUnlocked = unlocked;
-            if (!string.IsNullOrWhiteSpace(handbookPrefsKey))
-            {
-                PlayerPrefs.SetInt(handbookPrefsKey, unlocked ? 1 : 0);
-                PlayerPrefs.Save();
-            }
+            GameSessionContext session = GameSessionContext.Instance;
+            FeatureUnlockRuntime.ReportFlag(session != null ? session.PlayerProfileId : "", HandbookFlag, unlocked);
         }
 
         private SupabasePlayerStatsProvider ResolveStatsProvider()

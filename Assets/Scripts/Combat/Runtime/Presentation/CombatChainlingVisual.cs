@@ -12,7 +12,7 @@ namespace Chainbound.Combat
     /// Combat Chainlings:
     /// - Face a fixed direction (mirrored via UV flip for opposing team)
     /// - Play simple combat animations: Idle, MeleeAttack, RangedAttack, Hit
-    /// - Show damage flash (white tint) on hit
+    /// - Show a palette silhouette flash on hit (see Flash)
     /// - Report animation completion so the presenter can drive timing
     ///
     /// No directional sprites, no camera-relative positioning, no legacy mode.
@@ -107,12 +107,21 @@ namespace Chainbound.Combat
         [Tooltip("Flip the sprite horizontally (set true for the team facing left).")]
         [SerializeField] private bool flipX = false;
 
-        [Header("Damage Flash")]
-        [Tooltip("Color to tint the sprite during a damage flash.")]
-        [SerializeField] private Color flashColor = Color.white;
+        [Header("Hit Flash")]
+        [Tooltip("Silhouette colour for hits without a tone. Snapped to Resurrect 64 when a flash starts.")]
+        [SerializeField] private Color hitFlashColor = Color.white;
 
-        [Tooltip("Duration of the damage flash in seconds.")]
-        [SerializeField] private float flashDuration = 0.12f;
+        [Tooltip("Frames the silhouette holds on a normal hit, counted at Hit Flash Frames Per Second.")]
+        [Min(1)]
+        [SerializeField] private int hitFlashFrames = 2;
+
+        [Tooltip("Extra frames a critical hit holds the silhouette.")]
+        [Min(0)]
+        [SerializeField] private int criticalExtraFlashFrames = 1;
+
+        [Tooltip("Cadence that hit flash frames are counted at.")]
+        [Min(1f)]
+        [SerializeField] private float hitFlashFramesPerSecond = 30f;
 
         [Header("Debug")]
         [SerializeField] private bool enableDebugLogs = false;
@@ -151,6 +160,8 @@ namespace Chainbound.Combat
         private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
         private static readonly int OutlineSoftnessId = Shader.PropertyToID("_OutlineSoftness");
         private static readonly int OutlineIntensityId = Shader.PropertyToID("_OutlineIntensity");
+        private static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
+        private static readonly int FlashAmountId = Shader.PropertyToID("_FlashAmount");
 
         private CombatAnimState _currentState = CombatAnimState.Idle;
         private float _animTimer;
@@ -173,8 +184,10 @@ namespace Chainbound.Combat
         private BodyAnimationOverride _swapInOverride;
         private BodyAnimationOverride _swapOutOverride;
 
+        private const float FlashEndEpsilonSeconds = 0.0001f;
         private float _flashTimer;
         private bool _isFlashing;
+        private Color32 _activeFlashColor = new Color32(255, 255, 255, 255);
         private bool _frozen;
 
         private sealed class BodyAnimationOverride
@@ -224,6 +237,12 @@ namespace Chainbound.Combat
         public bool HasSwapOutSequence => HasConfiguredSequence(CombatAnimState.SwapOut);
         public bool CanPlayTemporarySequence => !_frozen && (!_isOneShot || _oneShotComplete) && _currentState == CombatAnimState.Idle;
 
+        /// <summary>True while the hit flash silhouette is showing.</summary>
+        public bool IsFlashing => _isFlashing;
+
+        /// <summary>Palette colour of the current (or last) hit flash.</summary>
+        public Color32 FlashColor => _activeFlashColor;
+
         // Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â
         // Unity Lifecycle
         // Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â
@@ -260,6 +279,7 @@ namespace Chainbound.Combat
             _outlineTargetIntensity = 0f;
             _outlineIntensity = 0f;
             _outlineWidthPixels = 0f;
+            ClearFlashState();
             ApplyTexture();
         }
 
@@ -600,9 +620,15 @@ namespace Chainbound.Combat
             if (!_isFlashing)
                 return;
 
-            _flashTimer -= deltaTime;
-            if (_flashTimer <= 0f)
-                _isFlashing = false;
+            _flashTimer -= Mathf.Max(0f, deltaTime);
+            if (_flashTimer <= FlashEndEpsilonSeconds)
+                ClearFlashState();
+        }
+
+        private void ClearFlashState()
+        {
+            _isFlashing = false;
+            _flashTimer = 0f;
         }
 
         // Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â
@@ -618,6 +644,9 @@ namespace Chainbound.Combat
             int frameIdx = Mathf.Clamp(_currentFrame, 0, seq.Length - 1);
             Sprite sprite = seq[frameIdx];
             if (sprite == null || sprite.texture == null)
+                return;
+
+            if (!EnsureRendererRefs())
                 return;
 
             EnsureQuadMeshForSprite(sprite);
@@ -645,12 +674,12 @@ namespace Chainbound.Combat
             _propBlock.SetVector(MainTexStId, new Vector4(uScale, vScale, uOffset, vOffset));
             _propBlock.SetVector(MainTexTexelSizeId, new Vector4(1f / tw, 1f / th, tw, th));
 
-            // Tint: flash color or material default
+            // Tint stays the material default: the hit flash is the shader's silhouette, never a multiply.
             if (depthWriteMaterial != null && depthWriteMaterial.HasProperty("_Color"))
-            {
-                _propBlock.SetColor(ColorId,
-                    _isFlashing ? flashColor : depthWriteMaterial.GetColor("_Color"));
-            }
+                _propBlock.SetColor(ColorId, depthWriteMaterial.GetColor("_Color"));
+
+            _propBlock.SetColor(FlashColorId, _activeFlashColor);
+            _propBlock.SetFloat(FlashAmountId, _isFlashing ? 1f : 0f);
 
             if (depthWriteMaterial != null && depthWriteMaterial.HasProperty("_Cutoff"))
                 _propBlock.SetFloat(CutoffId, depthWriteMaterial.GetFloat("_Cutoff"));
@@ -658,6 +687,23 @@ namespace Chainbound.Combat
             ApplyOutlineToPropertyBlock();
 
             _meshRenderer.SetPropertyBlock(_propBlock);
+        }
+
+        // Awake normally sets these; resolving them here also covers calls that arrive before Awake.
+        private bool EnsureRendererRefs()
+        {
+            if (_meshRenderer == null)
+                _meshRenderer = GetComponent<MeshRenderer>();
+            if (_meshFilter == null)
+            {
+                _meshFilter = GetComponent<MeshFilter>();
+                // A quad built before the filter was known (profile applied before Awake) still needs a home.
+                if (_meshFilter != null && _quadMesh != null)
+                    _meshFilter.sharedMesh = _quadMesh;
+            }
+            if (_propBlock == null)
+                _propBlock = new MaterialPropertyBlock();
+            return _meshRenderer != null;
         }
 
         private void ApplyOutlineToPropertyBlock()
@@ -989,13 +1035,53 @@ namespace Chainbound.Combat
             return marker / fps;
         }
 
-        /// <summary>
-        /// Trigger a damage flash (brief tint to flashColor).
-        /// </summary>
+        /// <summary>Neutral, non-critical hit flash.</summary>
         public void Flash()
         {
+            Flash(default(CombatHitFlashRequest));
+        }
+
+        /// <summary>
+        /// Starts the hit flash: every opaque pixel becomes one flat colour for a few frames, then the sprite
+        /// returns. The request's tone (or <see cref="hitFlashColor"/>, white by default) is snapped to Resurrect 64,
+        /// and the flash cuts hard on and off, so it never draws a blended, off-palette colour. It shows from the
+        /// frame it is called. Returns the hold in seconds (0 when the visual is inactive).
+        /// </summary>
+        public float Flash(CombatHitFlashRequest request)
+        {
+            float hold = GetFlashHoldSeconds(request.Critical);
+            if (hold <= 0f || !gameObject.activeInHierarchy)
+                return 0f;
+
+            _activeFlashColor = Resurrect64Palette.Snap(request.HasTone ? request.Tone : hitFlashColor);
+            _flashTimer = hold;
             _isFlashing = true;
-            _flashTimer = flashDuration;
+
+            // Apply now: a long next frame would otherwise end the flash before it is ever drawn.
+            ApplyTexture();
+            return hold;
+        }
+
+        /// <summary>
+        /// How long a hit flash holds: <see cref="hitFlashFrames"/> frames, plus <see cref="criticalExtraFlashFrames"/>
+        /// on a crit, at <see cref="hitFlashFramesPerSecond"/>.
+        /// </summary>
+        public float GetFlashHoldSeconds(bool critical)
+        {
+            int frames = Mathf.Max(0, hitFlashFrames);
+            if (critical)
+                frames += Mathf.Max(0, criticalExtraFlashFrames);
+            return frames / Mathf.Max(1f, hitFlashFramesPerSecond);
+        }
+
+        /// <summary>Ends any hit flash at once.</summary>
+        public void StopFlash()
+        {
+            if (!_isFlashing)
+                return;
+
+            ClearFlashState();
+            ApplyTexture();
         }
 
         /// <summary>
@@ -1177,6 +1263,8 @@ namespace Chainbound.Combat
             SetOutlineEnabled(false);
 
             _frozen = false;
+
+            ClearFlashState();
 
             // Reset to idle with the new sprites
             PlayLoop(CombatAnimState.Idle);

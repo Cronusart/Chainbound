@@ -1,0 +1,336 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc2c8e427fc02254fb0e31da990080de, type: 3}
+  m_Name: CombatCinematicsProfile
+  m_EditorClassIdentifier: Chainbound.Combat.Runtime::Chainbound.Combat.CombatCinematicsProfileSO
+  cinematicsEnabled: 1
+  cameraMotion: 1
+  hitStop: 1
+  screenEffects: 1
+  volumePunches: 1
+  lights: 1
+  particles: 1
+  backgroundDim: 1
+  dimMode: 3
+  dimConstant: 0.12
+  dimPulse: 0.24
+  artPixelRows: 180
+  focusLineCount: 32
+  focusLineInner: 0.36
+  flashRadius: 0.6
+  focusLineFlickerHz: 15
+  bodyHeight: 2
+  towardCamera: 0.6
+  castLight:
+    fovPush: 0.985
+    pushInSeconds: 0.25
+    pushHoldSeconds: 0.2
+    pushOutSeconds: 0.35
+    panToSource: 0.02
+    focusLines: 0
+    focusLinesSeconds: 0.3
+    vignette: 0
+    vignetteSeconds: 0.7
+    dimSpike: 0
+    dimSpikeSeconds: 0.6
+    chromatic: 0
+    glowIntensity: 0
+    glowRange: 5
+    glowSeconds: 0.6
+    motes: 0
+  castHeavy:
+    fovPush: 0.965
+    pushInSeconds: 0.3
+    pushHoldSeconds: 0.25
+    pushOutSeconds: 0.35
+    panToSource: 0.04
+    focusLines: 0
+    focusLinesSeconds: 0.3
+    vignette: 0.3
+    vignetteSeconds: 0.7
+    dimSpike: 0.08
+    dimSpikeSeconds: 0.6
+    chromatic: 0.08
+    glowIntensity: 9
+    glowRange: 5
+    glowSeconds: 0.7
+    motes: 8
+  castSignature:
+    fovPush: 0.94
+    pushInSeconds: 0.35
+    pushHoldSeconds: 0.35
+    pushOutSeconds: 0.4
+    panToSource: 0.06
+    focusLines: 0.55
+    focusLinesSeconds: 0.34
+    vignette: 0.45
+    vignetteSeconds: 0.8
+    dimSpike: 0.16
+    dimSpikeSeconds: 0.8
+    chromatic: 0.18
+    glowIntensity: 16
+    glowRange: 6
+    glowSeconds: 0.9
+    motes: 14
+  castSupport:
+    fovPush: 0.985
+    pushInSeconds: 0.25
+    pushHoldSeconds: 0.2
+    pushOutSeconds: 0.35
+    panToSource: 0.02
+    focusLines: 0
+    focusLinesSeconds: 0.3
+    vignette: 0
+    vignetteSeconds: 0.7
+    dimSpike: 0
+    dimSpikeSeconds: 0.6
+    chromatic: 0
+    glowIntensity: 7
+    glowRange: 5
+    glowSeconds: 0.7
+    motes: 6
+  releaseKick: 0.035
+  releaseFocusLinesSignature: 0.4
+  hitLight:
+    hitStopSeconds: 0.05
+    hitStopTimeScale: 0.06
+    fovPunch: 0.97
+    punchInSeconds: 0.04
+    punchOutSeconds: 0.22
+    panToTarget: 0.04
+    kick: 0.06
+    kickSeconds: 0.2
+    kickFrequency: 26
+    focusLines: 0.5
+    focusLinesSeconds: 0.14
+    flash: 0
+    flashSeconds: 0.06
+    signalTear: 0
+    signalTearSeconds: 0.12
+    lensPunch: 0
+    chromaticPunch: 0.12
+    lensSeconds: 0.2
+    dimSpike: 0.06
+    dimSpikeSeconds: 0.18
+    lightIntensity: 10
+    lightRange: 5
+    lightSeconds: 0.22
+    sparks: 8
+    typeBits: 4
+    dust: 0
+  hitHeavy:
+    hitStopSeconds: 0.075
+    hitStopTimeScale: 0.05
+    fovPunch: 0.94
+    punchInSeconds: 0.05
+    punchOutSeconds: 0.3
+    panToTarget: 0.07
+    kick: 0.14
+    kickSeconds: 0.3
+    kickFrequency: 22
+    focusLines: 0.7
+    focusLinesSeconds: 0.2
+    flash: 0.16
+    flashSeconds: 0.05
+    signalTear: 0
+    signalTearSeconds: 0.12
+    lensPunch: 0.16
+    chromaticPunch: 0.28
+    lensSeconds: 0.28
+    dimSpike: 0.12
+    dimSpikeSeconds: 0.25
+    lightIntensity: 20
+    lightRange: 7
+    lightSeconds: 0.3
+    sparks: 14
+    typeBits: 6
+    dust: 8
+  hitSignature:
+    hitStopSeconds: 0.09
+    hitStopTimeScale: 0.05
+    fovPunch: 0.91
+    punchInSeconds: 0.05
+    punchOutSeconds: 0.36
+    panToTarget: 0.09
+    kick: 0.2
+    kickSeconds: 0.36
+    kickFrequency: 20
+    focusLines: 1
+    focusLinesSeconds: 0.28
+    flash: 0.28
+    flashSeconds: 0.07
+    signalTear: 0.35
+    signalTearSeconds: 0.14
+    lensPunch: 0.24
+    chromaticPunch: 0.42
+    lensSeconds: 0.32
+    dimSpike: 0.18
+    dimSpikeSeconds: 0.32
+    lightIntensity: 30
+    lightRange: 8
+    lightSeconds: 0.38
+    sparks: 20
+    typeBits: 10
+    dust: 10
+  blocked:
+    hitStopSeconds: 0.05
+    hitStopTimeScale: 0.06
+    fovPunch: 0.97
+    punchInSeconds: 0.04
+    punchOutSeconds: 0.22
+    panToTarget: 0.03
+    kick: 0.07
+    kickSeconds: 0.2
+    kickFrequency: 26
+    focusLines: 0.25
+    focusLinesSeconds: 0.14
+    flash: 0.1
+    flashSeconds: 0.06
+    signalTear: 0
+    signalTearSeconds: 0.12
+    lensPunch: 0
+    chromaticPunch: 0.14
+    lensSeconds: 0.2
+    dimSpike: 0.06
+    dimSpikeSeconds: 0.18
+    lightIntensity: 12
+    lightRange: 5
+    lightSeconds: 0.22
+    sparks: 10
+    typeBits: 0
+    dust: 0
+  knockOut:
+    hitStopSeconds: 0.32
+    hitStopTimeScale: 0.3
+    fovPunch: 0.88
+    punchInSeconds: 0.06
+    punchOutSeconds: 0.7
+    panToTarget: 0.12
+    kick: 0.24
+    kickSeconds: 0.45
+    kickFrequency: 18
+    focusLines: 1
+    focusLinesSeconds: 0.4
+    flash: 0.34
+    flashSeconds: 0.08
+    signalTear: 0.6
+    signalTearSeconds: 0.26
+    lensPunch: 0.3
+    chromaticPunch: 0.55
+    lensSeconds: 0.5
+    dimSpike: 0.25
+    dimSpikeSeconds: 0.7
+    lightIntensity: 28
+    lightRange: 9
+    lightSeconds: 0.5
+    sparks: 24
+    typeBits: 12
+    dust: 12
+  critExtraHitStop: 0.03
+  critFovScale: 0.97
+  critExtraFlash: 0.22
+  critSignalTear: 0.45
+  critParticleScale: 1.5
+  damageShareBonus: 0.35
+  supportGlowIntensity: 7
+  supportMotes: 6
+  victory:
+    loopSeconds: 2.6
+    fovPush: 0.86
+    pushSeconds: 1.4
+    panToWinners: 0.1
+    hopHeight: 0.55
+    hopSeconds: 0.34
+    hopStagger: 0.14
+    dim: 0.3
+    glowIntensity: 12
+    glowRange: 9
+    fireworkSparks: 26
+    risingGlints: 8
+    rayCount: 14
+    raySpin: 0.035
+    rayOpacity: 0.6
+    glowCircleOpacity: 0.5
+    opacityFalloff: 1
+    glintFps: 15
+    glintDelay: 0.2
+  screenFxShader: {fileID: 4800000, guid: 39adac2b3aef1574583036e25d41fd5a, type: 3}
+  backgroundDimShader: {fileID: 4800000, guid: bf901c3e876bad14aa39f319672f4628, type: 3}
+  victoryRaysShader: {fileID: 4800000, guid: b7a349f208d35704594711a156edd3d9, type: 3}
+  particleSheets:
+  - tag: sparks
+    material: {fileID: 2100000, guid: ca698628698e6bf4088249d1e63a954f, type: 2}
+    tiles: 4
+    gravity: 1.6
+    drag: 0.12
+  - tag: embers
+    material: {fileID: 2100000, guid: 5ea22f1dd937d0d489a2a9e342fbe25a, type: 2}
+    tiles: 4
+    gravity: 0.5
+    drag: 0.06
+  - tag: dust
+    material: {fileID: 2100000, guid: 250d9c73913bf6943a5b2466628a1da1, type: 2}
+    tiles: 4
+    gravity: -0.05
+    drag: 0.2
+  - tag: glints
+    material: {fileID: 2100000, guid: 2c461f79c29ee4c4aaa93193c6c3536b, type: 2}
+    tiles: 4
+    gravity: 0
+    drag: 0.05
+  - tag: shards
+    material: {fileID: 2100000, guid: aed3a81122410a14f84ab10d771bbb71, type: 2}
+    tiles: 4
+    gravity: 2.2
+    drag: 0.05
+  - tag: bits
+    material: {fileID: 2100000, guid: 3ac5c9a14720f704384d9d3d907bbb41, type: 2}
+    tiles: 4
+    gravity: 1.2
+    drag: 0.08
+  - tag: snow
+    material: {fileID: 2100000, guid: 3251ff929d7e5aa4a984516a70a0d6ae, type: 2}
+    tiles: 4
+    gravity: 0.35
+    drag: 0.1
+  - tag: bubbles
+    material: {fileID: 2100000, guid: 35e6f6c8d71a44748a927040c47ff660, type: 2}
+    tiles: 4
+    gravity: -0.35
+    drag: 0.1
+  - tag: coins
+    material: {fileID: 2100000, guid: 2bc4f3b29ce311743b7188e99e4e4be2, type: 2}
+    tiles: 4
+    gravity: 2.4
+    drag: 0.02
+  - tag: confetti
+    material: {fileID: 2100000, guid: 743ea7124514ed441b9a8ee596e266c1, type: 2}
+    tiles: 6
+    gravity: 0.9
+    drag: 0.1
+  victoryGlintFrames:
+  - {fileID: 21300000, guid: e1b3389cbd6145c479ee6f0f1f598d9b, type: 3}
+  - {fileID: 21300000, guid: edba82367901a92419099b28e6de060c, type: 3}
+  - {fileID: 21300000, guid: af856f359d7bd7b46aec5fc82a74b379, type: 3}
+  - {fileID: 21300000, guid: 1512dec74fea5234e8b33be94b2da7b0, type: 3}
+  - {fileID: 21300000, guid: 9c20c6d842254874d825e87bb4df95b9, type: 3}
+  - {fileID: 21300000, guid: f21d31437ecf9bc4caf8b7045375ad47, type: 3}
+  - {fileID: 21300000, guid: 5a288df9ece20c841bdd5a6b41461a63, type: 3}
+  - {fileID: 21300000, guid: 04436387b4311ad4aa8466bb79dbce43, type: 3}
+  - {fileID: 21300000, guid: bd14916e342ea04419053133f78cbb7f, type: 3}
+  - {fileID: 21300000, guid: 613e9fe6817c0b4438eb33e1146b201a, type: 3}
+  - {fileID: 21300000, guid: 1acf60f8319c7394b8394033cd40f96d, type: 3}
+  - {fileID: 21300000, guid: 54df21708450668419560e432168b15e, type: 3}
+  - {fileID: 21300000, guid: dddf8058e18e8844bb2f5d641bab1370, type: 3}
+  - {fileID: 21300000, guid: ea7ceae08725be44fb8f35bdd0fe2d79, type: 3}
+  - {fileID: 21300000, guid: d0f4a26a6932858478577479ae7f97d0, type: 3}
+  glintsTexture: {fileID: 2800000, guid: e242151fd99ad3d4e9a5880270ad36a4, type: 3}

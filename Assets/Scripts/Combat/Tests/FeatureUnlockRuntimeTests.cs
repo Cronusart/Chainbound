@@ -95,6 +95,54 @@ namespace Chainbound.Combat.Tests
             Assert.That(changes, Is.EqualTo(2));
         }
 
+        [Test]
+        public void RamShop_UnlocksWithRogsFlagOrOnceTheIntroIsComplete()
+        {
+            FeatureUnlockRuntime.ConfigureForTests(FeatureUnlockConfigSO.DefaultRules(), () => currentProfile);
+            FeatureUnlockRuntime.Changed += () => changes++;
+            bool Shop() => FeatureUnlockRuntime.IsUnlocked(FeatureUnlockRuntime.RamShop);
+
+            Assert.That(Shop(), Is.False, "Locked on a new game.");
+
+            FeatureUnlockRuntime.ReportFlag("p1", FeatureUnlockRuntime.RamShopFlag, true);
+            Assert.That(Shop(), Is.True, "Rog unlocks it.");
+
+            FeatureUnlockRuntime.ReportFlag("p1", FeatureUnlockRuntime.RamShopFlag, false);
+            Assert.That(Shop(), Is.False);
+
+            FeatureUnlockRuntime.ReportCompletedQuests("p1", new[] { "coffee_and_beer", "chainbound_intro" });
+            Assert.That(Shop(), Is.True, "A player who finished the intro keeps the shop on any device.");
+
+            FeatureUnlockRuntime.ReportQuestCompleted("p1", "chainbound_intro", false);
+            Assert.That(Shop(), Is.False);
+
+            FeatureUnlockRuntime.ReportQuestCompleted("p1", "chainbound_intro", true);
+            Assert.That(Shop(), Is.True);
+        }
+
+        [Test]
+        public void CompletedQuests_AreScopedToTheProfileAndIgnoreQuestsNoRuleNames()
+        {
+            FeatureUnlockRuntime.ConfigureForTests(FeatureUnlockConfigSO.DefaultRules(), () => currentProfile);
+            FeatureUnlockRuntime.Changed += () => changes++;
+            bool Shop() => FeatureUnlockRuntime.IsUnlocked(FeatureUnlockRuntime.RamShop);
+
+            int before = changes;
+            FeatureUnlockRuntime.ReportQuestCompleted("p1", "coffee_and_beer", true);
+            Assert.That(changes, Is.EqualTo(before), "A quest no rule names changes nothing.");
+
+            currentProfile = "p1";
+            FeatureUnlockRuntime.ReportCompletedQuests("p1", new[] { "chainbound_intro" });
+            Assert.That(Shop(), Is.True);
+
+            currentProfile = "p2";
+            Assert.That(Shop(), Is.False, "p2 hasn't finished the intro.");
+
+            FeatureUnlockRuntime.ReportCompletedQuests("p2", new string[0]);
+            currentProfile = "p1";
+            Assert.That(Shop(), Is.False, "p2's snapshot replaced p1's until p1 reports again.");
+        }
+
         private static InventorySnapshot Bag(string itemId, int quantity)
         {
             var snapshot = new InventorySnapshot();

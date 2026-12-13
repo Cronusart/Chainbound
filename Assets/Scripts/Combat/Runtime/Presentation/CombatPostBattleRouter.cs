@@ -77,6 +77,7 @@ namespace Chainbound.Combat
         private Task _progressionGrantTask;
         private Task _victoryKnownGrantTask;
         private PreparedBattleRewards _preparedRewards;
+        private ChainlingProgressionRewardTablesSO _resolvedProgressionTables;
 
         private InputActionMap _playerMap;
 
@@ -156,6 +157,7 @@ namespace Chainbound.Combat
                 : _resolvedRewardConfig != null
                     ? _resolvedRewardConfig.progressionRewardTables
                     : null;
+            _resolvedProgressionTables = tables;
 
             _rewardCalculator = new StandardBattleRewardCalculator(
                 _resolvedRewardConfig,
@@ -234,6 +236,8 @@ namespace Chainbound.Combat
                 summary = _rewardSummary,
                 progressionCompletion = _progressionGrantTask,
                 victoryKnownCompletion = _victoryKnownGrantTask,
+                progressionRewardTables = _resolvedProgressionTables,
+                progressionEventCatalog = progressionEventCatalog,
             };
             _battleReport?.SetPreparedRewards(_preparedRewards);
             return _preparedRewards;

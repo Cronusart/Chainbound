@@ -29,6 +29,16 @@ import {
   loadOwnershipConfig,
   MAINNET_GENESIS_HASH,
 } from "./ownership_spine.ts";
+import {
+  AccountReader,
+  getUsdPrice,
+  PriceFeedRow,
+  priceSnapshotColumns,
+  PriceUnavailableError,
+  quoteAtomicAmount,
+  rpcAccountReader,
+  UsdPrice,
+} from "./price_feeds.ts";
 
 const RAM_PURCHASE_RECEIPT_DISCRIMINATOR = Uint8Array.from([37, 105, 212, 100, 110, 164, 29, 144]);
 export const RAM_SHOP_COMPUTE_UNIT_LIMIT = 200_000;
@@ -87,6 +97,9 @@ export interface PurchaseOrderRow extends JsonMap {
   balance_version?: number | null;
   failure_code: string | null;
   quote_expires_at: string;
+  /** The 'usd_feed' quote's snapshot; null on 'fixed_atomic' orders. */
+  usd_price_cents?: number | null;
+  priced_at?: string | null;
 }
 
 export class RamShopError extends Error {
@@ -245,6 +258,61 @@ export async function secretsMatch(provided: string, expected: string): Promise<
   return diff === 0;
 }
 
+// R2 Task 10: 'fixed_atomic' quotes the price row's atomic_amount (today); 'usd_feed'
+// quotes the bundle's usd_price_cents at a checked server-side price, rounding up.
+// Only the catalog and prepare read prices. Confirm, status and reconcile settle
+// against the order's stored payment_atomic_amount.
+export type RamShopPricingMode = "fixed_atomic" | "usd_feed";
+/** A 'usd_feed' quote lives at most this long, whatever quote_ttl_seconds says. */
+export const USD_QUOTE_MAX_TTL_SECONDS = 120;
+
+export function parsePricingMode(value: unknown): RamShopPricingMode {
+  const mode = str(value);
+  if (mode === "fixed_atomic" || mode === "usd_feed") return mode;
+  throw new RamShopError("pricing_mode_invalid", 503);
+}
+
+export function quoteTtlSeconds(mode: RamShopPricingMode, configuredSeconds: number): number {
+  return mode === "usd_feed" ? Math.min(configuredSeconds, USD_QUOTE_MAX_TTL_SECONDS) : configuredSeconds;
+}
+
+// How prices are read; tests swap it.
+let priceAccountReaderFor: (rpcUrl: string) => AccountReader = rpcAccountReader;
+export function setPriceAccountReaderForTests(factory: ((rpcUrl: string) => AccountReader) | null): void {
+  priceAccountReaderFor = factory ?? rpcAccountReader;
+}
+
+/** The checked USD price of `tender`, or a 503 price_unavailable (log has the reason). */
+async function readUsdPrice(
+  supabase: SupabaseClient,
+  runtime: RamShopRuntimeConfig,
+  tender: RamTender,
+): Promise<UsdPrice> {
+  const { data: feed, error } = await supabase
+    .from("ram_shop_price_feeds")
+    .select(
+      "cluster, tender, source, feed_id, account, mock_price_usd, max_age_seconds, max_conf_bps, min_price, max_price, enabled",
+    )
+    .eq("cluster", runtime.cluster)
+    .eq("tender", tender)
+    .maybeSingle();
+  if (error) throw error;
+  try {
+    return await getUsdPrice(
+      feed as PriceFeedRow | null,
+      runtime.cluster,
+      tender,
+      priceAccountReaderFor(runtime.rpcUrl),
+    );
+  } catch (cause) {
+    if (cause instanceof PriceUnavailableError) {
+      console.warn("[ram_shop] price unavailable", tender, cause.reason);
+      throw new RamShopError("price_unavailable", 503);
+    }
+    throw cause;
+  }
+}
+
 export async function catalogResponse(supabase: SupabaseClient, profileId: string): Promise<JsonMap> {
   const { data: profile, error: profileError } = await supabase
     .from("player_profiles").select("ram_balance, ram_balance_version").eq("player_profile_id", profileId).single();
@@ -255,15 +323,17 @@ export async function catalogResponse(supabase: SupabaseClient, profileId: strin
 
   const { data: settings, error: settingsError } = await supabase
     .from("ram_shop_settings")
-    .select("checkout_enabled, checkout_cluster, quote_ttl_seconds, maintenance_reason")
+    .select("checkout_enabled, checkout_cluster, quote_ttl_seconds, maintenance_reason, pricing_mode")
     .eq("singleton", true)
     .maybeSingle();
   if (settingsError) throw settingsError;
 
   let runtime: RamShopRuntimeConfig | null = null;
   let treasuryOwner: PublicKey | null = null;
+  let pricingMode: RamShopPricingMode = "fixed_atomic";
   let reason = str(settings?.maintenance_reason) || "RAM checkout is unavailable.";
   try {
+    pricingMode = parsePricingMode(settings?.pricing_mode);
     runtime = loadRamShopRuntimeConfig();
     await ensureOwnershipRpcCluster(runtime);
     treasuryOwner = await loadTreasuryOwner(supabase, runtime.cluster);
@@ -309,7 +379,7 @@ export async function catalogResponse(supabase: SupabaseClient, profileId: strin
   const { data: rows, error: rowError } = await supabase
     .from("ram_shop_bundles")
     .select(
-      "id, sku, display_name, ram_amount, sort_order, approved_badge, ram_shop_tender_prices!inner(tender, atomic_amount, mint_address, decimals, token_program, destination, verified_at)",
+      "id, sku, display_name, ram_amount, sort_order, approved_badge, usd_price_cents, ram_shop_tender_prices!inner(tender, atomic_amount, mint_address, decimals, token_program, destination, verified_at)",
     )
     .eq("catalog_version_id", catalog.id)
     .eq("enabled", true)
@@ -319,20 +389,54 @@ export async function catalogResponse(supabase: SupabaseClient, profileId: strin
     .order("sort_order", { ascending: true });
   if (rowError) throw rowError;
 
-  const bundles = (rows ?? []).map((row: JsonMap) => ({
-    sku: str(row.sku),
-    display_name: str(row.display_name),
-    ram_amount: String(row.ram_amount),
-    approved_badge: str(row.approved_badge) || null,
-    prices: ((row.ram_shop_tender_prices ?? []) as JsonMap[])
-      .filter((price) => paysTreasury(price, treasuryOwner!))
-      .map((price) => ({
-        tender: str(price.tender),
-        atomic_amount: String(price.atomic_amount),
-        mint: str(price.mint_address) || null,
-        decimals: Number(price.decimals),
-      })),
-  })).filter((bundle) => bundle.prices.length > 0);
+  // 'usd_feed': each pack shows its USD price and an indicative token amount at one
+  // price read per tender. The quote locks the real amount. A failed read leaves the
+  // indicative amount null (the quote would fail closed anyway) and says so.
+  const usd = pricingMode === "usd_feed";
+  const priced = ((rows ?? []) as JsonMap[]).filter((row) => !usd || Number(row.usd_price_cents) > 0);
+  const readings = new Map<string, UsdPrice | null>();
+  if (usd) {
+    const rowTenders = new Set(
+      priced.flatMap((row) => ((row.ram_shop_tender_prices ?? []) as JsonMap[]).map((price) => str(price.tender))),
+    );
+    for (const tenderText of rowTenders) {
+      try {
+        readings.set(tenderText, await readUsdPrice(supabase, runtime, normalizeTender(tenderText)));
+      } catch (error) {
+        if (!(error instanceof RamShopError)) throw error;
+        readings.set(tenderText, null);
+      }
+    }
+  }
+
+  const bundles = priced.map((row: JsonMap) => {
+    const usdCents = Number(row.usd_price_cents);
+    return {
+      sku: str(row.sku),
+      display_name: str(row.display_name),
+      ram_amount: String(row.ram_amount),
+      approved_badge: str(row.approved_badge) || null,
+      ...(usd ? { usd_price_cents: usdCents } : {}),
+      prices: ((row.ram_shop_tender_prices ?? []) as JsonMap[])
+        .filter((price) => paysTreasury(price, treasuryOwner!))
+        .map((price) => {
+          const tender = str(price.tender);
+          const listed = {
+            tender,
+            atomic_amount: String(price.atomic_amount) as string | null,
+            mint: str(price.mint_address) || null,
+            decimals: Number(price.decimals),
+          };
+          if (!usd) return listed;
+          const reading = readings.get(tender) ?? null;
+          return {
+            ...listed,
+            atomic_amount: reading ? quoteAtomicAmount(usdCents, listed.decimals, reading).toString() : null,
+            indicative: true,
+          };
+        }),
+    };
+  }).filter((bundle) => bundle.prices.length > 0);
   const tenders = [...new Set(bundles.flatMap((bundle) => bundle.prices.map((price) => price.tender)))];
   const available = bundles.length > 0 && tenders.length > 0;
   return {
@@ -344,6 +448,10 @@ export async function catalogResponse(supabase: SupabaseClient, profileId: strin
     ledger_status: ledgerStatus,
     catalog_version: catalog.version,
     cluster: runtime.cluster,
+    pricing_mode: pricingMode,
+    ...(usd
+      ? { price_status: [...readings.values()].every((reading) => reading !== null) ? "ok" : "price_unavailable" }
+      : {}),
     bundles,
     tenders,
   };
@@ -375,7 +483,7 @@ export async function preparePurchase(
 
   const { data: settings, error: settingsError } = await supabase
     .from("ram_shop_settings")
-    .select("checkout_enabled, checkout_cluster, quote_ttl_seconds, maintenance_reason")
+    .select("checkout_enabled, checkout_cluster, quote_ttl_seconds, maintenance_reason, pricing_mode")
     .eq("singleton", true)
     .single();
   if (settingsError) throw settingsError;
@@ -383,8 +491,10 @@ export async function preparePurchase(
     throw new RamShopError(str(settings.maintenance_reason) || "checkout_disabled", 503);
   }
   if (settings.checkout_cluster !== runtime.cluster) throw new RamShopError("catalog_cluster_mismatch", 503);
-  const ttlSeconds = Number(settings.quote_ttl_seconds ?? 0);
-  if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds <= 0) throw new RamShopError("quote_ttl_missing", 503);
+  const pricingMode = parsePricingMode(settings.pricing_mode);
+  const configuredTtl = Number(settings.quote_ttl_seconds ?? 0);
+  if (!Number.isSafeInteger(configuredTtl) || configuredTtl <= 0) throw new RamShopError("quote_ttl_missing", 503);
+  const ttlSeconds = quoteTtlSeconds(pricingMode, configuredTtl);
   const treasuryOwner = await loadTreasuryOwner(supabase, runtime.cluster);
 
   const wallet = await getActiveWallet(supabase, profileId);
@@ -416,7 +526,7 @@ export async function preparePurchase(
   if (catalogError) throw new RamShopError("catalog_not_configured", 503);
   const { data: bundle, error: bundleError } = await supabase
     .from("ram_shop_bundles")
-    .select("id, sku, display_name, ram_amount")
+    .select("id, sku, display_name, ram_amount, usd_price_cents")
     .eq("catalog_version_id", catalog.id).eq("sku", sku).eq("enabled", true).single();
   if (bundleError) throw new RamShopError("bundle_unavailable", 404);
   const { data: price, error: priceError } = await supabase
@@ -425,7 +535,24 @@ export async function preparePurchase(
     .eq("bundle_id", bundle.id).eq("cluster", runtime.cluster).eq("tender", tender).eq("enabled", true).single();
   if (priceError || !price?.verified_at) throw new RamShopError("tender_unavailable", 404);
 
-  const amount = parseAtomicAmount(price.atomic_amount);
+  // 'fixed_atomic': the row's amount. 'usd_feed': the USD price at a checked feed
+  // reading, rounded up, with the reading stored on the order. The price row still
+  // decides the tender, mint, decimals and destination. No price, no order.
+  let amount: bigint;
+  let priceSnapshot: Record<string, unknown> = {};
+  if (pricingMode === "usd_feed") {
+    const usdCents = Number(bundle.usd_price_cents);
+    if (!Number.isSafeInteger(usdCents) || usdCents <= 0) throw new RamShopError("bundle_unpriced", 503);
+    const reading = await readUsdPrice(supabase, runtime, tender);
+    try {
+      amount = quoteAtomicAmount(usdCents, Number(price.decimals), reading);
+    } catch {
+      throw new RamShopError("price_unavailable", 503);
+    }
+    priceSnapshot = priceSnapshotColumns(usdCents, reading, new Date());
+  } else {
+    amount = parseAtomicAmount(price.atomic_amount);
+  }
   const connection = new Connection(runtime.rpcUrl, "finalized");
   const orderId = crypto.randomUUID();
   const orderHash = await sha256Bytes(`ram-purchase:${orderId}`);
@@ -521,6 +648,7 @@ export async function preparePurchase(
     estimated_fee_lamports: String(estimatedFee),
     quote_expires_at: quoteExpiresAt,
     reconcile_after: new Date().toISOString(),
+    ...priceSnapshot,
   }).select("*").single();
   if (insertError) throw insertError;
   return await orderResponseWithBalanceVersion(supabase, inserted as PurchaseOrderRow);
@@ -1004,6 +1132,8 @@ export function orderResponse(order: PurchaseOrderRow): JsonMap {
     last_valid_block_height: String(order.last_valid_block_height),
     estimated_fee_lamports: String(order.estimated_fee_lamports),
     quote_expires_at: order.quote_expires_at,
+    usd_price_cents: order.usd_price_cents ?? null,
+    priced_at: order.priced_at ?? null,
     payment_signature: order.payment_signature,
     credit_signature: order.credit_signature,
     credit_receipt_address: order.credit_receipt_address,

@@ -214,7 +214,9 @@ namespace Chainbound.Combat
             RequireConfigured();
             var dto = new EquipGearDto { slot = slot ?? "", itemId = itemId ?? "" };
             HttpResponse response = await SendAsync("PUT", "/v1/capture/loadout", JsonUtility.ToJson(dto), true, cancellationToken);
-            return ParseLoadoutOrThrow(response);
+            var loadout = ParseLoadoutOrThrow(response);
+            EquipmentWorkbench.SessionStarted();
+            return loadout;
         }
 
         public async Task<CaptureLoadoutSnapshot> ActivateBoostAsync(

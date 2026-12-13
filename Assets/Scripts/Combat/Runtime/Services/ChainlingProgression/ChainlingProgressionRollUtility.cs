@@ -35,16 +35,7 @@ namespace Chainbound.Combat
                 return null;
 
             rng = rng ?? new Random();
-            int totalWeight = 0;
-            for (int i = 0; i < pool.entries.Count; i++)
-            {
-                ResolvedProgressionMoveEntry candidate = pool.entries[i];
-                if (candidate != null && candidate.effectiveWeight > 0 &&
-                    MoveAvailability.IsPlayerObtainable(candidate.move))
-                {
-                    totalWeight += candidate.effectiveWeight;
-                }
-            }
+            int totalWeight = GetDrawTotalWeight(pool);
             if (totalWeight <= 0)
                 return null;
 
@@ -52,17 +43,39 @@ namespace Chainbound.Combat
             int cursor = 0;
             for (int i = 0; i < pool.entries.Count; i++)
             {
-                ResolvedProgressionMoveEntry entry = pool.entries[i];
-                if (entry == null || entry.effectiveWeight <= 0 ||
-                    !MoveAvailability.IsPlayerObtainable(entry.move))
+                int weight = GetDrawWeight(pool.entries[i]);
+                if (weight <= 0)
                     continue;
 
-                cursor += entry.effectiveWeight;
+                cursor += weight;
                 if (roll < cursor)
-                    return entry;
+                    return pool.entries[i];
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// The weight a pool entry draws with in <see cref="RollMoveFromPool"/>: its effective weight when players can
+        /// obtain the move, else 0. Odds shown to players read this, so they match the roll.
+        /// </summary>
+        public static int GetDrawWeight(ResolvedProgressionMoveEntry entry)
+        {
+            return entry != null && entry.effectiveWeight > 0 && MoveAvailability.IsPlayerObtainable(entry.move)
+                ? entry.effectiveWeight
+                : 0;
+        }
+
+        /// <summary>The total weight <see cref="RollMoveFromPool"/> draws from.</summary>
+        public static int GetDrawTotalWeight(ChainlingProgressionResolvedPool pool)
+        {
+            if (pool?.entries == null)
+                return 0;
+
+            int total = 0;
+            for (int i = 0; i < pool.entries.Count; i++)
+                total += GetDrawWeight(pool.entries[i]);
+            return total;
         }
 
         public static Random BuildDeterministicRng(

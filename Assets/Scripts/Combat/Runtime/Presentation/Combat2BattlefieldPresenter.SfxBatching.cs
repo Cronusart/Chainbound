@@ -73,6 +73,11 @@ namespace Chainbound.Combat
                 if (IsCombatSfxOutcomeInterstitial(candidate))
                     continue;
 
+                // The battlefield presents the next hit, miss, dodge, block, heal or damage tick on its own beat,
+                // so its sound plays when that event is presented, not with this one.
+                if (StartsOwnSoundBeat(candidate.eventType))
+                    break;
+
                 if (!CanJoinCombatSfxOutcomeBatch(batch, firstEvent, moveKey, sourceId, candidate))
                     break;
 
@@ -282,6 +287,22 @@ namespace Chainbound.Combat
         private static bool IsCombatSfxOutcomeInterstitial(CombatEvent evt)
         {
             return evt.eventType == CombatEventType.StatBreakdown;
+        }
+
+        /// <summary>
+        /// Outcomes the battlefield presents one at a time, each holding it (hits, misses, dodges, blocks, heals and
+        /// damage ticks). An outcome sound batch never reaches ahead to one of them: area and multi-hit moves used to
+        /// sound every later hit with the first one, so a second target's hit sounded about 0.9 s before it landed and
+        /// later hits on the same target made no sound. A knockout of a target in the batch, and status outcomes, still
+        /// join with the catalog's after-impact delays.
+        /// </summary>
+        private static bool StartsOwnSoundBeat(CombatEventType eventType)
+        {
+            return IsCombatSfxDamageOutcome(eventType) ||
+                   eventType == CombatEventType.HealApplied ||
+                   eventType == CombatEventType.Miss ||
+                   eventType == CombatEventType.Dodge ||
+                   eventType == CombatEventType.BarrierBlocked;
         }
     }
 }

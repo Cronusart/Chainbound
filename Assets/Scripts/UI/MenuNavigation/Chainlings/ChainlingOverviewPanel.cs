@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.Text;
 using Chainbound.Combat;
 using SignalJam.UI.MenuNavigation.PartyTab;
 using TMPro;
@@ -9,39 +9,181 @@ using UnityEngine.UI;
 namespace SignalJam.UI.MenuNavigation
 {
     /// <summary>
-    /// Read-only dossier summary shared by the capture reveal and Player Menu detail view.
-    /// All values are derived from the authoritative roster snapshot.
+    /// SUMMARY page of the Chainling dossier: the specimen record a player reads on capture and comes back to while
+    /// raising it. Photo with its idle loop, stars, Cycle and XP to the next star, name, species and rarity, type, role,
+    /// signature move, field notes, a report card graded from its nature (IVs), the loadout at a glance, and where it
+    /// lives. On a capture reveal the field notes give way to the move-at-capture card: the move it was caught with, its
+    /// rarity stamped like a grade, and the odds of that draw. Read-only; every value comes from the roster snapshot.
+    /// The layout is authored in ChainlingDetailView.prefab (SummaryPage/Content); this only fills it in.
     /// </summary>
     [DisallowMultipleComponent]
     public class ChainlingOverviewPanel : MonoBehaviour
     {
-        [Header("Vitals / Placement")]
+        private const int PageNumber = 1;
+
+        [Header("Data")]
+        [SerializeField] private TypeIconPaletteSO typeIcons;
+        [SerializeField] private PartyTabMoveRarityPaletteSO rarityPalette;
+        [SerializeField] private ChainlingPartyTypeChromePaletteSO typeChrome;
+        [SerializeField] private CombatVisualDatabaseSO visualDatabase;
+        [SerializeField] private ProgressionConfigSO progressionConfig;
+
+        [Header("File header")]
+        [SerializeField] private TMP_Text fileLabel;
+
+        [Header("Photo")]
+        [SerializeField] private DossierPortrait portrait;
+        [SerializeField] private Image photoStage;
+        [SerializeField] private Image photoPedestal;
+        [SerializeField] private DossierStamp placementStamp;
+
+        [Header("Progress")]
+        [SerializeField] private PartyTabStarRatingDisplay starRating;
+        [SerializeField] private PartyTabCycleProgressDisplay cycleProgress;
+        [SerializeField] private Image xpFill;
+        [SerializeField] private TMP_Text xpLabel;
+
+        [Header("Record")]
+        [SerializeField] private TMP_Text nameLabel;
+        [SerializeField] private TMP_Text speciesLabel;
+        [SerializeField] private Image typeIcon;
+        [SerializeField] private TMP_Text typeValue;
+        [SerializeField] private TMP_Text roleValue;
+        [SerializeField] private TMP_Text signatureValue;
+        [Tooltip("ENTANGLED · type, MUTANT or BOUND; hidden for an ordinary Chainling.")]
+        [SerializeField] private DossierStamp traitStamp;
+
+        [Header("Field notes")]
+        [SerializeField] private TMP_Text fieldNotesLabel;
+
+        [Header("Report card (nature)")]
+        [Tooltip("HP, Melee Atk, Melee Def, Ranged Atk, Ranged Def, Speed.")]
+        [SerializeField] private TMP_Text[] gradeLabels = new TMP_Text[6];
+        [SerializeField] private TMP_Text overallGradeLabel;
+        [Tooltip("The red pencil circle around the overall grade; drawn in frame by frame after the grade slams in on a capture reveal.")]
+        [SerializeField] private DossierPencilMark overallGradeCircle;
+        [SerializeField] private TMP_Text verdictLabel;
         [SerializeField] private TMP_Text maxHpLabel;
-        [SerializeField] private TMP_Text placementLabel;
-        [SerializeField] private TMP_Text loreLabel;
 
-        [Header("Attributes")]
-        [SerializeField] private PartyTabAttributeRadarGraphic radarGraphic;
-        [SerializeField] private TMP_Text radarValuesLabel;
-        [SerializeField] private TMP_Text ivLabel;
+        [Header("Loadout")]
+        [SerializeField] private TMP_Text loadoutHeading;
+        [SerializeField] private RectTransform loadoutRoot;
+        [Tooltip("Inactive chip cloned once per equipped move.")]
+        [SerializeField] private DossierRowView loadoutTemplate;
+        [SerializeField] private TMP_Text loadoutEmptyLabel;
 
-        [Header("Default Moves")]
-        [Tooltip("Party-tab style move rows (authored clone of the Chainlings tab MovesView). When set, replaces the plain-text move list.")]
-        [SerializeField] private ChainlingPartyMovesViewLayout movesView;
-        [SerializeField] private TMP_Text defaultMovesLabel;
+        [Header("Move at capture (capture reveals only)")]
+        [Tooltip("Hidden during a capture reveal, when the move-at-capture card takes its place.")]
+        [SerializeField] private GameObject fieldNotesCard;
+        [Tooltip("Shown only during a capture reveal: the move the Chainling was caught with, or that it came with none.")]
+        [SerializeField] private GameObject captureMoveCard;
+        [SerializeField] private Image captureMoveIcon;
+        [SerializeField] private TMP_Text captureMoveName;
+        [SerializeField] private TMP_Text captureMoveMeta;
+        [Tooltip("The move's rarity in its rarity ink, or NONE. Size, angle and opacity stay as authored.")]
+        [SerializeField] private DossierStamp captureRarityStamp;
+        [Tooltip("Footer, left: the slot the move is equipped in, or the odds of any move when it came with none.")]
+        [SerializeField] private TMP_Text captureNoteLabel;
+        [Tooltip("Footer, right: the odds of drawing this move.")]
+        [SerializeField] private TMP_Text captureChanceLabel;
+        [Tooltip("The star-gate odds the capture roll uses (ProgressionKnownMoveRoll); the printed odds read them.")]
+        [SerializeField] private ChainlingProgressionRewardTablesSO progressionRewardTables;
 
-        [Header("Glance")]
-        [SerializeField] private TMP_Text styleLineLabel;
-        [SerializeField] private TMP_Text growthLineLabel;
+        [Header("Rarity stamp inks")]
+        [SerializeField] private Color commonInk = DossierInk.ForRarity(RarityTier.Common);
+        [SerializeField] private Color uncommonInk = DossierInk.ForRarity(RarityTier.Uncommon);
+        [SerializeField] private Color rareInk = DossierInk.ForRarity(RarityTier.Rare);
+        [SerializeField] private Color epicInk = DossierInk.ForRarity(RarityTier.Epic);
+        [SerializeField] private Color legendaryInk = DossierInk.ForRarity(RarityTier.Legendary);
+        [SerializeField] private Color mythicInk = DossierInk.ForRarity(RarityTier.Mythic);
 
-        private void Awake()
+        [Header("Capture slam")]
+        [Tooltip("Seconds after SUMMARY lands before the move's rarity stamp slams down.")]
+        [SerializeField, Min(0f)] private float raritySlamDelay = 0.3f;
+        [Tooltip("Seconds after SUMMARY lands before the overall grade slams down.")]
+        [SerializeField, Min(0f)] private float gradeSlamDelay = 0.85f;
+
+        private readonly List<DossierRowView> loadoutChips = new List<DossierRowView>();
+        private bool captureReveal;
+        private bool captureSlamPending;
+        private ChainlingSnapshot boundSnapshot;
+        private SpeciesDefinitionSO boundSpecies;
+        private MoveDatabaseSO boundMoves;
+
+        /// <summary>
+        /// Switches the move-at-capture card in for the field notes while a capture is revealed. The capture's own
+        /// snapshot says which move it came with; roster rows don't record it, so the Player Menu never shows the card.
+        /// A reveal also holds the overall grade and the rarity stamp out of sight until SUMMARY is first opened, when
+        /// <see cref="PlayCaptureSlam"/> stamps them down.
+        /// </summary>
+        public void SetCaptureReveal(bool reveal)
         {
-            EnsureBuilt();
+            captureReveal = reveal;
+            captureSlamPending = reveal;
+            BindCaptureMove(boundSnapshot, boundSpecies, boundMoves);
+            if (reveal)
+            {
+                DossierSlam.Hold(GradeMark, overallGradeCircle);
+                DossierSlam.Hold(RarityMark, null);
+            }
+            else
+            {
+                DossierSlam.Rest(GradeMark, overallGradeCircle);
+                DossierSlam.Rest(RarityMark, null);
+            }
         }
 
+        /// <summary>
+        /// The first time SUMMARY lands during a capture reveal, the move's rarity and then the overall grade slam onto the
+        /// page, and the grade's red pencil circle is drawn in. <paramref name="onMarkLanded"/> runs as each one hits (the
+        /// stamp sound). Plays once per reveal; returns false when there is nothing left to play.
+        /// </summary>
+        public bool PlayCaptureSlam(Action onMarkLanded)
+        {
+            if (!captureSlamPending)
+                return false;
+            captureSlamPending = false;
+
+            if (RarityMark != null && RarityMark.gameObject.activeInHierarchy)
+                DossierSlam.Play(RarityMark, null, captureMoveCard != null ? captureMoveCard.transform as RectTransform : null,
+                    raritySlamDelay, onMarkLanded);
+            else
+                DossierSlam.Rest(RarityMark, null);
+            DossierSlam.Play(GradeMark, overallGradeCircle, GradeMark != null ? GradeMark.parent as RectTransform : null,
+                gradeSlamDelay, onMarkLanded);
+            return true;
+        }
+
+        private RectTransform GradeMark => overallGradeLabel != null ? overallGradeLabel.rectTransform : null;
+        private RectTransform RarityMark => captureRarityStamp != null ? (RectTransform)captureRarityStamp.transform : null;
+
+        private void OnDisable()
+        {
+            // A slam cut short (the dossier closed mid-drop) finishes at rest rather than frozen in the air.
+            if (!captureSlamPending)
+            {
+                DossierSlam.Rest(GradeMark, overallGradeCircle);
+                DossierSlam.Rest(RarityMark, null);
+            }
+        }
+
+        /// <summary>The authored prefab carries the layout; nothing is built at runtime.</summary>
         public void BuildDefaultLayoutForEditor()
         {
-            EnsureBuilt();
+        }
+
+        /// <summary>One-line stats with HP, shared with the party context panel.</summary>
+        public static string BuildCompactStats(ChainlingSnapshot snapshot, SpeciesDefinitionSO species)
+        {
+            return ChainlingAttributeDisplayUtility.BuildCompactStatsWithHp(snapshot, species);
+        }
+
+        public void Configure(CombatVisualDatabaseSO combatVisualDatabase, ProgressionConfigSO progression)
+        {
+            if (combatVisualDatabase != null)
+                visualDatabase = combatVisualDatabase;
+            if (progression != null)
+                progressionConfig = progression;
         }
 
         public void Bind(
@@ -51,249 +193,287 @@ namespace SignalJam.UI.MenuNavigation
             SpeciesDatabaseSO speciesDatabase,
             MoveDatabaseSO moveDatabase)
         {
-            EnsureBuilt();
             ChainlingSnapshot snapshot = entry != null ? entry.snapshot : null;
+            if (fileLabel != null)
+                fileLabel.text = DossierCopy.FileLine(
+                    DossierCopy.ResolveSpeciesNumber(speciesDatabase, snapshot != null ? snapshot.speciesId : ""),
+                    PageNumber);
 
-            if (maxHpLabel != null)
-            {
-                int maxHp = ChainlingAttributeDisplayUtility.BuildMaxHp(snapshot, species);
-                maxHpLabel.text = snapshot != null && species != null
-                    ? $"MAX HP\n<size=150%><b>{maxHp}</b></size>"
-                    : "MAX HP\n--";
-            }
-
-            if (placementLabel != null)
-                placementLabel.text = BuildPlacement(entry, roster);
-
-            if (loreLabel != null)
-                loreLabel.text = species != null && !string.IsNullOrWhiteSpace(species.description)
-                    ? species.description
-                    : "No field notes have been authored for this species yet.";
-
-            BindRadar(snapshot, species, speciesDatabase);
-
-            if (ivLabel != null)
-                ivLabel.text = BuildIvText(snapshot);
-
-            BindMoves(entry, species, snapshot, speciesDatabase, moveDatabase);
-            BindGlanceLines(entry, snapshot);
+            BindPhoto(entry, snapshot, species);
+            BindProgress(entry, snapshot);
+            BindRecord(snapshot, species, moveDatabase);
+            BindReportCard(snapshot, species);
+            BindLoadout(snapshot, moveDatabase);
+            boundSnapshot = snapshot;
+            boundSpecies = species;
+            boundMoves = moveDatabase;
+            BindCaptureMove(snapshot, species, moveDatabase);
         }
 
-        private void BindGlanceLines(PlayerRosterEntry entry, ChainlingSnapshot snapshot)
+        /// <summary>
+        /// The move-at-capture card, graded like the report card: the move it was caught with and its rarity stamped in
+        /// that rarity's ink, the slot it is equipped in, and the odds of that draw. A capture that came with no move says
+        /// so, with the odds of getting one at that star.
+        /// </summary>
+        private void BindCaptureMove(ChainlingSnapshot snapshot, SpeciesDefinitionSO species, MoveDatabaseSO moveDatabase)
         {
-            if (styleLineLabel != null)
-            {
-                ChainlingVisualIdentity identity = snapshot != null ? snapshot.visualIdentity : null;
-                string variant = identity != null &&
-                                 !string.IsNullOrWhiteSpace(identity.visualVariantId) &&
-                                 !string.Equals(identity.visualVariantId, ChainlingVisualIdentity.BaseVariantId, System.StringComparison.Ordinal)
-                    ? identity.visualVariantId
-                    : "Default";
-                string aura = identity != null &&
-                              !string.IsNullOrWhiteSpace(identity.auraId) &&
-                              !string.Equals(identity.auraId, ChainlingVisualIdentity.NoneId, System.StringComparison.Ordinal)
-                    ? identity.auraId
-                    : "None";
-                styleLineLabel.text = $"STYLE\n{variant}  ·  {aura}";
-            }
-
-            if (growthLineLabel == null)
+            bool show = captureReveal && snapshot != null && captureMoveCard != null;
+            if (fieldNotesCard != null)
+                fieldNotesCard.SetActive(!show);
+            if (captureMoveCard != null)
+                captureMoveCard.SetActive(show);
+            if (!show)
                 return;
 
+            ProgressionConfigSO config = progressionConfig != null ? progressionConfig : BalanceConfigRuntime.Progression;
+            string moveId = string.IsNullOrWhiteSpace(snapshot.knownMoveId) ? "" : snapshot.knownMoveId.Trim();
+            if (moveId.Length == 0)
+            {
+                int anyMove = ProgressionKnownMoveRoll.GetAnyMovePercent(
+                    species, snapshot.stars, snapshot.isEntangled, progressionRewardTables, config);
+                SetCaptureMoveText(null, DossierCopy.NoMoveAtCapture, DossierCopy.NoMoveAtCaptureNote,
+                    DossierCopy.CaptureAnyMoveChance(anyMove, ProgressionKnownMoveRoll.ResolveStarIndex(snapshot.stars)), "");
+                if (captureMoveName != null)
+                    captureMoveName.color = DossierInk.Plum;
+                ShowCaptureStamp(DossierCopy.NoMoveStamp, DossierInk.Plum);
+                return;
+            }
+
+            MoveDefinitionSO move = moveDatabase != null ? moveDatabase.GetById(moveId) : null;
+            float percent = ProgressionKnownMoveRoll.GetMovePercent(
+                species, snapshot.stars, snapshot.isEntangled, moveId, progressionRewardTables, config);
+            int slot = snapshot.moveIds != null ? snapshot.moveIds.FindIndex(id => id != null && id.Trim() == moveId) : -1;
+            SetCaptureMoveText(
+                move != null && typeIcons != null ? typeIcons.GetIcon(move.baseType) : null,
+                DossierCopy.MoveName(move, moveId).ToUpperInvariant(),
+                DossierCopy.MoveCardMeta(move),
+                slot >= 0 ? DossierCopy.CaptureSlotLine(slot) : "",
+                percent > 0f ? DossierCopy.CaptureMoveChance(percent) : "");
+            if (captureMoveName != null)
+                captureMoveName.color = DossierInk.Dark;
+            if (move != null)
+                ShowCaptureStamp(DossierCopy.RarityStamp(move.rarity), InkFor(move.rarity));
+            else
+                ShowCaptureStamp("", DossierInk.Plum);
+        }
+
+        private void SetCaptureMoveText(Sprite icon, string name, string meta, string note, string chance)
+        {
+            if (captureMoveIcon != null)
+            {
+                // Hidden rather than disabled, so the name row closes up when there is no move.
+                captureMoveIcon.sprite = icon;
+                captureMoveIcon.gameObject.SetActive(icon != null);
+            }
+
+            if (captureMoveName != null) captureMoveName.text = name ?? "";
+            if (captureMoveMeta != null) captureMoveMeta.text = meta ?? "";
+            if (captureNoteLabel != null) captureNoteLabel.text = note ?? "";
+            if (captureChanceLabel != null) captureChanceLabel.text = chance ?? "";
+        }
+
+        private void ShowCaptureStamp(string text, Color ink)
+        {
+            if (captureRarityStamp == null)
+                return;
+            if (string.IsNullOrEmpty(text))
+                captureRarityStamp.Hide();
+            else
+                captureRarityStamp.Show(text, ink);
+        }
+
+        private Color InkFor(RarityTier rarity)
+        {
+            switch (rarity)
+            {
+                case RarityTier.Uncommon: return uncommonInk;
+                case RarityTier.Rare: return rareInk;
+                case RarityTier.Epic: return epicInk;
+                case RarityTier.Legendary: return legendaryInk;
+                case RarityTier.Mythic: return mythicInk;
+                default: return commonInk;
+            }
+        }
+
+        private void BindPhoto(PlayerRosterEntry entry, ChainlingSnapshot snapshot, SpeciesDefinitionSO species)
+        {
+            ChainlingType type = species != null ? species.primaryType : ChainlingType.None;
+            if (photoStage != null && typeChrome != null)
+                photoStage.color = typeChrome.ResolveBackgroundColor(type);
+            if (photoPedestal != null && typeChrome != null)
+                photoPedestal.color = typeChrome.ResolvePedestalColor(type);
+
+            if (portrait != null)
+                portrait.Show(ResolveProfile(snapshot, snapshot != null ? snapshot.visualIdentity : null));
+
+            if (placementStamp != null)
+            {
+                if (entry == null)
+                    placementStamp.Hide();
+                else
+                    placementStamp.Show(DossierCopy.Placement(entry), entry.isPartyMember ? DossierInk.Teal : DossierInk.Plum);
+            }
+        }
+
+        private void BindProgress(PlayerRosterEntry entry, ChainlingSnapshot snapshot)
+        {
             int stars = snapshot != null ? ChainlingProgressionUtility.NormalizeStars(snapshot.stars) : 0;
             int rebirth = snapshot != null ? ChainlingProgressionUtility.NormalizeRebirthCount(snapshot.rebirthCount) : 0;
-            int xp = entry != null ? Mathf.Max(0, entry.masteryXp) : 0;
-            growthLineLabel.text =
-                $"GROWTH\n{stars}/{CombatConstants.STAR_MAX}    {ChainlingPlayerTerms.FormatCycleLabel(rebirth)}    {xp} XP";
-        }
+            int masteryXp = entry != null ? Mathf.Max(0, entry.masteryXp) : 0;
+            ProgressionConfigSO config = progressionConfig != null ? progressionConfig : BalanceConfigRuntime.Progression;
 
-        private void BindMoves(
-            PlayerRosterEntry entry,
-            SpeciesDefinitionSO species,
-            ChainlingSnapshot snapshot,
-            SpeciesDatabaseSO speciesDatabase,
-            MoveDatabaseSO moveDatabase)
-        {
-            if (movesView == null)
+            if (starRating != null)
+                starRating.SetRating(stars, true, false);
+            if (cycleProgress != null)
+                cycleProgress.SetCycle(ChainlingPlayerTerms.FormatCycleLabel(rebirth), rebirth, true);
+
+            float fill = 0f;
+            int xpToGo = 0;
+            if (config != null)
             {
-                if (defaultMovesLabel != null)
-                {
-                    defaultMovesLabel.gameObject.SetActive(true);
-                    defaultMovesLabel.text = BuildMoveText(snapshot, moveDatabase);
-                }
-                return;
+                StarProgressionUtility.GetMilestoneSegment(masteryXp, rebirth, config, out _, out _, out fill);
+                xpToGo = StarProgressionUtility.GetXpToNextMilestone(masteryXp, rebirth, config);
             }
 
-            if (defaultMovesLabel != null)
-                defaultMovesLabel.gameObject.SetActive(false);
-            movesView.gameObject.SetActive(true);
-
-            if (snapshot == null || string.IsNullOrWhiteSpace(snapshot.speciesId))
-            {
-                movesView.BindEmpty("No moves recorded.");
-                return;
-            }
-
-            var summary = new ChainlingPartyColumnSummary();
-            ChainlingPartyMoveDisplayUtility.PopulateSummary(summary, new ChainlingPartyColumnContext
-            {
-                entry = entry,
-                species = species,
-                speciesDatabase = speciesDatabase,
-                moveDatabase = moveDatabase,
-            });
-            movesView.Bind(summary);
+            if (xpFill != null)
+                PartyTabProgressBarUtility.SetFill01(xpFill, fill);
+            if (xpLabel != null)
+                xpLabel.text = DossierCopy.XpToNext(stars, xpToGo, ChainlingPlayerTerms.IsMaxCycle(rebirth));
         }
 
-        public static string BuildCompactStats(ChainlingSnapshot snapshot, SpeciesDefinitionSO species)
+        private void BindRecord(ChainlingSnapshot snapshot, SpeciesDefinitionSO species, MoveDatabaseSO moveDatabase)
         {
-            return ChainlingAttributeDisplayUtility.BuildCompactStatsWithHp(snapshot, species);
-        }
+            if (nameLabel != null)
+                nameLabel.text = snapshot != null && !string.IsNullOrWhiteSpace(snapshot.displayName)
+                    ? snapshot.displayName.Trim()
+                    : species != null ? species.displayName : "Unnamed";
+            if (speciesLabel != null)
+                speciesLabel.text = DossierCopy.SpeciesLine(species, snapshot != null ? snapshot.speciesId : "");
 
-        private void BindRadar(
-            ChainlingSnapshot snapshot,
-            SpeciesDefinitionSO species,
-            SpeciesDatabaseSO speciesDatabase)
-        {
-            IReadOnlyList<ChainlingAttributeRadarAxis> axes =
-                ChainlingAttributeDisplayUtility.BuildPartyRadarAxes(snapshot, species, speciesDatabase);
-            var fills = new float[PartyTabAttributeRadarGraphic.AxisCount];
-            var values = new StringBuilder("ATTRIBUTES\n");
-            for (int i = 0; i < fills.Length; i++)
+            if (typeIcon != null)
             {
-                bool hasAxis = axes != null && i < axes.Count;
-                ChainlingAttributeRadarAxis axis = hasAxis ? axes[i] : default;
-                fills[i] = hasAxis ? axis.Fill01 : 0f;
-                if (hasAxis)
-                    values.Append(axis.Label).Append(' ').Append(axis.Total).Append(i == fills.Length - 1 ? "" : "  ");
+                Sprite icon = typeIcons != null && species != null ? typeIcons.GetIcon(species.primaryType) : null;
+                typeIcon.sprite = icon;
+                typeIcon.enabled = icon != null;
             }
 
-            if (radarGraphic != null)
+            if (typeValue != null)
+                typeValue.text = DossierCopy.TypeLine(species);
+            if (roleValue != null)
+                roleValue.text = DossierCopy.RoleLine(species).ToUpperInvariant();
+            if (signatureValue != null)
+                signatureValue.text = species != null && species.flagshipMove != null
+                    ? DossierCopy.MoveName(species.flagshipMove, species.flagshipMove.moveId)
+                    : "—";
+            if (traitStamp != null)
             {
-                radarGraphic.SetFills(fills);
-                Color typeColor = species != null
-                    ? ChainlingTypeDisplaySO.CreateFallback(species.primaryType).badgeColor
-                    : PlayerMenuUiFactory.Accent;
-                radarGraphic.SetTypeBackgroundColor(typeColor);
+                if (snapshot != null && snapshot.isEntangled && snapshot.entangledType != ChainlingType.None)
+                    traitStamp.Show($"ENTANGLED  ·  {MoveSelectDisplayUtility.FormatTypeName(snapshot.entangledType).ToUpperInvariant()}", DossierInk.Blue);
+                else if (snapshot != null && snapshot.isMutated)
+                    traitStamp.Show("MUTANT", DossierInk.Red);
+                else if (ChainlingPlayerTerms.ResolveArchiveState(snapshot) == ArchiveBindingState.Anchored)
+                    traitStamp.Show("BOUND", DossierInk.Plum);
+                else
+                    traitStamp.Hide();
             }
 
-            if (radarValuesLabel != null)
-                radarValuesLabel.text = values.ToString();
+            if (fieldNotesLabel != null)
+                fieldNotesLabel.text = species != null && !string.IsNullOrWhiteSpace(species.description)
+                    ? species.description.Trim()
+                    : DossierCopy.NoFieldNotes;
         }
 
-        private static string BuildPlacement(PlayerRosterEntry entry, PlayerRosterSnapshot roster)
+        private void BindReportCard(ChainlingSnapshot snapshot, SpeciesDefinitionSO species)
         {
-            if (entry == null)
-                return "DOSSIER LOCATION\n--";
-
-            if (entry.isPartyMember)
-                return $"PARTY PLACEMENT\nSLOT {Mathf.Max(0, entry.partySlot) + 1} / {CombatConstants.ROSTER_SIZE}";
-
-            int stored = roster != null ? roster.StorageCount : 0;
-            int capacity = roster != null ? roster.StorageCapacity : CombatConstants.MAX_CHAINLINGS - CombatConstants.ROSTER_SIZE;
-            return $"PC STORAGE\nSTORED {stored} / {capacity}";
-        }
-
-        private static string BuildIvText(ChainlingSnapshot snapshot)
-        {
-            string[] labels = { "HP", "MATK", "MDEF", "RATK", "RDEF", "SPD" };
-            var text = new StringBuilder("IV PLACEMENT\n");
-            for (int i = 0; i < labels.Length; i++)
+            int[] ivs = snapshot != null && snapshot.ivs != null ? snapshot.ivs : new int[6];
+            for (int i = 0; gradeLabels != null && i < gradeLabels.Length; i++)
             {
-                int value = snapshot != null && snapshot.ivs != null && i < snapshot.ivs.Length
-                    ? snapshot.ivs[i]
-                    : 0;
-                text.Append(labels[i]).Append("  +").Append(value);
-                if (i < labels.Length - 1)
-                    text.Append('\n');
-            }
-            return text.ToString();
-        }
-
-        private static string BuildMoveText(ChainlingSnapshot snapshot, MoveDatabaseSO moveDatabase)
-        {
-            var text = new StringBuilder("DEFAULT MOVE LIST\n");
-            if (snapshot == null || snapshot.moveIds == null || snapshot.moveIds.Count == 0)
-            {
-                text.Append("No equipped moves.");
-                return text.ToString();
-            }
-
-            for (int i = 0; i < snapshot.moveIds.Count; i++)
-            {
-                string moveId = snapshot.moveIds[i];
-                if (string.IsNullOrWhiteSpace(moveId))
+                TMP_Text label = gradeLabels[i];
+                if (label == null)
                     continue;
-                MoveDefinitionSO move = moveDatabase != null ? moveDatabase.GetById(moveId) : null;
-                string display = move != null && !string.IsNullOrWhiteSpace(move.displayName) ? move.displayName : moveId;
-                text.Append(i + 1).Append(". ").Append(display);
-                if (move != null)
-                    text.Append("  •  ").Append(move.baseType).Append("  •  ").Append(move.category);
-                text.Append('\n');
+                string grade = DossierCopy.Grade(i < ivs.Length ? ivs[i] : 0);
+                label.text = grade;
+                label.color = DossierInk.ForGrade(grade);
             }
-            return text.ToString().TrimEnd();
+
+            string overall = DossierCopy.OverallGrade(ivs);
+            if (overallGradeLabel != null)
+            {
+                overallGradeLabel.text = overall;
+                overallGradeLabel.color = DossierInk.ForGrade(overall);
+            }
+
+            if (verdictLabel != null)
+                verdictLabel.text = DossierCopy.GradeVerdict(overall).ToUpperInvariant();
+
+            if (maxHpLabel != null)
+                maxHpLabel.text = snapshot != null && species != null
+                    ? $"MAX HP  {ChainlingAttributeDisplayUtility.BuildMaxHp(snapshot, species)}"
+                    : "MAX HP  --";
         }
 
-        private void EnsureBuilt()
+        private void BindLoadout(ChainlingSnapshot snapshot, MoveDatabaseSO moveDatabase)
         {
-            if (transform.Find("Content") != null)
+            var moves = new List<string>();
+            if (snapshot != null && snapshot.moveIds != null)
+            {
+                for (int i = 0; i < snapshot.moveIds.Count; i++)
+                {
+                    if (!string.IsNullOrWhiteSpace(snapshot.moveIds[i]))
+                        moves.Add(snapshot.moveIds[i].Trim());
+                }
+            }
+
+            int rebirth = snapshot != null ? ChainlingProgressionUtility.NormalizeRebirthCount(snapshot.rebirthCount) : 0;
+            if (loadoutHeading != null)
+                loadoutHeading.text = DossierCopy.LoadoutHeading(moves.Count, MoveLoadoutSlotRules.ResolveMaxMoveSlots(rebirth));
+            if (loadoutEmptyLabel != null)
+                loadoutEmptyLabel.gameObject.SetActive(moves.Count == 0);
+
+            if (loadoutTemplate != null)
+                loadoutTemplate.gameObject.SetActive(false);
+            EnsureChips(moves.Count);
+            for (int i = 0; i < loadoutChips.Count; i++)
+            {
+                DossierRowView chip = loadoutChips[i];
+                bool active = i < moves.Count;
+                chip.gameObject.SetActive(active);
+                if (!active)
+                    continue;
+
+                MoveDefinitionSO move = moveDatabase != null ? moveDatabase.GetById(moves[i]) : null;
+                chip.SetTitle(DossierCopy.MoveName(move, moves[i]));
+                chip.SetIcon(move != null && typeIcons != null ? typeIcons.GetIcon(move.baseType) : null);
+                chip.SetPip(move != null && rarityPalette != null
+                    ? rarityPalette.ResolveRarityColor(move.rarity, false)
+                    : (Color?)null);
+            }
+        }
+
+        private void EnsureChips(int count)
+        {
+            if (loadoutRoot == null || loadoutTemplate == null)
                 return;
 
-            if (maxHpLabel != null && placementLabel != null && loreLabel != null && radarGraphic != null &&
-                radarValuesLabel != null && ivLabel != null && defaultMovesLabel != null)
-                return;
-
-            var root = PlayerMenuUiFactory.HorizontalLayout(gameObject, 14f);
-            root.padding = new RectOffset(18, 18, 16, 16);
-            root.childAlignment = TextAnchor.UpperCenter;
-            root.childControlWidth = true;
-            root.childControlHeight = true;
-            root.childForceExpandWidth = true;
-            root.childForceExpandHeight = true;
-
-            RectTransform left = CreateColumn("FieldNotes", 0.9f);
-            maxHpLabel = CreatePaperText("MaxHp", left, "MAX HP\n--", 24f, 104f, TextAlignmentOptions.Center);
-            placementLabel = CreatePaperText("Placement", left, "PC STORAGE", 20f, 82f, TextAlignmentOptions.Center);
-            loreLabel = CreatePaperText("Lore", left, "FIELD NOTES", 18f, 230f, TextAlignmentOptions.TopLeft);
-
-            RectTransform middle = CreateColumn("AttributeRadar", 1.25f);
-            Image radarPaper = PlayerMenuUiFactory.CreateImage("RadarPaper", middle, new Color(0.17f, 0.13f, 0.10f, 0.82f));
-            PlayerMenuUiFactory.LayoutElement(radarPaper.gameObject, preferredHeight: 305f, flexibleWidth: 1f);
-            var radarGo = new GameObject("Radar", typeof(RectTransform), typeof(CanvasRenderer), typeof(PartyTabAttributeRadarGraphic));
-            radarGo.transform.SetParent(radarPaper.transform, false);
-            radarGraphic = radarGo.GetComponent<PartyTabAttributeRadarGraphic>();
-            RectTransform radarRect = radarGo.GetComponent<RectTransform>();
-            radarRect.anchorMin = radarRect.anchorMax = new Vector2(0.5f, 0.5f);
-            radarRect.pivot = new Vector2(0.5f, 0.5f);
-            radarRect.sizeDelta = new Vector2(260f, 260f);
-            radarValuesLabel = CreatePaperText("RadarValues", middle, "ATTRIBUTES", 18f, 104f, TextAlignmentOptions.TopLeft);
-
-            RectTransform right = CreateColumn("SpecimenData", 1.15f);
-            ivLabel = CreatePaperText("IvPlacement", right, "IV PLACEMENT", 18f, 245f, TextAlignmentOptions.TopLeft);
-            defaultMovesLabel = CreatePaperText("DefaultMoves", right, "DEFAULT MOVE LIST", 18f, 230f, TextAlignmentOptions.TopLeft);
+            while (loadoutChips.Count < count)
+            {
+                DossierRowView chip = Instantiate(loadoutTemplate, loadoutRoot);
+                chip.name = $"Move_{loadoutChips.Count:D2}";
+                loadoutChips.Add(chip);
+            }
         }
 
-        private RectTransform CreateColumn(string name, float flexibleWidth)
+        private CombatVisualProfileSO ResolveProfile(ChainlingSnapshot snapshot, ChainlingVisualIdentity identity)
         {
-            Image paper = PlayerMenuUiFactory.CreateImage(name, transform, new Color(0.21f, 0.16f, 0.12f, 0.9f));
-            PlayerMenuUiFactory.LayoutElement(paper.gameObject, flexibleWidth: flexibleWidth, flexibleHeight: 1f);
-            var layout = PlayerMenuUiFactory.VerticalLayout(paper.gameObject, 10f);
-            layout.padding = new RectOffset(12, 12, 12, 12);
-            return paper.rectTransform;
-        }
+            if (visualDatabase == null || snapshot == null)
+                return null;
 
-        private static TMP_Text CreatePaperText(
-            string name,
-            Transform parent,
-            string value,
-            float fontSize,
-            float height,
-            TextAlignmentOptions alignment)
-        {
-            TMP_Text text = PlayerMenuUiFactory.CreateText(name, parent, value, fontSize, alignment, true);
-            text.color = new Color(0.96f, 0.88f, 0.72f, 1f);
-            PlayerMenuUiFactory.LayoutElement(text.gameObject, preferredHeight: height, flexibleWidth: 1f);
-            return text;
+            ChainlingVisualIdentity normalized = ChainlingVisualIdentity.CloneOrDefault(identity);
+            ChainlingType entangledType = snapshot.isEntangled ? snapshot.entangledType : ChainlingType.None;
+            return visualDatabase.GetProfile(
+                snapshot.speciesId,
+                normalized != null ? normalized.visualVariantId : ChainlingVisualIdentity.BaseVariantId,
+                entangledType);
         }
     }
 }

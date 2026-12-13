@@ -66,10 +66,12 @@ namespace Chainbound.Combat
 
         /// <summary>Play the hit reaction (flash + recoil). Returns total duration.</summary>
         /// <param name="knockbackSource">Attacker/source transform; recoil pushes away from this on the XZ plane.</param>
-        float PlayHitReaction(Transform knockbackSource = null);
+        /// <param name="flash">Silhouette flash tone and crit hold; the default is a neutral (white) flash.</param>
+        float PlayHitReaction(Transform knockbackSource = null, CombatHitFlashRequest flash = default);
 
         /// <summary>Play an impact-only hit beat without recoil/idle recovery. Returns duration.</summary>
-        float PlayHitImpactOnly();
+        /// <param name="flash">Silhouette flash tone and crit hold; the default is a neutral (white) flash.</param>
+        float PlayHitImpactOnly(CombatHitFlashRequest flash = default);
 
         /// <summary>Play the voluntary swap-out/flee transition. Returns duration.</summary>
         float PlayTransitionOut();

@@ -430,6 +430,12 @@ public class RouteNode
     
     [Tooltip("Per-node micro-wander override (null/disabled = use route defaults)")]
     public MicroWanderSettings microWanderOverride;
+
+    [Tooltip("If true, the NPC turns to Arrival Facing when it reaches this node instead of keeping its walk direction.")]
+    public bool faceOnArrival;
+
+    [Tooltip("Facing applied on arrival (only used if Face On Arrival is true)")]
+    public NPCFaceDirectionPreset arrivalFacing = NPCFaceDirectionPreset.WorldSouth;
 }
 
 /// <summary>

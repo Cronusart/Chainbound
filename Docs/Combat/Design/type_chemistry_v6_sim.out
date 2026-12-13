@@ -1,0 +1,466 @@
+SIM species 17 pairs 272 hp_lo 102 hp_hi 168 opt N
+SIM baseline 1v1 early by2=104/272 share=0.3824 mean=2.9118 median=3.0 past7=0.0 published=104 d_pub=+0 d_base=+0 gate=report
+SIM baseline 1v1 mid by2=90/272 share=0.3309 mean=3.1471 median=3.0 past7=0.0074 published=90 d_pub=+0 d_base=+0 gate=pass
+SIM baseline 1v1 late by2=52/272 share=0.1912 mean=3.6471 median=3.0 past7=0.0147 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM baseline 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM baseline 2v2 mid by2=232/272 share=0.8529 mean=1.8603 median=2.0 past7=0.0 published=232 d_pub=+0 d_base=+0 gate=pass
+SIM baseline 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 published=202 d_pub=+0 d_base=+0 gate=pass
+SIM turn_order first_team0=822/1632 riders=3320 reactions=3616
+REACT Pumped 628
+REACT Taxed 424
+REACT Shattered 360
+REACT Rugged 340
+REACT Splinter 338
+REACT Drip 304
+REACT Drained 252
+REACT Slowed 248
+REACT Discount 240
+REACT Jammed 176
+REACT Exposed 158
+REACT Anchored 148
+TYPEWIN 1v1 mid Block w=13 n=16 mean=4.625
+TYPEWIN 1v1 mid Frozen w=13 n=16 mean=3.3125
+TYPEWIN 1v1 mid Shard w=23 n=32 mean=2.3125
+TYPEWIN 1v1 mid Bot w=11 n=16 mean=3.6875
+TYPEWIN 1v1 mid Node w=10 n=16 mean=3.5625
+TYPEWIN 1v1 mid Mined w=19 n=32 mean=2.75
+TYPEWIN 1v1 mid Burned w=9 n=16 mean=3.4375
+TYPEWIN 1v1 mid Glitched w=9 n=16 mean=2.6875
+TYPEWIN 1v1 mid Staked w=14 n=32 mean=3.375
+TYPEWIN 1v1 mid Encrypted w=6 n=16 mean=2.6875
+TYPEWIN 1v1 mid Gas w=7 n=32 mean=2.9062
+TYPEWIN 1v1 mid Compressed w=2 n=16 mean=3.875
+TYPEWIN 1v1 mid Forked w=0 n=16 mean=2.9375
+TYPEWIN 2v2 mid Frozen w=15 n=16 mean=1.875
+TYPEWIN 2v2 mid Bot w=14 n=16 mean=2.25
+TYPEWIN 2v2 mid Shard w=24 n=32 mean=1.3125
+TYPEWIN 2v2 mid Block w=11 n=16 mean=2.5625
+TYPEWIN 2v2 mid Glitched w=10 n=16 mean=1.625
+TYPEWIN 2v2 mid Node w=10 n=16 mean=2.1875
+TYPEWIN 2v2 mid Mined w=18 n=32 mean=1.5938
+TYPEWIN 2v2 mid Staked w=14 n=32 mean=1.9375
+TYPEWIN 2v2 mid Encrypted w=5 n=16 mean=1.5625
+TYPEWIN 2v2 mid Burned w=4 n=16 mean=2.1875
+TYPEWIN 2v2 mid Compressed w=4 n=16 mean=2.5
+TYPEWIN 2v2 mid Gas w=6 n=32 mean=1.6875
+TYPEWIN 2v2 mid Forked w=1 n=16 mean=1.8125
+TYPEWIN 1v1 late Block w=13 n=16 mean=5.125
+TYPEWIN 1v1 late Burned w=12 n=16 mean=3.6875
+TYPEWIN 1v1 late Frozen w=11 n=16 mean=3.875
+TYPEWIN 1v1 late Shard w=22 n=32 mean=2.7812
+TYPEWIN 1v1 late Node w=10 n=16 mean=4.0625
+TYPEWIN 1v1 late Bot w=9 n=16 mean=4.5
+TYPEWIN 1v1 late Glitched w=9 n=16 mean=3.125
+TYPEWIN 1v1 late Mined w=18 n=32 mean=3.1875
+TYPEWIN 1v1 late Encrypted w=7 n=16 mean=3.25
+TYPEWIN 1v1 late Staked w=14 n=32 mean=3.8125
+TYPEWIN 1v1 late Gas w=9 n=32 mean=3.5625
+TYPEWIN 1v1 late Compressed w=1 n=16 mean=4.125
+TYPEWIN 1v1 late Forked w=1 n=16 mean=3.5625
+TYPEWIN 2v2 late Block w=13 n=16 mean=3.0
+TYPEWIN 2v2 late Bot w=13 n=16 mean=2.4375
+TYPEWIN 2v2 late Frozen w=13 n=16 mean=2.375
+TYPEWIN 2v2 late Shard w=23 n=32 mean=1.5938
+TYPEWIN 2v2 late Node w=10 n=16 mean=2.4375
+TYPEWIN 2v2 late Mined w=17 n=32 mean=1.8438
+TYPEWIN 2v2 late Glitched w=8 n=16 mean=1.875
+TYPEWIN 2v2 late Staked w=16 n=32 mean=2.0312
+TYPEWIN 2v2 late Burned w=7 n=16 mean=2.375
+TYPEWIN 2v2 late Encrypted w=6 n=16 mean=1.75
+TYPEWIN 2v2 late Compressed w=5 n=16 mean=2.6875
+TYPEWIN 2v2 late Gas w=5 n=32 mean=2.0312
+TYPEWIN 2v2 late Forked w=0 n=16 mean=2.0625
+PAIR 1v1 mid Node>Gas n=2 w=2 mean=4.500
+PAIR 1v1 mid Node>Block n=1 w=0 mean=5.000
+PAIR 1v1 mid Node>Encrypted n=1 w=1 mean=3.000
+PAIR 1v1 mid Node>Burned n=1 w=1 mean=5.000
+PAIR 1v1 mid Node>Frozen n=1 w=1 mean=4.000
+PAIR 1v1 mid Node>Forked n=1 w=1 mean=2.000
+PAIR 1v1 mid Node>Mined n=2 w=2 mean=3.000
+PAIR 1v1 mid Node>Staked n=2 w=1 mean=4.500
+PAIR 1v1 mid Node>Compressed n=1 w=1 mean=2.000
+PAIR 1v1 mid Node>Bot n=1 w=0 mean=4.000
+PAIR 1v1 mid Node>Glitched n=1 w=0 mean=3.000
+PAIR 1v1 mid Node>Shard n=2 w=0 mean=2.500
+PAIR 1v1 mid Gas>Node n=2 w=0 mean=4.500
+PAIR 1v1 mid Gas>Gas n=2 w=1 mean=3.000
+PAIR 1v1 mid Gas>Block n=2 w=0 mean=4.500
+PAIR 1v1 mid Gas>Encrypted n=2 w=0 mean=2.000
+PAIR 1v1 mid Gas>Burned n=2 w=0 mean=2.500
+PAIR 1v1 mid Gas>Frozen n=2 w=0 mean=2.000
+PAIR 1v1 mid Gas>Forked n=2 w=2 mean=3.000
+PAIR 1v1 mid Gas>Mined n=4 w=0 mean=2.000
+PAIR 1v1 mid Gas>Staked n=4 w=2 mean=3.500
+PAIR 1v1 mid Gas>Compressed n=2 w=2 mean=4.000
+PAIR 1v1 mid Gas>Bot n=2 w=0 mean=4.000
+PAIR 1v1 mid Gas>Glitched n=2 w=0 mean=2.000
+PAIR 1v1 mid Gas>Shard n=4 w=0 mean=2.000
+PAIR 1v1 mid Block>Node n=1 w=1 mean=5.000
+PAIR 1v1 mid Block>Gas n=2 w=2 mean=4.500
+PAIR 1v1 mid Block>Encrypted n=1 w=1 mean=3.000
+PAIR 1v1 mid Block>Burned n=1 w=1 mean=4.000
+PAIR 1v1 mid Block>Frozen n=1 w=1 mean=6.000
+PAIR 1v1 mid Block>Forked n=1 w=1 mean=2.000
+PAIR 1v1 mid Block>Mined n=2 w=0 mean=5.500
+PAIR 1v1 mid Block>Staked n=2 w=1 mean=5.500
+PAIR 1v1 mid Block>Compressed n=1 w=1 mean=4.000
+PAIR 1v1 mid Block>Bot n=1 w=1 mean=8.000
+PAIR 1v1 mid Block>Glitched n=1 w=1 mean=5.000
+PAIR 1v1 mid Block>Shard n=2 w=2 mean=3.000
+PAIR 1v1 mid Encrypted>Node n=1 w=0 mean=3.000
+PAIR 1v1 mid Encrypted>Gas n=2 w=2 mean=2.000
+PAIR 1v1 mid Encrypted>Block n=1 w=0 mean=3.000
+PAIR 1v1 mid Encrypted>Burned n=1 w=1 mean=3.000
+PAIR 1v1 mid Encrypted>Frozen n=1 w=0 mean=5.000
+PAIR 1v1 mid Encrypted>Forked n=1 w=1 mean=3.000
+PAIR 1v1 mid Encrypted>Mined n=2 w=0 mean=2.000
+PAIR 1v1 mid Encrypted>Staked n=2 w=1 mean=2.500
+PAIR 1v1 mid Encrypted>Compressed n=1 w=0 mean=5.000
+PAIR 1v1 mid Encrypted>Bot n=1 w=1 mean=3.000
+PAIR 1v1 mid Encrypted>Glitched n=1 w=0 mean=2.000
+PAIR 1v1 mid Encrypted>Shard n=2 w=0 mean=1.500
+PAIR 1v1 mid Burned>Node n=1 w=0 mean=5.000
+PAIR 1v1 mid Burned>Gas n=2 w=2 mean=2.500
+PAIR 1v1 mid Burned>Block n=1 w=0 mean=4.000
+PAIR 1v1 mid Burned>Encrypted n=1 w=0 mean=3.000
+PAIR 1v1 mid Burned>Frozen n=1 w=0 mean=4.000
+PAIR 1v1 mid Burned>Forked n=1 w=1 mean=5.000
+PAIR 1v1 mid Burned>Mined n=2 w=1 mean=3.000
+PAIR 1v1 mid Burned>Staked n=2 w=2 mean=3.000
+PAIR 1v1 mid Burned>Compressed n=1 w=1 mean=4.000
+PAIR 1v1 mid Burned>Bot n=1 w=1 mean=4.000
+PAIR 1v1 mid Burned>Glitched n=1 w=0 mean=3.000
+PAIR 1v1 mid Burned>Shard n=2 w=1 mean=3.000
+PAIR 1v1 mid Frozen>Node n=1 w=0 mean=4.000
+PAIR 1v1 mid Frozen>Gas n=2 w=2 mean=2.000
+PAIR 1v1 mid Frozen>Block n=1 w=0 mean=6.000
+PAIR 1v1 mid Frozen>Encrypted n=1 w=1 mean=5.000
+PAIR 1v1 mid Frozen>Burned n=1 w=1 mean=4.000
+PAIR 1v1 mid Frozen>Forked n=1 w=1 mean=3.000
+PAIR 1v1 mid Frozen>Mined n=2 w=1 mean=3.500
+PAIR 1v1 mid Frozen>Staked n=2 w=2 mean=3.000
+PAIR 1v1 mid Frozen>Compressed n=1 w=1 mean=5.000
+PAIR 1v1 mid Frozen>Bot n=1 w=1 mean=3.000
+PAIR 1v1 mid Frozen>Glitched n=1 w=1 mean=2.000
+PAIR 1v1 mid Frozen>Shard n=2 w=2 mean=2.000
+PAIR 1v1 mid Forked>Node n=1 w=0 mean=2.000
+PAIR 1v1 mid Forked>Gas n=2 w=0 mean=3.000
+PAIR 1v1 mid Forked>Block n=1 w=0 mean=2.000
+PAIR 1v1 mid Forked>Encrypted n=1 w=0 mean=3.000
+PAIR 1v1 mid Forked>Burned n=1 w=0 mean=5.000
+PAIR 1v1 mid Forked>Frozen n=1 w=0 mean=3.000
+PAIR 1v1 mid Forked>Mined n=2 w=0 mean=2.500
+PAIR 1v1 mid Forked>Staked n=2 w=0 mean=3.000
+PAIR 1v1 mid Forked>Compressed n=1 w=0 mean=6.000
+PAIR 1v1 mid Forked>Bot n=1 w=0 mean=3.000
+PAIR 1v1 mid Forked>Glitched n=1 w=0 mean=3.000
+PAIR 1v1 mid Forked>Shard n=2 w=0 mean=1.500
+PAIR 1v1 mid Mined>Node n=2 w=0 mean=3.000
+PAIR 1v1 mid Mined>Gas n=4 w=4 mean=2.000
+PAIR 1v1 mid Mined>Block n=2 w=2 mean=5.500
+PAIR 1v1 mid Mined>Encrypted n=2 w=2 mean=2.000
+PAIR 1v1 mid Mined>Burned n=2 w=1 mean=3.000
+PAIR 1v1 mid Mined>Frozen n=2 w=1 mean=3.500
+PAIR 1v1 mid Mined>Forked n=2 w=2 mean=2.500
+PAIR 1v1 mid Mined>Mined n=2 w=1 mean=3.000
+PAIR 1v1 mid Mined>Staked n=4 w=3 mean=2.500
+PAIR 1v1 mid Mined>Compressed n=2 w=2 mean=3.000
+PAIR 1v1 mid Mined>Bot n=2 w=0 mean=3.000
+PAIR 1v1 mid Mined>Glitched n=2 w=1 mean=2.500
+PAIR 1v1 mid Mined>Shard n=4 w=0 mean=2.000
+PAIR 1v1 mid Staked>Node n=2 w=1 mean=4.500
+PAIR 1v1 mid Staked>Gas n=4 w=2 mean=3.500
+PAIR 1v1 mid Staked>Block n=2 w=1 mean=5.500
+PAIR 1v1 mid Staked>Encrypted n=2 w=1 mean=2.500
+PAIR 1v1 mid Staked>Burned n=2 w=0 mean=3.000
+PAIR 1v1 mid Staked>Frozen n=2 w=0 mean=3.000
+PAIR 1v1 mid Staked>Forked n=2 w=2 mean=3.000
+PAIR 1v1 mid Staked>Mined n=4 w=1 mean=2.500
+PAIR 1v1 mid Staked>Staked n=2 w=1 mean=3.000
+PAIR 1v1 mid Staked>Compressed n=2 w=2 mean=5.000
+PAIR 1v1 mid Staked>Bot n=2 w=0 mean=3.500
+PAIR 1v1 mid Staked>Glitched n=2 w=1 mean=3.000
+PAIR 1v1 mid Staked>Shard n=4 w=2 mean=3.000
+PAIR 1v1 mid Compressed>Node n=1 w=0 mean=2.000
+PAIR 1v1 mid Compressed>Gas n=2 w=0 mean=4.000
+PAIR 1v1 mid Compressed>Block n=1 w=0 mean=4.000
+PAIR 1v1 mid Compressed>Encrypted n=1 w=1 mean=5.000
+PAIR 1v1 mid Compressed>Burned n=1 w=0 mean=4.000
+PAIR 1v1 mid Compressed>Frozen n=1 w=0 mean=5.000
+PAIR 1v1 mid Compressed>Forked n=1 w=1 mean=6.000
+PAIR 1v1 mid Compressed>Mined n=2 w=0 mean=3.000
+PAIR 1v1 mid Compressed>Staked n=2 w=0 mean=5.000
+PAIR 1v1 mid Compressed>Bot n=1 w=0 mean=4.000
+PAIR 1v1 mid Compressed>Glitched n=1 w=0 mean=3.000
+PAIR 1v1 mid Compressed>Shard n=2 w=0 mean=2.500
+PAIR 1v1 mid Bot>Node n=1 w=1 mean=4.000
+PAIR 1v1 mid Bot>Gas n=2 w=2 mean=4.000
+PAIR 1v1 mid Bot>Block n=1 w=0 mean=8.000
+PAIR 1v1 mid Bot>Encrypted n=1 w=0 mean=3.000
+PAIR 1v1 mid Bot>Burned n=1 w=0 mean=4.000
+PAIR 1v1 mid Bot>Frozen n=1 w=0 mean=3.000
+PAIR 1v1 mid Bot>Forked n=1 w=1 mean=3.000
+PAIR 1v1 mid Bot>Mined n=2 w=2 mean=3.000
+PAIR 1v1 mid Bot>Staked n=2 w=2 mean=3.500
+PAIR 1v1 mid Bot>Compressed n=1 w=1 mean=4.000
+PAIR 1v1 mid Bot>Glitched n=1 w=1 mean=3.000
+PAIR 1v1 mid Bot>Shard n=2 w=1 mean=3.000
+PAIR 1v1 mid Glitched>Node n=1 w=1 mean=3.000
+PAIR 1v1 mid Glitched>Gas n=2 w=2 mean=2.000
+PAIR 1v1 mid Glitched>Block n=1 w=0 mean=5.000
+PAIR 1v1 mid Glitched>Encrypted n=1 w=1 mean=2.000
+PAIR 1v1 mid Glitched>Burned n=1 w=1 mean=3.000
+PAIR 1v1 mid Glitched>Frozen n=1 w=0 mean=2.000
+PAIR 1v1 mid Glitched>Forked n=1 w=1 mean=3.000
+PAIR 1v1 mid Glitched>Mined n=2 w=1 mean=2.500
+PAIR 1v1 mid Glitched>Staked n=2 w=1 mean=3.000
+PAIR 1v1 mid Glitched>Compressed n=1 w=1 mean=3.000
+PAIR 1v1 mid Glitched>Bot n=1 w=0 mean=3.000
+PAIR 1v1 mid Glitched>Shard n=2 w=0 mean=2.000
+PAIR 1v1 mid Shard>Node n=2 w=2 mean=2.500
+PAIR 1v1 mid Shard>Gas n=4 w=4 mean=2.000
+PAIR 1v1 mid Shard>Block n=2 w=0 mean=3.000
+PAIR 1v1 mid Shard>Encrypted n=2 w=2 mean=1.500
+PAIR 1v1 mid Shard>Burned n=2 w=1 mean=3.000
+PAIR 1v1 mid Shard>Frozen n=2 w=0 mean=2.000
+PAIR 1v1 mid Shard>Forked n=2 w=2 mean=1.500
+PAIR 1v1 mid Shard>Mined n=4 w=4 mean=2.000
+PAIR 1v1 mid Shard>Staked n=4 w=2 mean=3.000
+PAIR 1v1 mid Shard>Compressed n=2 w=2 mean=2.500
+PAIR 1v1 mid Shard>Bot n=2 w=1 mean=3.000
+PAIR 1v1 mid Shard>Glitched n=2 w=2 mean=2.000
+PAIR 1v1 mid Shard>Shard n=2 w=1 mean=2.000
+PAIR 2v2 mid Node>Gas n=2 w=2 mean=2.500
+PAIR 2v2 mid Node>Block n=1 w=0 mean=3.000
+PAIR 2v2 mid Node>Encrypted n=1 w=1 mean=2.000
+PAIR 2v2 mid Node>Burned n=1 w=1 mean=3.000
+PAIR 2v2 mid Node>Frozen n=1 w=1 mean=2.000
+PAIR 2v2 mid Node>Forked n=1 w=1 mean=2.000
+PAIR 2v2 mid Node>Mined n=2 w=2 mean=2.000
+PAIR 2v2 mid Node>Staked n=2 w=1 mean=2.500
+PAIR 2v2 mid Node>Compressed n=1 w=1 mean=2.000
+PAIR 2v2 mid Node>Bot n=1 w=0 mean=2.000
+PAIR 2v2 mid Node>Glitched n=1 w=0 mean=2.000
+PAIR 2v2 mid Node>Shard n=2 w=0 mean=1.500
+PAIR 2v2 mid Gas>Node n=2 w=0 mean=2.500
+PAIR 2v2 mid Gas>Gas n=2 w=1 mean=2.000
+PAIR 2v2 mid Gas>Block n=2 w=0 mean=2.500
+PAIR 2v2 mid Gas>Encrypted n=2 w=0 mean=1.000
+PAIR 2v2 mid Gas>Burned n=2 w=0 mean=2.000
+PAIR 2v2 mid Gas>Frozen n=2 w=0 mean=1.000
+PAIR 2v2 mid Gas>Forked n=2 w=2 mean=2.000
+PAIR 2v2 mid Gas>Mined n=4 w=0 mean=1.000
+PAIR 2v2 mid Gas>Staked n=4 w=3 mean=2.000
+PAIR 2v2 mid Gas>Compressed n=2 w=0 mean=3.000
+PAIR 2v2 mid Gas>Bot n=2 w=0 mean=2.000
+PAIR 2v2 mid Gas>Glitched n=2 w=0 mean=1.000
+PAIR 2v2 mid Gas>Shard n=4 w=0 mean=1.000
+PAIR 2v2 mid Block>Node n=1 w=1 mean=3.000
+PAIR 2v2 mid Block>Gas n=2 w=2 mean=2.500
+PAIR 2v2 mid Block>Encrypted n=1 w=1 mean=2.000
+PAIR 2v2 mid Block>Burned n=1 w=1 mean=2.000
+PAIR 2v2 mid Block>Frozen n=1 w=0 mean=4.000
+PAIR 2v2 mid Block>Forked n=1 w=1 mean=1.000
+PAIR 2v2 mid Block>Mined n=2 w=1 mean=2.500
+PAIR 2v2 mid Block>Staked n=2 w=1 mean=2.500
+PAIR 2v2 mid Block>Compressed n=1 w=1 mean=3.000
+PAIR 2v2 mid Block>Bot n=1 w=0 mean=4.000
+PAIR 2v2 mid Block>Glitched n=1 w=0 mean=3.000
+PAIR 2v2 mid Block>Shard n=2 w=2 mean=2.000
+PAIR 2v2 mid Encrypted>Node n=1 w=0 mean=2.000
+PAIR 2v2 mid Encrypted>Gas n=2 w=2 mean=1.000
+PAIR 2v2 mid Encrypted>Block n=1 w=0 mean=2.000
+PAIR 2v2 mid Encrypted>Burned n=1 w=1 mean=2.000
+PAIR 2v2 mid Encrypted>Frozen n=1 w=0 mean=2.000
+PAIR 2v2 mid Encrypted>Forked n=1 w=1 mean=2.000
+PAIR 2v2 mid Encrypted>Mined n=2 w=0 mean=1.000
+PAIR 2v2 mid Encrypted>Staked n=2 w=1 mean=1.500
+PAIR 2v2 mid Encrypted>Compressed n=1 w=0 mean=3.000
+PAIR 2v2 mid Encrypted>Bot n=1 w=0 mean=2.000
+PAIR 2v2 mid Encrypted>Glitched n=1 w=0 mean=1.000
+PAIR 2v2 mid Encrypted>Shard n=2 w=0 mean=1.000
+PAIR 2v2 mid Burned>Node n=1 w=0 mean=3.000
+PAIR 2v2 mid Burned>Gas n=2 w=2 mean=2.000
+PAIR 2v2 mid Burned>Block n=1 w=0 mean=2.000
+PAIR 2v2 mid Burned>Encrypted n=1 w=0 mean=2.000
+PAIR 2v2 mid Burned>Frozen n=1 w=0 mean=2.000
+PAIR 2v2 mid Burned>Forked n=1 w=0 mean=3.000
+PAIR 2v2 mid Burned>Mined n=2 w=0 mean=2.000
+PAIR 2v2 mid Burned>Staked n=2 w=1 mean=2.000
+PAIR 2v2 mid Burned>Compressed n=1 w=1 mean=2.000
+PAIR 2v2 mid Burned>Bot n=1 w=0 mean=3.000
+PAIR 2v2 mid Burned>Glitched n=1 w=0 mean=2.000
+PAIR 2v2 mid Burned>Shard n=2 w=0 mean=2.000
+PAIR 2v2 mid Frozen>Node n=1 w=0 mean=2.000
+PAIR 2v2 mid Frozen>Gas n=2 w=2 mean=1.000
+PAIR 2v2 mid Frozen>Block n=1 w=1 mean=4.000
+PAIR 2v2 mid Frozen>Encrypted n=1 w=1 mean=2.000
+PAIR 2v2 mid Frozen>Burned n=1 w=1 mean=2.000
+PAIR 2v2 mid Frozen>Forked n=1 w=1 mean=2.000
+PAIR 2v2 mid Frozen>Mined n=2 w=2 mean=2.000
+PAIR 2v2 mid Frozen>Staked n=2 w=2 mean=2.000
+PAIR 2v2 mid Frozen>Compressed n=1 w=1 mean=3.000
+PAIR 2v2 mid Frozen>Bot n=1 w=1 mean=2.000
+PAIR 2v2 mid Frozen>Glitched n=1 w=1 mean=1.000
+PAIR 2v2 mid Frozen>Shard n=2 w=2 mean=1.000
+PAIR 2v2 mid Forked>Node n=1 w=0 mean=2.000
+PAIR 2v2 mid Forked>Gas n=2 w=0 mean=2.000
+PAIR 2v2 mid Forked>Block n=1 w=0 mean=1.000
+PAIR 2v2 mid Forked>Encrypted n=1 w=0 mean=2.000
+PAIR 2v2 mid Forked>Burned n=1 w=1 mean=3.000
+PAIR 2v2 mid Forked>Frozen n=1 w=0 mean=2.000
+PAIR 2v2 mid Forked>Mined n=2 w=0 mean=1.500
+PAIR 2v2 mid Forked>Staked n=2 w=0 mean=1.500
+PAIR 2v2 mid Forked>Compressed n=1 w=0 mean=3.000
+PAIR 2v2 mid Forked>Bot n=1 w=0 mean=2.000
+PAIR 2v2 mid Forked>Glitched n=1 w=0 mean=2.000
+PAIR 2v2 mid Forked>Shard n=2 w=0 mean=1.000
+PAIR 2v2 mid Mined>Node n=2 w=0 mean=2.000
+PAIR 2v2 mid Mined>Gas n=4 w=4 mean=1.000
+PAIR 2v2 mid Mined>Block n=2 w=1 mean=2.500
+PAIR 2v2 mid Mined>Encrypted n=2 w=2 mean=1.000
+PAIR 2v2 mid Mined>Burned n=2 w=2 mean=2.000
+PAIR 2v2 mid Mined>Frozen n=2 w=0 mean=2.000
+PAIR 2v2 mid Mined>Forked n=2 w=2 mean=1.500
+PAIR 2v2 mid Mined>Mined n=2 w=1 mean=2.000
+PAIR 2v2 mid Mined>Staked n=4 w=3 mean=1.500
+PAIR 2v2 mid Mined>Compressed n=2 w=2 mean=2.000
+PAIR 2v2 mid Mined>Bot n=2 w=0 mean=2.000
+PAIR 2v2 mid Mined>Glitched n=2 w=1 mean=1.500
+PAIR 2v2 mid Mined>Shard n=4 w=0 mean=1.000
+PAIR 2v2 mid Staked>Node n=2 w=1 mean=2.500
+PAIR 2v2 mid Staked>Gas n=4 w=1 mean=2.000
+PAIR 2v2 mid Staked>Block n=2 w=1 mean=2.500
+PAIR 2v2 mid Staked>Encrypted n=2 w=1 mean=1.500
+PAIR 2v2 mid Staked>Burned n=2 w=1 mean=2.000
+PAIR 2v2 mid Staked>Frozen n=2 w=0 mean=2.000
+PAIR 2v2 mid Staked>Forked n=2 w=2 mean=1.500
+PAIR 2v2 mid Staked>Mined n=4 w=1 mean=1.500
+PAIR 2v2 mid Staked>Staked n=2 w=1 mean=2.000
+PAIR 2v2 mid Staked>Compressed n=2 w=2 mean=3.000
+PAIR 2v2 mid Staked>Bot n=2 w=0 mean=2.000
+PAIR 2v2 mid Staked>Glitched n=2 w=1 mean=2.000
+PAIR 2v2 mid Staked>Shard n=4 w=2 mean=1.500
+PAIR 2v2 mid Compressed>Node n=1 w=0 mean=2.000
+PAIR 2v2 mid Compressed>Gas n=2 w=2 mean=3.000
+PAIR 2v2 mid Compressed>Block n=1 w=0 mean=3.000
+PAIR 2v2 mid Compressed>Encrypted n=1 w=1 mean=3.000
+PAIR 2v2 mid Compressed>Burned n=1 w=0 mean=2.000
+PAIR 2v2 mid Compressed>Frozen n=1 w=0 mean=3.000
+PAIR 2v2 mid Compressed>Forked n=1 w=1 mean=3.000
+PAIR 2v2 mid Compressed>Mined n=2 w=0 mean=2.000
+PAIR 2v2 mid Compressed>Staked n=2 w=0 mean=3.000
+PAIR 2v2 mid Compressed>Bot n=1 w=0 mean=3.000
+PAIR 2v2 mid Compressed>Glitched n=1 w=0 mean=2.000
+PAIR 2v2 mid Compressed>Shard n=2 w=0 mean=1.500
+PAIR 2v2 mid Bot>Node n=1 w=1 mean=2.000
+PAIR 2v2 mid Bot>Gas n=2 w=2 mean=2.000
+PAIR 2v2 mid Bot>Block n=1 w=1 mean=4.000
+PAIR 2v2 mid Bot>Encrypted n=1 w=1 mean=2.000
+PAIR 2v2 mid Bot>Burned n=1 w=1 mean=3.000
+PAIR 2v2 mid Bot>Frozen n=1 w=0 mean=2.000
+PAIR 2v2 mid Bot>Forked n=1 w=1 mean=2.000
+PAIR 2v2 mid Bot>Mined n=2 w=2 mean=2.000
+PAIR 2v2 mid Bot>Staked n=2 w=2 mean=2.000
+PAIR 2v2 mid Bot>Compressed n=1 w=1 mean=3.000
+PAIR 2v2 mid Bot>Glitched n=1 w=1 mean=2.000
+PAIR 2v2 mid Bot>Shard n=2 w=1 mean=2.000
+PAIR 2v2 mid Glitched>Node n=1 w=1 mean=2.000
+PAIR 2v2 mid Glitched>Gas n=2 w=2 mean=1.000
+PAIR 2v2 mid Glitched>Block n=1 w=1 mean=3.000
+PAIR 2v2 mid Glitched>Encrypted n=1 w=1 mean=1.000
+PAIR 2v2 mid Glitched>Burned n=1 w=1 mean=2.000
+PAIR 2v2 mid Glitched>Frozen n=1 w=0 mean=1.000
+PAIR 2v2 mid Glitched>Forked n=1 w=1 mean=2.000
+PAIR 2v2 mid Glitched>Mined n=2 w=1 mean=1.500
+PAIR 2v2 mid Glitched>Staked n=2 w=1 mean=2.000
+PAIR 2v2 mid Glitched>Compressed n=1 w=1 mean=2.000
+PAIR 2v2 mid Glitched>Bot n=1 w=0 mean=2.000
+PAIR 2v2 mid Glitched>Shard n=2 w=0 mean=1.000
+PAIR 2v2 mid Shard>Node n=2 w=2 mean=1.500
+PAIR 2v2 mid Shard>Gas n=4 w=4 mean=1.000
+PAIR 2v2 mid Shard>Block n=2 w=0 mean=2.000
+PAIR 2v2 mid Shard>Encrypted n=2 w=2 mean=1.000
+PAIR 2v2 mid Shard>Burned n=2 w=2 mean=2.000
+PAIR 2v2 mid Shard>Frozen n=2 w=0 mean=1.000
+PAIR 2v2 mid Shard>Forked n=2 w=2 mean=1.000
+PAIR 2v2 mid Shard>Mined n=4 w=4 mean=1.000
+PAIR 2v2 mid Shard>Staked n=4 w=2 mean=1.500
+PAIR 2v2 mid Shard>Compressed n=2 w=2 mean=1.500
+PAIR 2v2 mid Shard>Bot n=2 w=1 mean=2.000
+PAIR 2v2 mid Shard>Glitched n=2 w=2 mean=1.000
+PAIR 2v2 mid Shard>Shard n=2 w=1 mean=1.000
+SIM equal_stat fights=182 by2=12
+EQ Node w=13 n=26 rate=0.5000
+EQ Gas w=13 n=26 rate=0.5000
+EQ Block w=11 n=26 rate=0.4231
+EQ Encrypted w=13 n=26 rate=0.5000
+EQ Burned w=16 n=26 rate=0.6154
+EQ Frozen w=13 n=26 rate=0.5000
+EQ Forked w=13 n=26 rate=0.5000
+EQ Mined w=13 n=26 rate=0.5000
+EQ Staked w=11 n=26 rate=0.4231
+EQ Compressed w=12 n=26 rate=0.4615
+EQ Bot w=13 n=26 rate=0.5000
+EQ Glitched w=13 n=26 rate=0.5000
+EQ Shard w=15 n=26 rate=0.5769
+EQ Meme w=13 n=26 rate=0.5000
+SIM planned_speed 1v1 early by2=98/272 share=0.3603 mean=2.9632 median=3.0 past7=0.0 published=104 d_pub=-6 d_base=-6 gate=report
+SIM planned_speed 1v1 mid by2=88/272 share=0.3235 mean=3.1691 median=3.0 past7=0.0 published=90 d_pub=-2 d_base=-2 gate=pass
+SIM planned_speed 1v1 late by2=52/272 share=0.1912 mean=3.6765 median=3.0 past7=0.0147 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM planned_speed 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM planned_speed 2v2 mid by2=226/272 share=0.8309 mean=1.8897 median=2.0 past7=0.0 published=232 d_pub=-6 d_base=-6 gate=pass
+SIM planned_speed 2v2 late by2=200/272 share=0.7353 mean=2.1397 median=2.0 past7=0.0 published=202 d_pub=-2 d_base=-2 gate=pass
+SIM priority 1v1 early by2=98/272 share=0.3603 mean=2.9632 median=3.0 past7=0.0 published=104 d_pub=-6 d_base=-6 gate=report
+SIM priority 1v1 mid by2=88/272 share=0.3235 mean=3.1691 median=3.0 past7=0.0 published=90 d_pub=-2 d_base=-2 gate=pass
+SIM priority 1v1 late by2=52/272 share=0.1912 mean=3.6765 median=3.0 past7=0.0147 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM priority 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM priority 2v2 mid by2=226/272 share=0.8309 mean=1.8897 median=2.0 past7=0.0 published=232 d_pub=-6 d_base=-6 gate=pass
+SIM priority 2v2 late by2=200/272 share=0.7353 mean=2.1397 median=2.0 past7=0.0 published=202 d_pub=-2 d_base=-2 gate=pass
+SIM priority_casts 62
+SIM priority_vs_planned 1v1 mid d_by2=+0
+SIM priority_vs_planned 1v1 late d_by2=+0
+SIM priority_vs_planned 2v2 mid d_by2=+0
+SIM priority_vs_planned 2v2 late d_by2=+0
+SIM live_focus 1v1 early by2=104/272 share=0.3824 mean=2.9118 median=3.0 past7=0.0 published=104 d_pub=+0 d_base=+0 gate=report
+SIM live_focus 1v1 mid by2=90/272 share=0.3309 mean=3.1471 median=3.0 past7=0.0074 published=90 d_pub=+0 d_base=+0 gate=pass
+SIM live_focus 1v1 late by2=52/272 share=0.1912 mean=3.6471 median=3.0 past7=0.0147 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM live_focus 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM live_focus 2v2 mid by2=232/272 share=0.8529 mean=1.8603 median=2.0 past7=0.0 published=232 d_pub=+0 d_base=+0 gate=pass
+SIM live_focus 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 published=202 d_pub=+0 d_base=+0 gate=pass
+SIM backlash_signature 1v1 early by2=104/272 share=0.3824 mean=2.9044 median=3.0 past7=0.0 published=104 d_pub=+0 d_base=+0 gate=report
+SIM backlash_signature 1v1 mid by2=90/272 share=0.3309 mean=3.1397 median=3.0 past7=0.0074 published=90 d_pub=+0 d_base=+0 gate=pass
+SIM backlash_signature 1v1 late by2=52/272 share=0.1912 mean=3.6397 median=3.0 past7=0.0147 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM backlash_signature 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM backlash_signature 2v2 mid by2=234/272 share=0.8603 mean=1.8529 median=2.0 past7=0.0 published=232 d_pub=+2 d_base=+2 gate=FAIL
+SIM backlash_signature 2v2 late by2=204/272 share=0.75 mean=2.1103 median=2.0 past7=0.0 published=202 d_pub=+2 d_base=+2 gate=FAIL
+SIM free_stage_perm 1v1 early by2=120/272 share=0.4412 mean=2.8824 median=3.0 past7=0.0037 published=104 d_pub=+16 d_base=+16 gate=report
+SIM free_stage_perm 1v1 mid by2=108/272 share=0.3971 mean=3.0625 median=3.0 past7=0.011 published=90 d_pub=+18 d_base=+18 gate=FAIL
+SIM free_stage_perm 1v1 late by2=54/272 share=0.1985 mean=3.5993 median=3.0 past7=0.0184 published=52 d_pub=+2 d_base=+2 gate=FAIL
+SIM free_stage_perm 2v2 early by2=244/272 share=0.8971 mean=1.6728 median=2.0 past7=0.0 published=240 d_pub=+4 d_base=+4 gate=report
+SIM free_stage_perm 2v2 mid by2=234/272 share=0.8603 mean=1.761 median=2.0 past7=0.0 published=232 d_pub=+2 d_base=+2 gate=FAIL
+SIM free_stage_perm 2v2 late by2=203/272 share=0.7463 mean=2.1103 median=2.0 past7=0.0 published=202 d_pub=+1 d_base=+1 gate=FAIL
+SIM free_stage_timed 1v1 early by2=115/272 share=0.4228 mean=2.8713 median=3.0 past7=0.0 published=104 d_pub=+11 d_base=+11 gate=report
+SIM free_stage_timed 1v1 mid by2=99/272 share=0.364 mean=3.0846 median=3.0 past7=0.0 published=90 d_pub=+9 d_base=+9 gate=FAIL
+SIM free_stage_timed 1v1 late by2=49/272 share=0.1801 mean=3.6213 median=3.0 past7=0.0147 published=52 d_pub=-3 d_base=-3 gate=pass
+SIM free_stage_timed 2v2 early by2=241/272 share=0.886 mean=1.6801 median=2.0 past7=0.0 published=240 d_pub=+1 d_base=+1 gate=report
+SIM free_stage_timed 2v2 mid by2=235/272 share=0.864 mean=1.7537 median=2.0 past7=0.0 published=232 d_pub=+3 d_base=+3 gate=FAIL
+SIM free_stage_timed 2v2 late by2=201/272 share=0.739 mean=2.1213 median=2.0 past7=0.0 published=202 d_pub=-1 d_base=-1 gate=pass
+SIM opener_vs_planned 1v1 mid perm=+20 timed=+11
+SIM opener_vs_planned 1v1 late perm=+2 timed=-3
+SIM opener_vs_planned 2v2 mid perm=+8 timed=+9
+SIM opener_vs_planned 2v2 late perm=+3 timed=+1
+SIM jitter baseline
+JITTER baseline 20261127 1v1_mid=91 2v2_late=202
+JITTER baseline 20261128 1v1_mid=92 2v2_late=201
+JITTER baseline 20261129 1v1_mid=91 2v2_late=202
+JITTER baseline 20261130 1v1_mid=90 2v2_late=203
+SIM jitter backlash
+JITTER backlash 20261127 2v2_mid=234 2v2_late=204
+JITTER backlash 20261128 2v2_mid=234 2v2_late=203
+JITTER backlash 20261129 2v2_mid=234 2v2_late=204
+JITTER backlash 20261130 2v2_mid=234 2v2_late=205
+SIM dual_collapse identical_to_baseline d_base=+0 gate=pass reason=no_secondary_type_on_any_species
+SIM mev_text identical_to_baseline d_base=+0 gate=pass reason=description_only
+SIM splinter_sentence identical_to_live_focus gate=see_live_focus reason=catalog_text_only
+SIM debuff_script_not_in_any_pool identical_to_baseline d_base=+0 gate=pass reason=kitsauto_unchanged

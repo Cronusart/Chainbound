@@ -81,6 +81,9 @@ namespace SignalJam.UI.MenuNavigation
                             await Task.Delay(TimeSpan.FromSeconds(retryDelaySeconds));
                     }
 
+                    if (captured != null)
+                        FillMoveAtCapture(captured.snapshot, request.fallbackSnapshot);
+
                     if (captured == null && request.fallbackSnapshot != null &&
                         !string.IsNullOrWhiteSpace(request.fallbackSnapshot.speciesId))
                     {
@@ -218,6 +221,30 @@ namespace SignalJam.UI.MenuNavigation
                     return candidate;
             }
             return null;
+        }
+
+        /// <summary>
+        /// Server roster rows don't record the move a Chainling had when it was caught; the capture's own snapshot does.
+        /// Copies it onto the hydrated row so the reveal names it on SUMMARY and stamps its slot on MOVES, but only when
+        /// the row holds that move, so the page never names a move the server didn't grant. The row is the roster
+        /// cache's own, as with the live name, and the next roster refresh replaces it.
+        /// </summary>
+        private static void FillMoveAtCapture(ChainlingSnapshot row, ChainlingSnapshot capture)
+        {
+            if (row == null || capture == null || row.moveIds == null ||
+                !string.IsNullOrWhiteSpace(row.knownMoveId) || string.IsNullOrWhiteSpace(capture.knownMoveId))
+                return;
+
+            string moveId = capture.knownMoveId.Trim();
+            for (int i = 0; i < row.moveIds.Count; i++)
+            {
+                string held = row.moveIds[i];
+                if (held != null && string.Equals(held.Trim(), moveId, StringComparison.Ordinal))
+                {
+                    row.knownMoveId = moveId;
+                    return;
+                }
+            }
         }
 
         private static PlayerRosterEntry BuildProvisionalEntry(

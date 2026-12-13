@@ -211,11 +211,39 @@ public class MeshRendererPlayerVisual : MonoBehaviour
     // UNITY LIFECYCLE
     // ============================================
     
+    private Chainbound.Combat.EquipmentAppearance equipmentAppearance;
+    private bool useRemoteEquipment;
+
+    public void SetRemoteEquipment(string head, string body)
+    {
+        useRemoteEquipment = true;
+        equipmentAppearance?.SetLoadout(head, body);
+    }
+
+    private void SyncEquipment()
+    {
+        if (!useRemoteEquipment)
+            equipmentAppearance?.SetLoadout(Chainbound.Combat.EquipmentWorkbench.HeadDefinitionId,
+                Chainbound.Combat.EquipmentWorkbench.BodyDefinitionId);
+    }
+
+    private void OnDestroy()
+    {
+        Chainbound.Combat.EquipmentWorkbench.Changed -= SyncEquipment;
+        equipmentAppearance?.Dispose();
+    }
+
     private void Awake()
     {
         meshRenderer = GetComponent<MeshRenderer>();
         meshFilter = GetComponent<MeshFilter>();
         propertyBlock = new MaterialPropertyBlock();
+        if (GetComponentInParent<PlayerMovement3D>() != null)
+        {
+            equipmentAppearance = new Chainbound.Combat.EquipmentAppearance();
+            Chainbound.Combat.EquipmentWorkbench.Changed += SyncEquipment;
+            SyncEquipment();
+        }
         
         RebuildQuadFromCurrentSettings(GetCurrentSprite());
         
@@ -482,6 +510,8 @@ public class MeshRendererPlayerVisual : MonoBehaviour
         if (currentSprite == null)
             return;
 
+        if (equipmentAppearance != null)
+            currentSprite = equipmentAppearance.Resolve(currentSprite);
         EnsureQuadMatchesSprite(currentSprite);
         
         if (propertyBlock == null)

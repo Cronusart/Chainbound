@@ -42,6 +42,7 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private Selectable defaultSelection;
         [SerializeField] private Selectable fallbackSelection;
         [SerializeField] private List<Selectable> navigationOrder = new List<Selectable>();
+        private Selectable hubSideTarget;
         [SerializeField] private bool selectOnEnable = true;
         [SerializeField] private bool restoreSelectionWhenLost = true;
 
@@ -207,6 +208,13 @@ namespace SignalJam.UI.MenuNavigation
         {
             if (!configureExplicitNavigation) return;
 
+            // On the hub (no content screen), Right from any entry in the list reaches the side target: the RAM shop entry
+            // on the right-hand info panel, set only while the shop is unlocked. No interactable check here: the hub is
+            // often configured mid-entrance, when its panels are not interactable yet, and the link must outlive that
+            // (a move only lands on an active selectable). Its own Left is set by whoever owns the focus (the menu
+            // controller points it back at the focused tab).
+            Selectable side = contentNavigationRoot == null && hubSideTarget != null ? hubSideTarget : null;
+
             List<Selectable> valid = GetUsableNavigationOrder();
             for (int i = 0; i < valid.Count; i++)
             {
@@ -218,9 +226,18 @@ namespace SignalJam.UI.MenuNavigation
                 nav.selectOnUp = previous;
                 nav.selectOnDown = next;
                 nav.selectOnLeft = null;
-                nav.selectOnRight = null;
+                nav.selectOnRight = side != null && valid[i] != side ? side : null;
                 valid[i].navigation = nav;
             }
+        }
+
+        /// <summary>
+        /// A selectable beside the hub's list (the RAM shop entry) that Right reaches from any list entry. Null clears it.
+        /// Takes effect on the next <see cref="ConfigureNavigation"/>.
+        /// </summary>
+        public void SetHubSideTarget(Selectable target)
+        {
+            hubSideTarget = target;
         }
 
         /// <summary>

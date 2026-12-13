@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bad47ff02805224b899bd7fb4385d6a, type: 3}
+  m_Name: mott_tips_sequence
+  m_EditorClassIdentifier: Assembly-CSharp::SequenceAsset
+  sequenceId: npc_mott_tips
+  startCheckpointId: 
+  safeResumeLabel: 
+  contentVersion: 1
+  autoStartWhenNoSequenceRunning: 0
+  autoStartQuestId: 
+  autoStartLifecycleMask: 0
+  autoStartSkipWorldFlagKey: 
+  autoStartRequiredWorldFlagKey: 
+  steps:
+  - {fileID: 11400000, guid: e0c2f6a9e5e2df945a1a90270fb7f82c, type: 2}
+  - {fileID: 11400000, guid: b265f45aeb2894240bd25c6dd1c51255, type: 2}
+  - {fileID: 11400000, guid: b4db80cfd63bee84ab3a4c6616bd54c3, type: 2}
+  - {fileID: 11400000, guid: dba0d72a13b793747ae510743f8d340e, type: 2}
+  - {fileID: 11400000, guid: 804d525bfaa642142a279edd720f6125, type: 2}
+  - {fileID: 11400000, guid: 103a11965e063dc4b8f0a5903ed72f04, type: 2}
+  - {fileID: 11400000, guid: dbf696abca8e15f45ae5a25c40e5344c, type: 2}
+  - {fileID: 11400000, guid: 8b936648a37db0f438be624410cc3bee, type: 2}
+  - {fileID: 11400000, guid: 8f1bd2373d7ef3e4882bf850027457cd, type: 2}
+  - {fileID: 11400000, guid: 8294f2f515fd6044087dfd5c60d952c7, type: 2}
+  - {fileID: 11400000, guid: 30571e2d0bb9a324885d0a0435dd6ac3, type: 2}
+  - {fileID: 11400000, guid: fc18a4a37ae57a14886c408e6fb3a38c, type: 2}
+  - {fileID: 11400000, guid: 4b787b042ae8af44581b5da2edb9c0e7, type: 2}
+  - {fileID: 11400000, guid: 24def135fae524947ad38ce3ae0aaaad, type: 2}
+  - {fileID: 11400000, guid: a456951178861dc40a29943f28a93238, type: 2}
+  - {fileID: 11400000, guid: 44d0de3a3670bcb42a73c88146eeac7e, type: 2}
+  - {fileID: 11400000, guid: 0db2aab3e92213f439c0e8272615f3c5, type: 2}
+  - {fileID: 11400000, guid: ddbf3941dd6ace744add78261ea24c4e, type: 2}
+  - {fileID: 11400000, guid: 198bb15dd7d94c7408e2e0aa8f4be760, type: 2}
+  - {fileID: 11400000, guid: 4bef183aa2948004594f27dc22ea4e85, type: 2}

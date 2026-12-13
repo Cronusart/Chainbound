@@ -102,4 +102,7 @@ public class InteractableRegistry : MonoBehaviour
 
     /// <summary>Set player transform (e.g. when player spawns).</summary>
     public void SetPlayerTransform(Transform t) => playerTransform = t;
+
+    /// <summary>The avatar this client is driving. The hub points this at the local hub avatar.</summary>
+    public Transform PlayerTransform => playerTransform;
 }

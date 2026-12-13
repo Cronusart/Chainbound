@@ -145,6 +145,20 @@ public sealed class SupabaseAuthorityGatewayTests
     }
 
     [Fact]
+    public async Task Loadout_reads_capped_equipment_bonuses_for_the_battle_snapshot()
+    {
+        var gateway = Gateway(new RecordingHandler(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""{"wearable_effects":{"favor":11,"rare_encounters":400,"material_find":15,"party_xp":8,"bench_training":5}}"""),
+        }), "off");
+        var loadout = await gateway.GetLoadoutAsync(Guid.NewGuid(), 1, CancellationToken.None);
+        Assert.Equal(31, loadout.EncounterFavorPoints);
+        Assert.Equal(15, loadout.MaterialFindPercent);
+        Assert.Equal(8, loadout.PartyXpPercent);
+        Assert.Equal(5, loadout.BenchSharePoints);
+    }
+
+    [Fact]
     public async Task Loadout_treats_null_numeric_effects_as_zero()
     {
         var handler = new RecordingHandler(new HttpResponseMessage(HttpStatusCode.OK)

@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="2400" viewBox="0 0 3000 2400">
+<rect width="100%" height="100%" fill="rgb(236,230,216)"/>
+<rect x="0.0" y="0.0" width="3000.0" height="110.0" fill="rgb(44,40,36)" stroke="rgb(44,40,36)" stroke-width="0"/>
+<rect x="0.0" y="110.0" width="3000.0" height="4.0" fill="rgb(212,160,86)" stroke="rgb(212,160,86)" stroke-width="0"/>
+<text x="48.0" y="33.6" font-size="22" font-weight="700" fill="rgb(212,160,86)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">CHAINBOUND  ·  SEWERS</text>
+<text x="48.0" y="84.4" font-size="48" font-weight="700" fill="rgb(236,230,216)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">ORTHO  PLAN  —  FULL MAP  (PROPOSAL / ROUGH DRAFT)</text>
+<text x="2952.0" y="33.2" font-size="14" font-weight="500" fill="rgb(200,190,174)" text-anchor="end" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Top-down graybox. Color-coded tiers. Not to scale.</text>
+<text x="2952.0" y="55.2" font-size="14" font-weight="500" fill="rgb(200,190,174)" text-anchor="end" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">One scene. Academy basement is a related space, not a sewer exit.</text>
+<text x="2952.0" y="77.2" font-size="14" font-weight="500" fill="rgb(200,190,174)" text-anchor="end" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">If a pictorial iso disagrees, trust this plan and the elevation.</text>
+<line x1="20.0" y1="130.0" x2="20.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="60.0" y1="130.0" x2="60.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="100.0" y1="130.0" x2="100.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="140.0" y1="130.0" x2="140.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="180.0" y1="130.0" x2="180.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="220.0" y1="130.0" x2="220.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="260.0" y1="130.0" x2="260.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="300.0" y1="130.0" x2="300.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="340.0" y1="130.0" x2="340.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="380.0" y1="130.0" x2="380.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="420.0" y1="130.0" x2="420.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="460.0" y1="130.0" x2="460.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="500.0" y1="130.0" x2="500.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="540.0" y1="130.0" x2="540.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="580.0" y1="130.0" x2="580.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="620.0" y1="130.0" x2="620.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="660.0" y1="130.0" x2="660.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="700.0" y1="130.0" x2="700.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="740.0" y1="130.0" x2="740.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="780.0" y1="130.0" x2="780.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="820.0" y1="130.0" x2="820.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="860.0" y1="130.0" x2="860.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="900.0" y1="130.0" x2="900.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="940.0" y1="130.0" x2="940.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="980.0" y1="130.0" x2="980.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1020.0" y1="130.0" x2="1020.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1060.0" y1="130.0" x2="1060.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1100.0" y1="130.0" x2="1100.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1140.0" y1="130.0" x2="1140.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1180.0" y1="130.0" x2="1180.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1220.0" y1="130.0" x2="1220.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1260.0" y1="130.0" x2="1260.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1300.0" y1="130.0" x2="1300.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1340.0" y1="130.0" x2="1340.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1380.0" y1="130.0" x2="1380.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1420.0" y1="130.0" x2="1420.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1460.0" y1="130.0" x2="1460.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1500.0" y1="130.0" x2="1500.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1540.0" y1="130.0" x2="1540.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1580.0" y1="130.0" x2="1580.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1620.0" y1="130.0" x2="1620.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1660.0" y1="130.0" x2="1660.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1700.0" y1="130.0" x2="1700.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1740.0" y1="130.0" x2="1740.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1780.0" y1="130.0" x2="1780.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1820.0" y1="130.0" x2="1820.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1860.0" y1="130.0" x2="1860.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1900.0" y1="130.0" x2="1900.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1940.0" y1="130.0" x2="1940.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="1980.0" y1="130.0" x2="1980.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2020.0" y1="130.0" x2="2020.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2060.0" y1="130.0" x2="2060.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2100.0" y1="130.0" x2="2100.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2140.0" y1="130.0" x2="2140.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2180.0" y1="130.0" x2="2180.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2220.0" y1="130.0" x2="2220.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2260.0" y1="130.0" x2="2260.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2300.0" y1="130.0" x2="2300.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2340.0" y1="130.0" x2="2340.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2380.0" y1="130.0" x2="2380.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2420.0" y1="130.0" x2="2420.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2460.0" y1="130.0" x2="2460.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2500.0" y1="130.0" x2="2500.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2540.0" y1="130.0" x2="2540.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2580.0" y1="130.0" x2="2580.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2620.0" y1="130.0" x2="2620.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2660.0" y1="130.0" x2="2660.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2700.0" y1="130.0" x2="2700.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2740.0" y1="130.0" x2="2740.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2780.0" y1="130.0" x2="2780.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2820.0" y1="130.0" x2="2820.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2860.0" y1="130.0" x2="2860.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2900.0" y1="130.0" x2="2900.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2940.0" y1="130.0" x2="2940.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="2980.0" y1="130.0" x2="2980.0" y2="2380.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="130.0" x2="2980.0" y2="130.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="170.0" x2="2980.0" y2="170.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="210.0" x2="2980.0" y2="210.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="250.0" x2="2980.0" y2="250.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="290.0" x2="2980.0" y2="290.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="330.0" x2="2980.0" y2="330.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="370.0" x2="2980.0" y2="370.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="410.0" x2="2980.0" y2="410.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="450.0" x2="2980.0" y2="450.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="490.0" x2="2980.0" y2="490.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="530.0" x2="2980.0" y2="530.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="570.0" x2="2980.0" y2="570.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="610.0" x2="2980.0" y2="610.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="650.0" x2="2980.0" y2="650.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="690.0" x2="2980.0" y2="690.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="730.0" x2="2980.0" y2="730.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="770.0" x2="2980.0" y2="770.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="810.0" x2="2980.0" y2="810.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="850.0" x2="2980.0" y2="850.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="890.0" x2="2980.0" y2="890.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="930.0" x2="2980.0" y2="930.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="970.0" x2="2980.0" y2="970.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1010.0" x2="2980.0" y2="1010.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1050.0" x2="2980.0" y2="1050.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1090.0" x2="2980.0" y2="1090.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1130.0" x2="2980.0" y2="1130.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1170.0" x2="2980.0" y2="1170.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1210.0" x2="2980.0" y2="1210.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1250.0" x2="2980.0" y2="1250.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1290.0" x2="2980.0" y2="1290.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1330.0" x2="2980.0" y2="1330.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1370.0" x2="2980.0" y2="1370.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1410.0" x2="2980.0" y2="1410.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1450.0" x2="2980.0" y2="1450.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1490.0" x2="2980.0" y2="1490.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1530.0" x2="2980.0" y2="1530.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1570.0" x2="2980.0" y2="1570.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1610.0" x2="2980.0" y2="1610.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1650.0" x2="2980.0" y2="1650.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1690.0" x2="2980.0" y2="1690.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1730.0" x2="2980.0" y2="1730.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1770.0" x2="2980.0" y2="1770.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1810.0" x2="2980.0" y2="1810.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1850.0" x2="2980.0" y2="1850.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1890.0" x2="2980.0" y2="1890.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1930.0" x2="2980.0" y2="1930.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="1970.0" x2="2980.0" y2="1970.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="2010.0" x2="2980.0" y2="2010.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="2050.0" x2="2980.0" y2="2050.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="2090.0" x2="2980.0" y2="2090.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="2130.0" x2="2980.0" y2="2130.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="2170.0" x2="2980.0" y2="2170.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="2210.0" x2="2980.0" y2="2210.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="2250.0" x2="2980.0" y2="2250.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="2290.0" x2="2980.0" y2="2290.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="2330.0" x2="2980.0" y2="2330.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<line x1="20.0" y1="2370.0" x2="2980.0" y2="2370.0" stroke="rgb(214,208,194)" stroke-width="1"/>
+<rect x="60.0" y="170.0" width="900.0" height="280.0" fill="rgb(245,238,224)" stroke="rgb(36,34,32)" stroke-width="2" rx="8" ry="8"/>
+<text x="74.0" y="198.8" font-size="26" font-weight="700" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">LOOMVILLE   (existing scene, not in Sewers)</text>
+<text x="74.0" y="219.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Entry landmark pair, about 23.5 m apart. Lid is raised about 12.8 m.</text>
+<rect x="90.0" y="250.0" width="200.0" height="150.0" fill="rgb(196,165,116)" stroke="rgb(36,34,32)" stroke-width="2" rx="6" ry="6"/>
+<text x="104.0" y="282.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">signal_lab</text>
+<text x="104.0" y="303.2" font-size="14" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">LOOM LAB</text>
+<rect x="380.0" y="240.0" width="200.0" height="160.0" fill="rgb(186,118,96)" stroke="rgb(140,70,50)" stroke-width="3" rx="6" ry="6"/>
+<text x="394.0" y="267.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Raised_Sewer_Entrance</text>
+<ellipse cx="480.0" cy="325.0" rx="28.0" ry="28.0" fill="rgb(80,78,74)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<rect x="473.0" y="318.0" width="14.0" height="14.0" fill="none" stroke="rgb(140,70,50)" stroke-width="2" rx="1" ry="1"/>
+<path d="M 475.3,318.0 A 4.7 7.0 0 0 1 484.7,318.0" fill="none" stroke="rgb(140,70,50)" stroke-width="2"/>
+<text x="394.0" y="377.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">LID  ·  key consumed here</text>
+<line x1="300.0" y1="325.0" x2="372.0" y2="325.0" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="376.0,325.0 385.4,319.3 385.4,330.7" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<rect x="620.0" y="250.0" width="310.0" height="150.0" fill="rgb(250,246,236)" stroke="rgb(120,112,100)" stroke-width="1" rx="4" ry="4"/>
+<text x="632.0" y="274.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">UNLOCK FLOW  (proposal)</text>
+<text x="632.0" y="293.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">1. coffee_and_beer complete</text>
+<text x="632.0" y="309.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">2. Professor (prop. Toby) -&gt; Charker</text>
+<text x="632.0" y="325.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">3. Charker grants sewer_key</text>
+<text x="632.0" y="341.6" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">4. Key CONSUMED at this lid</text>
+<text x="632.0" y="357.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">5. SceneTransitionTrigger -&gt; Sewers</text>
+<line x1="480.0" y1="400.0" x2="480.0" y2="466.0" stroke="rgb(36,34,32)" stroke-width="3"/>
+<polygon points="480.0,470.0 485.7,479.4 474.3,479.4" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="492.0" y="429.6" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">TRANSITION into scene Sewers</text>
+<rect x="60.0" y="470.0" width="900.0" height="400.0" fill="rgb(232,210,198)" stroke="rgb(36,34,32)" stroke-width="3" rx="8" ry="8"/>
+<text x="74.0" y="498.8" font-size="26" font-weight="700" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T1   UPPER DRAINS</text>
+<text x="74.0" y="517.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Narrow brick corridors. Shallow wading channel. First slow hydraulic plate.</text>
+<rect x="90.0" y="540.0" width="80.0" height="70.0" fill="rgb(200,196,188)" stroke="rgb(36,34,32)" stroke-width="2" rx="4" ry="4"/>
+<text x="100.0" y="572.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">SHAFT</text>
+<rect x="190.0" y="620.0" width="520.0" height="70.0" fill="rgb(90,130,112)" stroke="rgb(60,95,85)" stroke-width="1" rx="4" ry="4"/>
+<line x1="196.0" y1="628.0" x2="704.0" y2="628.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="196.0" y1="645.0" x2="704.0" y2="645.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="196.0" y1="662.0" x2="704.0" y2="662.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<text x="200.0" y="653.2" font-size="14" font-weight="500" fill="rgb(30,50,44)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">wading channel</text>
+<rect x="620.0" y="590.0" width="140.0" height="130.0" fill="rgb(210,200,190)" stroke="rgb(36,34,32)" stroke-width="2" rx="4" ry="4"/>
+<text x="636.0" y="622.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">PLATE</text>
+<text x="636.0" y="641.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">slow 4-beat</text>
+<text x="636.0" y="657.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">walk-on, flush</text>
+<ellipse cx="260.0" cy="750.0" rx="22.0" ry="22.0" fill="rgb(200,196,188)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<text x="290.0" y="750.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">VALVE</text>
+<text x="290.0" y="767.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Plunk (proposed plumber NPC)</text>
+<rect x="760.0" y="670.0" width="160.0" height="70.0" fill="rgb(220,226,230)" stroke="rgb(70,90,110)" stroke-width="2" rx="4" ry="4"/>
+<text x="772.0" y="695.2" font-size="14" font-weight="500" fill="rgb(70,90,110)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">SHORTCUT GRATE</text>
+<text x="772.0" y="713.6" font-size="12" font-weight="500" fill="rgb(70,90,110)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">back toward entry</text>
+<line x1="760.0" y1="690.0" x2="143.9" y2="560.8" stroke="rgb(70,90,110)" stroke-width="2" stroke-dasharray="8 6"/>
+<polygon points="140.0,560.0 129.6,563.6 131.9,552.5" fill="rgb(70,90,110)" stroke="rgb(70,90,110)" stroke-width="1"/>
+<line x1="260.0" y1="840.0" x2="279.0" y2="916.1" stroke="rgb(36,34,32)" stroke-width="3"/>
+<polygon points="280.0,920.0 287.8,927.8 276.8,930.5" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="274.0" y="851.6" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">stairs down into hub</text>
+<rect x="80.0" y="920.0" width="1080.0" height="560.0" fill="rgb(210,226,218)" stroke="rgb(36,34,32)" stroke-width="3" rx="8" ry="8"/>
+<text x="94.0" y="948.8" font-size="26" font-weight="700" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T2   HUB CISTERN</text>
+<text x="94.0" y="967.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Largest indoor volume until the cavern. Water steps Full -&gt; Low -&gt; Dry.</text>
+<ellipse cx="500.0" cy="1220.0" rx="170.0" ry="170.0" fill="rgb(90,130,112)" stroke="rgb(60,95,85)" stroke-width="3"/>
+<ellipse cx="500.0" cy="1220.0" rx="134.0" ry="134.0" fill="none" stroke="rgb(200,216,208)" stroke-width="2"/>
+<text x="500.0" y="1221.6" font-size="22" font-weight="700" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">HUB</text>
+<text x="500.0" y="1241.6" font-size="12" font-weight="500" fill="rgb(30,50,44)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">ring walkway</text>
+<rect x="540.0" y="1042.0" width="70.0" height="28.0" fill="rgb(230,226,216)" stroke="rgb(36,34,32)" stroke-width="1" rx="2" ry="2"/>
+<text x="548.0" y="1059.6" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">GAUGE</text>
+<rect x="100.0" y="1100.0" width="200.0" height="200.0" fill="rgb(196,214,206)" stroke="rgb(36,34,32)" stroke-width="2" rx="6" ry="6"/>
+<text x="112.0" y="1124.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">SPOKE  PUMP HALL</text>
+<text x="112.0" y="1145.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">synced plates</text>
+<text x="112.0" y="1163.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">VALVE 1  -&gt;  hub Low</text>
+<line x1="300.0" y1="1200.0" x2="326.7" y2="1217.8" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="330.0,1220.0 341.0,1220.5 334.7,1229.9" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<rect x="930.0" y="1100.0" width="200.0" height="200.0" fill="rgb(196,214,206)" stroke="rgb(36,34,32)" stroke-width="2" rx="6" ry="6"/>
+<text x="942.0" y="1124.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">SPOKE  LOCKWORKS</text>
+<text x="942.0" y="1145.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">gated rooms</text>
+<text x="942.0" y="1163.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">VALVE 2  -&gt;  hub Dry</text>
+<line x1="930.0" y1="1200.0" x2="674.0" y2="1219.7" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="670.0,1220.0 661.0,1226.4 660.2,1215.1" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<rect x="410.0" y="1380.0" width="180.0" height="70.0" fill="rgb(170,130,90)" stroke="rgb(36,34,32)" stroke-width="2" rx="4" ry="4"/>
+<text x="500.0" y="1418.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">RAFT DOCK</text>
+<line x1="500.0" y1="1450.0" x2="422.7" y2="1537.0" stroke="rgb(36,34,32)" stroke-width="3"/>
+<polygon points="420.0,1540.0 418.0,1550.8 409.5,1543.3" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="512.0" y="1463.6" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">one-way raft (3 lanes)</text>
+<rect x="80.0" y="1540.0" width="1100.0" height="500.0" fill="rgb(214,222,190)" stroke="rgb(36,34,32)" stroke-width="3" rx="8" ry="8"/>
+<text x="94.0" y="1568.8" font-size="26" font-weight="700" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T3   THE FALLS  —  RAFT RUN</text>
+<text x="94.0" y="1587.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">On-rails plank raft. One diverter. Branch A loops. Branch B is the one-way waterfall.</text>
+<rect x="120.0" y="1620.0" width="160.0" height="200.0" fill="rgb(90,130,112)" stroke="rgb(60,95,85)" stroke-width="1" rx="4" ry="4"/>
+<line x1="126.0" y1="1628.0" x2="274.0" y2="1628.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="126.0" y1="1678.0" x2="274.0" y2="1678.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="126.0" y1="1728.0" x2="274.0" y2="1728.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<rect x="130.0" y="1790.0" width="140.0" height="40.0" fill="rgb(170,130,90)" stroke="rgb(36,34,32)" stroke-width="2" rx="3" ry="3"/>
+<text x="142.0" y="1809.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">dock / raft</text>
+<rect x="300.0" y="1680.0" width="200.0" height="120.0" fill="rgb(200,196,180)" stroke="rgb(36,34,32)" stroke-width="2" rx="4" ry="4"/>
+<text x="312.0" y="1704.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">DIVERTER</text>
+<text x="312.0" y="1723.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">lever + flap</text>
+<text x="312.0" y="1739.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">pictogram plate</text>
+<line x1="280.0" y1="1740.0" x2="296.0" y2="1740.0" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="300.0,1740.0 309.4,1734.3 309.4,1745.7" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<rect x="540.0" y="1610.0" width="240.0" height="90.0" fill="rgb(226,230,210)" stroke="rgb(120,112,100)" stroke-width="1" rx="4" ry="4"/>
+<text x="552.0" y="1634.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">BRANCH A  ·  SECRET</text>
+<text x="552.0" y="1653.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">alcove pickup, loops to dock</text>
+<line x1="500.0" y1="1700.0" x2="537.2" y2="1662.8" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="540.0,1660.0 542.7,1649.3 550.7,1657.3" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<line x1="580.0" y1="1700.0" x2="263.7" y2="1818.6" stroke="rgb(70,90,110)" stroke-width="2" stroke-dasharray="8 6"/>
+<polygon points="260.0,1820.0 253.2,1828.6 249.2,1818.0" fill="rgb(70,90,110)" stroke="rgb(70,90,110)" stroke-width="1"/>
+<text x="380.0" y="1849.6" font-size="12" font-weight="500" fill="rgb(70,90,110)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">loop back</text>
+<rect x="540.0" y="1740.0" width="280.0" height="70.0" fill="rgb(90,130,112)" stroke="rgb(60,95,85)" stroke-width="1" rx="4" ry="4"/>
+<line x1="546.0" y1="1748.0" x2="814.0" y2="1748.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="546.0" y1="1765.0" x2="814.0" y2="1765.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="546.0" y1="1782.0" x2="814.0" y2="1782.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<text x="552.0" y="1771.2" font-size="14" font-weight="500" fill="rgb(30,50,44)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">BRANCH B  ·  MAIN FLOW</text>
+<polygon points="860.0,1740.0 874.0,1740.0 867.0,1860.0" fill="rgb(60,95,85)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="876.0,1740.0 890.0,1740.0 883.0,1860.0" fill="rgb(60,95,85)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="892.0,1740.0 906.0,1740.0 899.0,1860.0" fill="rgb(60,95,85)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="908.0,1740.0 922.0,1740.0 915.0,1860.0" fill="rgb(60,95,85)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="924.0,1740.0 938.0,1740.0 931.0,1860.0" fill="rgb(60,95,85)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="940.0,1740.0 954.0,1740.0 947.0,1860.0" fill="rgb(60,95,85)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="956.0,1740.0 970.0,1740.0 963.0,1860.0" fill="rgb(60,95,85)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<text x="860.0" y="1882.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">WATERFALL</text>
+<polygon points="860.0,1894.0 874.0,1894.0 867.0,1910.0" fill="rgb(120,70,40)" stroke="rgb(120,70,40)" stroke-width="1"/>
+<text x="880.0" y="1904.6" font-size="12" font-weight="500" fill="rgb(120,70,40)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">ONE-WAY  ·  default: in-scene ride</text>
+<text x="860.0" y="1929.6" font-size="12" font-weight="500" fill="rgb(120,78,36)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">fade-teleport is a fallback  (open Q)</text>
+<line x1="980.0" y1="1800.0" x2="1256.3" y2="1681.6" stroke="rgb(36,34,32)" stroke-width="3"/>
+<polygon points="1260.0,1680.0 1266.4,1671.1 1270.9,1681.5" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="1000.0" y="1789.6" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">land in splash pool</text>
+<rect x="1260.0" y="1480.0" width="780.0" height="560.0" fill="rgb(210,208,210)" stroke="rgb(36,34,32)" stroke-width="3" rx="8" ry="8"/>
+<text x="1274.0" y="1508.8" font-size="26" font-weight="700" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T4   DEEP WORKS  (industrial)</text>
+<text x="1274.0" y="1527.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Pump machinery, heavy steam, syncopated plates, steel pipes / valves.</text>
+<rect x="1280.0" y="1660.0" width="140.0" height="120.0" fill="rgb(90,130,112)" stroke="rgb(60,95,85)" stroke-width="1" rx="4" ry="4"/>
+<line x1="1286.0" y1="1668.0" x2="1414.0" y2="1668.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="1286.0" y1="1698.0" x2="1414.0" y2="1698.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="1286.0" y1="1728.0" x2="1414.0" y2="1728.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<text x="1290.0" y="1709.6" font-size="12" font-weight="500" fill="rgb(30,50,44)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">SPLASH</text>
+<rect x="1440.0" y="1560.0" width="280.0" height="200.0" fill="rgb(96,100,108)" stroke="rgb(36,34,32)" stroke-width="2" rx="4" ry="4"/>
+<text x="1452.0" y="1584.8" font-size="16" font-weight="500" fill="rgb(239,231,214)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">PUMP HALL</text>
+<text x="1452.0" y="1603.6" font-size="12" font-weight="500" fill="rgb(200,196,190)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">housings, flywheels,</text>
+<text x="1452.0" y="1619.6" font-size="12" font-weight="500" fill="rgb(200,196,190)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">steam vents, catwalks</text>
+<rect x="1440.0" y="1780.0" width="280.0" height="130.0" fill="rgb(120,118,122)" stroke="rgb(36,34,32)" stroke-width="2" rx="4" ry="4"/>
+<text x="1452.0" y="1804.8" font-size="16" font-weight="500" fill="rgb(239,231,214)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">TIMED PLATE FIELD</text>
+<text x="1452.0" y="1823.6" font-size="12" font-weight="500" fill="rgb(200,196,190)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">5-beat in a 4-beat room</text>
+<text x="1452.0" y="1839.6" font-size="12" font-weight="500" fill="rgb(200,196,190)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">lamps red / amber / green</text>
+<rect x="1760.0" y="1560.0" width="250.0" height="80.0" fill="rgb(220,226,230)" stroke="rgb(70,90,110)" stroke-width="2" rx="4" ry="4"/>
+<text x="1772.0" y="1584.8" font-size="16" font-weight="500" fill="rgb(70,90,110)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">SERVICE LIFT  -&gt;  T2</text>
+<text x="1772.0" y="1603.6" font-size="12" font-weight="500" fill="rgb(70,90,110)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">world.sewer.shortcut.t4_lift</text>
+<line x1="1880.0" y1="1560.0" x2="983.7" y2="1201.5" stroke="rgb(70,90,110)" stroke-width="2" stroke-dasharray="8 6"/>
+<polygon points="980.0,1200.0 969.1,1201.8 973.4,1191.2" fill="rgb(70,90,110)" stroke="rgb(70,90,110)" stroke-width="1"/>
+<text x="1180.0" y="1329.6" font-size="12" font-weight="500" fill="rgb(70,90,110)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">lift shortcut</text>
+<rect x="1760.0" y="1660.0" width="250.0" height="80.0" fill="rgb(230,226,216)" stroke="rgb(90,80,50)" stroke-width="2" rx="4" ry="4"/>
+<text x="1772.0" y="1684.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">SANCTUARY PORTAL</text>
+<text x="1772.0" y="1703.6" font-size="12" font-weight="500" fill="rgb(120,78,36)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">default: T4 only  (open Q: also T2?)</text>
+<rect x="1760.0" y="1780.0" width="250.0" height="80.0" fill="rgb(90,90,96)" stroke="rgb(36,34,32)" stroke-width="2" rx="4" ry="4"/>
+<text x="1772.0" y="1804.8" font-size="16" font-weight="500" fill="rgb(239,231,214)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">GATE  -&gt;  CAVERN</text>
+<line x1="2010.0" y1="1820.0" x2="2097.6" y2="1703.2" stroke="rgb(36,34,32)" stroke-width="3"/>
+<polygon points="2100.0,1700.0 2101.1,1689.1 2110.2,1695.9" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<rect x="2100.0" y="1480.0" width="820.0" height="560.0" fill="rgb(200,200,208)" stroke="rgb(36,34,32)" stroke-width="3" rx="8" ry="8"/>
+<text x="2114.0" y="1508.8" font-size="26" font-weight="700" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">CAVERN   (space / room only)</text>
+<text x="2114.0" y="1527.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Largest chamber. Not a fight board. Dead end for travel.</text>
+<rect x="2140.0" y="1680.0" width="200.0" height="140.0" fill="rgb(180,178,186)" stroke="rgb(36,34,32)" stroke-width="2" rx="4" ry="4"/>
+<text x="2154.0" y="1742.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">PLATFORM</text>
+<ellipse cx="2480.0" cy="1760.0" rx="100.0" ry="80.0" fill="rgb(150,150,140)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<text x="2480.0" y="1757.6" font-size="22" font-weight="700" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">CLOG</text>
+<text x="2480.0" y="1775.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">mass</text>
+<ellipse cx="2660.0" cy="1720.0" rx="22.0" ry="22.0" fill="rgb(80,120,120)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<ellipse cx="2720.0" cy="1760.0" rx="22.0" ry="22.0" fill="rgb(80,120,120)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<ellipse cx="2660.0" cy="1800.0" rx="22.0" ry="22.0" fill="rgb(80,120,120)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<text x="2750.0" y="1749.6" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">valve</text>
+<text x="2750.0" y="1765.6" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">pillars</text>
+<rect x="2140.0" y="1900.0" width="360.0" height="80.0" fill="rgb(220,214,204)" stroke="rgb(140,70,50)" stroke-width="2" rx="4" ry="4"/>
+<text x="2154.0" y="1924.8" font-size="16" font-weight="500" fill="rgb(140,70,50)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">NO EXIT TO ACADEMY</text>
+<text x="2154.0" y="1943.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Leave via T4 lift and T1 grate.</text>
+<rect x="2620.0" y="1880.0" width="260.0" height="80.0" fill="rgb(90,130,112)" stroke="rgb(60,95,85)" stroke-width="1" rx="4" ry="4"/>
+<line x1="2626.0" y1="1888.0" x2="2874.0" y2="1888.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="2626.0" y1="1908.0" x2="2874.0" y2="1908.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="2626.0" y1="1928.0" x2="2874.0" y2="1928.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<text x="2632.0" y="1915.2" font-size="14" font-weight="500" fill="rgb(30,50,44)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">outflow pipes</text>
+<rect x="2100.0" y="170.0" width="820.0" height="340.0" fill="rgb(232,222,200)" stroke="rgb(140,110,70)" stroke-width="3" rx="8" ry="8"/>
+<text x="2114.0" y="198.8" font-size="26" font-weight="700" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">ACADEMY BASEMENT   (related space — NOT in Sewers)</text>
+<text x="2114.0" y="221.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Reached by a stairway from Academy_Interior only. Not physically connected to the sewer.</text>
+<rect x="2130.0" y="250.0" width="200.0" height="100.0" fill="rgb(214,206,190)" stroke="rgb(36,34,32)" stroke-width="2" rx="4" ry="4"/>
+<text x="2142.0" y="278.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">STAIRS FROM</text>
+<text x="2142.0" y="300.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">THE ACADEMY</text>
+<rect x="2360.0" y="250.0" width="280.0" height="160.0" fill="rgb(200,214,210)" stroke="rgb(36,34,32)" stroke-width="2" rx="4" ry="4"/>
+<rect x="2376.0" y="300.0" width="248.0" height="90.0" fill="rgb(90,130,112)" stroke="rgb(60,95,85)" stroke-width="1" rx="4" ry="4"/>
+<line x1="2382.0" y1="308.0" x2="2618.0" y2="308.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="2382.0" y1="330.0" x2="2618.0" y2="330.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<line x1="2382.0" y1="352.0" x2="2618.0" y2="352.0" stroke="rgb(60,95,85)" stroke-width="1"/>
+<text x="2376.0" y="274.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">FLOODED WORKSHOP</text>
+<text x="2376.0" y="291.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">overflow from the clog</text>
+<rect x="2660.0" y="250.0" width="230.0" height="160.0" fill="rgb(250,246,236)" stroke="rgb(120,112,100)" stroke-width="1" rx="4" ry="4"/>
+<text x="2672.0" y="274.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">AFTER RESTORATION</text>
+<text x="2672.0" y="293.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">flood recedes</text>
+<text x="2672.0" y="309.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">binding press usable</text>
+<text x="2672.0" y="325.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Image 10 is this room,</text>
+<text x="2672.0" y="341.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">not a sewer exit.</text>
+<text x="2130.0" y="441.2" font-size="14" font-weight="500" fill="rgb(160,110,60)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Dashed rust line below is hydraulic overflow (cause and effect). It is not a player path.</text>
+<line x1="2480.0" y1="1680.0" x2="2480.0" y2="514.0" stroke="rgb(160,110,60)" stroke-width="2" stroke-dasharray="5 8"/>
+<polygon points="2480.0,510.0 2474.3,500.6 2485.7,500.6" fill="rgb(160,110,60)" stroke="rgb(160,110,60)" stroke-width="1"/>
+<text x="2494.0" y="1109.6" font-size="12" font-weight="500" fill="rgb(160,110,60)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">plumbing overflow</text>
+<text x="2494.0" y="1127.6" font-size="12" font-weight="500" fill="rgb(160,110,60)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">(NOT a player path)</text>
+<rect x="60.0" y="2080.0" width="2880.0" height="280.0" fill="rgb(250,246,236)" stroke="rgb(36,34,32)" stroke-width="2" rx="8" ry="8"/>
+<text x="76.0" y="2110.8" font-size="26" font-weight="700" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">LEGEND  ·  ROUTES  ·  OPEN QUESTIONS</text>
+<rect x="80.0" y="2136.0" width="22.0" height="12.0" fill="rgb(36,34,32)" stroke="rgb(36,34,32)" stroke-width="0"/>
+<text x="112.0" y="2143.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">solid arrow  —  required player flow</text>
+<rect x="80.0" y="2160.0" width="22.0" height="12.0" fill="rgb(70,90,110)" stroke="rgb(70,90,110)" stroke-width="0"/>
+<text x="112.0" y="2167.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">dashed blue  —  shortcut / backtrack (within Sewers)</text>
+<rect x="80.0" y="2184.0" width="22.0" height="12.0" fill="rgb(160,110,60)" stroke="rgb(160,110,60)" stroke-width="0"/>
+<text x="112.0" y="2191.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">dashed rust  —  plumbing overflow (not a path)</text>
+<rect x="700.0" y="2136.0" width="22.0" height="12.0" fill="rgb(140,70,50)" stroke="rgb(140,70,50)" stroke-width="0"/>
+<text x="732.0" y="2143.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">lock  —  lid gated until key is consumed</text>
+<rect x="700.0" y="2160.0" width="22.0" height="12.0" fill="rgb(120,70,40)" stroke="rgb(120,70,40)" stroke-width="0"/>
+<text x="732.0" y="2167.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">triangle  —  one-way drop</text>
+<rect x="700.0" y="2184.0" width="22.0" height="12.0" fill="rgb(60,95,85)" stroke="rgb(60,95,85)" stroke-width="0"/>
+<text x="732.0" y="2191.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">hatched teal  —  water / sewage</text>
+<text x="1920.0" y="2144.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">SHORTCUTS (proposal)</text>
+<text x="1920.0" y="2163.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">world.sewer.shortcut.t1_grate</text>
+<text x="1920.0" y="2179.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">world.sewer.shortcut.t4_lift</text>
+<text x="1920.0" y="2195.6" font-size="12" font-weight="500" fill="rgb(140,70,50)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">no basement_ladder</text>
+<text x="1920.0" y="2224.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">OPEN QUESTIONS  (defaults marked)</text>
+<text x="1920.0" y="2243.6" font-size="12" font-weight="500" fill="rgb(120,78,36)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Sanctuary: default T4 only, or also T2?</text>
+<text x="1920.0" y="2259.6" font-size="12" font-weight="500" fill="rgb(120,78,36)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Falls: default in-scene ride, or fade-teleport?</text>
+<text x="1920.0" y="2275.6" font-size="12" font-weight="500" fill="rgb(120,78,36)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Is Prof Toby the pointer to Charker?</text>
+<line x1="80.0" y1="2280.0" x2="240.0" y2="2280.0" stroke="rgb(36,34,32)" stroke-width="3"/>
+<line x1="80.0" y1="2272.0" x2="80.0" y2="2288.0" stroke="rgb(36,34,32)" stroke-width="2"/>
+<line x1="240.0" y1="2272.0" x2="240.0" y2="2288.0" stroke="rgb(36,34,32)" stroke-width="2"/>
+<text x="88.0" y="2299.6" font-size="12" font-weight="500" fill="rgb(120,112,100)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">approx.  10 m   (one graybox grid step)</text>
+<text x="80.0" y="2325.6" font-size="12" font-weight="500" fill="rgb(120,78,36)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">PROPOSAL ONLY. No combat encounter layout. Tiers offset sideways so the camera rarely frames two at once.</text>
+</svg>

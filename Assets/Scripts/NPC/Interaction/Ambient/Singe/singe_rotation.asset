@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dd2b521cbe916642a6c65006431d87c, type: 3}
+  m_Name: singe_rotation
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueRotationSO
+  storageKey: npc.link1.singe
+  entries:
+  - dialogue: {fileID: 11400000, guid: b61b4716d44a7ff408883a1b830ad336, type: 2}
+    timeOfDay:
+      allowedSegments: 0
+      useNormalizedTimeRange: 0
+      minNormalizedTime: 0
+      maxNormalizedTime: 1
+  - dialogue: {fileID: 11400000, guid: 2a8f1743112267742aefc502db50d85b, type: 2}
+    timeOfDay:
+      allowedSegments: 0
+      useNormalizedTimeRange: 0
+      minNormalizedTime: 0
+      maxNormalizedTime: 1
+  - dialogue: {fileID: 11400000, guid: b3dd9d9b892cd9d4dab4648e28695634, type: 2}
+    timeOfDay:
+      allowedSegments: 0
+      useNormalizedTimeRange: 0
+      minNormalizedTime: 0
+      maxNormalizedTime: 1

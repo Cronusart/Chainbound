@@ -1,0 +1,120 @@
+C00 PASS snap=/tmp/cb_snap_r62 moves=/tmp/cb_snap_r62/Docs/Specs/Combat/Data/Moves.csv
+C01 PASS Moves.csv rows=214
+C02 PASS Statuses.csv rows=61
+C03 PASS SpeciesMovePools.csv rows=18
+C04 PASS COMBAT_ISSUES_MASTER_V3.md:3 **Status (final decisions pass, 2026-11-01 7:51 PM CT): Ready for implementation in the order WP0a, WP0b, WP1,
+C05 PASS status header line 3
+C06 PASS D-16 held at master line 97
+C07 PASS D-20 line 101
+C08 PASS D-25 line 106
+C09 PASS D-32 line 113
+C10 PASS D-26 line 107
+C11 PASS section 5.1 SR-D16 line 771, SR-WP8 line 772
+C12 PASS section 9 class (a) mutation outcome line 894
+C13 PASS Moves.csv:95 recharge=2 util=ArmUtilityWindow:OwnerTurnStart:1:1:-2:0%:MeleeA
+C14 PASS Moves.csv:71 DrainAP:1:100%:SingleEnemy:transaction_tax desc='Target loses 1 AP.'
+C15 PASS no StealAP opcode in Moves.csv
+C16 PASS Moves.csv:75 Passive - at turn start, the foe with the most AP loses 1 AP if it has more AP t
+C17 PASS ApplyFeeCollectorDrains calls at [500] (not BuildActionQueue)
+C18 PASS ProcessPreSelectionTurnStart sites [346, 383, 1302]
+C19 PASS CombatResolver.cs:7417 candidate.currentAP > best.currentAP ||
+C20 PASS CombatResolver.cs:7384 if (foe == null || foe.currentAP <= holder.currentAP)
+C21 PASS Moves.csv:163 trig=OnTargeted util=DrainAP:1:100%:SingleEnemy:automated_pressure
+C22 PASS DispatchOnTargeted first call CombatResolver.cs:2239
+C23 PASS Moves.csv:49 IncomingDamageMitigation:20%:Any:defensive_reflex|NextMoveAPSurcharge:1:100%:SingleEnemy:d
+C24 PASS Moves.csv:63 ap=1 rec=2 TransferAP:2:100%:SingleAlly:ap_router
+C25 PASS Moves.csv:203 power=80 ap=3 Speed:-2:1.0:false
+C26 PASS Moves.csv:136 power=72 MeleeDef:1:1.0:true
+C27 PASS Moves.csv:201 power=80 bonus=0.2 cap=1.2
+C28 PASS fork_split power=56 ap=4 empty riders
+C29 PASS Moves.csv:107 ap=3 power=15 (D-22 leave)
+C30 PASS Moves.csv:209 Epic ap=3 power=50 stat=MeleeDef
+C31 PASS Moves.csv:56 Self:APAtMost:2:None:MeleeAtk:MeleeAtk
+C32 PASS Moves.csv:57 Self:APAtMost:1:None:MeleeAtk:MeleeAtk GainAP:1:100%:Self:low_ap_burst
+C33 PASS Moves.csv:48 trig=OnCrit GainAP:1:100%:Self:on_crit_bonus
+C34 PASS Moves.csv:54 RefundAP:1:75%:Self:precision_focus
+C35 PASS OnMiss maps to OnAttackMissed CombatResolver.cs:4522
+C36 PASS OnDodge fires on the miss path CombatResolver.cs:2348 CheckPassiveTriggers(target, state.currentTurn, PassiveTriggerPoint.On
+C37 PASS Statuses.csv:3 eotAp=0 dur=1 'Next turn AP regen is reduced by 1.'
+C38 PASS Pass clears Taxed and cleanses CombatResolver.cs:1624
+C39 PASS Rest cleanse is debuff-only, chemistry included StatusProcessor.cs:981 originFilter=False
+C40 PASS generic Cleanse stays General-only StatusProcessor.cs:892
+C41 PASS Moves.csv:215 rec=2 tags=DMG|AOE|MULTI|NO_CANDY|BOSS_ONLY
+C42 PASS Moves.csv:94 rec=2 desc='Strip all target buffs and debuffs; skip your next action. 1-turn recharge.'
+C43 PASS target-aware EstimateDamage AIHelpers.cs:229 defense at :247
+C44 PASS DamagePerAP uses printed apCost and zeroes a 0-cost hit AIHelpers.cs:259
+C45 PASS Utility still adds +30 UtilityStatusAI.cs:107; ArmUtilityWindow scored=False
+C46 PASS Utility payload switch includes GainAP/DrainAP/StealAP/TransferAP
+C47 PASS Aggressive Pass is the empty default; a damaging move outscores it
+C48 PASS CombatConstants.cs:61 public const float CYCLE_PICK_HP_PERCENT = 0.03f;
+C49 PASS sustain anchor can read CoreMaxHP SustainHpUtility.cs:15
+C50 PASS CombatConstants.cs:89 public const int RUGGED_TICK_CAP = 15;
+C51 PASS CombatResolverConfig_Default.asset ruggedTickCap 15
+C52 PASS DamageCalculator.cs:530 inherit; return primaryType at :548
+C53 PASS 0-cost plus Taxed is not forced back to 0 CombatActionEligibilityService.cs:379
+C54 PASS no zero-AP flag, Double-Spend Guard, or Lossless Spark symbol in Runtime
+C55 PASS Moves.csv:116 ap=0 heal=10 gate='' desc starts 'At 0 AP heal 10% of Core HP and gain Spe'
+C56 PASS lossless_spark absent from Moves.csv
+C57 PASS trickle_charge absent from Moves.csv
+C58 PASS backtrace absent from Moves.csv
+C59 PASS double_spend_guard absent from Moves.csv
+C60 PASS core_drill absent from Moves.csv
+C61 PASS packed_shot absent from Moves.csv
+C62 PASS splinter_shot absent from Moves.csv
+C63 PASS keepalive absent from Moves.csv
+C64 PASS passive status override ignored CombatResolver.cs:4706 var statusTarget = effect.targetOverride == MoveTargeting.Self ? chainling : chainling;
+C65 PASS DebuffCountAtLeast counts isDebuff statuses only MoveResolveProfile.cs:784
+C66 PASS Moves.csv:99 stage=MeleeDef:-1:0.1:false desc='Ranged hit with 25% chance to lower Def.'
+C67 PASS Moves.csv:96 stage=MeleeDef:-1:0.5:false cond=Target:NoBuffs:0:None:MeleeAtk:MeleeAtk
+C68 PASS Moves.csv:158 stage=Speed:1:0.2:true once=true
+C69 PASS Moves.csv:139 ChangeStage:MeleeAtk:1:100%:Self:2:false:pickaxe_flurry
+C70 PASS Moves.csv:101 StripBuffsThenStage:2:100%:SingleEnemy:MeleeAtk:1:hype_burst
+C71 PASS Moves.csv:212 desc='Passive - a damaging hit that leaves a foe alive applies Burn: 6% max ' engine literal
+C72 PASS kindling applies Kindled CombatResolver.cs:5845
+C73 PASS Statuses.csv:41 eotAp=-1 summary='Drain 1 AP per turn'; regen-cut StatusClock.cs:41
+C74 PASS Statuses.csv:30 'Heal 6% MaxHP at End of Turn'; heal uses ResolveAnchor StatusProcessor.cs:215
+C75 PASS Statuses.csv:31 'Next damaging move spreads at 65% power; one foe t'; CombatResolver.cs:2160
+C76 PASS Statuses.csv:46 debuff=false stage=MeleeAtk:-1:false
+C77 PASS Burned Tokens heals the applier on Kindled and on Rugged (2 call sites)
+C78 PASS Statuses.csv:56 name='Unsealed [Deprecated]' buff=true
+C79 PASS Statuses.csv:39 dur=3 'Melee Def +1 at each end step (max +2)' MeleeDef:1:false
+C80 PASS yield_spike applies HODLed:3:1.0:Self
+C81 PASS no special HODLed double-write left in StatusProcessor.cs
+C82 PASS Moves.csv:166 script_loop power=34 tgt=SingleEnemy
+C83 PASS Moves.csv:191 viral_surge power=54 tgt=AllEnemies
+C84 PASS Moves.csv:195 wildcard_swap power=33 tgt=SingleEnemy
+C85 PASS Moves.csv:130 extraction_hit power=46 tgt=SingleEnemy
+C86 PASS crash_routine produces GlitchedMind GlitchedMind:2:1.0:
+C87 PASS bug_payoff x1.5 at 2 debuff statuses
+C88 PASS momentum_drill x1.25 at 1 debuff status
+C89 PASS debuff_script stages only, no BotSwarm (MeleeAtk:-1:1.0:false|MeleeDef:-1:1.0:false)
+C90 PASS hype_train is a riderless power-52 hit
+C91 PASS hype_burst pools=['cinislug']
+C92 PASS script_loop=['kitsauto'] bug_payoff=['kreechank']
+C93 PASS zipped=['humpacked'] pickaxe=['minefolk', 'kodiax']
+C94 PASS reset=['keyper'] crystal=[] scorch=[]
+C95 PASS fee/pressure/router/skim/burst/deflation are in no learn or flagship list
+C96 PASS phantom, momentum_drill, hype_train, debuff_script unpooled
+C97 PASS Moves.csv:117 Uncommon power=10 tgt=AllEnemies tags=DMG|AOE|PRIO|PRIOR
+C98 PASS master still prices rapid_strike off the old row near line 91
+C99 PASS damaging 1 AP rows=['baseline_jab', 'rapid_strike', 'lean_hit']
+C100 PASS species=19 secondaryType all 0
+C101 PASS learn-pool band problems=none
+C102 PASS power-0 empty CSV rows that the resolver runs by id=['position_swap', 'ap_donation', 'damage_intercept', 'effect_relay', 'ap_redistribution', 'reactive_ping', 'spite_counter', 'relay_packet', 'fee_collector', 'immutable_ledger', 'conductive_counter', 'shattered_armor', 'double_or_nothing', 'meme_momentum', 'uplink', 'kindling']
+C103 PASS payload-blank rows with no runtime literal=none
+C104 PASS spite_counter CSV payload empty, runtime literal present, trig=None
+C105 PASS reactive_ping CSV payload empty, runtime literal present, trig=OnDodge
+C106 PASS meme_momentum CSV payload empty, runtime literal present, trig=EndOfTurn
+C107 PASS snapshot has no Supabase tree; server equip check cannot be shown as landed here
+C108 PASS client equip rule file /tmp/cb_snap_r62/Assets/Scripts/Combat/Runtime/Data/SpeciesMoveEquipRules.cs
+C109 PASS master conflict register still gates packed_shot/splinter_shot and core_drill on SR-WP8
+C110 PASS master still says lossless_spark and trickle_charge wait on SR-WP8
+C111 PASS COMBAT_ISSUES_MASTER.md still carries the 2026-10-22 awaiting rows
+C112 PASS Moves.csv:159 once=false MoveAPDiscountWhileHPAbove:1:70:streamlined_discount|ChangeStage:MeleeDef:-1:100%:Self:-6:false:streamlined_def
+C113 PASS reactive_ping trig=OnDodge desc='Passive - when you dodge an attack deal 5% Max HP to the att'
+C114 PASS majority_pressure card matches FiftyOnePercentAttacked Speed:-1
+C115 PASS Shattered catalog dur=0 class runtime refresh ChemistryResolver.cs:647
+C116 PASS passive stage loop filters Cipher Lock CombatResolver.cs:[4667] before :4673; all filters [4042, 4403, 4667, 6347]
+C117 PASS DrainApEffect takes rng and context UtilityEffectExecutor.cs:1095
+C118 PASS D-20 partner GainAP is not on hammer_sync; no Fragile Shell symbol
+TALLY 119 PASS / 0 FAIL / 119 claims

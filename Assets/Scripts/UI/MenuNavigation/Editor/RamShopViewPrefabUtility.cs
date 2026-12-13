@@ -14,7 +14,6 @@ namespace SignalJam.UI.MenuNavigation.Editor
     {
         private const string ViewPath = "Assets/Prefabs/UI/PlayerMenu/RamShopView.prefab";
         private const string RootPath = "Assets/Prefabs/UI/PlayerMenu/PlayerMenuRoot.prefab";
-        private const string TabPath = "Assets/Data/UI/PlayerMenuTab_ram_shop.asset";
         private const string SupabasePath = "Assets/Data/Supabase/SupabaseConfig.asset";
         private const string MotionPath = "Assets/Scripts/UI/UiMotionProfile.asset";
         private const string BlankPanelPath = "Assets/Sprites/UI/PlayerMenu/9sliceborder_blank.png";
@@ -29,15 +28,26 @@ namespace SignalJam.UI.MenuNavigation.Editor
         private static readonly Color ElectricMint = new Color(0.26f, 0.94f, 0.77f, 1f);
         private static readonly Color WarmGold = new Color(1f, 0.82f, 0.28f, 1f);
 
+        /// <summary>
+        /// Rebuilds RamShopView.prefab from code and re-embeds it in PlayerMenuRoot.prefab, with no tab: the hub's RAM
+        /// entry and the HUD Select button open the shop. The saved prefab has been edited by hand since this last ran
+        /// (copy, scanline scroller, the presentation and motion passes), so it asks first.
+        /// </summary>
         [MenuItem("Tools/Chainbound/UI/Player Menu Dev/Ensure RAM Shop View", priority = 63)]
         public static void EnsureRamShopView()
         {
-            RamShopScreen screen = CreateOrReplaceView();
-            MenuTabDefinitionSO tab = EnsureTab(screen);
-            WireRoot(tab);
-            AssetDatabase.SaveAssets();
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(ViewPath) != null &&
+                !EditorUtility.DisplayDialog(
+                    "Rebuild the RAM shop?",
+                    "This rebuilds RamShopView.prefab from code and re-embeds it in PlayerMenuRoot.prefab. " +
+                    "Every hand edit on the shop is lost. Continue?",
+                    "Rebuild", "Cancel"))
+                return;
+
+            CreateOrReplaceView();
+            EmbedInRoot();
             AssetDatabase.Refresh();
-            Debug.Log("[RamShopViewPrefabUtility] Authored RAM Shop prefab, sixth tab, and embedded PlayerMenuRoot screen.");
+            Debug.Log("[RamShopViewPrefabUtility] Rebuilt the RAM Shop prefab and re-embedded it in PlayerMenuRoot (no tab).");
         }
 
         private static RamShopScreen CreateOrReplaceView()
@@ -223,49 +233,13 @@ namespace SignalJam.UI.MenuNavigation.Editor
             }
         }
 
-        private static MenuTabDefinitionSO EnsureTab(RamShopScreen screen)
-        {
-            MenuTabDefinitionSO tab = AssetDatabase.LoadAssetAtPath<MenuTabDefinitionSO>(TabPath);
-            if (tab == null)
-            {
-                tab = ScriptableObject.CreateInstance<MenuTabDefinitionSO>();
-                AssetDatabase.CreateAsset(tab, TabPath);
-            }
-            SerializedObject serialized = new SerializedObject(tab);
-            serialized.FindProperty("tabId").stringValue = RamShopScreen.RamShopScreenId;
-            serialized.FindProperty("displayName").stringValue = "RAM Shop";
-            serialized.FindProperty("description").stringValue = "Verified RAM bundles paid through your connected Solana wallet.";
-            serialized.FindProperty("accentColor").colorValue = PlayerMenuUiFactory.Accent;
-            serialized.FindProperty("lockRule").enumValueIndex = (int)PlayerMenuTabLock.None;
-            serialized.FindProperty("tabScreenPrefab").objectReferenceValue = screen;
-            serialized.FindProperty("screenResolveMode").enumValueIndex = (int)PlayerMenuTabScreenResolveMode.EmbeddedOnly;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(tab);
-            return tab;
-        }
-
-        private static void WireRoot(MenuTabDefinitionSO tab)
+        /// <summary>Embeds the shop on PlayerMenuRoot where the old one sat. It is never added to the tab bar.</summary>
+        private static void EmbedInRoot()
         {
             GameObject root = PrefabUtility.LoadPrefabContents(RootPath);
             try
             {
                 ReplaceEmbeddedRamShop(root);
-                PlayerMenuController controller = root.GetComponent<PlayerMenuController>();
-                SerializedObject serialized = new SerializedObject(controller);
-                SerializedProperty definitions = serialized.FindProperty("tabDefinitions");
-                SerializedProperty screens = serialized.FindProperty("tabScreens");
-                int index = FindAsset(definitions, tab);
-                if (index < 0)
-                {
-                    index = definitions.arraySize;
-                    definitions.arraySize++;
-                    definitions.GetArrayElementAtIndex(index).objectReferenceValue = tab;
-                }
-                if (screens.arraySize < definitions.arraySize) screens.arraySize = definitions.arraySize;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
-
-                EnsureTabBinding(controller, definitions.arraySize);
-                PlayerMenuRootTabScreenSyncEditor.SyncController(controller, false);
                 AssignRootSfx(root);
                 PrefabUtility.SaveAsPrefabAsset(root, RootPath);
             }
@@ -301,51 +275,6 @@ namespace SignalJam.UI.MenuNavigation.Editor
             instance.name = source.name;
             instance.transform.SetSiblingIndex(Mathf.Clamp(siblingIndex, 0, parent.childCount - 1));
             instance.SetActive(active);
-        }
-
-        private static void EnsureTabBinding(PlayerMenuController controller, int requiredCount)
-        {
-            MenuTabBar tabBar = controller.GetComponentInChildren<MenuTabBar>(true);
-            SerializedObject serialized = new SerializedObject(tabBar);
-            SerializedProperty bindings = serialized.FindProperty("bindings");
-            while (bindings.arraySize < requiredCount)
-            {
-                int sourceIndex = bindings.arraySize - 1;
-                SerializedProperty source = bindings.GetArrayElementAtIndex(sourceIndex);
-                Button sourceButton = source.FindPropertyRelative("button").objectReferenceValue as Button;
-                GameObject clone = Object.Instantiate(sourceButton.gameObject, sourceButton.transform.parent);
-                clone.name = "RamShopTabButton";
-                clone.SetActive(true);
-                bindings.arraySize++;
-                SerializedProperty target = bindings.GetArrayElementAtIndex(bindings.arraySize - 1);
-                CopyBinding(source, target, sourceButton.transform, clone.transform);
-            }
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(tabBar);
-        }
-
-        private static void CopyBinding(SerializedProperty source, SerializedProperty target, Transform sourceRoot, Transform cloneRoot)
-        {
-            string[] names = { "button", "label", "icon", "selectionFrame", "lockedBadge", "lockedLabel" };
-            foreach (string name in names)
-            {
-                Object original = source.FindPropertyRelative(name).objectReferenceValue;
-                target.FindPropertyRelative(name).objectReferenceValue = Remap(original, sourceRoot, cloneRoot);
-            }
-        }
-
-        private static Object Remap(Object original, Transform sourceRoot, Transform cloneRoot)
-        {
-            if (original == null) return null;
-            Component component = original as Component;
-            GameObject gameObject = original as GameObject;
-            Transform source = component != null ? component.transform : gameObject != null ? gameObject.transform : null;
-            if (source == null) return original;
-            string path = AnimationUtility.CalculateTransformPath(source, sourceRoot);
-            Transform mapped = string.IsNullOrEmpty(path) ? cloneRoot : cloneRoot.Find(path);
-            if (mapped == null) return null;
-            if (component != null) return mapped.GetComponent(component.GetType());
-            return mapped.gameObject;
         }
 
         private static void AssignRootSfx(GameObject root)
@@ -722,13 +651,6 @@ namespace SignalJam.UI.MenuNavigation.Editor
         {
             SerializedProperty property = serialized.FindProperty(propertyName);
             if (property != null) property.objectReferenceValue = value;
-        }
-
-        private static int FindAsset(SerializedProperty array, Object target)
-        {
-            for (int i = 0; i < array.arraySize; i++)
-                if (array.GetArrayElementAtIndex(i).objectReferenceValue == target) return i;
-            return -1;
         }
     }
 }

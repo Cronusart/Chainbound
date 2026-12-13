@@ -27,6 +27,7 @@ namespace Chainbound.Hub
         public static HubSessionService Instance { get; private set; }
 
         readonly Dictionary<ulong, string> approvedIds = new Dictionary<ulong, string>();
+        readonly HubBerthBook berths = new HubBerthBook();
 
         ISession session;
         string presenceTicket = string.Empty;
@@ -58,6 +59,8 @@ namespace Chainbound.Hub
             ugsId = null;
             return Instance != null && Instance.approvedIds.TryGetValue(clientId, out ugsId) && !string.IsNullOrEmpty(ugsId);
         }
+
+        public static int BerthOf(ulong clientId) => Instance == null ? -1 : Instance.berths.IndexOf(clientId);
 
         public static Task LeaveBeforeBattleAsync()
         {
@@ -175,7 +178,7 @@ namespace Chainbound.Hub
                 return;
             }
 
-            if (!config.MultiplayerUnlocked)
+            if (!config.QueueOpen)
             {
                 Debug.Log("[Hub] multiplayer is locked, staying solo");
                 await LeaveAsync();
@@ -202,7 +205,7 @@ namespace Chainbound.Hub
                     return;
                 }
 
-                if (!config.MultiplayerUnlocked)
+                if (!config.QueueOpen)
                 {
                     Debug.Log("[Hub] multiplayer is locked, staying solo");
                     DropToSolo();
@@ -212,7 +215,7 @@ namespace Chainbound.Hub
                 if (UnityServices.State == ServicesInitializationState.Uninitialized)
                 {
                     var optionsInit = new InitializationOptions();
-                    if (HubBuild.Enabled)
+                    if (Application.isEditor || Debug.isDebugBuild)
                         optionsInit.SetEnvironmentName("development");
                     await UnityServices.InitializeAsync(optionsInit);
                 }
@@ -249,7 +252,7 @@ namespace Chainbound.Hub
                     Type = SessionType,
                     SessionProperties = new Dictionary<string, SessionProperty>
                     {
-                        ["build"] = new SessionProperty(PvpBuildStamp.Current, VisibilityPropertyOptions.Public, PropertyIndex.String1),
+                        ["build"] = new SessionProperty(PvpBuildStamp.Current + "-ships1", VisibilityPropertyOptions.Public, PropertyIndex.String1),
                         ["version"] = new SessionProperty(version, VisibilityPropertyOptions.Public, PropertyIndex.String2),
                     },
                 }.WithRelayNetwork();
@@ -260,7 +263,7 @@ namespace Chainbound.Hub
                     Timeout = TimeSpan.FromSeconds(8),
                     Filters = new List<FilterOption>
                     {
-                        new(FilterField.StringIndex1, PvpBuildStamp.Current, FilterOperation.Equal),
+                        new(FilterField.StringIndex1, PvpBuildStamp.Current + "-ships1", FilterOperation.Equal),
                         new(FilterField.StringIndex2, version, FilterOperation.Equal),
                         new(FilterField.AvailableSlots, "1", FilterOperation.GreaterOrEqual),
                     },
@@ -303,6 +306,7 @@ namespace Chainbound.Hub
                 Unhook(current);
                 session = null;
                 approvedIds.Clear();
+                berths.Clear();
                 if (current != null)
                 {
                     Task leave = current.LeaveAsync();
@@ -350,6 +354,7 @@ namespace Chainbound.Hub
             ISession dropped = session;
             session = null;
             approvedIds.Clear();
+            berths.Clear();
             ShutdownNet();
             HubLobbyDirector.ShowSolo();
             if (dropped != null)
@@ -365,6 +370,12 @@ namespace Chainbound.Hub
                 return;
 
             HandleSessionLost();
+        }
+
+        void HandleClientDisconnect(ulong clientId)
+        {
+            berths.Release(clientId);
+            approvedIds.Remove(clientId);
         }
 
         void HandleTransportFailure()
@@ -392,8 +403,8 @@ namespace Chainbound.Hub
             response.Approved = matches;
             response.CreatePlayerObject = matches;
             response.Reason = matches ? string.Empty : "ticket_rejected";
-            ApplySpawn(response);
-            if (matches)
+            ApplySpawn(response, request.ClientNetworkId);
+            if (response.Approved)
                 approvedIds[request.ClientNetworkId] = localUgsId;
         }
 
@@ -415,18 +426,29 @@ namespace Chainbound.Hub
             response.Approved = approved;
             response.CreatePlayerObject = approved;
             response.Reason = approved ? string.Empty : "ticket_rejected";
-            ApplySpawn(response);
+            ApplySpawn(response, request.ClientNetworkId);
             response.Pending = false;
         }
 
-        static void ApplySpawn(NetworkManager.ConnectionApprovalResponse response)
+        void ApplySpawn(NetworkManager.ConnectionApprovalResponse response, ulong clientId)
         {
-            GameObject spawn = GameObject.Find("HubSpawn");
-            if (spawn == null)
+            // each approved player starts at a berth of their own, beside the galley they arrive on
+            HubBerths dock = HubBerths.Active;
+            if (response.Approved && dock != null && dock.TryGet(berths.Claim(clientId, dock.Count), out Transform berth))
+            {
+                response.Position = berth.position;
+                response.Rotation = berth.rotation;
                 return;
+            }
 
-            response.Position = spawn.transform.position;
-            response.Rotation = spawn.transform.rotation;
+            if (response.Approved)
+            {
+                response.Approved = false;
+                response.CreatePlayerObject = false;
+                response.Reason = "harbor_full";
+                approvedIds.Remove(clientId);
+                berths.Release(clientId);
+            }
         }
 
         static string DecodeTicket(byte[] payload)
@@ -493,6 +515,7 @@ namespace Chainbound.Hub
             {
                 manager.OnClientStopped += HandleClientStopped;
                 manager.OnTransportFailure += HandleTransportFailure;
+                manager.OnClientDisconnectCallback += HandleClientDisconnect;
                 manager.ConnectionApprovalCallback = ApproveConnection;
                 networkHooked = true;
             }
@@ -508,6 +531,7 @@ namespace Chainbound.Hub
             {
                 manager.OnClientStopped -= HandleClientStopped;
                 manager.OnTransportFailure -= HandleTransportFailure;
+                manager.OnClientDisconnectCallback -= HandleClientDisconnect;
                 if (manager.ConnectionApprovalCallback == ApproveConnection)
                     manager.ConnectionApprovalCallback = null;
             }

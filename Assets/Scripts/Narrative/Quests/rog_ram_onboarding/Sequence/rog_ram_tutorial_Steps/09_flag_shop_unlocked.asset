@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8e4a1f29b73406d8e5c7a6b4d3f2e10, type: 3}
+  m_Name: 09_flag_shop_unlocked
+  m_EditorClassIdentifier: Assembly-CSharp::Step_SetProfileWorldFlag
+  stepName: 09_flag_shop_unlocked
+  enableDebugLogs: 0
+  executeOnce: 0
+  failurePolicy: 2
+  onFailLabel: 
+  retryAttempts: 0
+  stepGuid: 59283c16-51da-44e8-9fd9-202de2b96747
+  flagKey: ram_shop_unlocked
+  flagValue: 1
+  lifetimeOverride: 0

@@ -345,6 +345,7 @@ namespace Chainbound.Combat
 
         // Replay recording (passive â€” does not affect gameplay)
         private CombatReplayData _replayData;
+        private int equipmentPartyXpPercent, equipmentBenchSharePoints;
 
         // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // ICombatStateSource
@@ -503,6 +504,10 @@ namespace Chainbound.Combat
                 FailStart("Battle setup was cleared before the loadout refresh finished.");
                 return;
             }
+
+            bool pve = !IsPvP && !IsCasualPvpSession;
+            equipmentPartyXpPercent = pve ? authoritativeState?.partyXpPercent ?? EquipmentWorkbench.Bonus("party_xp") : 0;
+            equipmentBenchSharePoints = pve ? authoritativeState?.benchSharePoints ?? EquipmentWorkbench.Bonus("bench_training") : 0;
 
             // Build teams via RosterSlotUtility (use resolver ruleset so eligibility/mutators match ConfigStamp)
             CombatRulesetSO rosterRuleset = _resolver.Ruleset;
@@ -2427,6 +2432,8 @@ namespace Chainbound.Combat
                 completionReason = _captureCompletionReason,
                 captureAttempted = _captureAttempted,
                 captureSucceeded = _captureSucceeded,
+                equipmentPartyXpPercent = equipmentPartyXpPercent,
+                equipmentBenchSharePoints = equipmentBenchSharePoints,
                 capturedBackendChainlingId = _capturedBackendChainlingId,
                 captures = new List<BattleCaptureRecord>(_captures),
                 seed = _resolver != null ? _resolver.Rng.Seed : seed,

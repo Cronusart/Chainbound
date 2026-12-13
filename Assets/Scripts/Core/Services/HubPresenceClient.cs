@@ -12,6 +12,9 @@ namespace Chainbound.Hub
         public string UgsPlayerId;
         public string DisplayName;
         public string CosmeticIdsJson;
+        public string HeadEquipmentId;
+        public string BodyEquipmentId;
+        public ShipLook Ship;
     }
 
     public static class HubPresenceClient
@@ -22,20 +25,20 @@ namespace Chainbound.Hub
         static readonly Dictionary<string, CacheEntry> cache = new Dictionary<string, CacheEntry>(StringComparer.Ordinal);
         static readonly Dictionary<string, Task<HubPresenceCard>> inFlight = new Dictionary<string, Task<HubPresenceCard>>(StringComparer.Ordinal);
 
-        public static async Task<HubPresenceCard> FetchAsync(string ugsPlayerId)
+        public static async Task<HubPresenceCard> FetchAsync(string ugsPlayerId, bool refreshEquipment = false)
         {
             var empty = Empty(ugsPlayerId);
             if (string.IsNullOrWhiteSpace(ugsPlayerId))
                 return empty;
 
             string id = ugsPlayerId.Trim();
-            if (cache.TryGetValue(id, out CacheEntry cached) && Time.unscaledTime < cached.ExpiresAt)
+            if (cache.TryGetValue(id, out CacheEntry cached) && !refreshEquipment && Time.unscaledTime < cached.ExpiresAt)
                 return cached.Card;
 
             if (inFlight.TryGetValue(id, out Task<HubPresenceCard> pending))
                 return await pending;
 
-            if (cached.Card != null && Time.unscaledTime < cached.FetchedAt + MinGapSeconds)
+            if (!refreshEquipment && cached.Card != null && Time.unscaledTime < cached.FetchedAt + MinGapSeconds)
                 return cached.Card;
 
             Task<HubPresenceCard> task = FetchUncachedAsync(id);
@@ -84,6 +87,9 @@ namespace Chainbound.Hub
                 return new HubPresenceCard
                 {
                     Success = true,
+                    Ship = dto.ship,
+                    HeadEquipmentId = dto.head_equipment_id,
+                    BodyEquipmentId = dto.body_equipment_id,
                     UgsPlayerId = ugsPlayerId,
                     DisplayName = string.IsNullOrWhiteSpace(dto.display_name) ? "Trainer" : dto.display_name.Trim(),
                     CosmeticIdsJson = string.IsNullOrWhiteSpace(dto.cosmetic_ids_json) ? "[]" : dto.cosmetic_ids_json,
@@ -126,6 +132,9 @@ namespace Chainbound.Hub
             public bool success;
             public string display_name;
             public string cosmetic_ids_json;
+            public ShipLook ship;
+            public string head_equipment_id;
+            public string body_equipment_id;
             public string error;
         }
     }

@@ -107,7 +107,7 @@ namespace Chainbound.Combat
                 {
                     if (!TryResolveTarget(request, out ChainlingSnapshot target, out SpeciesDefinitionSO species, out string targetError))
                         return PlayerItemUseResult.Failed(targetError);
-                    if (!FieldItemHealUtility.TryApplySingleHeal(target, species, def.healAmount, out FieldItemHpPatch patch, out string healError))
+                    if (!FieldItemHealUtility.TryApplySingleHeal(target, species, HealAmount(def), out FieldItemHpPatch patch, out string healError))
                         return PlayerItemUseResult.Failed(healError);
                     hpPatches = new List<FieldItemHpPatch> { patch };
                     // StatusClear: heal now; status wipe TODO when menu status data exists.
@@ -129,7 +129,7 @@ namespace Chainbound.Combat
                 {
                     if (!TryResolveParty(out List<ChainlingSnapshot> party, out string partyError))
                         return PlayerItemUseResult.Failed(partyError);
-                    if (!FieldItemHealUtility.TryApplyPartyHeal(party, ResolveSpecies, def.healAmount, out hpPatches, out string partyHealError))
+                    if (!FieldItemHealUtility.TryApplyPartyHeal(party, ResolveSpecies, HealAmount(def), out hpPatches, out string partyHealError))
                         return PlayerItemUseResult.Failed(partyHealError);
                     break;
                 }
@@ -294,6 +294,13 @@ namespace Chainbound.Combat
             }
 
             return null;
+        }
+
+        private static int HealAmount(PlayerItemDefinition def)
+        {
+            if (def.itemId == "chainling_reformat")
+                return def.healAmount;
+            return (def.healAmount * (100 + EquipmentWorkbench.Bonus("field_healing")) + 50) / 100;
         }
 
         private SpeciesDefinitionSO ResolveSpecies(ChainlingSnapshot snapshot)

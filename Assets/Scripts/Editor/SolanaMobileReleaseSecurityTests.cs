@@ -62,11 +62,13 @@ public sealed class SolanaMobileReleaseSecurityTests
     {
         string gradle = File.ReadAllText(MwaGradlePath);
         StringAssert.Contains("com.solanamobile:mobile-wallet-adapter-clientlib-ktx:2.0.7", gradle);
-        StringAssert.Contains("id 'org.jetbrains.kotlin.android'", gradle);
+        StringAssert.DoesNotContain("org.jetbrains.kotlin.android", gradle);
+        StringAssert.Contains("JavaVersion.VERSION_17", gradle);
 
         string validator = File.ReadAllText(ReleaseValidatorPath);
-        StringAssert.Contains("KotlinPluginVersion = \"2.1.10\"", validator);
-        StringAssert.Contains("version '{KotlinPluginVersion}' apply false", validator);
+        StringAssert.Contains("android.builtInKotlin=true", validator);
+        StringAssert.Contains("android.uniquePackageNames=false", validator);
+        StringAssert.DoesNotContain("KotlinPluginVersion", validator);
     }
 
     [Test]
@@ -172,6 +174,14 @@ public sealed class SolanaMobileReleaseSecurityTests
         StringAssert.Contains("ChainboundLocalConfig", context);
         StringAssert.Contains("ApplyLocalSolanaOverrides", context);
         StringAssert.Contains("ApplyLocalSolanaOverrides(sourceConfig, false)", File.ReadAllText(ReleaseValidatorPath));
+        string validator = File.ReadAllText(ReleaseValidatorPath);
+        int probe = validator.IndexOf("ResolveGenesisProbeEndpoint(", System.StringComparison.Ordinal);
+        int taskRun = validator.IndexOf("Task.Run(", System.StringComparison.Ordinal);
+        Assert.That(probe, Is.GreaterThanOrEqualTo(0));
+        Assert.That(taskRun, Is.GreaterThan(probe),
+            "The genesis probe endpoint must be chosen on the main thread before the RPC task.");
+        StringAssert.Contains("new SolanaRpcService(probeEndpoint, probeCredentials)", validator);
+        StringAssert.DoesNotContain("new SolanaRpcService(endpoint, profile.SupabaseConfig)", validator);
         StringAssert.DoesNotContain("ResolveRpcEndpoint", bridge,
             "Wallet verification and RPC services must resolve one shared runtime Solana config.");
         StringAssert.Contains("SupabaseAuthSessionContext.AccessToken", File.ReadAllText("Assets/Scripts/Solana/Rpc/SolanaRpcService.cs"));

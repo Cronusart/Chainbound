@@ -1,0 +1,92 @@
+SIM playable=17 lo=102 hi=168 family=['ash_guard', 'barrier_wall', 'blockade', 'compound_guard', 'ember_wall', 'ice_wall', 'lattice_guard', 'vapor_barrier']
+SIM multihit blockwyrm:stone_barrage hits=2.5 cinislug:cinder_burst hits=3.0 forkrook:split_volley hits=2.5 forkrook:chain_fork hits=3.0 gilarime:frost_shards hits=3.0 humpacked:zipped_strikes hits=2.0 keyper:cipher_burst hits=2.5 kitsauto:multi_thread_shot hits=2.5 kitsauto:blade_flurry hits=3.0 kodiax:pickaxe_flurry hits=3.0 minefolk:pickaxe_flurry hits=3.0
+SIM prior_attacks crackett:baseline_jab rattlestake:baseline_jab
+UNIT open=38 half=19 floor90=4 wall60_flat12=4 wall60_flat16=4 flat12_alone=26 ranged_open=38 ember=0.5 blockade=0.6 pass=true
+SIM overlay_off 1v1 mid mismatches=0 sample=none
+SIM baseline_match by2=true published=104/90/52 240/232/202
+SIM baseline 1v1 early by2=104/272 share=0.3824 mean=2.9118 median=3.0 past7=0.0 dpast7=+0.0000 published=104 d_base=+0 gate=report
+SIM baseline 1v1 mid by2=90/272 share=0.3309 mean=3.1471 median=3.0 past7=0.0074 dpast7=+0.0000 published=90 d_base=+0 gate=pass
+SIM baseline 1v1 late by2=52/272 share=0.1912 mean=3.6471 median=3.0 past7=0.0147 dpast7=+0.0000 published=52 d_base=+0 gate=pass
+SIM baseline 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 dpast7=+0.0000 published=240 d_base=+0 gate=report
+SIM baseline 2v2 mid by2=232/272 share=0.8529 mean=1.8603 median=2.0 past7=0.0 dpast7=+0.0000 published=232 d_base=+0 gate=pass
+SIM baseline 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 dpast7=+0.0000 published=202 d_base=+0 gate=pass
+SIM pilot_current 1v1 early by2=104/272 share=0.3824 mean=2.9926 median=3.0 past7=0.0 dpast7=+0.0000 published=104 d_base=+0 gate=report
+SIM pilot_current 1v1 mid by2=90/272 share=0.3309 mean=3.2353 median=3.0 past7=0.0074 dpast7=+0.0000 published=90 d_base=+0 gate=pass
+SIM pilot_current 1v1 late by2=50/272 share=0.1838 mean=3.7574 median=4.0 past7=0.0221 dpast7=+0.0074 published=52 d_base=-2 gate=pass
+SIM pilot_current 2v2 early by2=236/272 share=0.8676 mean=1.8088 median=2.0 past7=0.0 dpast7=+0.0000 published=240 d_base=-4 gate=report
+SIM pilot_current 2v2 mid by2=226/272 share=0.8309 mean=1.8824 median=2.0 past7=0.0 dpast7=+0.0000 published=232 d_base=-6 gate=pass
+SIM pilot_current 2v2 late by2=194/272 share=0.7132 mean=2.1618 median=2.0 past7=0.0 dpast7=+0.0000 published=202 d_base=-8 gate=pass
+SIM pilot_current gate=pass casts=364 moves={'ember_wall': 128, 'ice_wall': 48, 'barrier_wall': 78, 'compound_guard': 108, 'blockade': 2} blocks_spent=266 drain_land=0 drain_whiff=96 ice_grant=30
+SIM pilot_raise 1v1 early by2=104/272 share=0.3824 mean=3.0 median=3.0 past7=0.0 dpast7=+0.0000 published=104 d_base=+0 gate=report
+SIM pilot_raise 1v1 mid by2=88/272 share=0.3235 mean=3.25 median=3.0 past7=0.0074 dpast7=+0.0000 published=90 d_base=-2 gate=pass
+SIM pilot_raise 1v1 late by2=50/272 share=0.1838 mean=3.7647 median=4.0 past7=0.0221 dpast7=+0.0074 published=52 d_base=-2 gate=pass
+SIM pilot_raise 2v2 early by2=236/272 share=0.8676 mean=1.8088 median=2.0 past7=0.0 dpast7=+0.0000 published=240 d_base=-4 gate=report
+SIM pilot_raise 2v2 mid by2=226/272 share=0.8309 mean=1.8897 median=2.0 past7=0.0 dpast7=+0.0000 published=232 d_base=-6 gate=pass
+SIM pilot_raise 2v2 late by2=192/272 share=0.7059 mean=2.1691 median=2.0 past7=0.0 dpast7=+0.0000 published=202 d_base=-10 gate=pass
+SIM pilot_raise gate=pass casts=372 moves={'ember_wall': 128, 'ice_wall': 48, 'barrier_wall': 78, 'compound_guard': 116, 'blockade': 2} PROPOSAL percent raise inside the tier bands
+SIM swap_kits deghoul drop=baseline_striker had=True attacks_left=2 blockwyrm drop=stone_barrage had=True attacks_left=1
+SIM swap_greedy 1v1 early by2=104/272 share=0.3824 mean=2.9191 median=3.0 past7=0.0 dpast7=+0.0000 published=104 d_base=+0 gate=report
+SIM swap_greedy 1v1 mid by2=90/272 share=0.3309 mean=3.1324 median=3.0 past7=0.0 dpast7=-0.0074 published=90 d_base=+0 gate=pass
+SIM swap_greedy 1v1 late by2=52/272 share=0.1912 mean=3.6544 median=3.0 past7=0.0147 dpast7=+0.0000 published=52 d_base=+0 gate=pass
+SIM swap_greedy 2v2 early by2=236/272 share=0.8676 mean=1.8088 median=2.0 past7=0.0 dpast7=+0.0000 published=240 d_base=-4 gate=report
+SIM swap_greedy 2v2 mid by2=226/272 share=0.8309 mean=1.8824 median=2.0 past7=0.0 dpast7=+0.0000 published=232 d_base=-6 gate=pass
+SIM swap_greedy 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 dpast7=+0.0000 published=202 d_base=+0 gate=pass
+SIM swap_greedy gate=pass PROPOSAL pool swap with armor never cast
+SIM swap_armor15 1v1 early by2=104/272 share=0.3824 mean=3.0074 median=3.0 past7=0.0074 dpast7=+0.0074 published=104 d_base=+0 gate=report
+SIM swap_armor15 1v1 mid by2=88/272 share=0.3235 mean=3.2353 median=3.0 past7=0.0074 dpast7=+0.0000 published=90 d_base=-2 gate=pass
+SIM swap_armor15 1v1 late by2=48/272 share=0.1765 mean=3.7794 median=4.0 past7=0.0147 dpast7=+0.0000 published=52 d_base=-4 gate=pass
+SIM swap_armor15 2v2 early by2=230/272 share=0.8456 mean=1.8456 median=2.0 past7=0.0 dpast7=+0.0000 published=240 d_base=-10 gate=report
+SIM swap_armor15 2v2 mid by2=218/272 share=0.8015 mean=1.9191 median=2.0 past7=0.0 dpast7=+0.0000 published=232 d_base=-14 gate=pass
+SIM swap_armor15 2v2 late by2=192/272 share=0.7059 mean=2.1912 median=2.0 past7=0.0 dpast7=+0.0000 published=202 d_base=-10 gate=pass
+SIM swap_armor15 gate=pass armor_casts=138 wall_casts=394 PROPOSAL flat 12/16 at the 15% bar
+SIM swap_eager 1v1 early by2=104/272 share=0.3824 mean=3.1691 median=3.0 past7=0.0221 dpast7=+0.0221 published=104 d_base=+0 gate=report
+SIM swap_eager 1v1 mid by2=86/272 share=0.3162 mean=3.4706 median=3.0 past7=0.0294 dpast7=+0.0220 published=90 d_base=-4 gate=pass
+SIM swap_eager 1v1 late by2=44/272 share=0.1618 mean=4.0074 median=4.0 past7=0.0515 dpast7=+0.0368 published=52 d_base=-8 gate=pass
+SIM swap_eager 2v2 early by2=224/272 share=0.8235 mean=1.875 median=2.0 past7=0.0 dpast7=+0.0000 published=240 d_base=-16 gate=report
+SIM swap_eager 2v2 mid by2=214/272 share=0.7868 mean=1.9485 median=2.0 past7=0.0 dpast7=+0.0000 published=232 d_base=-18 gate=pass
+SIM swap_eager 2v2 late by2=188/272 share=0.6912 mean=2.2574 median=2.0 past7=0.0 dpast7=+0.0000 published=202 d_base=-14 gate=pass
+SIM swap_eager gate=pass armor_casts=660 wall_casts=420 PROPOSAL flat armor whenever it saves 8
+SIM pilot_break 1v1 early by2=104/272 share=0.3824 mean=2.9926 median=3.0 past7=0.0 dpast7=+0.0000 published=104 d_base=+0 gate=report
+SIM pilot_break 1v1 mid by2=90/272 share=0.3309 mean=3.2353 median=3.0 past7=0.0074 dpast7=+0.0000 published=90 d_base=+0 gate=pass
+SIM pilot_break 1v1 late by2=50/272 share=0.1838 mean=3.75 median=4.0 past7=0.0147 dpast7=+0.0000 published=52 d_base=-2 gate=pass
+SIM pilot_break 2v2 early by2=236/272 share=0.8676 mean=1.8088 median=2.0 past7=0.0 dpast7=+0.0000 published=240 d_base=-4 gate=report
+SIM pilot_break 2v2 mid by2=226/272 share=0.8309 mean=1.8824 median=2.0 past7=0.0 dpast7=+0.0000 published=232 d_base=-6 gate=pass
+SIM pilot_break 2v2 late by2=194/272 share=0.7132 mean=2.1618 median=2.0 past7=0.0 dpast7=+0.0000 published=202 d_base=-8 gate=pass
+SIM pilot_break gate=pass casts=364 blocks=266 PROPOSAL multi-hit first hit skips the block percent and consumes it
+VALUE mid N, one hit, roll 0.925, no crit, attacker AP 6. per_ap is the top-3 matching cut divided by the wall's AP.
+VALUE ember_wall holder=cinislug learned=true ap=2 pct=0.5 cat=melee top3_mean_cut=39.00 per_ap=19.50 validape:hammer_sync ap=3 hits=1.0 spread=0 prior=0 raw=96 cut=48 kodiax:deep_dig ap=4 hits=1.0 spread=0 prior=0 raw=69 cut=35 kreechank:bug_payoff ap=2 hits=1.0 spread=0 prior=0 raw=68 cut=34
+VALUE blockade holder=blockwyrm learned=true ap=3 pct=0.6 cat=melee top3_mean_cut=27.00 per_ap=9.00 kodiax:deep_dig ap=4 hits=1.0 spread=0 prior=0 raw=52 cut=31 validape:hammer_sync ap=3 hits=1.0 spread=0 prior=0 raw=48 cut=29 kreechank:bug_payoff ap=2 hits=1.0 spread=0 prior=0 raw=34 cut=21
+VALUE ice_wall holder=gilarime learned=true ap=2 pct=0.4 cat=melee top3_mean_cut=28.33 per_ap=14.17 validape:hammer_sync ap=3 hits=1.0 spread=0 prior=0 raw=88 cut=36 kodiax:deep_dig ap=4 hits=1.0 spread=0 prior=0 raw=80 cut=32 hopoch:yield_spike ap=2 hits=1.0 spread=0 prior=0 raw=42 cut=17
+VALUE barrier_wall holder=humpacked learned=true ap=1 pct=0.25 cat=ranged top3_mean_cut=16.33 per_ap=16.33 marrowhead:partition_shot ap=2 hits=1.0 spread=0 prior=0 raw=66 cut=17 minefolk:deep_reap ap=2 hits=1.0 spread=0 prior=0 raw=64 cut=16 gilarime:cryo_ray ap=3 hits=1.0 spread=0 prior=0 raw=62 cut=16
+VALUE compound_guard holder=rattlestake learned=true ap=2 pct=0.35 cat=ranged top3_mean_cut=31.33 per_ap=15.67 gilarime:cryo_ray ap=3 hits=1.0 spread=0 prior=0 raw=111 cut=39 minefolk:deep_reap ap=2 hits=1.0 spread=0 prior=0 raw=91 cut=32 deghoul:volatile_shot ap=4 hits=1.0 spread=0 prior=0 raw=63 cut=23
+VALUE vapor_barrier holder=humpacked learned=false ap=1 pct=0.3 cat=ranged top3_mean_cut=19.67 per_ap=19.67 minefolk:deep_reap ap=2 hits=1.0 spread=0 prior=0 raw=64 cut=20 marrowhead:partition_shot ap=2 hits=1.0 spread=0 prior=0 raw=66 cut=20 gilarime:cryo_ray ap=3 hits=1.0 spread=0 prior=0 raw=62 cut=19
+VALUE ash_guard holder=cinislug learned=false ap=2 pct=0.35 cat=ranged top3_mean_cut=31.00 per_ap=15.50 forkrook:fork_split ap=4 hits=1.0 spread=1 prior=0 raw=100 cut=35 gilarime:cryo_ray ap=3 hits=1.0 spread=0 prior=0 raw=90 cut=32 minefolk:deep_reap ap=2 hits=1.0 spread=0 prior=0 raw=74 cut=26
+VALUE lattice_guard holder=marrowhead learned=false ap=2 pct=0.4 cat=ranged top3_mean_cut=35.67 per_ap=17.83 gilarime:cryo_ray ap=3 hits=1.0 spread=0 prior=0 raw=130 cut=52 minefolk:deep_reap ap=2 hits=1.0 spread=0 prior=0 raw=71 cut=29 forkrook:fork_split ap=4 hits=1.0 spread=1 prior=0 raw=63 cut=26
+STACK deep_dig into blockwyrm open=52 wall60=21 wall60_armor25=15 wall60_flat12=9 wall60_flat16=5 flat12_alone=40
+SOAK mid N. Defender never attacks. death=17 means still alive at turn 16.
+SOAK ember_wall holder=cinislug ap=2 no=5.33 yes=6.33 delta=1.00 ap_spent=4.00 turns_per_ap=0.250 casts=2.00
+SOAK blockade holder=blockwyrm ap=3 no=8.67 yes=11.00 delta=2.33 ap_spent=14.00 turns_per_ap=0.167 casts=4.67
+SOAK ice_wall holder=gilarime ap=2 no=6.67 yes=8.00 delta=1.33 ap_spent=8.00 turns_per_ap=0.167 casts=4.00
+SOAK barrier_wall holder=humpacked ap=1 no=7.00 yes=8.00 delta=1.00 ap_spent=3.67 turns_per_ap=0.273 casts=3.67
+SOAK compound_guard holder=rattlestake ap=2 no=6.00 yes=7.33 delta=1.33 ap_spent=6.67 turns_per_ap=0.200 casts=3.33
+SOAK vapor_barrier holder=humpacked ap=1 no=7.00 yes=8.00 delta=1.00 ap_spent=3.67 turns_per_ap=0.273 casts=3.67
+SOAK ash_guard holder=cinislug ap=2 no=5.33 yes=6.67 delta=1.33 ap_spent=6.00 turns_per_ap=0.222 casts=3.00
+SOAK lattice_guard holder=marrowhead ap=2 no=4.67 yes=5.33 delta=0.67 ap_spent=2.67 turns_per_ap=0.250 casts=1.33
+SCRIPTED ember_vs_blade_flurry plain_turn=7 breaker_turn=6 plain_casts=3 breaker_casts=3 plain_blocks=3 breaker_blocks=3 flurry_power=12 flurry_hits=3.0
+SIM jitter baseline
+JITTER baseline 20261127 1v1_mid=89 1v1_late=48 2v2_mid=230 2v2_late=202
+JITTER baseline 20261128 1v1_mid=91 1v1_late=50 2v2_mid=230 2v2_late=204
+JITTER baseline 20261129 1v1_mid=88 1v1_late=52 2v2_mid=230 2v2_late=202
+JITTER baseline 20261130 1v1_mid=91 1v1_late=52 2v2_mid=232 2v2_late=200
+JITTER pilot_current 20261127 1v1_mid=89(+0) 1v1_late=48(+0) 2v2_mid=224(-6) 2v2_late=192(-10) fail=false
+JITTER pilot_current 20261128 1v1_mid=91(+0) 1v1_late=50(+0) 2v2_mid=224(-6) 2v2_late=192(-12) fail=false
+JITTER pilot_current 20261129 1v1_mid=88(+0) 1v1_late=50(-2) 2v2_mid=224(-6) 2v2_late=194(-8) fail=false
+JITTER pilot_current 20261130 1v1_mid=89(-2) 1v1_late=50(-2) 2v2_mid=226(-6) 2v2_late=190(-10) fail=false
+SIM jitter_pilot_current seed_fails=0/4
+JITTER swap_eager 20261127 1v1_mid=85(-4) 1v1_late=42(-6) 2v2_mid=214(-16) 2v2_late=186(-16) fail=false
+JITTER swap_eager 20261128 1v1_mid=85(-6) 1v1_late=44(-6) 2v2_mid=214(-16) 2v2_late=186(-18) fail=false
+JITTER swap_eager 20261129 1v1_mid=86(-2) 1v1_late=44(-8) 2v2_mid=214(-16) 2v2_late=188(-14) fail=false
+JITTER swap_eager 20261130 1v1_mid=85(-6) 1v1_late=44(-8) 2v2_mid=214(-18) 2v2_late=184(-16) fail=false
+SIM jitter_swap_eager seed_fails=0/4
+SIM baseline_match_final by2=true
+EXIT:0

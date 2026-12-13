@@ -1,0 +1,5838 @@
+{
+ "y0": -2.5,
+ "pixel": 0.3125,
+ "cloths": [
+  {
+   "name": "SocialLobby_Cloth_Bunting",
+   "anchor": [
+    96,
+    177,
+    0,
+    15
+   ],
+   "mask": [
+    96,
+    176,
+    160,
+    192
+   ],
+   "shift": [
+    1.0,
+    0.0,
+    0.0,
+    0.3125
+   ],
+   "wave": [
+    2.5,
+    10,
+    1.0,
+    8
+   ],
+   "push": [
+    0.0,
+    6.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "SocialLobby_Cloth_BannerRed",
+   "anchor": [
+    448,
+    67,
+    0,
+    45
+   ],
+   "mask": [
+    448,
+    67,
+    464,
+    112
+   ],
+   "shift": [
+    1.0,
+    0.0,
+    0.0,
+    0.3125
+   ],
+   "wave": [
+    2.5,
+    16,
+    0.9,
+    0
+   ],
+   "push": [
+    4.0,
+    6.0,
+    1.5,
+    0.0
+   ]
+  },
+  {
+   "name": "SocialLobby_Cloth_BannerTeal",
+   "anchor": [
+    464,
+    67,
+    0,
+    45
+   ],
+   "mask": [
+    464,
+    67,
+    480,
+    112
+   ],
+   "shift": [
+    1.0,
+    0.0,
+    0.0,
+    0.3125
+   ],
+   "wave": [
+    2.5,
+    16,
+    0.9,
+    0
+   ],
+   "push": [
+    4.0,
+    6.0,
+    1.5,
+    0.0
+   ]
+  },
+  {
+   "name": "SocialLobby_Cloth_Pennant",
+   "anchor": [
+    425,
+    208,
+    7,
+    0
+   ],
+   "mask": [
+    425,
+    212,
+    432,
+    222
+   ],
+   "shift": [
+    0.0,
+    1.0,
+    0.0,
+    0.3125
+   ],
+   "wave": [
+    1.5,
+    6,
+    1.3,
+    0
+   ],
+   "push": [
+    0.0,
+    6.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "SocialLobby_Cloth_OliveLeaves",
+   "anchor": [
+    264,
+    239,
+    0,
+    -31
+   ],
+   "mask": [
+    240,
+    208,
+    288,
+    239
+   ],
+   "shift": [
+    1.0,
+    0.0,
+    0.0,
+    0.3125
+   ],
+   "wave": [
+    1.6,
+    40,
+    0.5,
+    0
+   ],
+   "push": [
+    0.0,
+    0.001,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "SocialLobby_Cloth_GalleySail",
+   "anchor": [
+    320,
+    290,
+    0,
+    43
+   ],
+   "mask": [
+    322,
+    291,
+    366,
+    334
+   ],
+   "shift": [
+    1.0,
+    0.0,
+    0.0,
+    0.3125
+   ],
+   "wave": [
+    1.8,
+    24,
+    0.6,
+    0
+   ],
+   "push": [
+    0.0,
+    0.001,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "SocialLobby_FountainWater",
+   "template": "Assets/Scripts/World/Environment/Runtime/Water/WaterWaves.mat",
+   "floats": {
+    "_WaveAmplitude": 0.06,
+    "_WaveFrequency": 1.6,
+    "_Wave2Amplitude": 0.05,
+    "_Wave2Frequency": 2.6
+   }
+  },
+  {
+   "name": "SocialLobby_FountainFall",
+   "template": "Assets/Scripts/World/Environment/Runtime/Water/WaterfallScroll.mat",
+   "floats": {}
+  },
+  {
+   "name": "SocialLobby_Glow",
+   "template": "Assets/Sprites/World/SocialLobby/SocialLobby_Scenery.mat",
+   "floats": {},
+   "emission": 1.0
+  }
+ ],
+ "prefabs": [
+  {
+   "name": "Lobby_DockDeck",
+   "parts": [
+    {
+     "model": "Lobby_DockDeck",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Road",
+   "parts": [
+    {
+     "model": "Lobby_Road",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Sidewalk",
+   "parts": [
+    {
+     "model": "Lobby_Sidewalk",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Grass",
+   "parts": [
+    {
+     "model": "Lobby_Grass",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Plaza",
+   "parts": [
+    {
+     "model": "Lobby_Plaza",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_DockSides",
+   "parts": [
+    {
+     "model": "Lobby_DockSides",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_DockPosts",
+   "parts": [
+    {
+     "model": "Lobby_DockPosts",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Station",
+   "parts": [
+    {
+     "model": "Lobby_Station",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_House_A",
+   "parts": [
+    {
+     "model": "Lobby_House_A",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_House_B",
+   "parts": [
+    {
+     "model": "Lobby_House_B",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_House_C",
+   "parts": [
+    {
+     "model": "Lobby_House_C",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Aqueduct",
+   "parts": [
+    {
+     "model": "Lobby_Aqueduct",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Crate",
+   "parts": [
+    {
+     "model": "Lobby_Crate",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_CrateSmall",
+   "parts": [
+    {
+     "model": "Lobby_CrateSmall",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Plinth",
+   "parts": [
+    {
+     "model": "Lobby_Plinth",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_ArrivalsBoard",
+   "parts": [
+    {
+     "model": "Lobby_ArrivalsBoard",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_SignArch",
+   "parts": [
+    {
+     "model": "Lobby_SignArch",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Ferry",
+   "parts": [
+    {
+     "model": "Lobby_Ferry",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Crane",
+   "parts": [
+    {
+     "model": "Lobby_CraneBase",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_CraneSlew",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_CraneWinch",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      1.875,
+      5.625,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": "Lobby_CraneSlew"
+    },
+    {
+     "model": "Lobby_CraneSheave",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      14.375,
+      14.0625,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": "Lobby_CraneSlew"
+    },
+    {
+     "model": "Lobby_CraneRope",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      15.78125,
+      14.0625,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": "Lobby_CraneSlew"
+    },
+    {
+     "model": "Lobby_CraneLoad",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      15.78125,
+      2.8125,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": "Lobby_CraneSlew"
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Galley",
+   "parts": [
+    {
+     "model": "Lobby_Galley",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_GalleySail",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      2.5,
+      20.0,
+      0.0
+     ],
+     "rotY": 90.0,
+     "material": "SocialLobby_Cloth_GalleySail",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Temple",
+   "parts": [
+    {
+     "model": "Lobby_TemplePodium",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_Temple",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Stoa",
+   "parts": [
+    {
+     "model": "Lobby_Stoa",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_StoaFloor",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_DockLamp",
+   "parts": [
+    {
+     "model": "Lobby_DockLamp",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Bollard",
+   "parts": [
+    {
+     "model": "Lobby_Bollard",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Barrel",
+   "parts": [
+    {
+     "model": "Lobby_Barrel",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_OlivePot",
+   "parts": [
+    {
+     "model": "Lobby_OlivePot",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_StatueOrator",
+   "parts": [
+    {
+     "model": "Lobby_StatueOrator",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_StatueChampion",
+   "parts": [
+    {
+     "model": "Lobby_StatueChampion",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Signpost",
+   "parts": [
+    {
+     "model": "Lobby_Signpost",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_ArenaSign",
+   "parts": [
+    {
+     "model": "Lobby_ArenaSign",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_TournamentBoard",
+   "parts": [
+    {
+     "model": "Lobby_TournamentBoard",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Bench",
+   "parts": [
+    {
+     "model": "Lobby_Bench",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Sacks",
+   "parts": [
+    {
+     "model": "Lobby_Sacks",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Anchor",
+   "parts": [
+    {
+     "model": "Lobby_Anchor",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Bazaar_Spice",
+   "parts": [
+    {
+     "model": "Lobby_Bazaar_Spice",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Bazaar_Fruit",
+   "parts": [
+    {
+     "model": "Lobby_Bazaar_Fruit",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Bazaar_Rugs",
+   "parts": [
+    {
+     "model": "Lobby_Bazaar_Rugs",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Brazier",
+   "parts": [
+    {
+     "model": "Lobby_Brazier",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Amphora",
+   "parts": [
+    {
+     "model": "Lobby_Amphora",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_ColumnStump",
+   "parts": [
+    {
+     "model": "Lobby_ColumnStump",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Sconce",
+   "parts": [
+    {
+     "model": "Lobby_Sconce",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Cypress",
+   "parts": [
+    {
+     "model": "Lobby_Cypress",
+     "layer": "Trees",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_OliveTree",
+   "parts": [
+    {
+     "model": "Lobby_OliveTrunk",
+     "layer": "Trees",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_OliveLeaves",
+     "layer": "Trees",
+     "collider": false,
+     "billboard": true,
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "SocialLobby_Cloth_OliveLeaves",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Acropolis",
+   "parts": [
+    {
+     "model": "Lobby_AcropolisGround",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_AcropolisWalls",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_AcropolisStairs",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_AcropolisRamps",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": true,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Parthenon",
+   "parts": [
+    {
+     "model": "Lobby_Parthenon",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_ParthenonFloor",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_ParthenonDoor_Left",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      -10.0,
+      0.625,
+      26.25
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_ParthenonDoor_Right",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      10.0,
+      0.625,
+      26.25
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": {
+    "left": "Lobby_ParthenonDoor_Left",
+    "right": "Lobby_ParthenonDoor_Right",
+    "angle": -95.0,
+    "seconds": 1.2,
+    "trigger": [
+     0.0,
+     2.5,
+     26.25
+    ],
+    "radius": 14.0
+   }
+  },
+  {
+   "name": "Lobby_PennantPole",
+   "parts": [
+    {
+     "model": "Lobby_PennantPole",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_PennantFlag",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "SocialLobby_Cloth_Pennant",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Fountain",
+   "parts": [
+    {
+     "model": "Lobby_Fountain",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_FountainWater",
+     "layer": "Water",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "SocialLobby_FountainWater",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_FountainFall",
+     "layer": "Water",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "SocialLobby_FountainFall",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_FountainFall",
+     "layer": "Water",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 90.0,
+     "material": "SocialLobby_FountainFall",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "",
+     "layer": "Water",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      3.85,
+      -6.55
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "Lobby_FountainFoam",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "",
+     "layer": "Water",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      3.85,
+      6.55
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "Lobby_FountainFoam",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "",
+     "layer": "Water",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      -6.55,
+      3.85,
+      0.0
+     ],
+     "rotY": 90.0,
+     "material": "",
+     "prefab": "Lobby_FountainFoam",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "",
+     "layer": "Water",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      6.55,
+      3.85,
+      0.0
+     ],
+     "rotY": 90.0,
+     "material": "",
+     "prefab": "Lobby_FountainFoam",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_RopeCoil",
+   "parts": [
+    {
+     "model": "Lobby_RopeCoil",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_WestGround",
+   "parts": [
+    {
+     "model": "Lobby_WestGround",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_WestCliffs",
+   "parts": [
+    {
+     "model": "Lobby_WestCliffs",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_EastWalk",
+   "parts": [
+    {
+     "model": "Lobby_EastWalk",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_MinoanColumn",
+   "parts": [
+    {
+     "model": "Lobby_MinoanColumn",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_MinoanColumnBroken",
+   "parts": [
+    {
+     "model": "Lobby_MinoanColumnBroken",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_MinoanColumnFallen",
+   "parts": [
+    {
+     "model": "Lobby_MinoanColumnFallen",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_RuinBlocks",
+   "parts": [
+    {
+     "model": "Lobby_RuinBlocks",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Boulder",
+   "parts": [
+    {
+     "model": "Lobby_Boulder",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_DryTuft",
+   "parts": [
+    {
+     "model": "Lobby_DryTuft",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Labyrinth",
+   "parts": [
+    {
+     "model": "Lobby_Labyrinth",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_LabyrinthFloor",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_LabyrinthStairs",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_LabyrinthRamps",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": true,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_GatherRing",
+   "parts": [
+    {
+     "model": "Lobby_GatherRing",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "SocialLobby_Glow",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_GatherRingSmall",
+   "parts": [
+    {
+     "model": "Lobby_GatherRingSmall",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "SocialLobby_Glow",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Bunting",
+   "parts": [
+    {
+     "model": "Lobby_Bunting",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "SocialLobby_Cloth_Bunting",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_Colosseum",
+   "parts": [
+    {
+     "model": "Lobby_Colosseum",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_ArenaFloor",
+     "layer": "Ground",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      -5.0,
+      0,
+      -291.16525
+     ],
+     "rotY": 0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_GoldenGate_Left",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      -10.0,
+      0.0,
+      -43.66525
+     ],
+     "rotY": -0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_GoldenGate_Right",
+     "layer": "Buildings",
+     "collider": true,
+     "billboard": false,
+     "offset": [
+      10.0,
+      0.0,
+      -43.66525
+     ],
+     "rotY": -0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    },
+    {
+     "model": "Lobby_GateThreshold",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": false,
+     "offset": [
+      0.0,
+      0.01,
+      -48.66525
+     ],
+     "rotY": -0.0,
+     "material": "",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_BB_BannerRed",
+   "parts": [
+    {
+     "model": "Lobby_BB_BannerRed",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": true,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "SocialLobby_Cloth_BannerRed",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  },
+  {
+   "name": "Lobby_BB_BannerTeal",
+   "parts": [
+    {
+     "model": "Lobby_BB_BannerTeal",
+     "layer": "PartialOccluders",
+     "collider": false,
+     "billboard": true,
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotY": 0.0,
+     "material": "SocialLobby_Cloth_BannerTeal",
+     "prefab": "",
+     "hidden": false,
+     "parent": ""
+    }
+   ],
+   "colliders": [],
+   "door": null
+  }
+ ],
+ "fires": {
+  "frame": [
+   0,
+   544,
+   16,
+   32
+  ],
+  "frames": 8,
+  "on": {
+   "Lobby_Brazier": {
+    "at": [
+     0.0,
+     6.875,
+     0.0
+    ],
+    "scale": 1.0
+   },
+   "Lobby_Sconce": {
+    "at": [
+     0.0,
+     1.25,
+     -2.1875
+    ],
+    "scale": 0.55
+   }
+  }
+ },
+ "renamed": {
+  "Lobby_BB_Cypress": "Lobby_Cypress",
+  "Lobby_BB_OliveTree": "Lobby_OliveTree",
+  "Lobby_BB_Crane": "Lobby_Crane"
+ },
+ "fittings": [
+  {
+   "on": "Lobby_House_A",
+   "prefab": "Lobby_Sconce",
+   "offset": [
+    5.0,
+    13.75,
+    0.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "on": "Lobby_House_C",
+   "prefab": "Lobby_Sconce",
+   "offset": [
+    5.0,
+    13.75,
+    0.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "on": "Lobby_House_B",
+   "prefab": "Lobby_Sconce",
+   "offset": [
+    10.0,
+    13.75,
+    5.0
+   ],
+   "rotY": -90.0
+  }
+ ],
+ "cleared": [
+  {
+   "prefabs": [
+    "Lobby_Cypress",
+    "Lobby_OliveTree"
+   ],
+   "rect": [
+    -45.0,
+    355,
+    55.0,
+    565.0
+   ]
+  }
+ ],
+ "harbor": {
+  "retired": [
+   "Lobby_Water",
+   "Lobby_BB_Sailboat"
+  ],
+  "water": {
+   "origin": [
+    -110.0,
+    -11.875,
+    -150.0
+   ],
+   "tiles": [
+    22,
+    19
+   ],
+   "tileSize": 1.0,
+   "pixelScale": 10.0,
+   "material": "Assets/Scripts/World/Environment/Runtime/Water/WaterWaves.mat"
+  },
+  "moved": [
+   {
+    "prefab": "Lobby_Ferry",
+    "from": [
+     -12.5,
+     -13.4375,
+     -30.0
+    ],
+    "fromRotY": -90.0,
+    "to": [
+     -42.0,
+     -11.875,
+     -11.5
+    ],
+    "rotY": 180.0
+   }
+  ],
+  "berths": [
+   [
+    -34.5,
+    -2.5,
+    -42.0
+   ],
+   [
+    30.5,
+    -2.5,
+    -42.0
+   ],
+   [
+    -34.5,
+    -2.5,
+    -48.0
+   ],
+   [
+    30.5,
+    -2.5,
+    -48.0
+   ],
+   [
+    -34.5,
+    -2.5,
+    -102.0
+   ],
+   [
+    30.5,
+    -2.5,
+    -102.0
+   ],
+   [
+    -34.5,
+    -2.5,
+    -108.0
+   ],
+   [
+    30.5,
+    -2.5,
+    -108.0
+   ]
+  ]
+ },
+ "west": {
+  "mirrorX": 5.0,
+  "mirrorGroups": [
+   "Agora",
+   "Bazaar"
+  ],
+  "beyond": 40.0,
+  "cleared": [
+   {
+    "prefabs": [
+     "Lobby_Cypress"
+    ],
+    "rect": [
+     -116.0,
+     263.0,
+     -100.0,
+     322.0
+    ]
+   }
+  ],
+  "retired": [
+   "Lobby_Aqueduct"
+  ],
+  "groups": [
+   "West",
+   "East"
+  ],
+  "gateRing": {
+   "prefab": "Lobby_GatherRingSmall",
+   "ahead": 11.0,
+   "trigger": [
+    20.0,
+    5.0,
+    20.0
+   ]
+  }
+ },
+ "instances": [
+  {
+   "prefab": "Lobby_DockDeck",
+   "group": "Docks",
+   "position": [
+    0,
+    -2.5,
+    0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_DockSides",
+   "group": "Docks",
+   "position": [
+    0,
+    -2.5,
+    0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_DockPosts",
+   "group": "Docks",
+   "position": [
+    0,
+    -2.5,
+    0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Ferry",
+   "group": "Harbor",
+   "position": [
+    -42.0,
+    -11.875,
+    -11.5
+   ],
+   "rotY": 180.0
+  },
+  {
+   "prefab": "Lobby_Station",
+   "group": "Station",
+   "position": [
+    -30,
+    -2.5,
+    12.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_ArrivalsBoard",
+   "group": "Station",
+   "position": [
+    18,
+    -2.5,
+    21
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_DockLamp",
+   "group": "Docks",
+   "position": [
+    -48,
+    -2.5,
+    1.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_DockLamp",
+   "group": "Docks",
+   "position": [
+    -12.5,
+    -2.5,
+    1.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_DockLamp",
+   "group": "Docks",
+   "position": [
+    1.25,
+    -2.5,
+    1.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_DockLamp",
+   "group": "Docks",
+   "position": [
+    28,
+    -2.5,
+    1.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Docks",
+   "position": [
+    -40,
+    -2.5,
+    1.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Docks",
+   "position": [
+    -20,
+    -2.5,
+    1.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Docks",
+   "position": [
+    12,
+    -2.5,
+    1.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Docks",
+   "position": [
+    22,
+    -2.5,
+    1.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Docks",
+   "position": [
+    -8.5,
+    -2.5,
+    -28
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Docks",
+   "position": [
+    -1.5,
+    -2.5,
+    -28
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Crane",
+   "group": "Docks",
+   "position": [
+    24,
+    -2.5,
+    6
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Crate",
+   "group": "Docks",
+   "position": [
+    24,
+    -2.5,
+    27
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Crate",
+   "group": "Docks",
+   "position": [
+    13.75,
+    -2.5,
+    27.5
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_CrateSmall",
+   "group": "Docks",
+   "position": [
+    18.75,
+    -2.5,
+    25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_CrateSmall",
+   "group": "Docks",
+   "position": [
+    18.75,
+    2.5,
+    25
+   ],
+   "rotY": 15
+  },
+  {
+   "prefab": "Lobby_Barrel",
+   "group": "Docks",
+   "position": [
+    27,
+    -2.5,
+    17
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Barrel",
+   "group": "Docks",
+   "position": [
+    27,
+    -2.5,
+    12.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Sacks",
+   "group": "Docks",
+   "position": [
+    8.75,
+    -2.5,
+    28
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Anchor",
+   "group": "Docks",
+   "position": [
+    -45,
+    -2.5,
+    7.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_RopeCoil",
+   "group": "Docks",
+   "position": [
+    -36.25,
+    -2.5,
+    5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_RopeCoil",
+   "group": "Docks",
+   "position": [
+    13.75,
+    -2.5,
+    3.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Signpost",
+   "group": "Docks",
+   "position": [
+    18.75,
+    -2.5,
+    31
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Galley",
+   "group": "Berths",
+   "position": [
+    -37.5,
+    -11.875,
+    -34.375
+   ],
+   "rotY": 180.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    -46.5,
+    -2.5,
+    -41.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    -28.5,
+    -2.5,
+    -41.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Galley",
+   "group": "Berths",
+   "position": [
+    27.5,
+    -11.875,
+    -34.375
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    18.5,
+    -2.5,
+    -41.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    36.5,
+    -2.5,
+    -41.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Galley",
+   "group": "Berths",
+   "position": [
+    -37.5,
+    -11.875,
+    -55.625
+   ],
+   "rotY": 180.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    -46.5,
+    -2.5,
+    -48.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    -28.5,
+    -2.5,
+    -48.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Galley",
+   "group": "Berths",
+   "position": [
+    27.5,
+    -11.875,
+    -55.625
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    18.5,
+    -2.5,
+    -48.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    36.5,
+    -2.5,
+    -48.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Galley",
+   "group": "Berths",
+   "position": [
+    -37.5,
+    -11.875,
+    -94.375
+   ],
+   "rotY": 180.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    -46.5,
+    -2.5,
+    -101.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    -28.5,
+    -2.5,
+    -101.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Galley",
+   "group": "Berths",
+   "position": [
+    27.5,
+    -11.875,
+    -94.375
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    18.5,
+    -2.5,
+    -101.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    36.5,
+    -2.5,
+    -101.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Galley",
+   "group": "Berths",
+   "position": [
+    -37.5,
+    -11.875,
+    -115.625
+   ],
+   "rotY": 180.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    -46.5,
+    -2.5,
+    -108.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    -28.5,
+    -2.5,
+    -108.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Galley",
+   "group": "Berths",
+   "position": [
+    27.5,
+    -11.875,
+    -115.625
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    18.5,
+    -2.5,
+    -108.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bollard",
+   "group": "Berths",
+   "position": [
+    36.5,
+    -2.5,
+    -108.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_DockLamp",
+   "group": "Berths",
+   "position": [
+    -58.5,
+    -2.5,
+    -45.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_DockLamp",
+   "group": "Berths",
+   "position": [
+    48.5,
+    -2.5,
+    -45.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_DockLamp",
+   "group": "Berths",
+   "position": [
+    -58.5,
+    -2.5,
+    -105.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_DockLamp",
+   "group": "Berths",
+   "position": [
+    48.5,
+    -2.5,
+    -105.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Road",
+   "group": "Road",
+   "position": [
+    0,
+    -2.5,
+    0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Sidewalk",
+   "group": "Road",
+   "position": [
+    0,
+    -2.5,
+    0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Grass",
+   "group": "Road",
+   "position": [
+    0,
+    -2.5,
+    0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_House_A",
+   "group": "Road",
+   "position": [
+    -20.0,
+    -2.5,
+    52.5
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Sconce",
+   "group": "Road",
+   "position": [
+    -20.0,
+    11.25,
+    57.5
+   ],
+   "rotY": -90.0
+  },
+  {
+   "prefab": "Lobby_House_B",
+   "group": "Road",
+   "position": [
+    -20.0,
+    -2.5,
+    75
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Sconce",
+   "group": "Road",
+   "position": [
+    -25.0,
+    11.25,
+    85.0
+   ],
+   "rotY": -180.0
+  },
+  {
+   "prefab": "Lobby_Temple",
+   "group": "Road",
+   "position": [
+    -20.0,
+    -2.5,
+    105
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_House_C",
+   "group": "Road",
+   "position": [
+    -20.0,
+    -2.5,
+    137.5
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Sconce",
+   "group": "Road",
+   "position": [
+    -20.0,
+    11.25,
+    142.5
+   ],
+   "rotY": -90.0
+  },
+  {
+   "prefab": "Lobby_House_B",
+   "group": "Road",
+   "position": [
+    30.0,
+    -2.5,
+    50
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Sconce",
+   "group": "Road",
+   "position": [
+    35.0,
+    11.25,
+    40.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Temple",
+   "group": "Road",
+   "position": [
+    30.0,
+    -2.5,
+    82.5
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_House_A",
+   "group": "Road",
+   "position": [
+    30.0,
+    -2.5,
+    115
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Sconce",
+   "group": "Road",
+   "position": [
+    30.0,
+    11.25,
+    110.0
+   ],
+   "rotY": 90.0
+  },
+  {
+   "prefab": "Lobby_House_C",
+   "group": "Road",
+   "position": [
+    30.0,
+    -2.5,
+    137.5
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Sconce",
+   "group": "Road",
+   "position": [
+    30.0,
+    11.25,
+    132.5
+   ],
+   "rotY": 90.0
+  },
+  {
+   "prefab": "Lobby_Bunting",
+   "group": "Road",
+   "position": [
+    -10.0,
+    7.5,
+    62.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_PennantPole",
+   "group": "Road",
+   "position": [
+    -10.0,
+    -2.5,
+    62.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_PennantPole",
+   "group": "Road",
+   "position": [
+    20.0,
+    -2.5,
+    62.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bunting",
+   "group": "Road",
+   "position": [
+    -10.0,
+    7.5,
+    95
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_PennantPole",
+   "group": "Road",
+   "position": [
+    -10.0,
+    -2.5,
+    95
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_PennantPole",
+   "group": "Road",
+   "position": [
+    20.0,
+    -2.5,
+    95
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bunting",
+   "group": "Road",
+   "position": [
+    -10.0,
+    7.5,
+    127.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_PennantPole",
+   "group": "Road",
+   "position": [
+    -10.0,
+    -2.5,
+    127.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_PennantPole",
+   "group": "Road",
+   "position": [
+    20.0,
+    -2.5,
+    127.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Road",
+   "position": [
+    -15.0,
+    -2.5,
+    42.5
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Road",
+   "position": [
+    25.0,
+    -2.5,
+    42.5
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Road",
+   "position": [
+    -15.0,
+    -2.5,
+    57.5
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Road",
+   "position": [
+    25.0,
+    -2.5,
+    57.5
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_StatueOrator",
+   "group": "Road",
+   "position": [
+    -15.0,
+    -2.5,
+    87.5
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_StatueOrator",
+   "group": "Road",
+   "position": [
+    25.0,
+    -2.5,
+    87.5
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Road",
+   "position": [
+    -15.0,
+    -2.5,
+    112.5
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Road",
+   "position": [
+    25.0,
+    -2.5,
+    112.5
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_StatueChampion",
+   "group": "Road",
+   "position": [
+    -15.0,
+    -2.5,
+    120
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_StatueChampion",
+   "group": "Road",
+   "position": [
+    25.0,
+    -2.5,
+    120
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Road",
+   "position": [
+    -15.0,
+    -2.5,
+    150
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Road",
+   "position": [
+    25.0,
+    -2.5,
+    150
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Bench",
+   "group": "Road",
+   "position": [
+    25.0,
+    -2.5,
+    68.75
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "Road",
+   "position": [
+    -15.0,
+    -2.5,
+    66.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OlivePot",
+   "group": "Road",
+   "position": [
+    -15.0,
+    -2.5,
+    80
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OlivePot",
+   "group": "Road",
+   "position": [
+    25.0,
+    -2.5,
+    102.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_ColumnStump",
+   "group": "Road",
+   "position": [
+    25.0,
+    -2.5,
+    132.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Road",
+   "position": [
+    -55.0,
+    -2.5,
+    40
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Road",
+   "position": [
+    67.5,
+    -2.5,
+    45
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Road",
+   "position": [
+    75.0,
+    -2.5,
+    95
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Road",
+   "position": [
+    -53.0,
+    -2.5,
+    145
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Road",
+   "position": [
+    67.5,
+    -2.5,
+    140
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    90.0,
+    -2.5,
+    40
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    90.0,
+    -2.5,
+    60
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    90.0,
+    -2.5,
+    80
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    90.0,
+    -2.5,
+    100
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    90.0,
+    -2.5,
+    120
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    90.0,
+    -2.5,
+    140
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Plaza",
+   "group": "Plaza",
+   "position": [
+    0,
+    -2.5,
+    0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Fountain",
+   "group": "Plaza",
+   "position": [
+    5.0,
+    -2.5,
+    165
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_TournamentBoard",
+   "group": "Plaza",
+   "position": [
+    37.5,
+    -2.5,
+    165
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_ArenaSign",
+   "group": "Plaza",
+   "position": [
+    18.75,
+    -2.5,
+    152.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Plaza",
+   "position": [
+    -8.75,
+    -2.5,
+    172.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Plaza",
+   "position": [
+    18.75,
+    -2.5,
+    172.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Plinth",
+   "group": "Plaza",
+   "position": [
+    -55.0,
+    -2.5,
+    170
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_StatueChampion",
+   "group": "Plaza",
+   "position": [
+    -55.0,
+    7.5,
+    170
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Plinth",
+   "group": "Plaza",
+   "position": [
+    65.0,
+    -2.5,
+    170
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_StatueChampion",
+   "group": "Plaza",
+   "position": [
+    65.0,
+    7.5,
+    170
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bench",
+   "group": "Plaza",
+   "position": [
+    -25.0,
+    -2.5,
+    205
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bench",
+   "group": "Plaza",
+   "position": [
+    35.0,
+    -2.5,
+    205
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Colosseum",
+   "group": "Colosseum",
+   "position": [
+    5.0,
+    -2.5,
+    291.16525
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Colosseum",
+   "position": [
+    -8.75,
+    -2.5,
+    240.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Colosseum",
+   "position": [
+    18.75,
+    -2.5,
+    240.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerRed",
+   "group": "Colosseum",
+   "position": [
+    -8.75,
+    -0.25,
+    241.9
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerTeal",
+   "group": "Colosseum",
+   "position": [
+    18.75,
+    -0.25,
+    241.9
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerTeal",
+   "group": "Colosseum",
+   "position": [
+    46.99259,
+    -0.25,
+    260.65585
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerTeal",
+   "group": "Colosseum",
+   "position": [
+    56.9057,
+    -0.25,
+    291.16525
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerTeal",
+   "group": "Colosseum",
+   "position": [
+    46.99259,
+    -0.25,
+    321.67466
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerTeal",
+   "group": "Colosseum",
+   "position": [
+    21.03974,
+    -0.25,
+    340.53051
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerRed",
+   "group": "Colosseum",
+   "position": [
+    -11.03974,
+    -0.25,
+    340.53051
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerRed",
+   "group": "Colosseum",
+   "position": [
+    -36.99259,
+    -0.25,
+    321.67466
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerRed",
+   "group": "Colosseum",
+   "position": [
+    -46.9057,
+    -0.25,
+    291.16525
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerRed",
+   "group": "Colosseum",
+   "position": [
+    -36.99259,
+    -0.25,
+    260.65585
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerTeal",
+   "group": "Colosseum",
+   "position": [
+    34.01617,
+    -0.25,
+    251.22792
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerTeal",
+   "group": "Colosseum",
+   "position": [
+    51.94915,
+    -0.25,
+    275.91055
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerTeal",
+   "group": "Colosseum",
+   "position": [
+    51.94915,
+    -0.25,
+    306.41996
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerTeal",
+   "group": "Colosseum",
+   "position": [
+    34.01617,
+    -0.25,
+    331.10258
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerRed",
+   "group": "Colosseum",
+   "position": [
+    5.0,
+    -0.25,
+    340.53051
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerRed",
+   "group": "Colosseum",
+   "position": [
+    -24.01617,
+    -0.25,
+    331.10258
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerRed",
+   "group": "Colosseum",
+   "position": [
+    -41.94915,
+    -0.25,
+    306.41996
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerRed",
+   "group": "Colosseum",
+   "position": [
+    -41.94915,
+    -0.25,
+    275.91055
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_BB_BannerRed",
+   "group": "Colosseum",
+   "position": [
+    -24.01617,
+    -0.25,
+    251.22792
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Stoa",
+   "group": "Agora",
+   "position": [
+    -85.0,
+    -2.5,
+    192.5
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Stoa",
+   "group": "Agora",
+   "position": [
+    95.0,
+    -2.5,
+    192.5
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Stoa",
+   "group": "Agora",
+   "position": [
+    -85.0,
+    -2.5,
+    240
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Stoa",
+   "group": "Agora",
+   "position": [
+    95.0,
+    -2.5,
+    240
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Stoa",
+   "group": "Agora",
+   "position": [
+    -85.0,
+    -2.5,
+    287.5
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Stoa",
+   "group": "Agora",
+   "position": [
+    95.0,
+    -2.5,
+    287.5
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Stoa",
+   "group": "Agora",
+   "position": [
+    -85.0,
+    -2.5,
+    335
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Stoa",
+   "group": "Agora",
+   "position": [
+    95.0,
+    -2.5,
+    335
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Bazaar_Spice",
+   "group": "Agora",
+   "position": [
+    -72.5,
+    -2.5,
+    209
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Bazaar_Rugs",
+   "group": "Agora",
+   "position": [
+    -72.5,
+    -2.5,
+    304
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "Agora",
+   "position": [
+    -81.25,
+    -2.5,
+    180
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Sacks",
+   "group": "Agora",
+   "position": [
+    -81.25,
+    -2.5,
+    200
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Barrel",
+   "group": "Agora",
+   "position": [
+    -81.25,
+    -2.5,
+    230
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OlivePot",
+   "group": "Agora",
+   "position": [
+    -81.25,
+    -2.5,
+    252.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Sacks",
+   "group": "Agora",
+   "position": [
+    -81.25,
+    -2.5,
+    277.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "Agora",
+   "position": [
+    -81.25,
+    -2.5,
+    297.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Barrel",
+   "group": "Agora",
+   "position": [
+    -81.25,
+    -2.5,
+    327.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OlivePot",
+   "group": "Agora",
+   "position": [
+    -81.25,
+    -2.5,
+    345
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bazaar_Spice",
+   "group": "Agora",
+   "position": [
+    82.5,
+    -2.5,
+    221
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Bazaar_Rugs",
+   "group": "Agora",
+   "position": [
+    82.5,
+    -2.5,
+    316
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "Agora",
+   "position": [
+    91.25,
+    -2.5,
+    182.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Sacks",
+   "group": "Agora",
+   "position": [
+    91.25,
+    -2.5,
+    202.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Barrel",
+   "group": "Agora",
+   "position": [
+    91.25,
+    -2.5,
+    232.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OlivePot",
+   "group": "Agora",
+   "position": [
+    91.25,
+    -2.5,
+    255.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Sacks",
+   "group": "Agora",
+   "position": [
+    91.25,
+    -2.5,
+    280.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "Agora",
+   "position": [
+    91.25,
+    -2.5,
+    300.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Barrel",
+   "group": "Agora",
+   "position": [
+    91.25,
+    -2.5,
+    330.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OlivePot",
+   "group": "Agora",
+   "position": [
+    91.25,
+    -2.5,
+    347.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bazaar_Fruit",
+   "group": "Agora",
+   "position": [
+    -27.5,
+    -2.5,
+    162.5
+   ],
+   "rotY": -90
+  },
+  {
+   "prefab": "Lobby_Bazaar_Spice",
+   "group": "Agora",
+   "position": [
+    60.0,
+    -2.5,
+    160
+   ],
+   "rotY": 90
+  },
+  {
+   "prefab": "Lobby_Bazaar_Spice",
+   "group": "Bazaar",
+   "position": [
+    48.66453,
+    -2.5,
+    254.52636
+   ],
+   "rotY": -50.00000000000001
+  },
+  {
+   "prefab": "Lobby_Bazaar_Fruit",
+   "group": "Bazaar",
+   "position": [
+    61.13404,
+    -2.5,
+    281.26731
+   ],
+   "rotY": -80.0
+  },
+  {
+   "prefab": "Lobby_Bazaar_Rugs",
+   "group": "Bazaar",
+   "position": [
+    58.56248,
+    -2.5,
+    310.6604
+   ],
+   "rotY": -110.0
+  },
+  {
+   "prefab": "Lobby_Bazaar_Spice",
+   "group": "Bazaar",
+   "position": [
+    41.63889,
+    -2.5,
+    334.82979
+   ],
+   "rotY": -140.0
+  },
+  {
+   "prefab": "Lobby_Bazaar_Fruit",
+   "group": "Bazaar",
+   "position": [
+    19.75269,
+    -2.5,
+    346.22303
+   ],
+   "rotY": -165.00000000000003
+  },
+  {
+   "prefab": "Lobby_Bazaar_Rugs",
+   "group": "Bazaar",
+   "position": [
+    -9.75269,
+    -2.5,
+    346.22303
+   ],
+   "rotY": 165.0
+  },
+  {
+   "prefab": "Lobby_Bazaar_Spice",
+   "group": "Bazaar",
+   "position": [
+    -31.63889,
+    -2.5,
+    334.82979
+   ],
+   "rotY": 140.0
+  },
+  {
+   "prefab": "Lobby_Bazaar_Fruit",
+   "group": "Bazaar",
+   "position": [
+    -48.56248,
+    -2.5,
+    310.6604
+   ],
+   "rotY": 110.00000000000001
+  },
+  {
+   "prefab": "Lobby_Bazaar_Rugs",
+   "group": "Bazaar",
+   "position": [
+    -51.13404,
+    -2.5,
+    281.26731
+   ],
+   "rotY": 80.0
+  },
+  {
+   "prefab": "Lobby_Bazaar_Spice",
+   "group": "Bazaar",
+   "position": [
+    -38.66453,
+    -2.5,
+    254.52636
+   ],
+   "rotY": 50.00000000000001
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    165
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    165
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    184
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    184
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    203
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    203
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    222
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    222
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    241
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    241
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    260
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    260
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    279
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    279
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    298
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    298
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    317
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    317
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    336
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    336
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -110.0,
+    -2.5,
+    355
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    120.0,
+    -2.5,
+    355
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -105,
+    -2.5,
+    360
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -83,
+    -2.5,
+    360
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    -61,
+    -2.5,
+    360
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    71,
+    -2.5,
+    360
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    93,
+    -2.5,
+    360
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Backdrop",
+   "position": [
+    115,
+    -2.5,
+    360
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Acropolis",
+   "group": "Acropolis",
+   "position": [
+    5.0,
+    -2.5,
+    365.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Parthenon",
+   "group": "Acropolis",
+   "position": [
+    5.0,
+    17.5,
+    441.875
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    -48.125,
+    7.5,
+    367.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    -11.875,
+    7.5,
+    367.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    21.875,
+    7.5,
+    367.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    58.125,
+    7.5,
+    367.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    -48.125,
+    7.5,
+    382.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    -11.875,
+    7.5,
+    382.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    21.875,
+    7.5,
+    382.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    58.125,
+    7.5,
+    382.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    -28.125,
+    17.5,
+    407.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    38.125,
+    17.5,
+    407.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    -28.125,
+    17.5,
+    422.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    38.125,
+    17.5,
+    422.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Plinth",
+   "group": "Acropolis",
+   "position": [
+    -52.5,
+    -2.5,
+    358.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_StatueChampion",
+   "group": "Acropolis",
+   "position": [
+    -52.5,
+    7.5,
+    358.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Plinth",
+   "group": "Acropolis",
+   "position": [
+    -33.75,
+    7.5,
+    398.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_StatueOrator",
+   "group": "Acropolis",
+   "position": [
+    -33.75,
+    17.5,
+    398.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Plinth",
+   "group": "Acropolis",
+   "position": [
+    -33.75,
+    17.5,
+    431.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_StatueChampion",
+   "group": "Acropolis",
+   "position": [
+    -33.75,
+    27.5,
+    431.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    -15.0,
+    17.5,
+    436.875
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bench",
+   "group": "Acropolis",
+   "position": [
+    -7.5,
+    7.5,
+    401.875
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -7.5,
+    7.5,
+    376.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -60.0,
+    7.5,
+    372.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -75.0,
+    7.5,
+    372.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -90.0,
+    7.5,
+    372.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -105.0,
+    7.5,
+    372.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Acropolis",
+   "position": [
+    -67.5,
+    7.5,
+    393.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Acropolis",
+   "position": [
+    -97.5,
+    7.5,
+    393.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -65.0,
+    17.5,
+    412.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -85.0,
+    17.5,
+    412.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -105.0,
+    17.5,
+    412.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -62.5,
+    17.5,
+    458.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -62.5,
+    17.5,
+    488.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -62.5,
+    17.5,
+    518.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    -62.5,
+    17.5,
+    548.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Acropolis",
+   "position": [
+    -92.5,
+    17.5,
+    446.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Acropolis",
+   "position": [
+    -102.5,
+    17.5,
+    502.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "Acropolis",
+   "position": [
+    -48.75,
+    17.5,
+    438.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OlivePot",
+   "group": "Acropolis",
+   "position": [
+    -13.75,
+    18.125,
+    463.125
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_ColumnStump",
+   "group": "Acropolis",
+   "position": [
+    -87.5,
+    17.5,
+    527.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Plinth",
+   "group": "Acropolis",
+   "position": [
+    62.5,
+    -2.5,
+    358.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_StatueOrator",
+   "group": "Acropolis",
+   "position": [
+    62.5,
+    7.5,
+    358.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Plinth",
+   "group": "Acropolis",
+   "position": [
+    43.75,
+    7.5,
+    398.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_StatueChampion",
+   "group": "Acropolis",
+   "position": [
+    43.75,
+    17.5,
+    398.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Plinth",
+   "group": "Acropolis",
+   "position": [
+    43.75,
+    17.5,
+    431.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_StatueOrator",
+   "group": "Acropolis",
+   "position": [
+    43.75,
+    27.5,
+    431.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Brazier",
+   "group": "Acropolis",
+   "position": [
+    25.0,
+    17.5,
+    436.875
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Bench",
+   "group": "Acropolis",
+   "position": [
+    17.5,
+    7.5,
+    401.875
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    17.5,
+    7.5,
+    376.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    70.0,
+    7.5,
+    372.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    85.0,
+    7.5,
+    372.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    100.0,
+    7.5,
+    372.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    115.0,
+    7.5,
+    372.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Acropolis",
+   "position": [
+    77.5,
+    7.5,
+    393.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Acropolis",
+   "position": [
+    107.5,
+    7.5,
+    393.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    75.0,
+    17.5,
+    412.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    95.0,
+    17.5,
+    412.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    115.0,
+    17.5,
+    412.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    72.5,
+    17.5,
+    458.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    72.5,
+    17.5,
+    488.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    72.5,
+    17.5,
+    518.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "Acropolis",
+   "position": [
+    72.5,
+    17.5,
+    548.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Acropolis",
+   "position": [
+    102.5,
+    17.5,
+    446.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Acropolis",
+   "position": [
+    112.5,
+    17.5,
+    502.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "Acropolis",
+   "position": [
+    58.75,
+    17.5,
+    438.75
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OlivePot",
+   "group": "Acropolis",
+   "position": [
+    23.75,
+    18.125,
+    463.125
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_ColumnStump",
+   "group": "Acropolis",
+   "position": [
+    97.5,
+    17.5,
+    527.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "Acropolis",
+   "position": [
+    5.0,
+    7.5,
+    374.375
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_WestGround",
+   "group": "West",
+   "position": [
+    0,
+    -2.5,
+    0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_WestCliffs",
+   "group": "West",
+   "position": [
+    0,
+    -2.5,
+    0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Aqueduct",
+   "group": "West",
+   "position": [
+    -167.5,
+    -2.5,
+    286.5
+   ],
+   "rotY": 270
+  },
+  {
+   "prefab": "Lobby_Labyrinth",
+   "group": "West",
+   "position": [
+    -330.0,
+    -13.75,
+    340.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_GatherRing",
+   "group": "West",
+   "position": [
+    -330.0,
+    -13.75,
+    355.0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "West",
+   "position": [
+    -358.75,
+    -13.75,
+    366.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "West",
+   "position": [
+    -357.5,
+    -13.75,
+    342.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "West",
+   "position": [
+    -301.25,
+    -13.75,
+    366.25
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Amphora",
+   "group": "West",
+   "position": [
+    -302.5,
+    -13.75,
+    342.5
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_MinoanColumnBroken",
+   "group": "West",
+   "position": [
+    -190,
+    -2.5,
+    273
+   ],
+   "rotY": 0
+  },
+  {
+   "prefab": "Lobby_MinoanColumn",
+   "group": "West",
+   "position": [
+    -196,
+    -2.5,
+    300
+   ],
+   "rotY": 0
+  },
+  {
+   "prefab": "Lobby_MinoanColumn",
+   "group": "West",
+   "position": [
+    -222,
+    -6.25,
+    272.5
+   ],
+   "rotY": 0
+  },
+  {
+   "prefab": "Lobby_MinoanColumnBroken",
+   "group": "West",
+   "position": [
+    -230,
+    -6.25,
+    300.5
+   ],
+   "rotY": 40
+  },
+  {
+   "prefab": "Lobby_MinoanColumnFallen",
+   "group": "West",
+   "position": [
+    -236,
+    -6.25,
+    318
+   ],
+   "rotY": 25
+  },
+  {
+   "prefab": "Lobby_RuinBlocks",
+   "group": "West",
+   "position": [
+    -214,
+    -6.25,
+    250
+   ],
+   "rotY": 10
+  },
+  {
+   "prefab": "Lobby_MinoanColumnBroken",
+   "group": "West",
+   "position": [
+    -258,
+    -10.0,
+    272
+   ],
+   "rotY": 110
+  },
+  {
+   "prefab": "Lobby_MinoanColumnBroken",
+   "group": "West",
+   "position": [
+    -266,
+    -10.0,
+    302
+   ],
+   "rotY": 200
+  },
+  {
+   "prefab": "Lobby_MinoanColumnFallen",
+   "group": "West",
+   "position": [
+    -272,
+    -10.0,
+    256
+   ],
+   "rotY": 70
+  },
+  {
+   "prefab": "Lobby_RuinBlocks",
+   "group": "West",
+   "position": [
+    -262,
+    -10.0,
+    323
+   ],
+   "rotY": -15
+  },
+  {
+   "prefab": "Lobby_MinoanColumnBroken",
+   "group": "West",
+   "position": [
+    -339,
+    -13.75,
+    303
+   ],
+   "rotY": 30
+  },
+  {
+   "prefab": "Lobby_MinoanColumnBroken",
+   "group": "West",
+   "position": [
+    -311,
+    -13.75,
+    303
+   ],
+   "rotY": 150
+  },
+  {
+   "prefab": "Lobby_MinoanColumn",
+   "group": "West",
+   "position": [
+    -345,
+    -13.75,
+    322
+   ],
+   "rotY": 0
+  },
+  {
+   "prefab": "Lobby_MinoanColumn",
+   "group": "West",
+   "position": [
+    -317,
+    -13.75,
+    322
+   ],
+   "rotY": 0
+  },
+  {
+   "prefab": "Lobby_MinoanColumnFallen",
+   "group": "West",
+   "position": [
+    -300,
+    -13.75,
+    330
+   ],
+   "rotY": 40
+  },
+  {
+   "prefab": "Lobby_RuinBlocks",
+   "group": "West",
+   "position": [
+    -365,
+    -13.75,
+    300
+   ],
+   "rotY": 20
+  },
+  {
+   "prefab": "Lobby_Boulder",
+   "group": "West",
+   "position": [
+    -238,
+    -6.25,
+    245
+   ],
+   "rotY": 352
+  },
+  {
+   "prefab": "Lobby_Boulder",
+   "group": "West",
+   "position": [
+    -252,
+    -10.0,
+    245
+   ],
+   "rotY": 78
+  },
+  {
+   "prefab": "Lobby_Boulder",
+   "group": "West",
+   "position": [
+    -370,
+    -13.75,
+    260
+   ],
+   "rotY": 5
+  },
+  {
+   "prefab": "Lobby_Boulder",
+   "group": "West",
+   "position": [
+    -300,
+    -13.75,
+    250
+   ],
+   "rotY": 333
+  },
+  {
+   "prefab": "Lobby_Boulder",
+   "group": "West",
+   "position": [
+    -372,
+    -13.75,
+    380
+   ],
+   "rotY": 23
+  },
+  {
+   "prefab": "Lobby_Boulder",
+   "group": "West",
+   "position": [
+    -290,
+    -13.75,
+    395
+   ],
+   "rotY": 206
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -182,
+    -2.5,
+    262
+   ],
+   "rotY": 8
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -199,
+    -2.5,
+    312
+   ],
+   "rotY": 61
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -212,
+    -6.25,
+    290
+   ],
+   "rotY": 4
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -226,
+    -6.25,
+    326
+   ],
+   "rotY": 56
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -240,
+    -6.25,
+    262
+   ],
+   "rotY": 64
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -250,
+    -10.0,
+    290
+   ],
+   "rotY": 26
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -276,
+    -10.0,
+    318
+   ],
+   "rotY": 58
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -280,
+    -10.0,
+    248
+   ],
+   "rotY": 62
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -350,
+    -13.75,
+    250
+   ],
+   "rotY": 12
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -310,
+    -13.75,
+    262
+   ],
+   "rotY": 50
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -292,
+    -13.75,
+    345
+   ],
+   "rotY": 5
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -370,
+    -13.75,
+    340
+   ],
+   "rotY": 82
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -365,
+    -13.75,
+    410
+   ],
+   "rotY": 63
+  },
+  {
+   "prefab": "Lobby_DryTuft",
+   "group": "West",
+   "position": [
+    -296,
+    -13.75,
+    425
+   ],
+   "rotY": 1
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "West",
+   "position": [
+    -125,
+    -2.5,
+    160
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "West",
+   "position": [
+    -125,
+    -2.5,
+    375
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "West",
+   "position": [
+    -142,
+    -2.5,
+    160
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "West",
+   "position": [
+    -142,
+    -2.5,
+    375
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "West",
+   "position": [
+    -159,
+    -2.5,
+    160
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "West",
+   "position": [
+    -159,
+    -2.5,
+    375
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "West",
+   "position": [
+    -140,
+    -2.5,
+    205
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "West",
+   "position": [
+    -155,
+    -2.5,
+    240
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "West",
+   "position": [
+    -133,
+    -2.5,
+    352
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_EastWalk",
+   "group": "East",
+   "position": [
+    0,
+    -2.5,
+    0
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "East",
+   "position": [
+    280,
+    -2.5,
+    270
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "East",
+   "position": [
+    280,
+    -2.5,
+    288
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "East",
+   "position": [
+    280,
+    -2.5,
+    306
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "East",
+   "position": [
+    280,
+    -2.5,
+    324
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "East",
+   "position": [
+    280,
+    -2.5,
+    342
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_Cypress",
+   "group": "East",
+   "position": [
+    280,
+    -2.5,
+    360
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "East",
+   "position": [
+    150,
+    -2.5,
+    259
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "East",
+   "position": [
+    205,
+    -2.5,
+    259
+   ],
+   "rotY": 0.0
+  },
+  {
+   "prefab": "Lobby_OliveTree",
+   "group": "East",
+   "position": [
+    255,
+    -2.5,
+    259
+   ],
+   "rotY": 0.0
+  }
+ ]
+}

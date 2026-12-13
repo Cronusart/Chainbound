@@ -6,93 +6,89 @@ namespace Chainbound.Combat.Tests
     public sealed class CombatPostBattleRamCopyTests
     {
         [Test]
-        public void FormatRamTicker_Victory_ReportsAppliedReceipt()
+        public void RamLine_Victory_ReportsAppliedReceipt()
         {
+            Assert.AreEqual("+12 RAM", PostBattleRewardsCopy.RamLine(false, Settled(12, 12, 12, 100)));
+        }
+
+        [Test]
+        public void RamLine_ZeroOrDefeat_DoesNotPromiseAGrant()
+        {
+            Assert.AreEqual("No RAM this time", PostBattleRewardsCopy.RamLine(false, Zero("capture")));
+            Assert.AreEqual("No RAM lost", PostBattleRewardsCopy.RamLine(true, Zero("defeat")));
+        }
+
+        [Test]
+        public void RamLine_DoesNotUseSettlementJargon()
+        {
+            string copy = PostBattleRewardsCopy.RamLine(false, Settled(5, 5, 5, 100)).ToLowerInvariant();
+            StringAssert.DoesNotContain("authoritative", copy);
+            StringAssert.DoesNotContain("settlement", copy);
+            StringAssert.DoesNotContain("granted", copy);
+        }
+
+        [Test]
+        public void RamLine_DailyCap_ReportsPartialOrZeroTruthfully()
+        {
+            string partial = PostBattleRewardsCopy.RamLine(false, Settled(25, 5, 100, 100));
+            StringAssert.StartsWith("+5 RAM", partial);
+            StringAssert.Contains("Daily limit reached", partial);
             Assert.AreEqual(
-                "+12 RAM — granted",
-                CombatPostBattleReportController.FormatRamTicker(false, Settled(12, 12, 12, 100)));
+                "Daily RAM limit reached",
+                PostBattleRewardsCopy.RamLine(false, Settled(5, 0, 100, 100, "daily_cap_reached")));
         }
 
         [Test]
-        public void FormatRamTicker_ZeroOrDefeat_DoesNotPromiseAGrant()
+        public void RamLine_MissingReceipt_DoesNotShowAnAmount()
         {
-            Assert.AreEqual("RAM unchanged this battle", CombatPostBattleReportController.FormatRamTicker(false, Zero("capture")));
-            Assert.AreEqual("No RAM lost this battle", CombatPostBattleReportController.FormatRamTicker(true, Zero("defeat")));
+            string copy = PostBattleRewardsCopy.RamLine(false, null);
+            StringAssert.StartsWith("RAM not confirmed", copy);
+            StringAssert.DoesNotContain("+", copy);
         }
 
         [Test]
-        public void FormatRamTicker_DoesNotUseSettlementJargon()
+        public void RamLine_PendingReceipt_SaysItIsSyncing()
         {
-            string copy = CombatPostBattleReportController.FormatRamTicker(false, Settled(5, 5, 5, 100));
-            StringAssert.DoesNotContain("authoritative", copy.ToLowerInvariant());
-            StringAssert.DoesNotContain("settlement", copy.ToLowerInvariant());
+            string copy = PostBattleRewardsCopy.RamLine(false, BattleRewardSettlement.Pending("battle-1"));
+            StringAssert.StartsWith("RAM syncing", copy);
+            StringAssert.DoesNotContain("+", copy);
         }
 
         [Test]
-        public void FormatRamTicker_DailyCap_ReportsPartialOrZeroTruthfully()
-        {
-            Assert.AreEqual(
-                "+5 RAM — daily cap reached",
-                CombatPostBattleReportController.FormatRamTicker(false, Settled(25, 5, 100, 100)));
-            Assert.AreEqual(
-                "Daily RAM cap reached",
-                CombatPostBattleReportController.FormatRamTicker(false, Settled(5, 0, 100, 100, "daily_cap_reached")));
-        }
-
-        [Test]
-        public void FormatRamTicker_MissingReceipt_DoesNotShowLocalPreview()
-        {
-            string copy = CombatPostBattleReportController.FormatRamTicker(false, 12);
-            Assert.AreEqual("RAM reward unavailable — check your balance", copy);
-            StringAssert.DoesNotContain("12", copy);
-        }
-
-        [Test]
-        public void FormatRewardsIntro_VictoryWithPreviewRam_DoesNotPromiseGrant()
+        public void RewardsIntro_NeverTalksAboutRamOrSaving()
         {
             var summary = new BattleRewardSummary
             {
                 ramEarned = 8,
-                chainlingRewards = { new ChainlingXpReward { xpEarned = 20 } },
+                chainlingRewards = { new ChainlingXpReward { displayName = "Monke", xpEarned = 20 } },
             };
 
-            string copy = CombatPostBattleReportController.FormatRewardsIntro(
-                false,
-                BattleOutcomeKind.Victory,
-                string.Empty,
-                summary);
+            string copy = PostBattleRewardsCopy.RewardsIntro(false, BattleOutcomeKind.Victory, string.Empty, summary);
 
-            StringAssert.DoesNotContain("grants RAM", copy);
-            StringAssert.Contains("overworld", copy);
-            StringAssert.DoesNotContain("client-resolved", copy);
-            StringAssert.DoesNotContain("RAM rewards apply automatically", copy);
+            Assert.AreEqual("Monke gained experience!", copy);
+            StringAssert.DoesNotContain("RAM", copy);
+            StringAssert.DoesNotContain("Confirm", copy);
+            StringAssert.DoesNotContain("overworld", copy);
+            StringAssert.DoesNotContain("saves", copy);
+            StringAssert.DoesNotContain("fills live", copy);
         }
 
         [Test]
-        public void FormatRewardsIntro_SettledRam_ReportsOnlyTheAppliedGrant()
+        public void DefeatCopy_PointsToTheRecoveryPointWithoutJargon()
         {
-            var summary = new BattleRewardSummary
-            {
-                chainlingRewards = { new ChainlingXpReward { xpEarned = 20 } },
-            };
+            string intro = PostBattleRewardsCopy.DefeatIntro;
+            StringAssert.Contains("recovery point", intro);
+            StringAssert.DoesNotContain("Confirm", intro);
+            StringAssert.DoesNotContain("client-resolved", intro);
+            StringAssert.DoesNotContain("settled", intro);
 
-            string copy = CombatPostBattleReportController.FormatRewardsIntro(
-                false,
-                BattleOutcomeKind.Victory,
-                string.Empty,
-                summary,
-                Settled(5, 5, 5, 100));
-
-            StringAssert.Contains("RAM was granted automatically", copy);
-        }
-
-        [Test]
-        public void FormatDefeatCopy_DropsClientResolvedJargon()
-        {
-            string copy = CombatPostBattleReportController.FormatDefeatCopy(1, 50);
-            StringAssert.Contains("Confirm returns you to your recovery point.", copy);
-            StringAssert.DoesNotContain("client-resolved", copy);
-            StringAssert.DoesNotContain("settled", copy);
+            Assert.AreEqual(
+                "1 knocked-out Chainling was patched up to 50% HP.",
+                PostBattleRewardsCopy.RecoveryLine(1, 50));
+            Assert.AreEqual(
+                "2 knocked-out Chainlings were patched up to 50% HP.",
+                PostBattleRewardsCopy.RecoveryLine(2, 50));
+            Assert.AreEqual(string.Empty, PostBattleRewardsCopy.RecoveryLine(0, 50));
         }
 
         private static BattleRewardSettlement Settled(

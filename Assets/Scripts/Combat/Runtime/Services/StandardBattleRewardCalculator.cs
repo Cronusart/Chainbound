@@ -57,6 +57,8 @@ namespace Chainbound.Combat
                 out float rareDropChanceBonus,
                 out List<string> bonusItems);
 
+            bool equipmentEligible = result.battleType == BattleType.PvE && !result.wasFled && (result.PlayerWon || captureRewards);
+            if (equipmentEligible) xpMult *= 1f + result.equipmentPartyXpPercent * .01f;
             summary.xpMultiplier = xpMult;
             summary.ramMultiplier = ramMult;
             if (bonusItems != null)
@@ -78,7 +80,7 @@ namespace Chainbound.Combat
                     continue;
 
                 float shareMultiplier = participant.wasBenched
-                    ? _rewardsConfig.benchXpShare
+                    ? _rewardsConfig.benchXpShare + (equipmentEligible ? result.equipmentBenchSharePoints * .01f : 0f)
                     : _rewardsConfig.activeXpShare;
 
                 if (participant.wasKOd && !_rewardsConfig.kodReceivesXp)

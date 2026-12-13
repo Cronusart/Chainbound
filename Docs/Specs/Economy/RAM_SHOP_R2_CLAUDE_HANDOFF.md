@@ -224,6 +224,8 @@ In `ram_shop.ts` (:299-319, :681-722) and a new CHECK migration on `ram_shop_ten
 - (The stale payee comment fix moved to Task 7.)
 
 ### Task 10: fixed USD bundle prices + server-side price feeds (D4; after 1-9 are green)
+**Status 2026-12-10:** SOL implemented through the Pyth push account (no API key), with the five-pack ladder; live on devnet. See [RAM_SHOP_USD_PRICING.md](RAM_SHOP_USD_PRICING.md). The Hermes adapter and the USDC/SKR feeds are not built.
+
 **Schema (new devnet-guarded migration):**
 - Add `ram_shop_bundles.usd_price_cents INTEGER` (CHECK > 0).
   - **Placeholders:** `ram_5` = 50, `ram_20` = 200, `ram_100` = 1000.

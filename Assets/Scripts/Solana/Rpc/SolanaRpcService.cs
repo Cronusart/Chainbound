@@ -14,24 +14,85 @@ using UnityEngine;
 namespace Chainbound.Combat
 {
     /// <summary>
+    /// Plain proxy values copied from a Supabase profile. Safe to use off the Unity main thread.
+    /// </summary>
+    public readonly struct SolanaRpcProxyCredentials
+    {
+        public SolanaRpcProxyCredentials(string anonKey, string edgeFunctionBaseUrl)
+        {
+            AnonKey = anonKey ?? "";
+            EdgeFunctionBaseUrl = edgeFunctionBaseUrl ?? "";
+        }
+
+        public string AnonKey { get; }
+        public string EdgeFunctionBaseUrl { get; }
+    }
+
+    /// <summary>
     /// Small project-owned Solana JSON-RPC client. Responses are treated as untrusted and
     /// validated before account bytes or signatures cross into gameplay services.
     /// </summary>
     public sealed class SolanaRpcService : IRpcService, IDisposable
     {
+        public const string DevnetPublicRpcEndpoint = "https://api.devnet.solana.com";
+        public const string MainnetPublicRpcEndpoint = "https://api.mainnet-beta.solana.com";
+
         private const int BlockhashCacheTtlSeconds = 45;
         // The newest finalized slot often has no block time yet. Nearby older slots still
         // represent the live cluster day and stay well inside a one-hour window.
         private static readonly int[] BlockTimeSlotOffsets = { 0, 30, 150, 300 };
         private readonly Uri _endpoint;
         private readonly HttpClient _httpClient;
-        private readonly SupabaseConfigSO _proxyConfig;
+        private readonly string _proxyAnonKey;
         private readonly bool _usesAuthenticatedProxy;
         private string _cachedBlockhash;
         private DateTime _blockhashCachedAtUtc;
         private int _requestId;
 
+        /// <summary>
+        /// Reads the Supabase profile on the calling thread. Background RPC work must use
+        /// <see cref="SolanaRpcService(string, SolanaRpcProxyCredentials)"/> with this result.
+        /// </summary>
+        public static SolanaRpcProxyCredentials CaptureProxyCredentials(SupabaseConfigSO supabaseConfig)
+        {
+            SupabaseConfigSO resolved = PlatformContext.ResolveSupabaseConfig(supabaseConfig);
+            if (resolved == null)
+                return default;
+            return new SolanaRpcProxyCredentials(resolved.supabaseAnonKey, resolved.ResolvedEdgeFunctionBaseUrl);
+        }
+
+        /// <summary>
+        /// The player RPC may be the authenticated Supabase proxy, which rejects callers
+        /// without a profile session. Genesis is a cluster property, so that proxy is
+        /// checked through the public RPC for the pinned cluster.
+        /// </summary>
+        public static string ResolveGenesisProbeEndpoint(
+            string configuredEndpoint,
+            string ownershipCluster,
+            SolanaRpcProxyCredentials credentials)
+        {
+            if (!Uri.TryCreate(configuredEndpoint, UriKind.Absolute, out Uri endpoint))
+                return configuredEndpoint;
+
+            if (!IsAuthenticatedProxyEndpoint(endpoint, credentials.EdgeFunctionBaseUrl))
+                return configuredEndpoint;
+
+            string cluster = ownershipCluster?.Trim().ToLowerInvariant();
+            if (cluster == "devnet")
+                return DevnetPublicRpcEndpoint;
+            if (cluster == "mainnet-beta")
+                return MainnetPublicRpcEndpoint;
+
+            throw new InvalidOperationException(
+                "Authenticated RPC proxy genesis check requires ownership cluster devnet or mainnet-beta.");
+        }
+
         public SolanaRpcService(string rpcEndpoint, SupabaseConfigSO supabaseConfig = null)
+            : this(rpcEndpoint, CaptureProxyCredentials(supabaseConfig))
+        {
+        }
+
+        public SolanaRpcService(string rpcEndpoint, SolanaRpcProxyCredentials credentials)
         {
             if (!Uri.TryCreate(rpcEndpoint, UriKind.Absolute, out Uri endpoint))
                 throw new ArgumentException("RPC endpoint must be an absolute URI.", nameof(rpcEndpoint));
@@ -39,8 +100,8 @@ namespace Chainbound.Combat
             if (_endpoint.Scheme != Uri.UriSchemeHttps && !(_endpoint.Scheme == Uri.UriSchemeHttp && _endpoint.IsLoopback))
                 throw new ArgumentException("RPC endpoint must use HTTPS unless it targets localhost.", nameof(rpcEndpoint));
 
-            _proxyConfig = PlatformContext.ResolveSupabaseConfig(supabaseConfig);
-            _usesAuthenticatedProxy = IsAuthenticatedProxyEndpoint(_endpoint, _proxyConfig);
+            _proxyAnonKey = string.IsNullOrWhiteSpace(credentials.AnonKey) ? "" : credentials.AnonKey.Trim();
+            _usesAuthenticatedProxy = IsAuthenticatedProxyEndpoint(_endpoint, credentials.EdgeFunctionBaseUrl);
             _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(35) };
         }
 
@@ -269,11 +330,11 @@ namespace Chainbound.Combat
                     string accessToken = SupabaseAuthSessionContext.AccessToken?.Trim();
                     if (string.IsNullOrWhiteSpace(accessToken))
                         throw new InvalidOperationException("Authenticated profile session is required for Solana RPC access.");
-                    if (string.IsNullOrWhiteSpace(_proxyConfig?.supabaseAnonKey))
+                    if (string.IsNullOrWhiteSpace(_proxyAnonKey))
                         throw new InvalidOperationException("Supabase publishable key is unavailable for Solana RPC access.");
 
                     httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-                    httpRequest.Headers.TryAddWithoutValidation("apikey", _proxyConfig.supabaseAnonKey.Trim());
+                    httpRequest.Headers.TryAddWithoutValidation("apikey", _proxyAnonKey);
                 }
 
                 using HttpResponseMessage httpResponse = await _httpClient.SendAsync(httpRequest);
@@ -297,13 +358,13 @@ namespace Chainbound.Combat
             }
         }
 
-        private static bool IsAuthenticatedProxyEndpoint(Uri endpoint, SupabaseConfigSO config)
+        private static bool IsAuthenticatedProxyEndpoint(Uri endpoint, string edgeFunctionBaseUrl)
         {
-            if (endpoint == null || config == null || string.IsNullOrWhiteSpace(config.ResolvedEdgeFunctionBaseUrl))
+            if (endpoint == null || string.IsNullOrWhiteSpace(edgeFunctionBaseUrl))
                 return false;
 
             if (!Uri.TryCreate(
-                    config.ResolvedEdgeFunctionBaseUrl.TrimEnd('/') + "/solana_rpc_proxy",
+                    edgeFunctionBaseUrl.TrimEnd('/') + "/solana_rpc_proxy",
                     UriKind.Absolute,
                     out Uri expected))
             {

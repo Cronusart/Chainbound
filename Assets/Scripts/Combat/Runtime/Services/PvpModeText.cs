@@ -99,6 +99,42 @@ namespace Chainbound.Combat
             return string.Empty;
         }
 
+        /// <summary>Rules plus the read-only match board: turn timer, forfeit, search limit, no rating, no wager.</summary>
+        public static List<string> DescribeMatchSettings(PvpModeDefinition mode, MatchmakingConfigSO board)
+        {
+            var lines = DescribeRules(mode);
+            int turn = board != null ? board.turnActionTimeLimitSeconds : 60;
+            int misses = board != null ? board.turnForfeitMissedTurns : 3;
+            int search = board != null ? board.queueTimeoutSeconds : 120;
+            lines.Add($"Turn timer: {turn}s");
+            lines.Add($"Forfeit after {misses} missed turns");
+            lines.Add("Search up to " + (search < 3600 ? Clock(search) : Duration(search)));
+            lines.Add(mode != null && string.Equals(mode.kind, "ranked", StringComparison.OrdinalIgnoreCase)
+                ? "Rated"
+                : "No rating");
+            lines.Add("No wager");
+            return lines;
+        }
+
+        /// <summary>Live countdown to a unix instant. Empty when the instant is unset.</summary>
+        public static string Countdown(long nowUnix, long targetUnix)
+        {
+            if (targetUnix <= 0)
+                return string.Empty;
+            long delta = targetUnix - nowUnix;
+            if (delta <= 0)
+                return "Ended";
+            if (delta < 3600)
+                return Clock((int)delta);
+            return Duration(delta);
+        }
+
+        public static string Clock(int seconds)
+        {
+            seconds = Math.Max(0, seconds);
+            return $"{seconds / 60}:{seconds % 60:00}";
+        }
+
         public static string Duration(long seconds)
         {
             seconds = Math.Max(0, seconds);

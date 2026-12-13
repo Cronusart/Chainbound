@@ -301,6 +301,35 @@ public class SequenceRunner : MonoBehaviour
         JumpToLabel(exec, label);
     }
 
+    /// <summary>
+    /// Jumps the execution that runs <paramref name="context"/>: the main sequence or a child track with its own
+    /// context. A step that branches after waiting should use this, since by then another track may be the active one
+    /// and <see cref="JumpToLabel(string)"/> would move that track instead.
+    /// </summary>
+    public void JumpToLabel(SequenceContext context, string label)
+    {
+        JumpToLabel(ExecutionFor(context), label);
+    }
+
+    private SequenceExecution ExecutionFor(SequenceContext context)
+    {
+        SequenceExecution active = activeControlExecution != null ? activeControlExecution : mainExecution;
+        if (context == null)
+            return active;
+
+        // A shared-context track can't be told apart from main by its context: keep the active one when it matches.
+        if (ReferenceEquals(context, mainExecution.Context))
+            return ReferenceEquals(active.Context, context) ? active : mainExecution;
+
+        foreach (SequenceExecution child in childExecutions.Values)
+        {
+            if (child != null && child.IsRunning && ReferenceEquals(child.Context, context))
+                return child;
+        }
+
+        return active;
+    }
+
     private void JumpToLabel(SequenceExecution exec, string label)
     {
         if (exec.LabelIndex.TryGetValue(label, out int stepIndex))

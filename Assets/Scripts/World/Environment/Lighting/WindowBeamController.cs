@@ -106,6 +106,10 @@ public class WindowBeamController : MonoBehaviour
 
     void UpdateTimeOfDayAlpha()
     {
+        // Time of day only runs in Play Mode (GameServices). In Edit Mode the beam keeps its authored look, and the
+        // lookup (FindObjectsOfType every frame) is skipped.
+        if (!Application.isPlaying && timeOfDayManager == null) return;
+
         var manager = GetTimeOfDayManager();
         if (manager == null) return;
 

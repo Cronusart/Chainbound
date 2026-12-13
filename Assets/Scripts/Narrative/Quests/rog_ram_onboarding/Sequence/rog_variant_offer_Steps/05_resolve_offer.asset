@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e9ecd45487961b43808cb46e88bde91, type: 3}
+  m_Name: 05_resolve_offer
+  m_EditorClassIdentifier: Assembly-CSharp::Step_ResolveStarterOffer
+  stepName: 05_resolve_offer
+  enableDebugLogs: 0
+  executeOnce: 0
+  failurePolicy: 0
+  onFailLabel: 
+  retryAttempts: 0
+  stepGuid: 37b2d325-df30-4487-be37-64da84753e8b
+  catalog: {fileID: 11400000, guid: 484eaacaaa882f5418e6b8cb8b49a9fc, type: 2}
+  introSpeciesVariable: starter_species_id
+  noOfferLabel: rog_no_starter
+  ownershipTimeoutSeconds: 4

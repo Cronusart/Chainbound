@@ -233,6 +233,10 @@ public sealed class WeightedEntangledType
 
 public sealed class AuthorityLoadoutSnapshot
 {
+    public int EncounterFavorPoints { get; set; }
+    public int MaterialFindPercent { get; set; }
+    public int PartyXpPercent { get; set; }
+    public int BenchSharePoints { get; set; }
     public string HeadItemId { get; set; } = "";
     public string BodyItemId { get; set; } = "";
     public CaptureEffectVector GearEffects { get; set; } = CaptureEffectVector.None;
@@ -264,10 +268,12 @@ public sealed class AuthoritativeBattleTarget
     public bool Mutated { get; set; }
     public bool IsActive { get; set; }
     public bool IsRemoved { get; set; }
+    public bool ExcludedFromDefeatLoot { get; set; }
 }
 
 public sealed class AuthoritativeBattleState
 {
+    public string DefeatLootOutcome { get; set; } = "";
     public string Phase { get; set; } = "player_turn";
     public int TurnNumber { get; set; } = 1;
     public bool HasActionCheckpoint { get; set; }
@@ -327,6 +333,8 @@ public sealed class ClientBattleState
     public string RewardConfigHash { get; set; } = "";
     public string TerminalOutcome { get; set; } = "";
     public int CaptureScannerRating { get; set; }
+    public int PartyXpPercent { get; set; }
+    public int BenchSharePoints { get; set; }
     public int CaptureLowHpThresholdBasisPoints { get; set; }
     public List<ClientBattleTarget> Targets { get; set; } = new();
     public CaptureChallengeSnapshot? CaptureChallenge { get; set; }

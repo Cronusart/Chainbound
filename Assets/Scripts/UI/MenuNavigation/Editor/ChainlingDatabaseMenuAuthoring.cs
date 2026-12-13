@@ -10,7 +10,10 @@ using UnityEngine.UI;
 
 namespace SignalJam.UI.MenuNavigation.Editor
 {
-    [InitializeOnLoad]
+    /// <summary>
+    /// Authors the Database tab into the Player Menu roots. Run it from the menu; it no longer runs on Editor load,
+    /// where it re-saved PlayerMenuRoot.prefab every session and could overwrite hand edits.
+    /// </summary>
     public static class ChainlingDatabaseMenuAuthoring
     {
         const string PlayerMenuRootPath = "Assets/Prefabs/UI/PlayerMenu/PlayerMenuRoot.prefab";
@@ -26,11 +29,6 @@ namespace SignalJam.UI.MenuNavigation.Editor
 
         static bool invoked;
         static bool upgrading;
-
-        static ChainlingDatabaseMenuAuthoring()
-        {
-            EditorApplication.delayCall += UpgradeIfPlaceholderRemains;
-        }
 
         [MenuItem("Tools/Chainbound/UI/Author Chainling Database")]
         public static void AuthorFromMenu()

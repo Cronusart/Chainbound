@@ -6,6 +6,7 @@ Deno.test("post-activation migrations reject unapproved direct RAM balance write
   const firstReviewedWriter = "20261003113101_ram_shop_unified_ledger.sql";
   const allowedWriters = new Set([
     firstReviewedWriter,
+    "20261126183715_player_equipment_workbench.sql", // Same two ledger writers with the equipment-adjusted cap.
     "20261107130000_daily_login_reward.sql",
     "20261009010622_ram_v2_postgres_canonical_earn.sql",
     "20261009143000_ram_v2_pre_rollout_hardening.sql",

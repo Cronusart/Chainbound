@@ -55,7 +55,8 @@ public sealed class ManifestCatalog
         string zoneId,
         string narrativeEncounterId,
         uint seed,
-        long authorityUnixMilliseconds)
+        long authorityUnixMilliseconds,
+        int equipmentFavor = 0)
     {
         IEnumerable<ManifestEncounter> candidates = _manifest.Encounters;
         if (!string.IsNullOrWhiteSpace(narrativeEncounterId))
@@ -73,14 +74,23 @@ public sealed class ManifestCatalog
         if (rows.Count == 0)
             throw new AuthorityException("encounter_not_found", "The authoritative manifest has no matching encounter.", 404);
 
-        int total = rows.Sum(x => Math.Max(0, x.Weight));
+        // Match FavorConfig's encounter curve. A zero bonus preserves the original seeded draw.
         var rng = new DeterministicCaptureRng(seed);
-        int roll = rng.NextInt(0, Math.Max(1, total));
-        for (int i = 0; i < rows.Count; i++)
+        int maxWeight = rows.Max(row => row.Weight);
+        bool useFavor = equipmentFavor > 0 && string.IsNullOrWhiteSpace(narrativeEncounterId) &&
+            rows.Any(row => row.Weight < maxWeight);
+        double curve = Math.Max(0, equipmentFavor) / (100d + Math.Max(0, equipmentFavor));
+        double Weight(ManifestEncounter row) => useFavor
+            ? row.Weight * (1 + .35 * curve * (1 - (double)row.Weight / maxWeight))
+            : row.Weight;
+        double total = rows.Sum(Weight);
+        uint draw = rng.NextUInt();
+        double roll = useFavor || total > int.MaxValue ? (draw / 4294967296d) * total : draw % (uint)total;
+        foreach (var row in rows)
         {
-            roll -= Math.Max(0, rows[i].Weight);
+            roll -= Weight(row);
             if (roll < 0)
-                return rows[i];
+                return row;
         }
         return rows[^1];
     }

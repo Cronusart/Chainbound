@@ -31,6 +31,10 @@ namespace Chainbound.Combat
         public BattleRewardSummary summary;
         public Task progressionCompletion = Task.CompletedTask;
         public Task victoryKnownCompletion = Task.CompletedTask;
+        /// <summary>Move-roll odds the battle's grants used; the star-up panel previews the next star with them.</summary>
+        public ChainlingProgressionRewardTablesSO progressionRewardTables;
+        /// <summary>Event overlays the battle's grants used, for the same preview. Optional.</summary>
+        public ChainlingProgressionEventCatalogSO progressionEventCatalog;
 
         public bool IsProgressionComplete => progressionCompletion == null || progressionCompletion.IsCompleted;
         public bool ProgressionFailed => progressionCompletion != null && progressionCompletion.IsFaulted;

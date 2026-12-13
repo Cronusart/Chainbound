@@ -150,6 +150,12 @@ namespace Chainbound.Combat
         public static readonly bool[] InitializeChainlingVaultWritable = { true, true, false };
         public static readonly bool[] InitializeChainlingVaultSigner = { false, true, false };
 
+        public const string InitializeEquipmentCollection = "initialize_equipment_collection";
+        public static readonly byte[] InitializeEquipmentCollectionDiscriminator = { 206, 34, 230, 177, 135, 70, 192, 253 };
+        public static readonly string[] InitializeEquipmentCollectionAccounts = { "config", "program_authority", "collection", "authority", "core_program", "system_program" };
+        public static readonly bool[] InitializeEquipmentCollectionWritable = { false, true, true, false, false, false };
+        public static readonly bool[] InitializeEquipmentCollectionSigner = { false, true, false, false, false, false };
+
         public const string InitializeEquippedRegistry = "initialize_equipped_registry";
         public static readonly byte[] InitializeEquippedRegistryDiscriminator = { 115, 209, 73, 17, 169, 54, 141, 42 };
         public static readonly string[] InitializeEquippedRegistryAccounts = { "registry", "authority", "system_program" };
@@ -270,11 +276,18 @@ namespace Chainbound.Combat
         public static readonly bool[] UpdateWinsLossesWritable = { true, false, false };
         public static readonly bool[] UpdateWinsLossesSigner = { false, false, true };
 
+        public const string WriteEquipment = "write_equipment";
+        public static readonly byte[] WriteEquipmentDiscriminator = { 124, 50, 40, 174, 156, 232, 76, 100 };
+        public static readonly string[] WriteEquipmentAccounts = { "config", "result_authority", "owner", "asset", "collection", "authority", "predecessor", "receipt", "core_program", "system_program" };
+        public static readonly bool[] WriteEquipmentWritable = { false, false, true, true, true, false, false, true, false, false };
+        public static readonly bool[] WriteEquipmentSigner = { false, true, true, false, false, false, false, false, false, false };
+
         public static readonly byte[] AuthorityTransferAccountDiscriminator = { 43, 243, 199, 71, 139, 255, 231, 113 };
         public static readonly byte[] BindReceiptAccountDiscriminator = { 178, 55, 40, 1, 22, 166, 212, 254 };
         public static readonly byte[] ChainlingAccountAccountDiscriminator = { 126, 210, 27, 85, 136, 74, 53, 142 };
         public static readonly byte[] ChainlingVaultAccountDiscriminator = { 249, 254, 142, 175, 246, 71, 53, 95 };
         public static readonly byte[] EncounterRequestAccountDiscriminator = { 222, 227, 20, 3, 21, 206, 97, 156 };
+        public static readonly byte[] EquipmentReceiptAccountDiscriminator = { 139, 173, 227, 64, 20, 36, 4, 139 };
         public static readonly byte[] EquippedMoveRegistryAccountDiscriminator = { 171, 194, 26, 25, 254, 19, 32, 60 };
         public static readonly byte[] GameConfigAccountDiscriminator = { 45, 146, 146, 33, 170, 69, 96, 133 };
         public static readonly byte[] KnownRollReceiptAccountDiscriminator = { 168, 108, 149, 105, 64, 120, 128, 147 };

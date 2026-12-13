@@ -38,6 +38,7 @@ namespace SignalJam.UI.MenuNavigation
 
         private UnityAction[] clickHandlers;
         private bool[] lockedStates;
+        private Selectable sideTarget;
         private int selectedIndex = -1;
 
         public event Action<int> TabFocused;
@@ -327,9 +328,19 @@ namespace SignalJam.UI.MenuNavigation
                 navigation.selectOnUp = FindButton(i, -1);
                 navigation.selectOnDown = FindButton(i, 1);
                 navigation.selectOnLeft = null;
-                navigation.selectOnRight = null;
+                navigation.selectOnRight = sideTarget != null ? sideTarget : null;
                 button.navigation = navigation;
             }
+        }
+
+        /// <summary>
+        /// A selectable beside the tab list that Right reaches from every tab (the hub's RAM shop entry while the shop is
+        /// unlocked); null clears it. Kept here as well as on the menu's input context, so a tab refresh never drops it.
+        /// </summary>
+        public void SetSideTarget(Selectable target)
+        {
+            sideTarget = target;
+            ConfigureVerticalNavigation();
         }
 
         private Button FindButton(int startIndex, int direction)

@@ -33,6 +33,8 @@ namespace Chainbound.Combat
         public string displayName;
         public string ramAmount;
         public string approvedBadge;
+        /// <summary>The pack's fixed USD price in cents when the shop prices in USD; 0 when it doesn't.</summary>
+        public long usdPriceCents;
         public List<RamTender> prices = new List<RamTender>();
     }
 
@@ -43,6 +45,11 @@ namespace Chainbound.Combat
         public string atomicAmount;
         public string mint;
         public int decimals;
+        /// <summary>
+        /// True when <see cref="atomicAmount"/> is an estimate from the USD price at catalog time; the quote locks the
+        /// real amount.
+        /// </summary>
+        public bool indicative;
 
         public string FormatAmount() => RamAtomicAmountFormatter.Format(atomicAmount, decimals);
     }

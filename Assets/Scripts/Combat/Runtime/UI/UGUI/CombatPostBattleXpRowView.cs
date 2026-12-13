@@ -7,12 +7,14 @@ namespace Chainbound.Combat
 {
     /// <summary>
     /// Combat-safe copy of the Inventory Use popup target row: type icon, name,
-    /// compact stars, cycle icon, HP + XP bars. Does not reference MenuNavigation.
+    /// compact stars, cycle icon, HP + XP bars, and the XP gained tag under the icon.
+    /// Does not reference MenuNavigation.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CombatPostBattleXpRowView : MonoBehaviour
     {
         public const float RowHeight = 200f;
+        public const string XpGainLabelName = "XpGain";
 
         private static readonly Color PanelColor = new Color(0.216f, 0.306f, 0.290f, 1f);
         private static readonly Color TypePlaceholder = new Color(0.35f, 0.38f, 0.42f, 1f);
@@ -20,6 +22,9 @@ namespace Chainbound.Combat
         private static readonly Color HpMissingRed = new Color(0.78f, 0.22f, 0.24f, 1f);
         private static readonly Color XpOrange = new Color(0.95f, 0.55f, 0.18f, 1f);
         private static readonly Color XpTrack = new Color(0.1f, 0.08f, 0.06f, 1f);
+        private static readonly Color XpGainAmber = new Color(1f, 0.77f, 0.42f, 1f);
+        private static readonly Color NewTagMint = new Color(0.42f, 0.88f, 0.52f, 1f);
+        private static readonly Color MilestoneGold = new Color(1f, 0.83f, 0.33f, 1f);
 
         [SerializeField] private Image panelBackground;
         [SerializeField] private Image typeIcon;
@@ -32,7 +37,9 @@ namespace Chainbound.Combat
         [SerializeField] private Image xpFill;
         [SerializeField] private TextMeshProUGUI xpLabel;
         [SerializeField] private TextMeshProUGUI folioChanceLabel;
+        [SerializeField] private TextMeshProUGUI xpGainLabel;
 
+        private int _xpGained;
         private float _xpFromFill;
         private float _xpToFill;
         private bool _hasStarUp;
@@ -43,6 +50,9 @@ namespace Chainbound.Combat
         private int _xpFromSize;
         private int _xpToEarned;
         private int _xpToSize;
+        private Color _xpFillRest = XpOrange;
+        private Color _panelRest = PanelColor;
+        private bool _restColorsCaptured;
 
         public static CombatPostBattleXpRowView Create(
             Transform parent,
@@ -74,6 +84,8 @@ namespace Chainbound.Combat
             ProgressionConfigSO progression,
             bool preserveAuthoredPose = false)
         {
+            ResolveXpGainLabel();
+            CaptureRestColors();
             string displayName = !string.IsNullOrWhiteSpace(reward?.displayName)
                 ? reward.displayName
                 : !string.IsNullOrWhiteSpace(reward?.speciesId)
@@ -154,6 +166,9 @@ namespace Chainbound.Combat
             SetBarFill(xpFill, _xpFromFill);
             SetXpLabel(_xpFromEarned, _xpFromSize);
             SetFolioChance(0, false, false);
+            _xpGained = reward != null ? Mathf.Max(0, reward.xpEarned) : 0;
+            // The tag counts up with the bar; when the bar has nothing to animate it shows the total at once.
+            SetXpGain(_xpGained > 0 ? (HasXpProgress ? 0 : _xpGained) : -1);
             if (preserveAuthoredPose)
                 transform.localScale = Vector3.one;
             else
@@ -210,7 +225,54 @@ namespace Chainbound.Combat
             {
                 SetXpLabel(Mathf.RoundToInt(value), labelSize);
             }).SetEase(Ease.OutCubic).SetUpdate(true));
+            if (_xpGained > 0 && xpGainLabel != null)
+            {
+                int gained = _xpGained;
+                sequence.Join(DOVirtual.Float(0f, gained, fillDuration, value =>
+                {
+                    SetXpGain(Mathf.RoundToInt(value));
+                }).SetEase(Ease.OutCubic).SetUpdate(true));
+                Transform tag = xpGainLabel.transform;
+                sequence.AppendCallback(() => SetXpGain(gained));
+                sequence.Append(tag.DOPunchScale(Vector3.one * 0.22f, 0.28f, 6, 0.6f).SetUpdate(true));
+            }
+
             return sequence;
+        }
+
+        /// <summary>Shows a word tag (for example "NEW!" on a Chainling captured this battle) in place of the XP gain.</summary>
+        public void ShowTag(string text)
+        {
+            if (xpGainLabel == null)
+                return;
+            bool visible = !string.IsNullOrWhiteSpace(text);
+            xpGainLabel.gameObject.SetActive(visible);
+            if (!visible)
+                return;
+            xpGainLabel.text = text.Trim();
+            xpGainLabel.color = NewTagMint;
+        }
+
+        /// <summary>Sets the "+N XP" tag; a negative amount hides it.</summary>
+        private void SetXpGain(int amount)
+        {
+            if (xpGainLabel == null)
+                return;
+            bool visible = amount >= 0;
+            xpGainLabel.gameObject.SetActive(visible);
+            if (!visible)
+                return;
+            xpGainLabel.text = "+" + amount + " XP";
+            xpGainLabel.color = XpGainAmber;
+        }
+
+        private void ResolveXpGainLabel()
+        {
+            if (xpGainLabel != null)
+                return;
+            Transform found = transform.Find(XpGainLabelName);
+            if (found != null)
+                xpGainLabel = found.GetComponent<TextMeshProUGUI>();
         }
 
         public Tween PlayMasteryCycle(int stepIndex, float duration = 0.8f)
@@ -238,7 +300,76 @@ namespace Chainbound.Combat
                 return;
             folioChanceLabel.gameObject.SetActive(visible);
             if (visible)
-                folioChanceLabel.text = $"Folio chance: {Mathf.Clamp(percent, 0, 100)}%";
+                folioChanceLabel.text = StarUpCopy.MoveChanceLabel(percent);
+        }
+
+        /// <summary>
+        /// The row's cue for a reached milestone, composed beside the star tween: the XP bar flares white, the row
+        /// glows gold for a moment, and the gain tag swaps to the milestone (STAR UP!, MAX STARS!, MASTERY!).
+        /// Never scales the whole row. Returned paused, like <see cref="PlayStarUp"/>.
+        /// </summary>
+        public Tween PlayMilestoneFlash(string tag, float duration = 0.5f)
+        {
+            CaptureRestColors();
+            float total = Mathf.Max(0.1f, duration);
+            Sequence sequence = DOTween.Sequence().SetUpdate(true).SetTarget(this);
+            if (xpFill != null)
+            {
+                sequence.Insert(0f, xpFill.DOColor(Color.white, total * 0.2f).SetEase(Ease.OutSine));
+                sequence.Insert(total * 0.2f, xpFill.DOColor(_xpFillRest, total * 0.8f).SetEase(Ease.InOutSine));
+            }
+
+            Image panel = ResolvePanelBackground();
+            if (panel != null)
+            {
+                Color glow = Color.Lerp(_panelRest, MilestoneGold, 0.45f);
+                glow.a = _panelRest.a;
+                sequence.Insert(0f, panel.DOColor(glow, total * 0.2f).SetEase(Ease.OutSine));
+                sequence.Insert(total * 0.2f, panel.DOColor(_panelRest, total * 0.8f).SetEase(Ease.InOutSine));
+            }
+
+            if (xpGainLabel != null && !string.IsNullOrWhiteSpace(tag))
+            {
+                Transform tagTransform = xpGainLabel.transform;
+                sequence.InsertCallback(0f, () =>
+                {
+                    ShowMilestoneTag(tag);
+                    tagTransform.localScale = Vector3.one;
+                });
+                sequence.Insert(0f, tagTransform.DOPunchScale(Vector3.one * 0.3f, Mathf.Min(0.4f, total), 6, 0.6f));
+            }
+
+            sequence.Pause();
+            return sequence;
+        }
+
+        /// <summary>Shows a milestone word in gold in place of the XP gain tag.</summary>
+        public void ShowMilestoneTag(string text)
+        {
+            if (xpGainLabel == null || string.IsNullOrWhiteSpace(text))
+                return;
+            xpGainLabel.gameObject.SetActive(true);
+            xpGainLabel.text = text.Trim();
+            xpGainLabel.color = MilestoneGold;
+        }
+
+        private void CaptureRestColors()
+        {
+            if (_restColorsCaptured)
+                return;
+            if (xpFill != null)
+                _xpFillRest = xpFill.color;
+            Image panel = ResolvePanelBackground();
+            if (panel != null)
+                _panelRest = panel.color;
+            _restColorsCaptured = true;
+        }
+
+        private Image ResolvePanelBackground()
+        {
+            if (panelBackground == null)
+                panelBackground = GetComponent<Image>();
+            return panelBackground;
         }
 
         public Tween PlayStarUp(int stepIndex, float duration = 0.5f)
@@ -352,6 +483,16 @@ namespace Chainbound.Combat
             chanceRect.sizeDelta = new Vector2(-12f, 26f);
             folioChanceLabel.color = new Color(0.93f, 0.86f, 0.68f, 1f);
             folioChanceLabel.raycastTarget = false;
+
+            xpGainLabel = CreateText(XpGainLabelName, transform, font, 22f, TextAlignmentOptions.Center);
+            RectTransform gainRect = xpGainLabel.rectTransform;
+            gainRect.anchorMin = new Vector2(0f, 0f);
+            gainRect.anchorMax = new Vector2(0f, 0f);
+            gainRect.pivot = new Vector2(0.5f, 0f);
+            gainRect.anchoredPosition = new Vector2(82f, 6f);
+            gainRect.sizeDelta = new Vector2(150f, 30f);
+            xpGainLabel.color = XpGainAmber;
+            xpGainLabel.gameObject.SetActive(false);
         }
 
         private void SetXpLabel(int earned, int required)

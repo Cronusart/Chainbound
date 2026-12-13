@@ -253,6 +253,13 @@ namespace SignalJam.UI.MenuNavigation
             if (menuTransform.localScale == Vector3.zero)
                 menuTransform.localScale = Vector3.one;
 
+            // A root canvas sizes its own RectTransform to the screen. Stretching it under this host (no rect of its
+            // own) collapsed the whole menu layout to zero size until the canvas's next update, so anything measuring
+            // the menu in Update or LateUpdate, such as the narrative guide frame, read positions half a screen off.
+            Canvas canvas = menu.GetComponent<Canvas>();
+            if (canvas != null && canvas.isRootCanvas)
+                return;
+
             if (menuTransform is RectTransform rectTransform)
             {
                 rectTransform.anchorMin = Vector2.zero;

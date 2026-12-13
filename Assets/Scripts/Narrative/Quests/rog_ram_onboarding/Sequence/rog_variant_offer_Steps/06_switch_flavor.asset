@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37e42662d39fd314892b6967945a734a, type: 3}
+  m_Name: 06_switch_flavor
+  m_EditorClassIdentifier: Assembly-CSharp::Step_Switch
+  stepName: 06_switch_flavor
+  enableDebugLogs: 0
+  executeOnce: 0
+  failurePolicy: 0
+  onFailLabel: 
+  retryAttempts: 0
+  stepGuid: 35887da2-62b5-45f1-a8f6-7fbe0683bf7e
+  variableKey: starter_species
+  cases:
+  - value: validape
+    label: rog_flavor_validape
+  - value: gilarime
+    label: rog_flavor_gilarime
+  - value: kitsauto
+    label: rog_flavor_kitsauto
+  defaultLabel: rog_flavor_generic

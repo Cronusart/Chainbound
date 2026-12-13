@@ -125,6 +125,9 @@ namespace Chainbound.Combat
 
                 InvalidateInventoryCache();
                 PlayerProfileReadStore.ResolveOrCreate().MarkInventoryStale(profileId, wallet);
+                if (payload.equipment != null && !string.IsNullOrWhiteSpace(payload.equipment.instance_id)
+                    && GameSessionContext.Instance?.PlayerProfileId == profileId)
+                    EquipmentWorkbench.SessionStarted();
                 if (payload.ram_balance_version > 0)
                 {
                     PlayerRamBalanceStore.TryApplyAuthoritative(
@@ -224,8 +227,15 @@ namespace Chainbound.Combat
             public long ram_balance_version;
             public long requested_ram;
             public long applied_ram;
+            public EquipmentReward equipment;
             public string reason;
             public string error;
+        }
+
+        [Serializable]
+        private class EquipmentReward
+        {
+            public string instance_id;
         }
     }
 }

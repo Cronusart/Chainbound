@@ -36,5 +36,5 @@ MonoBehaviour:
   useDesktopBridgeInEditor: 1
   autoBootstrapPdasOnWalletConnect: 0
   useStubServices: 0
-  useDeterministicVrfInEditor: 1
+  useDeterministicVrfInEditor: 0
   enableRpcLogging: 1

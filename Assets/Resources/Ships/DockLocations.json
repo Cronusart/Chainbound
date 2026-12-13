@@ -1,0 +1,68 @@
+{
+  "locations": [
+    {
+      "scene": "Loomville",
+      "anchor": "Ferryman",
+      "id": "station",
+      "label": "Shipwright",
+      "x": 2,
+      "z": 0
+    },
+    {
+      "scene": "Loomville",
+      "anchor": "Ferryman",
+      "id": "slip",
+      "label": "Building slip",
+      "x": 0,
+      "z": -7
+    },
+    {
+      "scene": "SocialLobby",
+      "anchor": "HubSpawn",
+      "id": "station",
+      "label": "Harbor Shipwright",
+      "x": -4,
+      "z": 0
+    },
+    {
+      "scene": "SocialLobby",
+      "anchor": "HubSpawn",
+      "id": "race",
+      "label": "Harbor regatta",
+      "x": 4,
+      "z": 0
+    },
+    {
+      "scene": "Sewers",
+      "anchor": "salvage_sewer_wood",
+      "id": "sewer_wood",
+      "label": "Waterlogged planks",
+      "x": 0,
+      "z": 0
+    },
+    {
+      "scene": "Sewers",
+      "anchor": "salvage_bent_brackets",
+      "id": "bent_brackets",
+      "label": "Bent brackets",
+      "x": 0,
+      "z": 0
+    },
+    {
+      "scene": "Sewers",
+      "anchor": "salvage_frayed_rope",
+      "id": "frayed_rope",
+      "label": "Frayed rope",
+      "x": 0,
+      "z": 0
+    },
+    {
+      "scene": "Sewers",
+      "anchor": "salvage_torn_tarp",
+      "id": "torn_tarp",
+      "label": "Torn tarp",
+      "x": 0,
+      "z": 0
+    }
+  ]
+}

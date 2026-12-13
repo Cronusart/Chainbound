@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700c7b75f202e8445a8bddcf7abc57c9, type: 3}
+  m_Name: 16_label_flavor_generic
+  m_EditorClassIdentifier: Assembly-CSharp::Step_Label
+  stepName: 16_label_flavor_generic
+  enableDebugLogs: 0
+  executeOnce: 0
+  failurePolicy: 0
+  onFailLabel: 
+  retryAttempts: 0
+  stepGuid: abea7bdb-0543-471b-be71-430900d11520
+  labelName: rog_flavor_generic

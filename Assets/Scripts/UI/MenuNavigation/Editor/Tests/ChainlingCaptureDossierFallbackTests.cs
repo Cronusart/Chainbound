@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using Chainbound.Combat;
 using NUnit.Framework;
@@ -5,6 +6,32 @@ using SignalJam.UI.MenuNavigation;
 
 public sealed class ChainlingCaptureDossierFallbackTests
 {
+    [Test]
+    public void HydratedRow_TakesTheMoveAtCaptureOnlyWhenItHoldsThatMove()
+    {
+        MethodInfo fill = typeof(ChainlingCaptureDossierPresenter).GetMethod(
+            "FillMoveAtCapture",
+            BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(fill);
+        var capture = new ChainlingSnapshot { knownMoveId = " focus_shot " };
+
+        var holds = new ChainlingSnapshot { moveIds = new List<string> { "focus_shot", "" } };
+        fill.Invoke(null, new object[] { holds, capture });
+        Assert.AreEqual("focus_shot", holds.knownMoveId, "The server row holds the capture's move, so the reveal names it.");
+
+        var other = new ChainlingSnapshot { moveIds = new List<string> { "baseline_jab" } };
+        fill.Invoke(null, new object[] { other, capture });
+        Assert.IsTrue(string.IsNullOrEmpty(other.knownMoveId), "A row without that move never names it.");
+
+        var recorded = new ChainlingSnapshot { knownMoveId = "baseline_jab", moveIds = new List<string> { "focus_shot" } };
+        fill.Invoke(null, new object[] { recorded, capture });
+        Assert.AreEqual("baseline_jab", recorded.knownMoveId, "A row that records its own move keeps it.");
+
+        var noMove = new ChainlingSnapshot { moveIds = new List<string> { "focus_shot" } };
+        fill.Invoke(null, new object[] { noMove, new ChainlingSnapshot() });
+        Assert.IsTrue(string.IsNullOrEmpty(noMove.knownMoveId), "A capture that rolled no move names none.");
+    }
+
     [Test]
     public void ProvisionalEntry_RetainsCommittedIdentityAndPartyPlacement()
     {

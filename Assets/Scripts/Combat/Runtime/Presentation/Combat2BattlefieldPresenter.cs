@@ -134,6 +134,10 @@ namespace Chainbound.Combat
         [SerializeField] private float shakeDuration = 0.15f;
         [SerializeField] private float shakeFrequency = 20f;
 
+        [Header("Hit Flash")]
+        [Tooltip("Neutral: each hit flashes the target's own flash colour (white). AttackType: the move's type tone, else the attacker's, snapped to Resurrect 64. Crits hold the flash a frame longer either way.")]
+        [SerializeField] private CombatHitFlashTone hitFlashTone = CombatHitFlashTone.Neutral;
+
         [Header("Combat UX")]
         [SerializeField] private DamagePopupSpawner damagePopupSpawner;
         [SerializeField] private CombatPopupOverlayCameraBootstrap popupOverlayCameraBootstrap;
@@ -171,6 +175,8 @@ namespace Chainbound.Combat
         private readonly Queue<CombatEvent> _eventQueue = new Queue<CombatEvent>();
         private readonly Queue<IEnumerator> _feedbackQueue = new Queue<IEnumerator>();
         private int _lastPresentedCombatEventTimestamp = -1;
+        private CombatCinematicsDirector _cinematics;
+        private ChainlingType _cinematicMoveType;
         private int _lastEventCount = -1;
         private float _nextPollTime;
         private Coroutine _sequenceRoutine;
@@ -208,6 +214,15 @@ namespace Chainbound.Combat
 
         /// <summary>True when the presenter has no pending events and no running animation sequence.</summary>
         public bool IsEventQueueIdle => _sequenceRoutine == null && _eventQueue.Count == 0 && _feedbackQueue.Count == 0 && !HasPendingNarration;
+
+        /// <summary>The camera the battlefield presents through (Camera.main when none is assigned).</summary>
+        public Camera PresentationCamera => combatCamera != null ? combatCamera : Camera.main;
+
+        /// <summary>The view bound to a battlefield slot, or null.</summary>
+        public Combat2ChainlingView GetSlotView(int teamIndex, int slotIndex) => GetViewBySlot(teamIndex, slotIndex);
+
+        /// <summary>Raised for every cinematic beat the battlefield plays (move start, release, hit, KO, battle end).</summary>
+        public event Action<CombatCinematicBeat> CinematicBeatPlayed;
 
         /// <summary>
         /// Stops leftover intro/turn presentation so post-battle flow cannot hang
@@ -258,6 +273,7 @@ namespace Chainbound.Combat
             public bool initialTargetsWall;
             public MoveCategory category;
             public MoveDefinitionSO moveDefinition;
+            public ChainlingType moveType;
             public CombatVFXLibrary.VFXEntry vfxEntry;
             public VfxResolveTier vfxResolveTier;
         }
@@ -273,6 +289,7 @@ namespace Chainbound.Combat
             _battleController = _stateSource as CombatBattleController;
             ResolvePresentationDirector();
             ResolvePostFxVolumeController();
+            EnsureCinematicsDirector();
             ResolveNarrationController();
 
             // Subscribe to OnChainlingFainted as a fallback for KO animations
@@ -330,6 +347,9 @@ namespace Chainbound.Combat
 
         private void OnDisable()
         {
+            if (_cinematics != null)
+                _cinematics.ClearAll();
+
             if (_battleController != null)
             {
                 _battleController.OnBattleStarted -= HandleBattleStarted;
@@ -949,6 +969,11 @@ namespace Chainbound.Combat
             SetWalletFramingActive(false);
             _battlefieldFramingMode = false;
             _battlefieldLayoutMode = false;
+            EmitCinematic(new CombatCinematicBeat
+            {
+                kind = CombatCinematicBeatKind.BattleEnded,
+                winnerTeam = result != null ? result.winnerTeamIndex : -1,
+            });
             PlayVictoryPoses(result);
             _pendingResetToDefault = false;
             FocusDefault(false);
@@ -2200,6 +2225,12 @@ namespace Chainbound.Combat
             }
 
             FocusImpactTarget(faintedView, false);
+            EmitCinematic(new CombatCinematicBeat
+            {
+                kind = CombatCinematicBeatKind.KnockOut,
+                type = ChainlingType.None,
+                target = faintedView,
+            });
             if (faintPostImpactDelay > 0f)
                 yield return new WaitForSeconds(ResolveFaintPostImpactDelay());
 
@@ -2341,6 +2372,13 @@ namespace Chainbound.Combat
             var category = moveInfo.category;
             string definitionId = moveInfo.definitionId;
             MoveDefinitionSO moveDefinition = moveInfo.definition;
+            if (category == MoveCategory.DamagingMelee || category == MoveCategory.DamagingRanged)
+            {
+                List<CombatEvent> castAp = TakeApBeforeFirstHitFromQueue(evt);
+                if (castAp.Count > 0)
+                    yield return PresentApAtCast(castAp, sourceView);
+                PresentHitsBeforeTheirCallouts(evt);
+            }
             bool initialTargetsWall = ResolveInitialWallRoutingForMove(evt, state);
 
             VfxResolution vfxResolution = default;
@@ -2370,12 +2408,18 @@ namespace Chainbound.Combat
                     initialTargetsWall = initialTargetsWall,
                     category = category,
                     moveDefinition = moveDefinition,
+                    moveType = moveInfo.instance != null
+                        ? moveInfo.instance.baseType
+                        : moveDefinition != null ? moveDefinition.baseType : ChainlingType.None,
                     vfxEntry = vfxEntry,
                     vfxResolveTier = vfxResolution.tier
                 };
             }
 
             bool movePresentationActive = TryBeginMovePresentation(sourceView, moveDefinition, evt.moveId);
+            EmitMoveStartCinematic(evt, category, sourceView, targetView, vfxEntry,
+                moveInfo.instance != null ? moveInfo.instance.baseType
+                : moveDefinition != null ? moveDefinition.baseType : ChainlingType.None);
             try
             {
                 if (category == MoveCategory.DamagingMelee)
@@ -2402,6 +2446,15 @@ namespace Chainbound.Combat
                         releaseSpawned = true;
                         SpawnPhaseVfx(CombatVFXLibrary.VFXPhase.Projectile, vfxEntry, sourceView, targetView, initialTargetsWall);
                         rangedLeadDuration = StartRangedLeadFocus(sourceView, targetView, initialTargetsWall, vfxEntry);
+                        EmitCinematic(new CombatCinematicBeat
+                        {
+                            kind = CombatCinematicBeatKind.Release,
+                            weight = CombatCinematicWeightResolver.Resolve(vfxEntry),
+                            type = _cinematicMoveType,
+                            source = sourceView,
+                            target = targetView,
+                            targetsWall = initialTargetsWall,
+                        });
                     };
 
                     if (visual != null)
@@ -2452,6 +2505,9 @@ namespace Chainbound.Combat
                     float utilityHold = ResolveUtilityCastHold();
                     if (utilityHold > 0f)
                         yield return new WaitForSeconds(utilityHold);
+                    // Both swapping slots receive the swap's recipient beat before the rebind.
+                    SpawnUtilityRecipientImpacts(vfxEntry, MoveTargeting.Self, sourceView, targetView, false);
+                    SpawnUtilityRecipientImpacts(vfxEntry, MoveTargeting.SingleAlly, sourceView, targetView, false);
                     RefreshSlotBindings();
                     yield break;
                 }
@@ -2460,6 +2516,15 @@ namespace Chainbound.Combat
                 float castHold = ResolveUtilityCastHold();
                 if (castHold > 0f)
                     yield return new WaitForSeconds(castHold);
+
+                // Utility reads as a type flourish on the user (Cast), then the role effect
+                // (heal, buff, debuff, wall, AP...) on each recipient (Impact).
+                SpawnUtilityRecipientImpacts(
+                    vfxEntry,
+                    ResolveMoveTargeting(moveInfo),
+                    sourceView,
+                    targetView,
+                    QueuedOutcomeHitsWall(evt));
 
                 if (presentsWallRaise)
                     PresentWallRaise(targetView, moveInfo.instance, moveDefinition, evt.timestamp, evt.sourceId);
@@ -2548,9 +2613,6 @@ namespace Chainbound.Combat
                 for (int i = 0; i < hitOutcomes.Count; i++)
                 {
                     CombatEvent outcome = hitOutcomes[i];
-                    NotePresentedCombatEvent(outcome);
-                    PlayCombatSfxOutcomeImmediate(outcome);
-
                     Combat2ChainlingView outcomeTarget = GetView(outcome.targetId) ?? targetView;
                     bool outcomeTargetsWall = ResolveOutcomeTargetsWall(outcome, initialTargetsWall);
                     Transform cycleAnchor = ResolveMeleeStrikeAnchor(outcomeTarget, outcomeTargetsWall);
@@ -2568,6 +2630,65 @@ namespace Chainbound.Combat
 
             if (sourceView != null)
                 sourceView.SetHighlighted(false);
+        }
+
+        /// <summary>
+        /// Puts a damaging move's hits ahead of the callouts the resolver logged before them (target
+        /// resolution, on-hit chemistry, stage changes), so the impact, hit flash and damage number play
+        /// when the projectile or strike connects, and melee hits reach <see cref="DrainMeleeHitOutcomes"/>
+        /// for their strike cycles. See <see cref="CombatHitPresentationOrder"/>.
+        /// </summary>
+        private void PresentHitsBeforeTheirCallouts(CombatEvent moveEvent)
+        {
+            if (_eventQueue.Count < 2)
+                return;
+
+            var events = new List<CombatEvent>(_eventQueue);
+            if (!CombatHitPresentationOrder.HoistHitOutcomes(events, queued => IsOutcomeForMove(moveEvent, queued)))
+                return;
+
+            _eventQueue.Clear();
+            for (int i = 0; i < events.Count; i++)
+                _eventQueue.Enqueue(events[i]);
+        }
+
+        /// <summary>
+        /// Takes the AP a damaging move's resolve logged before its first hit (All-In drains its ally before it
+        /// swings) out of the queue, for <see cref="PresentApAtCast"/>. Left in the queue it held the hit back:
+        /// All-In's strike played, the attacker walked back and the ally's AP popup held before the foe took the
+        /// hit. See <see cref="CombatHitPresentationOrder.TakeApBeforeFirstHit"/>.
+        /// </summary>
+        private List<CombatEvent> TakeApBeforeFirstHitFromQueue(CombatEvent moveEvent)
+        {
+            if (_eventQueue.Count < 2)
+                return new List<CombatEvent>(0);
+
+            var events = new List<CombatEvent>(_eventQueue);
+            List<CombatEvent> castAp = CombatHitPresentationOrder.TakeApBeforeFirstHit(
+                events,
+                queued => IsOutcomeForMove(moveEvent, queued));
+            if (castAp.Count == 0)
+                return castAp;
+
+            _eventQueue.Clear();
+            for (int i = 0; i < events.Count; i++)
+                _eventQueue.Enqueue(events[i]);
+            return castAp;
+        }
+
+        /// <summary>
+        /// Plays the AP taken by <see cref="TakeApBeforeFirstHitFromQueue"/> right after the move announce, before
+        /// the attacker moves or the projectile leaves, then turns the camera back to the attacker.
+        /// </summary>
+        private IEnumerator PresentApAtCast(List<CombatEvent> castAp, Combat2ChainlingView sourceView)
+        {
+            for (int i = 0; i < castAp.Count; i++)
+            {
+                NotePresentedCombatEvent(castAp[i]);
+                yield return PlayEvent(castAp[i]);
+            }
+
+            FocusActionSource(sourceView);
         }
 
         private List<CombatEvent> DrainMeleeHitOutcomes(CombatEvent moveEvent)
@@ -2621,6 +2742,15 @@ namespace Chainbound.Combat
 
                 strikeSpawned = true;
                 SpawnPhaseVfx(CombatVFXLibrary.VFXPhase.Strike, vfxEntry, sourceView, targetView, targetWall);
+                EmitCinematic(new CombatCinematicBeat
+                {
+                    kind = CombatCinematicBeatKind.Contact,
+                    weight = CombatCinematicWeightResolver.Resolve(vfxEntry),
+                    type = _cinematicMoveType,
+                    source = sourceView,
+                    target = targetView,
+                    targetsWall = targetWall,
+                });
             };
 
             if (visual != null)
@@ -2667,8 +2797,16 @@ namespace Chainbound.Combat
             }
         }
 
+        /// <summary>
+        /// Presents a drained melee hit outcome once its strike cycle has reached contact: its sound, impact, hit
+        /// reaction, flash and damage number all start in this frame. The sound used to play before the strike cycle,
+        /// as the swing began, so every melee hit sounded early by the contact marker plus impactDelay (about 0.9 s
+        /// for Snap Strike and Hammer Sync).
+        /// </summary>
         private IEnumerator PresentMeleeHitOutcome(CombatEvent evt)
         {
+            NotePresentedCombatEvent(evt);
+            PlayCombatSfxOutcomeImmediate(evt);
             switch (evt.eventType)
             {
                 case CombatEventType.DamageDealt:
@@ -2737,9 +2875,10 @@ namespace Chainbound.Combat
             float hitDuration = 0f;
             if (targetView != null && bodyHitReaction)
             {
+                CombatHitFlashRequest hitFlash = ResolveHitFlash(evt, moveContext);
                 hitDuration = pendingDirectKo
-                    ? targetView.PlayHitImpactOnly()
-                    : targetView.PlayHitReaction(ResolveKnockbackSource(GetView(evt.sourceId)));
+                    ? targetView.PlayHitImpactOnly(hitFlash)
+                    : targetView.PlayHitReaction(ResolveKnockbackSource(GetView(evt.sourceId)), hitFlash);
                 SpawnCategoryAmount(
                     targetView,
                     evt.boolValue ? CombatPopupCategory.Crit : CombatPopupCategory.Damage,
@@ -2753,6 +2892,8 @@ namespace Chainbound.Combat
                 SpawnWallAttackerHitFeedback(evt.sourceId, wallPayload);
                 PlayWallReflectCue(evt.sourceId, targetView, wallPayload, evt.timestamp);
             }
+
+            EmitHitCinematic(evt, moveContext, targetView, impactTargetsWall, pendingDirectKo);
 
             // Camera shake
             if (shakeOnHit && combatCameraController != null)
@@ -2779,6 +2920,29 @@ namespace Chainbound.Combat
                 waitDuration = Mathf.Max(waitDuration, wallDuration);
             if (waitDuration > 0f)
                 yield return new WaitForSeconds(waitDuration);
+        }
+
+        /// <summary>
+        /// Silhouette flash for a damage hit: crits hold a frame longer, and with <see cref="CombatHitFlashTone.AttackType"/>
+        /// the flash takes the attack's type tone.
+        /// </summary>
+        private CombatHitFlashRequest ResolveHitFlash(CombatEvent evt, MovePresentationContext moveContext)
+        {
+            ChainlingType attackType = hitFlashTone == CombatHitFlashTone.AttackType
+                ? ResolveAttackType(evt.sourceId, moveContext)
+                : ChainlingType.None;
+            return CombatHitFlashRequest.ForHit(hitFlashTone, attackType, evt.boolValue);
+        }
+
+        /// <summary>The move's type when it has one, else the attacker's current type; None when unknown.</summary>
+        private ChainlingType ResolveAttackType(string sourceId, MovePresentationContext moveContext)
+        {
+            if (moveContext != null && moveContext.moveType != ChainlingType.None)
+                return moveContext.moveType;
+
+            ChainlingInstance attacker = FindChainlingByInstanceId(_stateSource != null ? _stateSource.State : null, sourceId);
+            ChainlingType[] types = attacker != null ? attacker.GetResolvedTypes() : null;
+            return types != null && types.Length > 0 ? types[0] : ChainlingType.None;
         }
 
         private IEnumerator HandleHeal(CombatEvent evt)
@@ -2810,7 +2974,10 @@ namespace Chainbound.Combat
 
             FocusImpactTarget(targetView, moveContext != null && moveContext.initialTargetsWall);
             if (targetView != null)
+            {
                 SpawnCategoryPopup(targetView, CombatPopupCategory.Miss, "MISS");
+                EmitOutcomeCinematic(CombatCinematicBeatKind.Miss, evt, moveContext, targetView);
+            }
 
             float missHold = ResolveMissDodgeHold();
             if (missHold > 0f)
@@ -2826,7 +2993,10 @@ namespace Chainbound.Combat
 
             FocusImpactTarget(targetView, moveContext != null && moveContext.initialTargetsWall);
             if (targetView != null)
+            {
                 SpawnCategoryPopup(targetView, CombatPopupCategory.Dodge, "DODGE");
+                EmitOutcomeCinematic(CombatCinematicBeatKind.Miss, evt, moveContext, targetView);
+            }
 
             float dodgeHold = ResolveMissDodgeHold();
             if (dodgeHold > 0f)
@@ -2853,7 +3023,18 @@ namespace Chainbound.Combat
                 CombatWallPresentationBeat.AttackerImpactAtWall);
             FocusImpactTarget(targetView, impactTargetsWall);
             if (targetView != null)
+            {
                 SpawnPhaseVfx(CombatVFXLibrary.VFXPhase.Impact, entry, sourceView, targetView, impactTargetsWall);
+                EmitCinematic(new CombatCinematicBeat
+                {
+                    kind = CombatCinematicBeatKind.Blocked,
+                    weight = CombatCinematicWeightResolver.Resolve(entry),
+                    type = _cinematicMoveType,
+                    source = sourceView,
+                    target = targetView,
+                    targetsWall = impactTargetsWall,
+                });
+            }
 
             float wallDuration = PlayWallOutcome(targetView, wallPayload, evt.timestamp, evt.sourceId);
 
@@ -2917,6 +3098,26 @@ namespace Chainbound.Combat
             }
 
             return ResolveTargetBarrierState(state, moveEvent.targetId);
+        }
+
+        /// <summary>
+        /// True only when one of the move's queued outcomes is a real wall intercept. A status or support
+        /// move aimed at a Chainling standing behind a wall still lands on the Chainling unless the engine
+        /// reports the wall catching it, so its recipient effect must not default to the wall the way a
+        /// projectile's initial aim does.
+        /// </summary>
+        private bool QueuedOutcomeHitsWall(CombatEvent moveEvent)
+        {
+            foreach (CombatEvent queued in _eventQueue)
+            {
+                if (queued.eventType == CombatEventType.MoveUsed)
+                    break;
+
+                if (IsOutcomeForMove(moveEvent, queued) && WallInterceptPayload.TryFromEvent(queued, out var payload))
+                    return payload.UsesWallForInitialAim();
+            }
+
+            return false;
         }
 
         private static bool IsOutcomeForMove(CombatEvent moveEvent, CombatEvent outcomeEvent)
@@ -3572,6 +3773,108 @@ namespace Chainbound.Combat
             }
 
             SpawnPhaseVfxNow(phase, config, sourceView, targetView, targetWall, phaseAudioVolumeScale);
+        }
+
+        /// <summary>
+        /// Spawns a utility move's Impact phase on every recipient the move targets: the user for Self,
+        /// the chosen ally or foe for single targets, each active slot of a side for AllAllies / AllEnemies,
+        /// and every active slot for Field. Damage moves never come here; their Impact stays outcome-driven.
+        /// </summary>
+        private void SpawnUtilityRecipientImpacts(
+            CombatVFXLibrary.VFXEntry entry,
+            MoveTargeting targeting,
+            Combat2ChainlingView sourceView,
+            Combat2ChainlingView targetView,
+            bool targetWall)
+        {
+            if (!TryResolvePhaseConfig(CombatVFXLibrary.VFXPhase.Impact, entry, out _))
+                return;
+
+            List<Combat2ChainlingView> recipients = ResolveUtilityRecipients(targeting, sourceView, targetView);
+            if (recipients.Count == 1 && recipients[0] != sourceView)
+                FocusRecipientTarget(recipients[0]);
+
+            for (int i = 0; i < recipients.Count; i++)
+            {
+                bool recipientWall = targetWall && recipients[i] == targetView;
+                SpawnPhaseVfx(CombatVFXLibrary.VFXPhase.Impact, entry, sourceView, recipients[i], recipientWall);
+                EmitCinematic(new CombatCinematicBeat
+                {
+                    kind = CombatCinematicBeatKind.Support,
+                    weight = CombatCinematicWeightResolver.Resolve(entry),
+                    type = _cinematicMoveType,
+                    source = sourceView,
+                    target = recipients[i],
+                    targetsWall = recipientWall,
+                });
+            }
+        }
+
+        private List<Combat2ChainlingView> ResolveUtilityRecipients(
+            MoveTargeting targeting,
+            Combat2ChainlingView sourceView,
+            Combat2ChainlingView targetView)
+        {
+            var recipients = new List<Combat2ChainlingView>(4);
+            switch (targeting)
+            {
+                case MoveTargeting.Self:
+                    AddUtilityRecipient(recipients, sourceView);
+                    break;
+                case MoveTargeting.AllAllies:
+                    AddUtilityTeamRecipients(recipients, sourceView, targetView, sameTeam: true);
+                    break;
+                case MoveTargeting.AllEnemies:
+                    AddUtilityTeamRecipients(recipients, sourceView, targetView, sameTeam: false);
+                    break;
+                case MoveTargeting.Field:
+                    AddUtilityTeamRecipients(recipients, sourceView, targetView, sameTeam: true);
+                    AddUtilityTeamRecipients(recipients, sourceView, targetView, sameTeam: false);
+                    break;
+                default:
+                    AddUtilityRecipient(recipients, targetView != null ? targetView : sourceView);
+                    break;
+            }
+
+            return recipients;
+        }
+
+        private void AddUtilityTeamRecipients(
+            List<Combat2ChainlingView> recipients,
+            Combat2ChainlingView sourceView,
+            Combat2ChainlingView targetView,
+            bool sameTeam)
+        {
+            if (!TryResolveSlot(sourceView, out int sourceTeam, out _))
+            {
+                AddUtilityRecipient(recipients, sameTeam ? sourceView : targetView);
+                return;
+            }
+
+            int team = sameTeam ? sourceTeam : 1 - sourceTeam;
+            AddUtilityRecipient(recipients, GetViewBySlot(team, 0));
+            AddUtilityRecipient(recipients, GetViewBySlot(team, 1));
+        }
+
+        private static void AddUtilityRecipient(List<Combat2ChainlingView> recipients, Combat2ChainlingView view)
+        {
+            if (view == null || recipients.Contains(view))
+                return;
+            if (string.IsNullOrEmpty(view.InstanceId) || !view.gameObject.activeInHierarchy)
+                return;
+            if (view.IsTransitionOutActive || view.IsHiddenForCaptureAttempt)
+                return;
+
+            recipients.Add(view);
+        }
+
+        private static MoveTargeting ResolveMoveTargeting(MoveInfo moveInfo)
+        {
+            if (moveInfo.instance != null)
+                return moveInfo.instance.targeting;
+            if (moveInfo.definition != null)
+                return moveInfo.definition.targeting;
+            return MoveTargeting.SingleEnemy;
         }
 
         private bool TryResolvePhaseConfig(
@@ -4519,6 +4822,97 @@ namespace Chainbound.Combat
             }
 
             return fallbackDuration;
+        }
+
+        // ----------------------------------------------------------------- cinematics
+
+        private void EnsureCinematicsDirector()
+        {
+            CombatCinematicsProfileSO cinematicsProfile = vfxLibrary != null ? vfxLibrary.Cinematics : null;
+            if (_cinematics == null)
+                _cinematics = CombatCinematicsDirector.FindOrCreate(this, cinematicsProfile);
+            else if (cinematicsProfile != null && _cinematics.Profile != cinematicsProfile)
+                _cinematics.SetProfile(cinematicsProfile);
+        }
+
+        private void EmitCinematic(CombatCinematicBeat beat)
+        {
+            if (_cinematics == null)
+                EnsureCinematicsDirector();
+            if (_cinematics != null)
+                _cinematics.Play(beat);
+            CinematicBeatPlayed?.Invoke(beat);
+        }
+
+        private void EmitMoveStartCinematic(
+            CombatEvent evt,
+            MoveCategory category,
+            Combat2ChainlingView sourceView,
+            Combat2ChainlingView targetView,
+            CombatVFXLibrary.VFXEntry entry,
+            ChainlingType moveType)
+        {
+            _cinematicMoveType = moveType != ChainlingType.None
+                ? moveType
+                : ResolveAttackType(evt.sourceId, ResolveMoveContext(evt.moveId));
+            EmitCinematic(new CombatCinematicBeat
+            {
+                kind = CombatCinematicBeatKind.MoveStart,
+                weight = CombatCinematicWeightResolver.Resolve(entry),
+                type = _cinematicMoveType,
+                source = sourceView,
+                target = targetView,
+                damaging = category == MoveCategory.DamagingMelee || category == MoveCategory.DamagingRanged,
+            });
+        }
+
+        private void EmitHitCinematic(
+            CombatEvent evt,
+            MovePresentationContext moveContext,
+            Combat2ChainlingView targetView,
+            bool targetsWall,
+            bool knockOut)
+        {
+            if (targetView == null || evt.eventType != CombatEventType.DamageDealt)
+                return;
+
+            ChainlingInstance victim = FindChainlingByInstanceId(_stateSource != null ? _stateSource.State : null, evt.targetId);
+            float share = victim != null ? Mathf.Abs(evt.intValue) / (float)Mathf.Max(1, victim.CoreMaxHP) : 0f;
+            EmitCinematic(new CombatCinematicBeat
+            {
+                kind = CombatCinematicBeatKind.Hit,
+                weight = CombatCinematicWeightResolver.Resolve(moveContext != null ? moveContext.vfxEntry : null),
+                type = ResolveAttackType(evt.sourceId, moveContext),
+                source = GetView(moveContext != null ? moveContext.sourceId : evt.sourceId),
+                target = targetView,
+                critical = evt.boolValue,
+                knockOut = knockOut,
+                targetsWall = targetsWall,
+                damageShare = share,
+            });
+        }
+
+        private void EmitOutcomeCinematic(
+            CombatCinematicBeatKind kind,
+            CombatEvent evt,
+            MovePresentationContext moveContext,
+            Combat2ChainlingView targetView)
+        {
+            EmitCinematic(new CombatCinematicBeat
+            {
+                kind = kind,
+                weight = CombatCinematicWeightResolver.Resolve(moveContext != null ? moveContext.vfxEntry : null),
+                type = ResolveAttackType(evt.sourceId, moveContext),
+                source = GetView(moveContext != null ? moveContext.sourceId : evt.sourceId),
+                target = targetView,
+            });
+        }
+
+        private MovePresentationContext ResolveMoveContext(string moveId)
+        {
+            if (string.IsNullOrEmpty(moveId))
+                return null;
+            return _moveContextByMoveId.TryGetValue(moveId, out MovePresentationContext context) ? context : null;
         }
 
         private void SetCameraTarget(Transform target)

@@ -35,7 +35,8 @@ Material:
     - _DissolveFeather: 0.08
     - _DissolveNoiseSpeed: 0
     - _DstBlend: 10
-    - _EmissionStrength: 7.86
+    - _EmissionStrength: 1
+    - _PaletteExact: 0
     - _PixelCells: 16
     - _PosterizeSteps: 0
     - _SrcBlend: 5
@@ -44,5 +45,6 @@ Material:
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _DissolveNoiseScale: {r: 16, g: 16, b: 0, a: 0}
+    - _PixelCanvasSize: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

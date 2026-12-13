@@ -30,6 +30,10 @@ Shader "Sprites/DepthWrite"
         _OutlineIntensity ("Outline Intensity", Range(0,1)) = 0
         _OutlineDepthBias ("Outline Depth Bias", Range(-0.01,0.01)) = 0
         [Enum(UnityEngine.Rendering.CompareFunction)] _OutlineZTest ("Outline ZTest", Float) = 4
+
+        [Header(Hit Flash)]
+        _FlashColor ("Flash Color", Color) = (1,1,1,1)
+        _FlashAmount ("Flash Amount", Range(0,1)) = 0
     }
     
     SubShader
@@ -70,6 +74,8 @@ Shader "Sprites/DepthWrite"
             half _OutlineIntensity;
             half _OutlineDepthBias;
             float4 _MainTex_TexelSize;
+            half4 _FlashColor;
+            half _FlashAmount;
         CBUFFER_END
         ENDHLSL
         
@@ -184,6 +190,10 @@ Shader "Sprites/DepthWrite"
                 // ============================================
                 finalColor.rgb = MixFog(finalColor.rgb, input.fogFactor);
                 #endif
+
+                // Hit flash: every opaque pixel becomes one flat colour. It runs after lighting and fog so an
+                // amount of 1 draws _FlashColor exactly; CombatChainlingVisual only sets 0 or 1 (palette-exact).
+                finalColor.rgb = lerp(finalColor.rgb, _FlashColor.rgb, _FlashAmount);
                 
                 return finalColor;
             }
@@ -456,6 +466,8 @@ Shader "Sprites/DepthWrite"
             fixed _DepthBias;
             fixed _AmbientStrength;
             fixed _DirectionalStrength;
+            half4 _FlashColor;
+            half _FlashAmount;
             
             v2f vert(appdata v)
             {
@@ -508,6 +520,9 @@ Shader "Sprites/DepthWrite"
                 // Apply fog
                 UNITY_APPLY_FOG(i.fogCoord, finalColor);
                 #endif
+
+                // Hit flash silhouette (see the URP pass).
+                finalColor.rgb = lerp(finalColor.rgb, _FlashColor.rgb, _FlashAmount);
                 
                 return finalColor;
             }

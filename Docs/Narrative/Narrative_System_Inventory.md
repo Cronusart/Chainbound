@@ -56,7 +56,7 @@ Composable via **ConditionAnd**, **ConditionOr**, **ConditionNot**.
 | **Step_If** | One `SequenceCondition` → jump **trueLabel** / **falseLabel**. |
 | **Step_Branch** | Ordered **cases** (condition + label); first match wins; optional **defaultLabel**. |
 | **Step_Switch** | Switch on string value of a variable → case labels + default. |
-| **Step_CallSequence** | Nested / sub-sequence invocation (see asset). |
+| **Step_CallSequence** | Meant as call/return, but it replaces the main sequence and never returns (see `SEQUENCE_AUTHORING_GUIDE.md`, Calling Sub-Sequences). Unused; inline the steps or run a child track. |
 | **Step_Return** | Return from call stack frame (paired with call semantics in runner). |
 
 **Step-level failure handling:** Each `SequenceStep` can use **StepFailurePolicy** (runner default, goto label, retry count, etc.).
@@ -218,3 +218,24 @@ There is **no** `Step_WaitForTimeOfDay` in the current inventory; time-gating is
 - **Variables:** `SequenceVariableStore.SetParentGlobalScope` + `SequenceContext.CreateChildFrom` for child track global inheritance.
 
 *Generated as a baseline inventory for progressive narrative tooling work.*
+
+---
+
+## 17. Player Menu and offers (Rog's RAM onboarding)
+
+| Piece | Role |
+|--------|------|
+| **Step_WaitForPlayerMenu** | Waits for the Player Menu to open, close, or show a screen (e.g. `ram_shop`); timeout label and a "closed first" label. |
+| **Step_SetPlayerMenuOpen** | Opens the menu at its hub or closes it; jumps to a label when it can't open here. |
+| **Step_OpenRamShop** | Opens the RAM shop with a target (number or variable), reason and speaker; the shop lands on the covering pack. |
+| **Step_ShowMenuGuide** | Pulsing frame and caption on a `MenuGuideAnchor` id (e.g. `hub.ram_shop`); never blocks input. |
+| **Step_PlayMenuDialogue** | An NPC's dialogue lines inside the open menu (`MenuNarrativeOverlay`); A or a tap advances. World dialogue would close the menu. |
+| **Step_ResolveStarterOffer** | Starter species and its `OfferCatalogSO` offer into `starter_species`, `starter_species_name`, `offer_id`, `offer_price`. |
+| **Step_PurchaseOffer** | Buys the offer through `OfferRuntime`; result in `offer_result` (purchased / insufficient / unavailable / failed). |
+| **ConditionRamBalanceAtLeast** | RAM balance at least a number or a variable's value. |
+| **ConditionOffer** | Offer **Owned** (wallet cosmetics) or **Live** (released, or dev-forced, and purchasable). |
+| **Dialogue tokens** | `{starterSpecies}` (e.g. Kitsauto) and `{ramBalance}` (e.g. 1,250), next to `{playerName}`. |
+| **Step_SetGameplayMenuAvailability: AllowDuringIntro** | Lets the menu open before the intro completes, for a beat that teaches it mid-intro; **Release** with the same token key restores the gate. Suppressions and the PlayerMenu lock still close the menu. |
+| **SequenceRunner.JumpToLabel(context, label)** | The menu steps' jumps: moves the sequence that owns the step's context, so a child track (Rog's offer from his interaction) branches itself even when another track ran a step meanwhile. |
+
+See [ROG_RAM_ONBOARDING.md](ROG_RAM_ONBOARDING.md) for the beat that uses them.

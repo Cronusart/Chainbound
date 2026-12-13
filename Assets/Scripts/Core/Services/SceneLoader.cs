@@ -555,6 +555,9 @@ public class SceneLoader : MonoBehaviour
         GameObject presentationPlayer = allowOverworldPlayerPresentation
             ? spawnService?.GetResolvedPlayerRoot()
             : null;
+        // A parked player (the overworld player while the hub is open) is not the camera's subject.
+        if (presentationPlayer != null && !presentationPlayer.activeInHierarchy)
+            presentationPlayer = null;
         FinalizeGameplayPresentation(destinationScene, presentationPlayer);
     }
 
@@ -799,9 +802,13 @@ public class SceneLoader : MonoBehaviour
         frozenPlayerHeld = false;
     }
 
+    // The spawn service's root even while it is parked: leaving the hub holds the overworld
+    // player for the trip home, not the hub avatar the scene change destroys.
     private static GameObject ResolvePlayerForTransitionHold()
     {
-        return PlayerRootResolver.ResolveActivePlayer();
+        SpawnService spawnService = FindFirstObjectByType<SpawnService>();
+        GameObject spawnRoot = spawnService != null ? spawnService.GetResolvedPlayerRoot() : null;
+        return spawnRoot != null ? spawnRoot : PlayerRootResolver.ResolveActivePlayer();
     }
 
     private void RestoreLoadingPriority()

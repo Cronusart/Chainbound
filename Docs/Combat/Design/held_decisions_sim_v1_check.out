@@ -1,0 +1,51 @@
+== regression
+PASS R01 D-01 half taper: baseMaxHP == tapered(raw, 102, 168, +18%..+14%) on all 17 playable species; mismatches=[]
+PASS R02 D-01 boss excluded from taper: CofiLootwak raw 168 = base 168
+PASS R03 D-01 HP pick 3% and Cycle auto HP 5% (ProgressionConfig_Default.asset)
+PASS R04 D-01 heals/regen/barriers read Core HP: CoreMaxHP = tapered base + IV + Cycle auto; config sustainAnchor=Core; 9 engine call sites use ResolveAnchor
+PASS R05 D-01 DUR retier 3-4/4-6/6-9/9-12/12-16% in Modifier_8_1-a..e assets: {'8.1-a': (3, 4), '8.1-b': (4, 6), '8.1-c': (6, 9), '8.1-d': (9, 12), '8.1-e': (12, 16)}
+PASS R06 D-01 DUR reads the raw (pre-taper) base and has no 50% clamp (PassiveMaxHpUtility.cs)
+PASS R07 TEXT NOTE: the five DUR descriptions say '% of Core HP', while code and D-01 use the raw base (wording only; unchanged since r57)
+PASS R08 D-05 Automated Pressure: OnTargeted, DrainAP 1, first targeter only, OnTargeted hook dispatched, in no learn pool (Moves.csv:163)
+PASS R09 D-07 Double-Spend Guard is not in the tree now and was not at r57 (WP8 pending, not drift)
+PASS R10 D-08 drains floor at 0 with no 1 AP floor (CombatApService.Drain); the three zero-AP moves are not in Moves.csv yet (WP8 pending)
+PASS R11 D-08 GAP: crystal_focus text says 'At 0 AP' but has no gate field and no zero-AP flag exists in code (Moves.csv:116); same at r57
+PASS R12 D-08 GAP: GetEffectiveApCost adds the Taxed surcharge to 0-cost moves (0 + surcharge), so the decided 'every 0-cost move ignores AP denial' rule is not in code; unchanged since r57
+PASS R13 D-10 damaging 1 AP moves in data: ['baseline_jab', 'lean_hit', 'rapid_strike']; no WP8 spark rows yet (pending, not drift)
+PASS R14 DRIFT since r57: Rapid Strike Rare melee 24 single-target -> Uncommon ranged AoE 10 (Moves.csv:117); fields ['Category', 'ContactType', 'Description', 'Power', 'Rarity', 'Tags', 'Targeting']
+PASS R15 DOC DRIFT: master V3 still lists Rapid Strike as Rare melee 24 (VPA 24.69), the D-10 pricing reference
+PASS R16 Rarity counts match the updated test: Uncommon 45, Rare 43 (ApCostLadderTests.cs)
+PASS R17 Rapid Strike is in no learn pool, so the rework does not touch the pool band (Candy-only reach)
+PASS R18 Learn-pool rarity plan: 3+1+strict-signature band on wild bodies and unique top signature on starters, 17 pools, violations=[]
+PASS R19 No learn-pool change since r57 (SpeciesMovePools.csv identical)
+PASS R20 Validape and Kitsauto keep Hammer Sync and Fox Feint as signatures
+PASS R21 Learn weights follow the documented 1000-scale curve ['1000', '625', '375', '163', '66.1', '17.7'] (CHAINLING_PROGRESSION_GRANTS.md), not the plan's first-draft multipliers
+PASS R22 NOTE: Forkrook's pool is fork_split|chain_arc|split_volley|fork_spray|chain_fork, not the plan text's 'Rare Rapid Strike'; it passes the band rule and predates r57
+PASS R23 Equip eligibility is by type (typeless, primary, entangled, Meme, off-type exceptions, exclusives); no secondary-type path; unchanged since r57
+PASS R24 Every species asset has secondaryType 0 (dual-typing not in use in data)
+PASS R25 D-28 / PS-01 as confirmed 2026-11-06: Low AP Burst +1 AP at <=1 AP; Low AP Surge gate <=2
+PASS R26 D-02 M6 ceilings unchanged in master V3
+PASS R27 Master V3 still marks D-16, D-20, D-25, D-32 Held and D-26 N/A
+PASS R28 DRIFT since r57 in combat data assets: ['Config/CHANGED MatchmakingConfig_Default.asset', 'Moves/CHANGED Move_rapid_strike.asset']
+PASS R29 Since r57: SpeciesMovePools/Statuses/Modifiers CSVs identical; Moves.csv differs only in ['rapid_strike']
+PASS R30 Since r57: PvP turn forfeit 2 -> 3 missed turns (MatchmakingConfig; not a combat-balance number)
+PASS R31 NOT DRIFT (pre-existing at r57, unchanged): stale copy 'ModifierCatalog 1.asset' lists 82 modifiers, a strict subset of the 109 in ModifierCatalog.asset
+PASS R32 Since r57 engine changes are narration/logging: 81 removed lines, all 6 removed gameplay-call lines reappear (an optional log-tag argument added, or a declaration split from its assignment inside a narration cause scope); turn regen formula unchanged, now written on both branches of a narration cause scope; call counts prev/now {'StatusProcessor.cs': (3, 4), 'UtilityEffectExecutor.cs': (8, 8), 'CombatResolver.cs': (18, 18)}
+== sims
+PASS S01 N clock on current data reproduces the published M6 ceilings (D-01 package intact): 1v1 early 104/272, 1v1 mid 90/272, 1v1 late 52/272, 2v2 early 240/272, 2v2 mid 232/272, 2v2 late 202/272
+PASS S02 Decided-package greedy copy control equals the r50 held-items control (68/38/198/162 turn-2 KOs): the clock is unchanged by the r58 data
+PASS S03 No current kit holds Low AP Burst or Rapid Strike, so the stale <=2 Low AP Burst gate in the r50 clock and the Rapid Strike rework do not move these numbers
+PASS S04 D-16: only (r), the selection-time restore after a drain, passes every gated cell in all four packages; borrows {'current': 46, 'decided': 192, 'drain': 18, 'drain_counter': 18}, mean change -0.015..+0.000
+PASS S05 D-16: every other timing fails at least one gated cell, including every repay, repay-2 and once-per-battle offset tried
+PASS S06 D-20: d20_stack passes every gate in all four packages, mean change -0.015..+0.000
+PASS S07 D-25: both full wordings fail 1v1 late on bank (mean -0.037); duration-only, 4 AP duration and Slowed+Jammed are inert on every grid
+PASS S08 D-32: no shell arm lifts the late 2v2 median to 3 without a stall (control late 2v2 median 2.0)
+PASS S09 Type win rates (greedy and bank copy): d20_stack largest shift +0.0 pp Block; b16_r +0.0 pp Block; both under 2 pp
+PASS S10 Lengthening arms: d20_ap4 mean change +0.000..+0.081; every shell arm lengthens every gated cell (min +0.007)
+PASS S11 Drain lens recorded for 36 arms; (r) moves drain holders' greedy win rate by +0.0 pp, bank -0.9 pp
+== doc
+PASS D01 every rendered table row appears in the doc (missing 0)
+PASS D02 doc labels recommendations PROPOSAL and states GameTheory was not opened
+PASS D03 doc has the questions section
+TOTAL 46 PASS, 0 FAIL, 46 checks
+VERDICT {"d16_pass": ["b16_r"], "d20_pass": ["d20_stack", "d20_reselect", "d20_cover", "d20_stack_pen", "d20_reselect_pen", "d20_cover_pen", "d20_ap4"], "d25_pass": ["oc_dur_pen", "oc_sj_pen", "oc_burn_dur"], "d32_accept": [], "d16_inert": [], "d25_inert": ["oc_dur", "oc_dur4", "oc_sj"], "drain_lens": {"off": [0.0, 0.0], "b16_a": [-0.0031, -0.0063], "b16_a_repay": [-0.0031, -0.0063], "b16_b": [0.0, 0.0], "b16_c": [-0.0031, -0.0063], "b16_r": [0.0, -0.0094], "b16_rcast": [0.0, -0.0094], "b16_b_repay": [-0.0062, -0.0063], "b16_c_repay": [-0.0031, -0.0063], "b16_rcast_repay": [0.0, -0.0094], "b16_b_repay2": [-0.0125, -0.0125], "b16_rcast_repay2": [-0.0094, -0.0188], "b16_b_once": [0.0, 0.0], "b16_rcast_once": [0.0, -0.0094], "b16_b_once_repay": [0.0, 0.0], "d20_stack": [0.0, -0.0063], "d20_reselect": [0.0, -0.0063], "d20_cover": [0.0, -0.0063], "d20_stack_pen": [0.0, -0.0063], "d20_reselect_pen": [0.0, -0.0063], "d20_cover_pen": [0.0, -0.0063], "d20_ap4": [0.0, 0.0094], "oc_all_a": [0.0, 0.0], "oc_all_b": [0.0, 0.0], "oc_dur": [0.0, 0.0], "oc_dur4": [0.0, 0.0], "oc_sj": [0.0, 0.0], "oc_dur_pen": [0.0, 0.0031], "oc_sj_pen": [0.0, 0.0031], "oc_burn_dur": [0.0, 0.0], "shell_12c": [0.0, 0.0031], "shell_12m": [0.0, 0.0031], "shell_8c": [0.0, 0.0], "shell_6c": [0.0, -0.0031], "shell_12mit": [0.0, 0.0], "shell_4c": [0.0, 0.0]}}

@@ -87,6 +87,94 @@ public sealed class CombatPostBattleFlowAuthoringTests
     }
 
     [Test]
+    public void ReportPrefab_HasLogReadingAndSpoilsChrome()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        Transform report = FindDeep(prefab.transform, "ReportSurface");
+        Assert.That(FindDeep(report, "LogHint"), Is.Not.Null, "The report page shows a control hint under the battle log.");
+        Assert.That(FindDeep(report, "LogScrollTrack"), Is.Not.Null, "The battle log shows how far it has scrolled.");
+        Assert.That(FindDeep(report, "LogScrollThumb"), Is.Not.Null);
+        TMP_Text content = FindDeep(report, "Content").GetComponent<TMP_Text>();
+        Assert.That(content.margin.y, Is.GreaterThan(0f), "Log text no longer touches the top of its frame.");
+
+        Transform spoils = FindDeep(prefab.transform, "RAMandLoot");
+        Assert.That(FindDeep(spoils, "SpoilsTitle"), Is.Not.Null, "The spoils panel has a heading.");
+        Assert.That(FindDeep(spoils, "RamLabel"), Is.Not.Null);
+        Assert.That(FindDeep(spoils, "LootLabel"), Is.Not.Null);
+
+        Transform rowTemplate = FindDeep(prefab.transform, "XpRowTemplate");
+        Assert.That(
+            rowTemplate.Find(CombatPostBattleXpRowView.XpGainLabelName),
+            Is.Not.Null,
+            "Each XP row shows the XP it gained under the type icon.");
+        TMP_Text rewardsContinue = FindDeep(FindDeep(prefab.transform, "RewardsContinueButton"), "Label").GetComponent<TMP_Text>();
+        Assert.AreEqual("CONTINUE", rewardsContinue.text);
+    }
+
+    [Test]
+    public void BattleLog_ConfirmOpensReadingModeAndBackClosesIt()
+    {
+        GameObject host = InstantiateBoundReport(out CombatPostBattleReportController report);
+        try
+        {
+            Button log = FindDeep(host.transform, "BattleLogTab").GetComponent<Button>();
+            TMP_Text label = FindDeep(log.transform, "Label").GetComponent<TMP_Text>();
+            TMP_Text hint = FindDeep(host.transform, "LogHint").GetComponent<TMP_Text>();
+            Image frame = FindDeep(host.transform, "ViewportFrame").GetComponent<Image>();
+            Color restFrame = frame.color;
+
+            log.onClick.Invoke();
+            Assert.IsTrue(GetField<bool>(report, "_readingLog"), "Confirm on BATTLE LOG opens the log for reading.");
+            Assert.AreEqual(PostBattleRewardsCopy.LogButtonClose, label.text);
+            Assert.That(hint.text, Is.EqualTo(PostBattleRewardsCopy.HintReadingScroll).Or.EqualTo(PostBattleRewardsCopy.HintReadingStatic));
+            Assert.AreNotEqual(restFrame, frame.color, "The log outline lights up while reading.");
+
+            // A key press reaches the button through UI submit and the page's own confirm read in one frame.
+            log.onClick.Invoke();
+            Assert.IsTrue(GetField<bool>(report, "_readingLog"), "A second toggle in the same frame is ignored.");
+
+            Invoke(report, "ExitLogReading");
+            Assert.IsFalse(GetField<bool>(report, "_readingLog"));
+            Assert.AreEqual(PostBattleRewardsCopy.LogButtonOpen, label.text);
+            Assert.AreEqual(restFrame, frame.color);
+            Assert.AreEqual(PostBattleRewardsCopy.HintLogFocused, hint.text, "Back leaves focus on BATTLE LOG, so Down reaches CONTINUE.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(host);
+        }
+    }
+
+    [Test]
+    public void Rewards_SpoilsPanelStaysVisibleWithoutLootAndHeadlineIsGameCopy()
+    {
+        GameObject host = InstantiateBoundReport(out CombatPostBattleReportController report);
+        try
+        {
+            var result = new BattleResult { winnerTeamIndex = 0, battleType = BattleType.PvE, turnCount = 2 };
+            report.SetPreparedRewards(new PreparedBattleRewards { result = result, summary = new BattleRewardSummary() });
+            SetField(report, "_result", result);
+            SetField(report, "_outcome", BattleOutcomePresentation.Resolve(result));
+            GameObject spoils = FindDeep(host.transform, "RAMandLoot").gameObject;
+            spoils.SetActive(false);
+
+            Invoke(report, "BindRewards");
+
+            Assert.IsTrue(spoils.activeSelf, "The spoils panel no longer hides when nothing dropped.");
+            StringAssert.Contains(PostBattleRewardsCopy.NothingFound, FindDeep(host.transform, "LootLabel").GetComponent<TMP_Text>().text);
+            Assert.AreEqual(PostBattleRewardsCopy.SpoilsTitle, FindDeep(host.transform, "SpoilsTitle").GetComponent<TMP_Text>().text);
+            string headline = FindText(FindDeep(host.transform, "RewardsBody"), "RewardsBody").text;
+            StringAssert.Contains("BATTLE REWARDS", headline);
+            StringAssert.DoesNotContain("XP fills live", headline);
+            StringAssert.DoesNotContain("Confirm", headline);
+        }
+        finally
+        {
+            Object.DestroyImmediate(host);
+        }
+    }
+
+    [Test]
     public void BannerStripMotion_UsesSevenPercentYScale()
     {
         Vector3 strip = CombatBannerStripMotion.StripScale(Vector3.one, CombatBannerStripMotion.DefaultStripScaleY);
@@ -300,6 +388,52 @@ public sealed class CombatPostBattleFlowAuthoringTests
         MethodInfo method = target.GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.That(method, Is.Not.Null, methodName);
         method.Invoke(target, null);
+    }
+
+    /// <summary>The authored prefab with a report controller bound to it, active (binding hides the overlay).</summary>
+    private static GameObject InstantiateBoundReport(out CombatPostBattleReportController report)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        GameObject host = Object.Instantiate(prefab);
+        report = host.AddComponent<CombatPostBattleReportController>();
+        report.BindAuthoredVisuals(
+            host,
+            FindDeep(host.transform, "Title").GetComponent<TMP_Text>() as TextMeshProUGUI,
+            FindDeep(host.transform, "Content").GetComponent<TMP_Text>() as TextMeshProUGUI,
+            FindDeep(host.transform, "SummaryTab").GetComponent<Button>(),
+            FindDeep(host.transform, "BattleLogTab").GetComponent<Button>(),
+            FindDeep(host.transform, "ContinueButton").GetComponent<Button>(),
+            FindDeep(host.transform, "Viewport").GetComponent<ScrollRect>());
+        host.SetActive(true);
+        FindDeep(host.transform, "ReportSurface").gameObject.SetActive(true);
+        FindDeep(host.transform, "RewardsSurface").gameObject.SetActive(true);
+        return host;
+    }
+
+    private static T GetField<T>(object target, string name)
+    {
+        FieldInfo field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.That(field, Is.Not.Null, name);
+        return (T)field.GetValue(target);
+    }
+
+    private static void SetField(object target, string name, object value)
+    {
+        FieldInfo field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.That(field, Is.Not.Null, name);
+        field.SetValue(target, value);
+    }
+
+    private static TMP_Text FindText(Transform root, string name)
+    {
+        TMP_Text[] texts = root.GetComponentsInChildren<TMP_Text>(true);
+        for (int i = 0; i < texts.Length; i++)
+        {
+            if (string.Equals(texts[i].name, name, System.StringComparison.OrdinalIgnoreCase))
+                return texts[i];
+        }
+
+        return null;
     }
 
     private static Transform FindDeep(Transform root, string name)

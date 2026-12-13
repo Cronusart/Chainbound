@@ -47,26 +47,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spriteSequence:
     sprites:
-    - {fileID: 21300000, guid: 9b1a24096a6120a4c9d325e88071b19e, type: 3}
-    - {fileID: 21300000, guid: 30fc17f8f6eca4046b8f3ad80e556f29, type: 3}
-    - {fileID: 21300000, guid: b082f7d00111a414b8eca249713e599e, type: 3}
-    - {fileID: 21300000, guid: 72f865f6adbb5ea48abb29452e3b78af, type: 3}
-    - {fileID: 21300000, guid: 132489aeb9471654e94d100f25fb65c2, type: 3}
-    - {fileID: 21300000, guid: a055e4398b64ec2419782dc14c7ecaf4, type: 3}
-    - {fileID: 21300000, guid: 9cd3e1f414840504d91223b134cbb594, type: 3}
-    - {fileID: 21300000, guid: 275ba7632cc9d104384539a778130f54, type: 3}
-    - {fileID: 21300000, guid: 000e06f440d04cc45aa8b7a721b0385f, type: 3}
-    - {fileID: 21300000, guid: 056d43eab7c42104ab200aa4f8c50a96, type: 3}
-    - {fileID: 21300000, guid: c20298f155fef53459c2ca858b7c2603, type: 3}
-    - {fileID: 21300000, guid: af4d8dbcae2a51f4da1439b4d977348e, type: 3}
+    - {fileID: 123749559, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: -349778416, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: 1403294644, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: -935797443, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: 110717039, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: -1550457051, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: -25222602, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: 241789113, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: -1733827010, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: 495662418, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: -643801778, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
+    - {fileID: -1865486323, guid: 4a867363dcb66aa4dabdce433ff260e9, type: 3}
   spriteFPS: 18
+  loopSpriteSequence: 0
   spriteRenderer: {fileID: 8764737178508325402}
   spriteMaterialSlotIndex: 0
-  spriteSize: {x: 5, y: 5}
+  spriteSize: {x: 7.5, y: 5.390625}
   spriteCanvasSize: {x: 96, y: 69}
-  spriteAspectMode: 1
-  billboardSpriteRenderer: 0
+  spriteAspectMode: 0
+  billboardSpriteRenderer: 1
   billboardCamera: {fileID: 0}
+  travelLeadPixels: {x: 45.5, y: -3.5}
   durationMode: 0
   manualDuration: 0.55
   startDelay: 0
@@ -84,7 +86,7 @@ GameObject:
   - component: {fileID: 8764737178508325402}
   - component: {fileID: 1646253490179798853}
   m_Layer: 0
-  m_Name: BoltCore
+  m_Name: Sprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -98,9 +100,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7428960518179575360}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.034899496, w: 0.99939084}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.75, y: 0.45, z: 1}
+  m_LocalScale: {x: 7.5, y: 5.390625, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4138981362335865755}
@@ -123,20 +125,22 @@ MeshRenderer:
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
+  m_DynamicOccludee: 0
   m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
+  m_MotionVectors: 2
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bc5c7dd750ac3824799bacf8896d976b, type: 2}
+  - {fileID: 2100000, guid: 1147b3e4df9ec084cafd1eaaabd123c6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -154,9 +158,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &1646253490179798853
 MonoBehaviour:
@@ -170,14 +176,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bff4138add27ced49b3afe3552d732e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  preset: {fileID: 11400000, guid: c8c83d38b1fb10b47ad599547e7c839c, type: 2}
+  preset: {fileID: 11400000, guid: 3c92980f8ec1d364a80d94c83b95b56f, type: 2}
   targetRenderers:
   - {fileID: 8764737178508325402}
   includeChildRenderers: 0
   includeInactiveChildren: 1
   assignPresetMaterial: 1
   materialSlotIndex: 0
-  sourceTextureAuthority: 0
+  sourceTextureAuthority: 1
   pixelCanvasSizeOverride: {x: 0, y: 0}
   applyOnEnable: 1
   clearOnDisable: 1

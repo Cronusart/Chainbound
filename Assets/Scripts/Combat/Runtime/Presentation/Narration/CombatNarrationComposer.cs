@@ -515,7 +515,7 @@ namespace Chainbound.Combat
                 sequenceIndex = sequenceIndex,
                 kind = CombatNarrationPageKind.BattleResult,
                 speaker = GetSpeaker(profile),
-                text = Replace(template, "turns", Math.Max(0, result.turnCount).ToString()),
+                text = Replace(template, "turns", Math.Max(0, result.turnCount).ToString()).Replace(" 1 turns", " 1 turn"),
             };
         }
 

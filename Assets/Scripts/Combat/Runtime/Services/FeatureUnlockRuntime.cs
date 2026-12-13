@@ -6,15 +6,19 @@ using UnityEngine;
 namespace Chainbound.Combat
 {
     /// <summary>
-    /// Which gated features the current profile has unlocked, such as the Big Brain Book menu tab. A feature unlocks
-    /// when its progression flag is true, while the player owns its key item, or under a development override (rules in
-    /// <see cref="FeatureUnlockConfigSO"/>). Sources report in as they load: player stats, world flags, the bag, and
-    /// narrative grants. Reports are scoped to the profile that sent them, so another profile on the same device never
-    /// inherits an unlock. <see cref="Changed"/> fires only when a feature actually locks or unlocks.
+    /// Which gated features the current profile has unlocked, such as the Big Brain Book menu tab and the RAM shop. A
+    /// feature unlocks when its progression flag is true, while the player owns its key item, once its quest is
+    /// complete, or under a development override (rules in <see cref="FeatureUnlockConfigSO"/>). Sources report in as
+    /// they load: player stats, world flags, the bag, quest state and narrative grants. Reports are scoped to the profile
+    /// that sent them, so another profile on the same device never inherits an unlock. <see cref="Changed"/> fires only
+    /// when a feature actually locks or unlocks.
     /// </summary>
     public static class FeatureUnlockRuntime
     {
         public const string Handbook = "handbook";
+        public const string RamShop = "ram_shop";
+        /// <summary>The progression flag Rog sets when he unlocks the shop (a durable, server-synced flag).</summary>
+        public const string RamShopFlag = "ram_shop_unlocked";
         public const string ConfigResourcePath = "UI/FeatureUnlocks";
 
         /// <summary>A feature locked or unlocked. Raised on the thread that reported it (the main thread in play).</summary>
@@ -22,6 +26,7 @@ namespace Chainbound.Combat
 
         private static readonly Dictionary<string, bool> flags = new Dictionary<string, bool>(StringComparer.Ordinal);
         private static readonly HashSet<string> ownedItems = new HashSet<string>(StringComparer.Ordinal);
+        private static readonly HashSet<string> completedQuests = new HashSet<string>(StringComparer.Ordinal);
         private static readonly HashSet<string> devOverrides = new HashSet<string>(StringComparer.Ordinal);
         private static string reportedProfileId = "";
         private static FeatureUnlockConfigSO.Rule[] rules;
@@ -48,9 +53,50 @@ namespace Chainbound.Combat
                 string item = Normalize(rule.itemId);
                 if (item.Length > 0 && ownedItems.Contains(item))
                     return true;
+                string quest = Normalize(rule.completedQuestId);
+                if (quest.Length > 0 && completedQuests.Contains(quest))
+                    return true;
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Every quest <paramref name="profileId"/> has completed (a whole snapshot, such as after hydration): replaces what
+        /// was reported before.
+        /// </summary>
+        public static void ReportCompletedQuests(string profileId, IEnumerable<string> completedQuestIds)
+        {
+            string before = UnlockedSignature();
+            AdoptProfile(profileId);
+            completedQuests.Clear();
+            if (completedQuestIds != null)
+            {
+                foreach (string questId in completedQuestIds)
+                {
+                    string quest = Normalize(questId);
+                    if (quest.Length > 0 && IsRuleQuest(quest))
+                        completedQuests.Add(quest);
+                }
+            }
+
+            RaiseIfChanged(before);
+        }
+
+        /// <summary>One quest completed (or reopened) for <paramref name="profileId"/>.</summary>
+        public static void ReportQuestCompleted(string profileId, string questId, bool completed)
+        {
+            string quest = Normalize(questId);
+            if (quest.Length == 0 || !IsRuleQuest(quest))
+                return;
+
+            string before = UnlockedSignature();
+            AdoptProfile(profileId);
+            if (completed)
+                completedQuests.Add(quest);
+            else
+                completedQuests.Remove(quest);
+            RaiseIfChanged(before);
         }
 
         /// <summary>A progression flag for <paramref name="profileId"/> (stats, world flags, a narrative grant).</summary>
@@ -120,6 +166,7 @@ namespace Chainbound.Combat
         {
             flags.Clear();
             ownedItems.Clear();
+            completedQuests.Clear();
             devOverrides.Clear();
             reportedProfileId = "";
             rules = null;
@@ -138,6 +185,7 @@ namespace Chainbound.Combat
             // A different profile: nothing it reported carries over.
             flags.Clear();
             ownedItems.Clear();
+            completedQuests.Clear();
             reportedProfileId = id;
         }
 
@@ -151,6 +199,11 @@ namespace Chainbound.Combat
         private static bool IsRuleFlag(string flag)
         {
             return Rules().Any(rule => string.Equals(Normalize(rule.flagKey), flag, StringComparison.Ordinal));
+        }
+
+        private static bool IsRuleQuest(string quest)
+        {
+            return Rules().Any(rule => string.Equals(Normalize(rule.completedQuestId), quest, StringComparison.Ordinal));
         }
 
         private static IEnumerable<FeatureUnlockConfigSO.Rule> Rules()

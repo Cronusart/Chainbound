@@ -289,6 +289,11 @@ namespace Chainbound.Combat
             [Tooltip("Optional authored miss/dodge SoundEventSO. Used only for Miss and Dodge outcomes.")]
             public SoundEventSO missSound;
 
+            [Header("Cinematics")]
+            [Tooltip("How hard the battle cinematics hit for this move (camera punch, hit-stop, focus lines, lights). " +
+                     "Auto: signature strips are Signature, heavy or blast impacts Heavy, everything else Light.")]
+            public CombatCinematicWeightSetting cinematicWeight = CombatCinematicWeightSetting.Auto;
+
             public bool TryGetPhaseConfig(VFXPhase phase, out VFXPhaseConfig config)
             {
                 config = GetPhaseConfig(phase);
@@ -312,7 +317,8 @@ namespace Chainbound.Combat
                     projectileVfx = projectileVfx != null ? projectileVfx.Clone() : null,
                     impactVfx = impactVfx != null ? impactVfx.Clone() : null,
                     impactSound = impactSound,
-                    missSound = missSound
+                    missSound = missSound,
+                    cinematicWeight = cinematicWeight
                 };
             }
 
@@ -352,6 +358,10 @@ namespace Chainbound.Combat
         [SerializeField] private CombatVFXFallbacks fallbacks;
         [SerializeField] private bool logResolution;
 
+        [Header("Battle Cinematics")]
+        [Tooltip("Camera, hit-stop, screen pass, light, particle, dim and victory tuning played on top of these effects.")]
+        [SerializeField] private CombatCinematicsProfileSO cinematics;
+
         [NonSerialized] private Dictionary<VfxMoveKey, VfxResolution> resolutionCache;
         [NonSerialized] private int cachedFallbacksVersion = int.MinValue;
 
@@ -359,6 +369,7 @@ namespace Chainbound.Combat
         public IReadOnlyList<VFXEntry> Entries => entries;
         public CombatVFXFallbacks Fallbacks => fallbacks;
         public bool LogResolution => logResolution;
+        public CombatCinematicsProfileSO Cinematics => cinematics;
 
         public float GetEffectivePhaseScaleMultiplier(VFXPhaseConfig config)
         {

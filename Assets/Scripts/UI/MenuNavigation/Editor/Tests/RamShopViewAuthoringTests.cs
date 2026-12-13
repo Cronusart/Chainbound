@@ -50,31 +50,90 @@ namespace SignalJam.UI.MenuNavigation.Editor.Tests
             }
         }
 
+        [Test]
+        public void Shop_BuildsOneCardPerCatalogPackWithComputedValue()
+        {
+            GameObject view = (GameObject)PrefabUtility.InstantiatePrefab(
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/PlayerMenu/RamShopView.prefab"));
+            try
+            {
+                var catalog = new Chainbound.Combat.RamCatalog { checkoutAvailable = true };
+                (string sku, int ram, long cents)[] tiers =
+                {
+                    ("ram_t1", 100, 99), ("ram_t2", 525, 499), ("ram_t3", 1100, 999), ("ram_t4", 2300, 1999), ("ram_t5", 6250, 4999),
+                };
+                foreach (var tier in tiers)
+                {
+                    var bundle = new Chainbound.Combat.RamBundle { sku = tier.sku, displayName = tier.sku, ramAmount = tier.ram.ToString(), usdPriceCents = tier.cents };
+                    bundle.prices.Add(new Chainbound.Combat.RamTender { tender = "SOL", atomicAmount = (tier.cents * 66667).ToString(), decimals = 9, indicative = true });
+                    catalog.bundles.Add(bundle);
+                }
+
+                RamShopScreen screen = view.GetComponent<RamShopScreen>();
+                screen.PreviewCatalog(catalog);
+
+                RamBundleCardPresenter[] shown = view.GetComponentsInChildren<RamBundleCardPresenter>(false);
+                Assert.AreEqual(5, shown.Length, "one card per pack: the last authored cell is cloned");
+                Assert.That(shown.Select(card => card.Sku), Is.EqualTo(tiers.Select(tier => tier.sku)));
+                Assert.That(shown.Single(card => card.Featured).Sku, Is.EqualTo("ram_t5"), "best value leads");
+
+                RamBundleCardPresenter t2 = shown[1];
+                Assert.AreEqual("525 RAM", Text(t2, "RamAmountLabel"));
+                Assert.AreEqual("$4.99", Text(t2, "PriceLabel"));
+                StringAssert.StartsWith(RamShopCardModels.Approx, Text(t2, "PriceNoteLabel"));
+                Assert.AreEqual("500 " + RamBundleCardPresenter.PlusMark + " 25 BONUS", Text(t2, "ValueLabel"));
+                Assert.IsTrue(Part(t2, "DiscountRibbon").gameObject.activeSelf);
+                Assert.AreEqual(RamBundleCardPresenter.RibbonText(5), Text(t2, "DiscountRibbon"));
+                Assert.IsFalse(Part(shown[0], "DiscountRibbon").gameObject.activeSelf, "the entry pack claims no bonus");
+                Assert.IsTrue(Part(shown[4], "Badge").gameObject.activeSelf);
+                Assert.AreEqual(RamShopCardModels.BestValueBadge, Text(shown[4], "Badge"));
+
+                TMPro.TMP_Text rate = new SerializedObject(screen).FindProperty("rateLabel").objectReferenceValue as TMPro.TMP_Text;
+                StringAssert.Contains("100 RAM PER $1", rate.text);
+            }
+            finally
+            {
+                Object.DestroyImmediate(view);
+            }
+        }
+
+        private static string Text(RamBundleCardPresenter card, string part)
+        {
+            return Part(card, part).GetComponentInChildren<TMPro.TMP_Text>(true).text;
+        }
+
+        private static readonly string[] CardParts =
+        {
+            "TierLabel", "ValueLabel", "RamAmountLabel", "PriceLabel", "PriceNoteLabel", "DiscountRibbon", "Badge", "CoversStamp", "Shine",
+        };
+
         private static void AssertBundleCards(GameObject shop)
         {
             RamBundleCardPresenter[] cards = shop.GetComponentsInChildren<RamBundleCardPresenter>(true);
-            Assert.AreEqual(3, cards.Length);
-            AssertCard(cards, "Bundle_5", 100, null);
-            AssertCard(cards, "Bundle_20", 500, "20% OFF");
-            AssertCard(cards, "Bundle_100", 3000, "33% OFF");
+            Assert.GreaterOrEqual(cards.Length, 3, "authored cells; the shop clones the last one for each extra pack");
+            foreach (RamBundleCardPresenter card in cards)
+                AssertCard(card);
             Assert.IsNull(shop.GetComponentsInChildren<Transform>(true).FirstOrDefault(item => item.name == "BundleGrid"));
+
+            // Discounts are never authored: ribbons, bonuses and badges come from the catalog's real prices at runtime.
+            foreach (TMPro.TMP_Text text in shop.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                StringAssert.DoesNotContain("% OFF", text.text, text.name);
+
+            RamShopScreen screen = shop.GetComponent<RamShopScreen>();
+            var serializedScreen = new SerializedObject(screen);
+            foreach (string field in new[] { "presentation", "fx", "bundleRow", "rateLabel", "requestBanner", "tenderRail", "confirmBackdrop", "quoteTimerFill", "quoteTimerLabel" })
+                Assert.NotNull(serializedScreen.FindProperty(field).objectReferenceValue, "RamShopScreen." + field);
         }
 
-        private static void AssertCard(RamBundleCardPresenter[] cards, string name, int ramAmount, string ribbon)
+        private static void AssertCard(RamBundleCardPresenter card)
         {
-            RamBundleCardPresenter card = cards.Single(item => item.name == name);
+            string name = card.name;
             SerializedObject serialized = new SerializedObject(card);
-            Assert.AreEqual(ramAmount, serialized.FindProperty("ramAmount").intValue);
             Assert.AreEqual(1.03f, serialized.FindProperty("pulseScale").floatValue, 0.0001f);
             Assert.NotNull(serialized.FindProperty("revealRoot").objectReferenceValue, name);
             Assert.NotNull(serialized.FindProperty("revealGroup").objectReferenceValue, name);
             Assert.NotNull(serialized.FindProperty("selectionGlow").objectReferenceValue, name);
-            TMPro.TMP_Text price = serialized.FindProperty("priceLabel").objectReferenceValue as TMPro.TMP_Text;
-            Assert.NotNull(price, name);
-            Assert.AreEqual("QUOTE IN SOL", price.text, name);
-            TMPro.TMP_Text amount = card.GetComponentsInChildren<TMPro.TMP_Text>(true)
-                .Single(item => item.name == "RamAmountLabel");
-            StringAssert.Contains(ramAmount.ToString("N0"), amount.text, name);
+            Assert.NotNull(serialized.FindProperty("priceLabel").objectReferenceValue as TMPro.TMP_Text, name);
             SerializedProperty frames = serialized.FindProperty("frames");
             Assert.AreEqual(8, frames.arraySize);
             for (int i = 0; i < frames.arraySize; i++)
@@ -87,16 +146,17 @@ namespace SignalJam.UI.MenuNavigation.Editor.Tests
                 Assert.AreEqual(FilterMode.Point, importer.filterMode);
             }
 
-            Transform ribbonTransform = card.GetComponentsInChildren<Transform>(true)
-                .FirstOrDefault(item => item.name == "DiscountRibbon");
-            if (ribbon == null)
-            {
-                Assert.IsNull(ribbonTransform, name);
-                return;
-            }
+            foreach (string part in CardParts)
+                Assert.NotNull(Part(card, part), name + " has " + part);
 
-            Assert.NotNull(ribbonTransform, name);
-            Assert.AreEqual(ribbon, ribbonTransform.GetComponentInChildren<TMPro.TMP_Text>(true).text);
+            // Badges, Rog's stamp and the shine show only when a bound pack calls for them.
+            foreach (string part in new[] { "Badge", "CoversStamp", "Shine" })
+                Assert.IsFalse(Part(card, part).gameObject.activeSelf, name + " " + part + " starts hidden");
+        }
+
+        private static Transform Part(RamBundleCardPresenter card, string part)
+        {
+            return card.GetComponentsInChildren<Transform>(true).FirstOrDefault(item => item.name == part);
         }
 
         [Test]

@@ -56,6 +56,8 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private float entranceOvershoot = 20f;
         [SerializeField] private UnityEngine.Object captureSlideSound;
         [SerializeField] private float captureSlideDuration = 0.64f;
+        [Tooltip("Plays as each mark (the move's rarity, then the grade) slams onto SUMMARY on a capture reveal.")]
+        [SerializeField] private UnityEngine.Object captureStampSound;
 
         [Header("Capture Name Focus")]
         [Tooltip("Page scale while the player is asked to name the capture. The name label is framed at the focus anchor.")]
@@ -335,6 +337,7 @@ namespace SignalJam.UI.MenuNavigation
             captureCloseCallback = null;
             SetCaptureOnlyTabs(false);
             movePanel?.SetReadOnly(false);
+            overviewPanel?.SetCaptureReveal(false);
             entry = rosterEntry;
             rosterCache = cache;
             species = ResolveSpecies(entry);
@@ -370,6 +373,7 @@ namespace SignalJam.UI.MenuNavigation
             captureCloseCallback = onContinue;
             SetCaptureOnlyTabs(false);
             movePanel?.SetReadOnly(true);
+            overviewPanel?.SetCaptureReveal(true);
             RefreshCloseCopy();
             ConfigureExplicitNavigation();
         }
@@ -410,6 +414,7 @@ namespace SignalJam.UI.MenuNavigation
             stylePanel.Saved += HandleStyleSaved;
             progressionPanel.Reborn += HandleReborn;
             movePanel.NavigationChanged += ConfigureExplicitNavigation;
+            movePanel.InventoryLoaded += HandleMoveInventoryLoaded;
             if (closeButton != null)
                 closeButton.onClick.AddListener(RequestClose);
             eventsBound = true;
@@ -417,13 +422,16 @@ namespace SignalJam.UI.MenuNavigation
 
         private void ConfigurePanels()
         {
+            overviewPanel?.Configure(visualDatabase, progressionConfig);
             stylePanel?.Configure(
                 supabaseConfig,
                 visualDatabase,
                 identityDatabase,
                 cosmeticInventoryServiceBehaviour,
-                visualIdentityServiceBehaviour);
+                visualIdentityServiceBehaviour,
+                speciesDatabase);
             movePanel?.Configure(speciesDatabase, moveDatabase, moveInventoryProviderBehaviour, moveEquipServiceBehaviour);
+            learnablePanel?.Configure(speciesDatabase, moveDatabase, progressionConfig);
             progressionPanel?.Configure(
                 progressionConfig,
                 rebirthServiceBehaviour,
@@ -458,6 +466,12 @@ namespace SignalJam.UI.MenuNavigation
                     ? species.displayName
                     : snapshot != null ? snapshot.speciesId : string.Empty;
             }
+        }
+
+        /// <summary>The Moves page loaded the account's moves; the Learn page counts owned copies from the same list.</summary>
+        private void HandleMoveInventoryLoaded(MoveInventorySnapshot inventory)
+        {
+            learnablePanel?.SetMoveInventory(inventory);
         }
 
         private void HandleStyleSaved(ChainlingVisualIdentity identity)
@@ -512,6 +526,7 @@ namespace SignalJam.UI.MenuNavigation
             ConfigureExplicitNavigation();
             if (playSfx)
                 PlaySfx(PlayerMenuSfxCue.PanelSwitch);
+            PlayCaptureSlamIfDue(panel);
         }
 
         private static void SetPageContentEnabled(Transform page, bool enabled)
@@ -845,6 +860,33 @@ namespace SignalJam.UI.MenuNavigation
             BringPageToFront(ResolvePageSheet(panel));
             EnableFrontPageContent();
             RefreshCloseCopy();
+            PlayCaptureSlamIfDue(panel);
+        }
+
+        /// <summary>
+        /// The first time SUMMARY lands during a capture reveal, the move's rarity and the grade slam onto it. The panel
+        /// plays that once per reveal, so turning back to SUMMARY later, or opening it from the Player Menu, doesn't.
+        /// </summary>
+        private void PlayCaptureSlamIfDue(DetailPanel panel)
+        {
+            if (capturePresentation && indexPageOpen && panel == DetailPanel.Summary)
+                overviewPanel?.PlayCaptureSlam(PlayCaptureStampSound);
+        }
+
+        private void PlayCaptureStampSound()
+        {
+            if (captureStampSound == null)
+                return;
+
+            IPlayerMenuSfxPlayer menuSfx = PlayerMenuSfxResolver.Resolve(playerMenuSfxBehaviour, ref cachedSfxBehaviour);
+            if (menuSfx != null)
+            {
+                menuSfx.PlayLayered(captureStampSound, 1f);
+                return;
+            }
+
+            ICombatUiSfxPlayer combatSfx = CombatUiSfxResolver.Resolve(null, ref cachedCombatSfxBehaviour);
+            combatSfx?.PlaySound(captureStampSound);
         }
 
         /// <summary>B / BACK from an open page folds the page away and reopens the index.</summary>

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56b32440ca27d3848b84f5b6b85747c3, type: 3}
+  m_Name: 37_purchase
+  m_EditorClassIdentifier: Assembly-CSharp::Step_PurchaseOffer
+  stepName: 37_purchase
+  enableDebugLogs: 0
+  executeOnce: 0
+  failurePolicy: 0
+  onFailLabel: 
+  retryAttempts: 0
+  stepGuid: 334e5d6d-954b-4f81-afc7-f101e5c17693
+  catalog: {fileID: 11400000, guid: 484eaacaaa882f5418e6b8cb8b49a9fc, type: 2}
+  offerIdVariable: offer_id
+  resultVariable: offer_result
+  timeoutSeconds: 30

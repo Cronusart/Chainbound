@@ -24,6 +24,8 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private MenuScreenStack screenStack;
         [SerializeField] private MenuInputContextController inputContext;
         [SerializeField] private PlayerMenuOverviewPanel overviewPanel;
+        [Tooltip("The RAM row on the hub's right-hand panel: the way into the RAM shop once it unlocks.")]
+        [SerializeField] private RamShopHubEntry ramShopEntry;
         [SerializeField] private PlayerMenuBackgroundController backgroundController;
         [SerializeField] private PlayerMenuBootSequenceController bootSequenceController;
         [SerializeField] private PlayerMenuPanelTransitionController panelTransitionController;
@@ -70,6 +72,7 @@ namespace SignalJam.UI.MenuNavigation
         private bool isContentMode;
         // A feature unlocked or locked while a tab was open: rebuild the bar when the hub shows again.
         private bool tabsDirty;
+        private bool ramShopEntrySubscribed;
         private IFeatureUnlockService featureUnlockService;
         private bool tabScreensInstalled;
         private bool openingSequencePlaying;
@@ -83,6 +86,15 @@ namespace SignalJam.UI.MenuNavigation
         private const float PanelTransitionWatchdogSeconds = 2f;
 
         public bool IsOpen { get; private set; }
+
+        /// <summary>
+        /// A menu opened (true) or finished closing (false). Static so narrative steps can wait on it without a scene
+        /// reference (Step_WaitForPlayerMenu).
+        /// </summary>
+        public static event Action<PlayerMenuController, bool> OpenStateChanged;
+
+        /// <summary>The RAM shop has unlocked for this profile (Rog's flag, the intro quest, or a dev override).</summary>
+        public static bool IsRamShopUnlocked => FeatureUnlockRuntime.IsUnlocked(FeatureUnlockRuntime.RamShop);
         public int CurrentTabIndex => currentTabIndex;
         public int FocusedTabIndex => focusedTabIndex;
         public bool IsContentMode => isContentMode;
@@ -321,10 +333,22 @@ namespace SignalJam.UI.MenuNavigation
             OpenAtTab(index >= 0 ? index : ResolveDefaultTabIndex());
         }
 
-        public void OpenRamShop()
+        /// <summary>
+        /// Opens the RAM shop: from the hub's RAM entry, the HUD Select button or a narrative step. Locked until the
+        /// shop unlocks (Invalid cue, nothing opens). <paramref name="request"/> can land the shop on a target pack.
+        /// </summary>
+        public void OpenRamShop(RamShopOpenRequest request = null)
         {
             if (IsGameplayMenuBlockedInCurrentScene())
                 return;
+
+            if (!IsRamShopUnlocked)
+            {
+                if (enableDebugLogs)
+                    Debug.Log("[PlayerMenuController] Open RAM shop ignored: the shop is still locked.", this);
+                PlaySfxCue(PlayerMenuSfxCue.Invalid);
+                return;
+            }
 
             ResolveReferences();
             EnsureRuntimeHubLayout();
@@ -341,14 +365,20 @@ namespace SignalJam.UI.MenuNavigation
             }
 
             if (IsOpen && screenStack != null && screenStack.Current == shop)
+            {
+                if (request != null)
+                    shop.ApplyOpenRequest(request);
                 return;
+            }
+
+            shop.ApplyOpenRequest(request);
 
             if (!IsOpen && !PassesGameplayMenuOpenGate())
                 return;
 
             if (!IsOpen)
             {
-                IsOpen = true;
+                SetOpen(true);
                 PlaySfxCue(PlayerMenuSfxCue.MenuOpen);
                 PlayerMenuSfxResolver.SuppressNavigationCues(0.35f);
                 ApplyRootVisible(true);
@@ -440,7 +470,7 @@ namespace SignalJam.UI.MenuNavigation
             if (!PassesGameplayMenuOpenGate())
                 return;
 
-            IsOpen = true;
+            SetOpen(true);
             PlaySfxCue(PlayerMenuSfxCue.MenuOpen);
             PlayerMenuSfxResolver.SuppressNavigationCues(0.35f);
             ApplyRootVisible(true);
@@ -497,7 +527,7 @@ namespace SignalJam.UI.MenuNavigation
         {
             if (!IsOpen && !openingSequencePlaying && !closingSequencePlaying) return;
 
-            IsOpen = false;
+            SetOpen(false);
             openingSequencePlaying = false;
             closingSequencePlaying = false;
             panelTransitionPlaying = false;
@@ -718,6 +748,7 @@ namespace SignalJam.UI.MenuNavigation
 
             overviewPanel?.RefreshOverview();
 
+            RefreshRamShopEntry(announce: false, reconfigureNavigation: false);
             inputContext?.RestoreInspectorNavigation();
             SelectFocusedButton();
         }
@@ -788,7 +819,50 @@ namespace SignalJam.UI.MenuNavigation
             int focus = ResolveFocusIndex(focusedTabIndex);
             if (focus >= 0)
                 RunWithoutNavigationSfx(() => ApplyHubFocus(focus, playSfx: false));
+            RefreshRamShopEntry(announce: true, reconfigureNavigation: true);
             SelectFocusedButton();
+        }
+
+        /// <summary>
+        /// The hub's RAM entry follows the shop unlock: available entries get the SHOP hint, Right on the tab list
+        /// reaches them and Left returns to the focused tab. Locked entries are a plain balance row.
+        /// </summary>
+        private void RefreshRamShopEntry(bool announce, bool reconfigureNavigation)
+        {
+            if (ramShopEntry == null)
+                return;
+
+            bool available = IsRamShopUnlocked && !IsGameplayMenuBlockedInCurrentScene();
+            ramShopEntry.SetAvailable(available, announce);
+            if (tabBar != null && focusedTabIndex >= 0)
+                ramShopEntry.SetReturnTarget(tabBar.GetButton(focusedTabIndex));
+
+            // Both own Right on the tab list (the tab bar rebuilds its own navigation on enable and on tab changes), so
+            // both hold the entry; whichever configures last, Right reaches it.
+            Selectable side = available ? ramShopEntry.Button : null;
+            if (tabBar != null)
+                tabBar.SetSideTarget(side);
+            if (inputContext != null)
+            {
+                inputContext.SetHubSideTarget(side);
+                if (reconfigureNavigation && !isContentMode)
+                    inputContext.ConfigureNavigation();
+            }
+        }
+
+        private void HandleRamShopEntryClicked()
+        {
+            if (!IsOpen || isContentMode || openingSequencePlaying || closingSequencePlaying || panelTransitionPlaying)
+                return;
+            OpenRamShop(RamShopOpenRequest.From(RamShopOpenRequest.SourceHub));
+        }
+
+        private void SetOpen(bool open)
+        {
+            if (IsOpen == open)
+                return;
+            IsOpen = open;
+            OpenStateChanged?.Invoke(this, open);
         }
 
         private void ApplyFeatureLocks(bool handbookUnlocked)
@@ -924,6 +998,8 @@ namespace SignalJam.UI.MenuNavigation
             focusedTabIndex = index;
             tabBar?.SetSelectedIndex(index);
             overviewPanel?.SetFocusedTab(tabDefinitions[index], tabBar != null && tabBar.IsLocked(index));
+            if (ramShopEntry != null)
+                ramShopEntry.SetReturnTarget(tabBar != null ? tabBar.GetButton(index) : null);
 
             if (playSfx)
                 PlaySfxCue(PlayerMenuSfxCue.PanelSwitch);
@@ -1076,6 +1152,13 @@ namespace SignalJam.UI.MenuNavigation
         {
             if (menuRoot == null)
                 menuRoot = gameObject;
+            if (ramShopEntry == null)
+                ramShopEntry = GetComponentInChildren<RamShopHubEntry>(true);
+            if (ramShopEntry != null && !ramShopEntrySubscribed)
+            {
+                ramShopEntry.Clicked += HandleRamShopEntryClicked;
+                ramShopEntrySubscribed = true;
+            }
             if (rootCanvasGroup == null)
                 rootCanvasGroup = GetComponent<CanvasGroup>();
             if (backgroundController == null && menuRoot != null)
@@ -1428,7 +1511,7 @@ namespace SignalJam.UI.MenuNavigation
             if (!IsOpen && !closingSequencePlaying)
                 return;
 
-            IsOpen = false;
+            SetOpen(false);
             openingSequencePlaying = false;
             closingSequencePlaying = false;
             panelTransitionPlaying = false;

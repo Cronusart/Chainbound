@@ -111,6 +111,17 @@ namespace SignalJam.UI.MenuNavigation.Editor
             if (prefabAsset == null)
                 return CreateProfilePrefab(shareCopy);
 
+            // BuildOrRepairLayout deletes every child before rebuilding, so hand edits to the prefab would be lost.
+            if (!Application.isBatchMode && !EditorUtility.DisplayDialog(
+                    "Rebuild Profile View?",
+                    "This deletes and rebuilds every child of ProfileView.prefab, replacing any hand edits. " +
+                    "Keep the prefab to only rewire the tab and sync it into the Player Menu roots.",
+                    "Rebuild",
+                    "Keep prefab"))
+            {
+                return prefabAsset.GetComponent<ProfileMenuScreen>();
+            }
+
             GameObject instance = PrefabUtility.LoadPrefabContents(ProfilePrefabPath);
             try
             {

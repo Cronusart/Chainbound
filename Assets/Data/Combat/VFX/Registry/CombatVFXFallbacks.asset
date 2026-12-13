@@ -875,7 +875,7 @@ MonoBehaviour:
       missSound: {fileID: 11400000, guid: 12533106456e62b14b3844dd251eaa20, type: 2}
   - type: 1
     melee:
-      moveDefinitionId: fallback_node_melee
+      moveDefinitionId: 
       isCategoryFallback: 0
       fallbackCategory: 0
       suppressPhaseFill: 0
@@ -983,8 +983,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 564694028569286084, guid: 3b685231e65e90b46be50683d87c7c48, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -1015,9 +1015,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -1188,7 +1188,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 2036dcd672086ce4a8b7794f2fa95d4b, type: 3}
+        vfxPrefab: {fileID: 6886523097544843485, guid: 7ce6deccb75220b4ea99d0ded0efa803, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -1220,8 +1220,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -1288,21 +1288,21 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-      impactSound: {fileID: 11400000, guid: 8ca0109ea672b4b94198a17b1ce7f57b, type: 2}
-      missSound: {fileID: 11400000, guid: 3336f28a79baf9bd4a12d8e1eb123931, type: 2}
+      impactSound: {fileID: 0}
+      missSound: {fileID: 0}
     ranged:
-      moveDefinitionId: fallback_node_ranged
+      moveDefinitionId: 
       isCategoryFallback: 0
-      fallbackCategory: 1
+      fallbackCategory: 0
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 4803543756159862853, guid: fb6ca1433dbd10a42ba04f70446f63b9, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -1329,9 +1329,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -1501,11 +1501,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 2444398901088541623, guid: b3303999162ccdf46a55c46c6fac296b, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -1533,24 +1533,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.3
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -1575,7 +1575,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 0.35
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -1604,7 +1604,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 2036dcd672086ce4a8b7794f2fa95d4b, type: 3}
+        vfxPrefab: {fileID: 6886523097544843485, guid: 7ce6deccb75220b4ea99d0ded0efa803, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -1636,8 +1636,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -1708,7 +1708,7 @@ MonoBehaviour:
       missSound: {fileID: 0}
   - type: 2
     melee:
-      moveDefinitionId: fallback_gas_melee
+      moveDefinitionId: 
       isCategoryFallback: 0
       fallbackCategory: 0
       suppressPhaseFill: 0
@@ -1816,8 +1816,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 2092444453893532815, guid: 711a5cd10d21df9499fb5982f42e3510, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -1848,9 +1848,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -2021,7 +2021,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 7a02e50d2499b074eae1d58f9f7f03a2, type: 3}
+        vfxPrefab: {fileID: 8323462947089383094, guid: b1aeae50931f65e479f38ed5ca78fdf2, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -2053,8 +2053,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -2124,18 +2124,18 @@ MonoBehaviour:
       impactSound: {fileID: 0}
       missSound: {fileID: 0}
     ranged:
-      moveDefinitionId: fallback_gas_ranged
+      moveDefinitionId: 
       isCategoryFallback: 0
-      fallbackCategory: 1
+      fallbackCategory: 0
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 1740726860621202209, guid: 78ffa05fdba54344796653f8025a04bf, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -2162,9 +2162,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -2334,11 +2334,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 1007175957570358191, guid: 1339ef2ca7650414193aae786b2e8f19, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -2366,24 +2366,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.42
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -2408,7 +2408,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 2.2
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -2437,7 +2437,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 7a02e50d2499b074eae1d58f9f7f03a2, type: 3}
+        vfxPrefab: {fileID: 8323462947089383094, guid: b1aeae50931f65e479f38ed5ca78fdf2, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -2469,8 +2469,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -2649,8 +2649,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 5392259804314029763, guid: 1b615436f83c5684bb6e447d9b282210, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -2681,9 +2681,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -2853,8 +2853,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 8304492438211061616, guid: dac119603b792404eba78ab1410cbf04, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -2885,9 +2885,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -2963,12 +2963,12 @@ MonoBehaviour:
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 4323826382863088926, guid: 3e8f9de1352c5224a9c60e24c9c7b189, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -2995,9 +2995,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -3167,11 +3167,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 8241139521796572774, guid: 13d252eed612f8d42b5e97b6bbbb5054, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -3199,24 +3199,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.3
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -3241,7 +3241,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 0.35
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -3269,8 +3269,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 8304492438211061616, guid: dac119603b792404eba78ab1410cbf04, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -3301,9 +3301,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -3482,8 +3482,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 7740103172296610507, guid: a41e234c999622042a177abb81f8d687, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -3514,9 +3514,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -3686,6 +3686,218 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 7024927905718501460, guid: 525e915d254ab0648be9d2a23cd4b650, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 2
+        attachPolicy: 0
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 0
+          start:
+            anchor: 0
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 0
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.2
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+      impactSound: {fileID: 0}
+      missSound: {fileID: 0}
+    ranged:
+      moveDefinitionId: 
+      isCategoryFallback: 0
+      fallbackCategory: 0
+      suppressPhaseFill: 0
+      impactDelay: -1
+      castVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 8481893211899012011, guid: 9713e1893ae7a3e4aa9f640c5519d65a, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 1
+        attachPolicy: 1
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 0
+          start:
+            anchor: 0
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 0
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.2
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+      strikeVfx:
         enabled: 0
         vfxPrefab: {fileID: 0}
         phaseStartSound: {fileID: 0}
@@ -3787,9 +3999,214 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
+      projectileVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 4474364889689072614, guid: 281212ccaa36dc44f9c108afb5ef9838, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 1
+        attachPolicy: 0
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 1
+          start:
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 2
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.3
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0.35
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+      impactVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 7024927905718501460, guid: 525e915d254ab0648be9d2a23cd4b650, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 2
+        attachPolicy: 0
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 0
+          start:
+            anchor: 0
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 0
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.2
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
       impactSound: {fileID: 0}
       missSound: {fileID: 0}
-    ranged:
+  - type: 5
+    melee:
       moveDefinitionId: 
       isCategoryFallback: 0
       fallbackCategory: 0
@@ -3898,8 +4315,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 1007643832279157302, guid: f41458bd11c44a84aa58f082038fa35a, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -3930,426 +4347,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      impactSound: {fileID: 0}
-      missSound: {fileID: 0}
-  - type: 5
-    melee:
-      moveDefinitionId: fallback_burned_melee
-      isCategoryFallback: 0
-      fallbackCategory: 0
-      suppressPhaseFill: 0
-      impactDelay: -1
-      castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -4520,7 +4520,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 503371ee89443574f88174b37ee60aba, type: 3}
+        vfxPrefab: {fileID: 2148282734701582885, guid: 9dd2bffb7ce08494c80b2552672833a1, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -4552,8 +4552,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -4623,18 +4623,18 @@ MonoBehaviour:
       impactSound: {fileID: 0}
       missSound: {fileID: 0}
     ranged:
-      moveDefinitionId: fallback_burned_ranged
+      moveDefinitionId: 
       isCategoryFallback: 0
-      fallbackCategory: 1
+      fallbackCategory: 0
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 550268638270394507, guid: 26663df58073d5d459692aceedcf9145, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -4661,9 +4661,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -4833,11 +4833,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 7705185154445380172, guid: 0de831e3eba1d974298f09e6b2c98368, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -4865,24 +4865,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.3
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -4907,7 +4907,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 0.35
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -4936,7 +4936,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 503371ee89443574f88174b37ee60aba, type: 3}
+        vfxPrefab: {fileID: 2148282734701582885, guid: 9dd2bffb7ce08494c80b2552672833a1, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -4968,8 +4968,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -5040,7 +5040,7 @@ MonoBehaviour:
       missSound: {fileID: 0}
   - type: 6
     melee:
-      moveDefinitionId: fallback_frozen_melee
+      moveDefinitionId: 
       isCategoryFallback: 0
       fallbackCategory: 0
       suppressPhaseFill: 0
@@ -5148,8 +5148,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 8115222947652713138, guid: 194d3b5c41f40c049b2350f351c58187, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -5180,9 +5180,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -5353,7 +5353,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 734558ec8e52ab84186c3d66c91e48bd, type: 3}
+        vfxPrefab: {fileID: 5548632755841458369, guid: 52d2d0ced1146c14982a45e644606b3c, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -5385,8 +5385,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -5456,18 +5456,18 @@ MonoBehaviour:
       impactSound: {fileID: 0}
       missSound: {fileID: 0}
     ranged:
-      moveDefinitionId: fallback_frozen_ranged
+      moveDefinitionId: 
       isCategoryFallback: 0
-      fallbackCategory: 1
+      fallbackCategory: 0
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 32186131392531743, guid: d3f77036e761f2e46bbba093814c2620, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -5494,9 +5494,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -5666,11 +5666,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 5568370878120105984, guid: f43ee18b6d8c7cd4d80326e277224972, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -5698,24 +5698,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.3
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -5740,7 +5740,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 0.35
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -5769,7 +5769,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 734558ec8e52ab84186c3d66c91e48bd, type: 3}
+        vfxPrefab: {fileID: 5548632755841458369, guid: 52d2d0ced1146c14982a45e644606b3c, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -5801,8 +5801,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -5873,7 +5873,7 @@ MonoBehaviour:
       missSound: {fileID: 0}
   - type: 7
     melee:
-      moveDefinitionId: fallback_forked_melee
+      moveDefinitionId: 
       isCategoryFallback: 0
       fallbackCategory: 0
       suppressPhaseFill: 0
@@ -5981,8 +5981,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 8115116541200465245, guid: e120203d32e3c0c4b99d75b1aa6d953d, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -6013,9 +6013,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -6186,7 +6186,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 4a49776a8b859e3479b6df3f2502b800, type: 3}
+        vfxPrefab: {fileID: 4262140842382883907, guid: 271737b131657654ab2dd0a2fb588ee7, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -6217,9 +6217,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 1.5, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -6289,18 +6289,18 @@ MonoBehaviour:
       impactSound: {fileID: 0}
       missSound: {fileID: 0}
     ranged:
-      moveDefinitionId: fallback_forked_ranged
+      moveDefinitionId: 
       isCategoryFallback: 0
-      fallbackCategory: 1
+      fallbackCategory: 0
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 7700579709195399136, guid: 9e44ec0ba9df54c4ba5320312cb3c36e, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -6327,9 +6327,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -6499,11 +6499,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 6344317845910932768, guid: a9aee1a54b9c60e40a57f5ba855a1fa2, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -6531,24 +6531,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.3
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -6573,7 +6573,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 0.35
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -6602,7 +6602,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 4a49776a8b859e3479b6df3f2502b800, type: 3}
+        vfxPrefab: {fileID: 4262140842382883907, guid: 271737b131657654ab2dd0a2fb588ee7, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -6633,9 +6633,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 1.5, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -6814,8 +6814,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 4472419110208398862, guid: f5fa7ccaedabc4944a839be3a97f003f, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -6846,9 +6846,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -7018,6 +7018,218 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 775953743734530390, guid: 46655cc3abb839b478509f97273b10c7, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 2
+        attachPolicy: 0
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 0
+          start:
+            anchor: 0
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 0
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.2
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+      impactSound: {fileID: 0}
+      missSound: {fileID: 0}
+    ranged:
+      moveDefinitionId: 
+      isCategoryFallback: 0
+      fallbackCategory: 0
+      suppressPhaseFill: 0
+      impactDelay: -1
+      castVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 370716854929825956, guid: e1b39984fe9e6e64cb386dfd6784b581, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 1
+        attachPolicy: 1
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 0
+          start:
+            anchor: 0
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 0
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.2
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+      strikeVfx:
         enabled: 0
         vfxPrefab: {fileID: 0}
         phaseStartSound: {fileID: 0}
@@ -7119,9 +7331,214 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
+      projectileVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 3211035851747935905, guid: 2ddc4ff1f59b0a741877fe1852fc9d3e, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 1
+        attachPolicy: 0
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 1
+          start:
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 2
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.3
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0.35
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+      impactVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 775953743734530390, guid: 46655cc3abb839b478509f97273b10c7, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 2
+        attachPolicy: 0
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 0
+          start:
+            anchor: 0
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 0
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.2
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
       impactSound: {fileID: 0}
       missSound: {fileID: 0}
-    ranged:
+  - type: 9
+    melee:
       moveDefinitionId: 
       isCategoryFallback: 0
       fallbackCategory: 0
@@ -7230,8 +7647,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 628855820277216513, guid: 6d8b286f353c59f4ab5d9b66647ca45d, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -7262,426 +7679,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      impactSound: {fileID: 0}
-      missSound: {fileID: 0}
-  - type: 9
-    melee:
-      moveDefinitionId: fallback_staked_melee
-      isCategoryFallback: 0
-      fallbackCategory: 0
-      suppressPhaseFill: 0
-      impactDelay: -1
-      castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -7852,7 +7852,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 690385db540597a4c8a74633de8ee2d7, type: 3}
+        vfxPrefab: {fileID: 2441215683734371266, guid: da713448157632b499d6853c4acfd74e, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -7884,8 +7884,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -7955,18 +7955,18 @@ MonoBehaviour:
       impactSound: {fileID: 0}
       missSound: {fileID: 0}
     ranged:
-      moveDefinitionId: fallback_staked_ranged
+      moveDefinitionId: 
       isCategoryFallback: 0
       fallbackCategory: 0
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 8325468055018659267, guid: 23955b2b454829741b459e39da571a25, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -7993,9 +7993,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -8165,11 +8165,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 6798181546761948561, guid: d161e4570bae2b24c91746289edb3702, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -8197,24 +8197,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.3
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -8239,7 +8239,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 0.35
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -8268,7 +8268,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: 690385db540597a4c8a74633de8ee2d7, type: 3}
+        vfxPrefab: {fileID: 2441215683734371266, guid: da713448157632b499d6853c4acfd74e, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -8300,8 +8300,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -8480,8 +8480,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 347068800162599833, guid: a3fda55eb03a24a428a2cb8f20be8fb9, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -8512,9 +8512,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -8684,6 +8684,218 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 911121711421133462, guid: 8f5da6144376b28439860c1ed9323d0f, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 2
+        attachPolicy: 0
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 0
+          start:
+            anchor: 0
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 0
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.2
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+      impactSound: {fileID: 0}
+      missSound: {fileID: 0}
+    ranged:
+      moveDefinitionId: 
+      isCategoryFallback: 0
+      fallbackCategory: 0
+      suppressPhaseFill: 0
+      impactDelay: -1
+      castVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 5513040974943242483, guid: fa698005d4ff07b43ab4bf6528e658b8, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 1
+        attachPolicy: 1
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 0
+          start:
+            anchor: 0
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 0
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.2
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+      strikeVfx:
         enabled: 0
         vfxPrefab: {fileID: 0}
         phaseStartSound: {fileID: 0}
@@ -8785,9 +8997,214 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
+      projectileVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 2684590409270186511, guid: 7451c699779f78640a7d6220469ff3b9, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 1
+        attachPolicy: 0
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 1
+          start:
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 2
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.3
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0.35
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+      impactVfx:
+        enabled: 1
+        vfxPrefab: {fileID: 911121711421133462, guid: 8f5da6144376b28439860c1ed9323d0f, type: 3}
+        phaseStartSound: {fileID: 0}
+        postFxCue: {fileID: 0}
+        anchor: 2
+        attachPolicy: 0
+        spawnDelay: 0
+        scaleMultiplier: 1
+        phaseScaleCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
+        persistent: 0
+        travel:
+          enabled: 0
+          start:
+            anchor: 0
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          end:
+            anchor: 2
+            offset: {x: 0, y: 0, z: 0}
+            followAnchor: 0
+          durationSource: 0
+          speedUnitsPerSecond: 10
+          spriteTimingMode: 0
+          explicitDurationSeconds: 0.2
+          travelProgressCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+          worldYArc: 0
+          startScaleMultiplier: {x: 1, y: 1, z: 1}
+          endScaleMultiplier: {x: 1, y: 1, z: 1}
+          scaleCurve:
+            serializedVersion: 2
+            m_Curve:
+            - serializedVersion: 3
+              time: 0
+              value: 0
+              inSlope: 0
+              outSlope: 1
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            - serializedVersion: 3
+              time: 1
+              value: 1
+              inSlope: 1
+              outSlope: 0
+              tangentMode: 0
+              weightedMode: 0
+              inWeight: 0
+              outWeight: 0
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
       impactSound: {fileID: 0}
       missSound: {fileID: 0}
-    ranged:
+  - type: 11
+    melee:
       moveDefinitionId: 
       isCategoryFallback: 0
       fallbackCategory: 0
@@ -8896,8 +9313,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 1365744277128030357, guid: c333ee880e04786499c50bee5cd58c69, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -8928,426 +9345,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      impactSound: {fileID: 0}
-      missSound: {fileID: 0}
-  - type: 11
-    melee:
-      moveDefinitionId: fallback_bot_melee
-      isCategoryFallback: 0
-      fallbackCategory: 0
-      suppressPhaseFill: 0
-      impactDelay: -1
-      castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
-        persistent: 0
-        travel:
-          enabled: 0
-          start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          end:
-            anchor: 2
-            offset: {x: 0, y: 0, z: 0}
-            followAnchor: 0
-          durationSource: 0
-          speedUnitsPerSecond: 10
-          spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
-          travelProgressCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-          worldYArc: 0
-          startScaleMultiplier: {x: 1, y: 1, z: 1}
-          endScaleMultiplier: {x: 1, y: 1, z: 1}
-          scaleCurve:
-            serializedVersion: 2
-            m_Curve:
-            - serializedVersion: 3
-              time: 0
-              value: 0
-              inSlope: 0
-              outSlope: 1
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            - serializedVersion: 3
-              time: 1
-              value: 1
-              inSlope: 1
-              outSlope: 0
-              tangentMode: 0
-              weightedMode: 0
-              inWeight: 0
-              outWeight: 0
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
-      strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
-        phaseStartSound: {fileID: 0}
-        postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
-        spawnDelay: 0
-        scaleMultiplier: 1
-        phaseScaleCurve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -9518,7 +9518,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: f5d0de8873a9eb940b37a0f328d65b45, type: 3}
+        vfxPrefab: {fileID: 1640139649613048248, guid: 5268e041e30457f47a3e54117f03c000, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -9550,8 +9550,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -9621,18 +9621,18 @@ MonoBehaviour:
       impactSound: {fileID: 0}
       missSound: {fileID: 0}
     ranged:
-      moveDefinitionId: fallback_bot_ranged
+      moveDefinitionId: 
       isCategoryFallback: 0
-      fallbackCategory: 1
+      fallbackCategory: 0
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 2191504245307369441, guid: 0bfcc8077c279034db72e4af5deb953b, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -9659,9 +9659,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -9831,11 +9831,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 7688348874862584857, guid: ca13985c3f5998b42b3db97918d1888d, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -9863,24 +9863,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.3
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -9905,7 +9905,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 0.35
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -9934,7 +9934,7 @@ MonoBehaviour:
             m_RotationOrder: 4
       impactVfx:
         enabled: 1
-        vfxPrefab: {fileID: 8343748770904878125, guid: f5d0de8873a9eb940b37a0f328d65b45, type: 3}
+        vfxPrefab: {fileID: 1640139649613048248, guid: 5268e041e30457f47a3e54117f03c000, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -9966,8 +9966,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
         spawnOffset: {x: 0, y: 2, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -10146,8 +10146,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 7908168777417736522, guid: 76f2e46d1fc543a4b8556c86560080ac, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -10178,9 +10178,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -10350,8 +10350,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 6202828266831747651, guid: 15ca82bfe08ef754ea7da494a1dc17ac, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -10382,9 +10382,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -10460,12 +10460,12 @@ MonoBehaviour:
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 2113009913407683683, guid: 30da6f009bd717a438cd8c0a3c01caff, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -10492,9 +10492,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -10664,11 +10664,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 8391690341196531296, guid: 07b07234df440a6458a8cefdf817cffd, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -10696,24 +10696,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.3
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -10738,7 +10738,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 0.35
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -10766,8 +10766,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 6202828266831747651, guid: 15ca82bfe08ef754ea7da494a1dc17ac, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -10798,9 +10798,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -10979,8 +10979,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 6538008216813315129, guid: 51837044da7ded4478958f1ab26487a4, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -11011,9 +11011,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -11183,8 +11183,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 2858329380932941053, guid: e5a546f2fc170e741ab57b41911e9ad8, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -11215,9 +11215,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -11293,12 +11293,12 @@ MonoBehaviour:
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 3403188875726286078, guid: 6f7e4411b32f57b4bbce8e10b83bfa1d, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -11325,9 +11325,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -11497,11 +11497,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 592965578577762546, guid: 53ab239247b841743b2bc186a2d2d538, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -11529,24 +11529,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.3
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -11571,7 +11571,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 0.35
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -11599,8 +11599,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 2858329380932941053, guid: e5a546f2fc170e741ab57b41911e9ad8, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -11631,9 +11631,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -11812,8 +11812,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       strikeVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 979498054404879286, guid: 2deedfd91ef5b354085631eabce0f602, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -11844,9 +11844,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: -1.5, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -12016,8 +12016,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 7217721204117323071, guid: aab16a4302a8e6f42b8210fd238df5d9, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -12048,9 +12048,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -12126,12 +12126,12 @@ MonoBehaviour:
       suppressPhaseFill: 0
       impactDelay: -1
       castVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 4830120947244407081, guid: aed72d31ffc3bc64e87a134b5ba32c2c, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
-        attachPolicy: 0
+        anchor: 1
+        attachPolicy: 1
         spawnDelay: 0
         scaleMultiplier: 1
         phaseScaleCurve:
@@ -12158,9 +12158,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -12330,11 +12330,11 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       projectileVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 507240555571672318, guid: 575d2b7ecb53fd54d8643d7c8b1d7fb7, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
-        anchor: 2
+        anchor: 1
         attachPolicy: 0
         spawnDelay: 0
         scaleMultiplier: 1
@@ -12362,24 +12362,24 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
-          enabled: 0
+          enabled: 1
           start:
-            anchor: 0
-            offset: {x: 0, y: 0, z: 0}
+            anchor: 1
+            offset: {x: 1, y: 0, z: 0}
             followAnchor: 0
           end:
             anchor: 2
             offset: {x: 0, y: 0, z: 0}
             followAnchor: 0
-          durationSource: 0
+          durationSource: 2
           speedUnitsPerSecond: 10
           spriteTimingMode: 0
-          explicitDurationSeconds: 0.2
+          explicitDurationSeconds: 0.42
           travelProgressCurve:
             serializedVersion: 2
             m_Curve:
@@ -12404,7 +12404,7 @@ MonoBehaviour:
             m_PreInfinity: 2
             m_PostInfinity: 2
             m_RotationOrder: 4
-          worldYArc: 0
+          worldYArc: 2.2
           startScaleMultiplier: {x: 1, y: 1, z: 1}
           endScaleMultiplier: {x: 1, y: 1, z: 1}
           scaleCurve:
@@ -12432,8 +12432,8 @@ MonoBehaviour:
             m_PostInfinity: 2
             m_RotationOrder: 4
       impactVfx:
-        enabled: 0
-        vfxPrefab: {fileID: 0}
+        enabled: 1
+        vfxPrefab: {fileID: 7217721204117323071, guid: aab16a4302a8e6f42b8210fd238df5d9, type: 3}
         phaseStartSound: {fileID: 0}
         postFxCue: {fileID: 0}
         anchor: 2
@@ -12464,9 +12464,9 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        spawnOffset: {x: 0, y: 0, z: 0}
-        cameraDepthOffset: 0
-        sortingOrderOffset: 0
+        spawnOffset: {x: 0, y: 2, z: 0}
+        cameraDepthOffset: 0.35
+        sortingOrderOffset: 100
         persistent: 0
         travel:
           enabled: 0
@@ -12542,12 +12542,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8215018274281074588, guid: dece3d1a23792a440a13db75d62db4f8, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 0
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -12574,9 +12574,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -12848,8 +12848,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 5480346516123031571, guid: 48e1911db5dadf24da25d40e280f0cfc, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -12880,9 +12880,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -12958,12 +12958,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8215018274281074588, guid: dece3d1a23792a440a13db75d62db4f8, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 0
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -12990,9 +12990,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -13264,8 +13264,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 3679192453581824023, guid: 826d82e666f49b54fa088c74fbf79d64, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -13296,9 +13296,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -13374,12 +13374,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8215018274281074588, guid: dece3d1a23792a440a13db75d62db4f8, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 0
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -13406,9 +13406,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -13680,8 +13680,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 3379706668729933226, guid: a24b33247075e8e4988803b7b25077dc, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -13712,9 +13712,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -13790,12 +13790,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8215018274281074588, guid: dece3d1a23792a440a13db75d62db4f8, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 0
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -13822,9 +13822,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -14096,11 +14096,11 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 7639606500911073908, guid: 26e272bdad3b2b745923820e7ae473a3, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
+      anchor: 3
       attachPolicy: 0
       spawnDelay: 0
       scaleMultiplier: 1
@@ -14128,9 +14128,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 1.4, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -14206,12 +14206,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8215018274281074588, guid: dece3d1a23792a440a13db75d62db4f8, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 0
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -14238,9 +14238,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -14512,8 +14512,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 3351501539043156574, guid: 5ce5edb9c15f4154f859b36af83c87f5, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -14544,9 +14544,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 1.4, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -14622,12 +14622,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8215018274281074588, guid: dece3d1a23792a440a13db75d62db4f8, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 0
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -14654,9 +14654,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -14928,8 +14928,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 2555534950506052363, guid: 1af197dab47905a4e91dac61c68a3d67, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -14960,9 +14960,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 2, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -15038,12 +15038,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8215018274281074588, guid: dece3d1a23792a440a13db75d62db4f8, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 0
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -15070,9 +15070,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -15344,8 +15344,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 6601693472226307443, guid: 9e09ed167759d1d4d9ddb9f686e79af5, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -15376,9 +15376,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -15454,12 +15454,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8215018274281074588, guid: dece3d1a23792a440a13db75d62db4f8, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 0
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -15486,9 +15486,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -15760,8 +15760,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8280454534499098437, guid: 9209efe71d8c6bc45b9e305b5ceef005, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -15792,9 +15792,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 2, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -15870,12 +15870,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8215018274281074588, guid: dece3d1a23792a440a13db75d62db4f8, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 0
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -15902,9 +15902,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -16176,8 +16176,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 9183653819093355685, guid: 3768919fbf1143c4dbe63459445dbf2c, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -16208,9 +16208,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 2, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -16388,8 +16388,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     strikeVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 599490084145737109, guid: 7e781440257d27f439162af9d7c9e651, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -16420,9 +16420,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: -1.5, y: 2, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -16592,8 +16592,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 6903203342355854484, guid: 153c2cea2fc7add4496598479a0c3717, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -16624,9 +16624,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 2, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -16702,12 +16702,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 1604951077161169875, guid: 4dd45658987a40d43823fd8292dbe033, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 1
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -16734,9 +16734,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 2, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -16906,11 +16906,11 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     projectileVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 84487358929938072, guid: 43dc2b10ee8c0704aa100ee320261cb0, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
+      anchor: 1
       attachPolicy: 0
       spawnDelay: 0
       scaleMultiplier: 1
@@ -16938,24 +16938,24 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 2, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
-        enabled: 0
+        enabled: 1
         start:
-          anchor: 0
-          offset: {x: 0, y: 0, z: 0}
+          anchor: 1
+          offset: {x: 1, y: 0, z: 0}
           followAnchor: 0
         end:
           anchor: 2
           offset: {x: 0, y: 0, z: 0}
           followAnchor: 0
-        durationSource: 0
+        durationSource: 2
         speedUnitsPerSecond: 10
         spriteTimingMode: 0
-        explicitDurationSeconds: 0.2
+        explicitDurationSeconds: 0.3
         travelProgressCurve:
           serializedVersion: 2
           m_Curve:
@@ -16980,7 +16980,7 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        worldYArc: 0
+        worldYArc: 0.35
         startScaleMultiplier: {x: 1, y: 1, z: 1}
         endScaleMultiplier: {x: 1, y: 1, z: 1}
         scaleCurve:
@@ -17008,8 +17008,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 6903203342355854484, guid: 153c2cea2fc7add4496598479a0c3717, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -17040,9 +17040,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 2, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -17118,12 +17118,12 @@ MonoBehaviour:
     suppressPhaseFill: 0
     impactDelay: -1
     castVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 8215018274281074588, guid: dece3d1a23792a440a13db75d62db4f8, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
-      anchor: 2
-      attachPolicy: 0
+      anchor: 0
+      attachPolicy: 1
       spawnDelay: 0
       scaleMultiplier: 1
       phaseScaleCurve:
@@ -17150,9 +17150,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0
@@ -17424,8 +17424,8 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     impactVfx:
-      enabled: 0
-      vfxPrefab: {fileID: 0}
+      enabled: 1
+      vfxPrefab: {fileID: 6150190550300639292, guid: e6b00d2bfa53b8c428d0a5fdbe64744e, type: 3}
       phaseStartSound: {fileID: 0}
       postFxCue: {fileID: 0}
       anchor: 2
@@ -17456,9 +17456,9 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-      spawnOffset: {x: 0, y: 0, z: 0}
-      cameraDepthOffset: 0
-      sortingOrderOffset: 0
+      spawnOffset: {x: 0, y: 3.1, z: 0}
+      cameraDepthOffset: 0.35
+      sortingOrderOffset: 100
       persistent: 0
       travel:
         enabled: 0

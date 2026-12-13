@@ -1072,7 +1072,9 @@ namespace Chainbound.Combat
                 target,
                 null,
                 orbProfile,
-                CaptureEffectVector.None,
+                new CaptureEffectVector(EquipmentWorkbench.Bonus("scan"), EquipmentWorkbench.Bonus("capture_stability") * 100,
+                    EquipmentWorkbench.Bonus("capture_band_width") * 100, EquipmentWorkbench.Bonus("capture_lock_rate") * 100,
+                    EquipmentWorkbench.Bonus("capture_time") * 100),
                 CaptureEffectVector.None,
                 balance);
             if (!string.IsNullOrEmpty(alertnessKey))

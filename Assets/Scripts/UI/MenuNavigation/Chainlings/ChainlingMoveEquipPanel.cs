@@ -2,15 +2,44 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Chainbound.Combat;
+using SignalJam.UI.MenuNavigation.PartyTab;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SignalJam.UI.MenuNavigation
 {
+    /// <summary>
+    /// MOVES page of the Chainling dossier: the loadout slots on top (4 plus one per Cycle, up to 9), then only the owned
+    /// moves this Chainling can equip, and a details card for whatever has focus. A on a filled slot removes the move, A
+    /// on a free move files it into the first open slot, and when every slot is full it asks which slot to swap out.
+    /// Moves that don't fit are counted in one line instead of listed. Read-only during a capture reveal. The slot holding
+    /// the move the Chainling had when it was caught gets an AT CAPTURE stamp, and its card says so.
+    /// The layout is authored in ChainlingDetailView.prefab (MovesPage/Content); this fills it from the move inventory.
+    /// </summary>
     [DisallowMultipleComponent]
     public class ChainlingMoveEquipPanel : MonoBehaviour
     {
+        private const int PageNumber = 2;
+
+        private enum RowKind
+        {
+            FilledSlot,
+            EmptySlot,
+            Move,
+        }
+
+        private sealed class RowData
+        {
+            public RowKind kind;
+            public int slot = -1;
+            public MenuMoveItem move;
+            public LoadoutValidationResult validation;
+            /// <summary>A filled slot holding the move the Chainling had when it was caught.</summary>
+            public bool atCapture;
+        }
+
         [Header("Services")]
         [SerializeField] private MonoBehaviour moveInventoryProviderBehaviour;
         [SerializeField] private MonoBehaviour moveEquipServiceBehaviour;
@@ -18,61 +47,81 @@ namespace SignalJam.UI.MenuNavigation
         [Header("Data")]
         [SerializeField] private SpeciesDatabaseSO speciesDatabase;
         [SerializeField] private MoveDatabaseSO moveDatabase;
+        [SerializeField] private TypeIconPaletteSO typeIcons;
+        [SerializeField] private PartyTabMoveRarityPaletteSO rarityPalette;
 
-        [Header("UI")]
-        [SerializeField] private TMP_Text headingLabel;
+        [Header("File header")]
+        [SerializeField] private TMP_Text fileLabel;
         [SerializeField] private TMP_Text slotSummaryLabel;
-        [SerializeField] private TMP_Text statusLabel;
-        [Tooltip("The authored scroll content for the unified inventory list.")]
-        [SerializeField] private RectTransform moveRowsRoot;
-        [Tooltip("Inactive pooled move-row template inside MoveRowsRoot.")]
-        [SerializeField] private Button moveRowTemplate;
-        [Tooltip("Focusable non-move placeholder shown while the inventory is empty or loading.")]
-        [SerializeField] private Button emptyStateButton;
-        [SerializeField] private RectTransform equippedRoot;
-        [SerializeField] private RectTransform availableRoot;
-        [SerializeField] private Button refreshButton;
-        [Tooltip("Legacy authored labels retained so existing prefabs deserialize. The unified list ignores them.")]
-        [SerializeField] private TMP_Text[] loadoutRowLabels;
 
-        private readonly List<Button> moveButtons = new List<Button>();
+        [Header("Loadout slots")]
+        [SerializeField] private RectTransform loadoutRoot;
+        [Tooltip("Inactive slot row cloned once per open or filled slot.")]
+        [SerializeField] private DossierRowView slotTemplate;
+        [SerializeField] private TMP_Text nextSlotNote;
+
+        [Header("Moves that fit")]
+        [Tooltip("The scroll content (Content/Viewport/Rows).")]
+        [SerializeField] private RectTransform moveRowsRoot;
+        [SerializeField] private RectTransform fitRoot;
+        [Tooltip("Inactive move row cloned once per move that fits.")]
+        [SerializeField] private DossierRowView moveRowTemplate;
+        [SerializeField] private TMP_Text fitHeading;
+        [SerializeField] private TMP_Text moreNote;
+        [Tooltip("Shown instead of move rows while loading or when nothing fits.")]
+        [SerializeField] private TMP_Text emptyStateLabel;
+
+        [Header("Details card")]
+        [SerializeField] private Image detailIcon;
+        [SerializeField] private Image detailPip;
+        [SerializeField] private TMP_Text detailName;
+        [SerializeField] private TMP_Text detailMeta;
+        [SerializeField] private TMP_Text detailStats;
+        [SerializeField] private TMP_Text detailEffect;
+        [SerializeField] private TMP_Text detailHint;
+        [SerializeField] private TMP_Text statusLabel;
+
+        [Header("Chip inks")]
+        [SerializeField] private Color freeInk = new Color(0.216f, 0.306f, 0.290f, 1f);
+        [SerializeField] private Color takenInk = new Color(0.384f, 0.333f, 0.396f, 1f);
+        [SerializeField] private Color swapInk = new Color(0.702f, 0.220f, 0.192f, 1f);
+
+        private readonly List<DossierRowView> slotRows = new List<DossierRowView>();
+        private readonly List<DossierRowView> moveRows = new List<DossierRowView>();
         private readonly List<MenuMoveItem> equippedMoves = new List<MenuMoveItem>();
-        private readonly List<MenuMoveItem> allMoves = new List<MenuMoveItem>();
+        private readonly List<MenuMoveItem> fittingMoves = new List<MenuMoveItem>();
         private PlayerRosterEntry entry;
         private MoveInventorySnapshot inventory;
+        private MenuMoveItem pendingSwap;
+        private int hiddenCount;
+        private int bindVersion;
         private bool isBusy;
+        private bool loadFailed;
         private bool readOnly;
 
         public event Action LoadoutChanged;
         public event Action NavigationChanged;
+        /// <summary>The account's move inventory as last loaded (null when it failed).</summary>
+        public event Action<MoveInventorySnapshot> InventoryLoaded;
+
+        public MoveInventorySnapshot Inventory => inventory;
+
+        /// <summary>
+        /// False for a capture that has no server id yet (a practice capture, or a grant whose id hasn't arrived).
+        /// Such a Chainling has no server loadout, so its slots come from the snapshot and nothing can be filed on it.
+        /// </summary>
+        private bool IsFiled => entry?.snapshot != null && !string.IsNullOrWhiteSpace(entry.snapshot.backendChainlingId);
 
         public void SetReadOnly(bool value)
         {
             readOnly = value;
-            RefreshLabels();
-            RefreshMoveButtons();
+            pendingSwap = null;
+            RefreshRows();
         }
 
-        private void Awake()
-        {
-            EnsureBuilt();
-        }
-
+        /// <summary>The authored prefab carries the layout; nothing is built at runtime.</summary>
         public void BuildDefaultLayoutForEditor()
         {
-            EnsureBuilt();
-        }
-
-        private void OnEnable()
-        {
-            if (refreshButton != null)
-                refreshButton.onClick.AddListener(HandleRefreshClicked);
-        }
-
-        private void OnDisable()
-        {
-            if (refreshButton != null)
-                refreshButton.onClick.RemoveListener(HandleRefreshClicked);
         }
 
         public void Configure(
@@ -93,71 +142,157 @@ namespace SignalJam.UI.MenuNavigation
 
         public void Bind(PlayerRosterEntry rosterEntry)
         {
-            EnsureBuilt();
             entry = rosterEntry;
             inventory = null;
-            RefreshLabels();
-            _ = RefreshInventoryAsync();
+            pendingSwap = null;
+            loadFailed = false;
+            bindVersion++;
+            if (slotTemplate != null)
+                slotTemplate.gameObject.SetActive(false);
+            if (moveRowTemplate != null)
+                moveRowTemplate.gameObject.SetActive(false);
+
+            SpeciesDefinitionSO species = ResolveSpecies();
+            if (fileLabel != null)
+                fileLabel.text = DossierCopy.FileLine(
+                    DossierCopy.ResolveSpeciesNumber(speciesDatabase, entry?.snapshot != null ? entry.snapshot.speciesId : ""),
+                    PageNumber);
+            if (fitHeading != null)
+                fitHeading.text = species != null
+                    ? $"MOVES THAT FIT  ·  {MoveSelectDisplayUtility.FormatTypeName(species.primaryType).ToUpperInvariant()}"
+                    : "MOVES THAT FIT";
+
+            RebuildLists();
+            RefreshRows();
+            ShowDetails(null);
+            _ = RefreshInventoryAsync(bindVersion);
         }
 
-        private void HandleRefreshClicked()
-        {
-            if (!isBusy)
-                _ = RefreshInventoryAsync();
-        }
-
-        private async Task RefreshInventoryAsync()
+        private async Task RefreshInventoryAsync(int version)
         {
             if (entry == null || entry.snapshot == null)
             {
-                SetStatus("Select a Chainling to manage moves.");
+                SetStatus("");
                 return;
             }
 
             IMoveInventoryProvider provider = ResolveMoveInventoryProvider();
             if (provider == null)
             {
-                SetStatus("No move inventory provider was found.");
+                SetStatus("Move inventory is offline.");
                 return;
             }
 
-            SetBusy(true, "Loading move inventory...");
+            isBusy = true;
+            SetStatus("Opening the move file…");
             var session = GameSessionContext.Instance;
-            inventory = await provider.FetchMoveInventoryAsync(
+            MoveInventorySnapshot loaded = await provider.FetchMoveInventoryAsync(
                 session != null ? session.PlayerProfileId : "",
                 session != null ? session.WalletAddress : "");
-            SetBusy(false, inventory == null ? "Move inventory failed to load." : "");
+            if (this == null || version != bindVersion)
+                return;
+
+            isBusy = false;
+            inventory = loaded;
+            loadFailed = inventory == null;
+            SetStatus(loadFailed ? "The move file didn't load. Try again later." : "");
             RebuildLists();
-            RefreshLabels();
-            RefreshMoveButtons();
+            RefreshRows();
+            InventoryLoaded?.Invoke(inventory);
+        }
+
+        private void HandleRowPressed(DossierRowView row)
+        {
+            if (row == null || !(row.Payload is RowData data))
+                return;
+
+            if (isBusy)
+            {
+                SetStatus("One moment, the file is still updating.");
+                return;
+            }
+
+            if (readOnly || !IsFiled)
+            {
+                SetStatus(DossierCopy.ReadOnlyMoves);
+                return;
+            }
+
+            if (inventory == null)
+            {
+                SetStatus("The move file isn't open yet.");
+                return;
+            }
+
+            switch (data.kind)
+            {
+                case RowKind.FilledSlot:
+                    if (pendingSwap != null)
+                        SwapInto(data);
+                    else
+                        UnequipMove(data.move);
+                    break;
+                case RowKind.EmptySlot:
+                    if (pendingSwap != null)
+                    {
+                        MenuMoveItem pending = pendingSwap;
+                        pendingSwap = null;
+                        EquipMove(pending);
+                    }
+                    else
+                    {
+                        SelectFirstFreeMove();
+                    }
+                    break;
+                case RowKind.Move:
+                    HandleMovePressed(data);
+                    break;
+            }
+        }
+
+        private void HandleMovePressed(RowData data)
+        {
+            MenuMoveItem move = data.move;
+            if (pendingSwap != null && ReferenceEquals(pendingSwap, move))
+            {
+                pendingSwap = null;
+                SetStatus("Swap cancelled.");
+                RefreshRows();
+                return;
+            }
+
+            string blocked = BlockedReason(move);
+            if (!string.IsNullOrEmpty(blocked))
+            {
+                SetStatus(blocked);
+                return;
+            }
+
+            if (data.validation.isValid)
+            {
+                EquipMove(move);
+                return;
+            }
+
+            if (data.validation.error == LoadoutValidationError.NoSlotsAvailable && equippedMoves.Count > 0)
+            {
+                pendingSwap = move;
+                SetStatus(DossierCopy.SlotsFullHint);
+                RefreshRows();
+                SelectSlotRow(0);
+                return;
+            }
+
+            SetStatus(data.validation.message);
         }
 
         private async void EquipMove(MenuMoveItem move)
         {
-            if (readOnly || isBusy || move == null || entry == null || entry.snapshot == null)
+            if (move == null || entry?.snapshot == null)
                 return;
 
-            if (move.bindSealed)
-            {
-                SetStatus("This move is sealed into the Chainling archive and cannot be equipped.");
-                return;
-            }
-
-            if (move.escrowLocked || move.locked)
-            {
-                SetStatus("This move is escrowed in PvP and cannot be equipped.");
-                return;
-            }
-
-            if (!string.IsNullOrWhiteSpace(move.equippedChainlingId))
-            {
-                SetStatus($"{EquippedMark(move)}. Remove it there before equipping it here.");
-                return;
-            }
-
-            ChainlingLoadout loadout = BuildLoadout();
-            MoveInstance instance = move.ToMoveInstance(moveDatabase);
-            LoadoutValidationResult validation = loadout.CanEquip(instance);
+            ChainlingLoadout loadout = BuildLoadout(null);
+            LoadoutValidationResult validation = loadout.CanEquip(move.ToMoveInstance(moveDatabase));
             if (!validation.isValid)
             {
                 SetStatus(validation.message);
@@ -167,31 +302,26 @@ namespace SignalJam.UI.MenuNavigation
             int slot = FindFirstFreeSlot(loadout.MaxSlots);
             if (slot < 0)
             {
-                SetStatus("No loadout slots are available.");
+                SetStatus("No open slot.");
                 return;
             }
 
-            await PersistMoveMutation(slot, move.moveItemId, "Equipping move...");
+            await PersistMoveMutation(slot, move.moveItemId, $"Filing {GetMoveName(move)}…", $"{GetMoveName(move)} filed in slot {slot + 1}.");
         }
 
         private async void UnequipMove(MenuMoveItem move)
         {
-            if (readOnly || isBusy || move == null || entry == null || entry.snapshot == null)
+            if (move == null || entry?.snapshot == null)
                 return;
 
-            if (move.bindSealed)
+            string locked = LockReason(move);
+            if (!string.IsNullOrEmpty(locked))
             {
-                SetStatus("This move is sealed into the Chainling archive and cannot be unequipped.");
+                SetStatus(locked);
                 return;
             }
 
-            if (move.escrowLocked || move.locked)
-            {
-                SetStatus("This move is escrowed in PvP and cannot be unequipped.");
-                return;
-            }
-
-            LoadoutValidationResult validation = BuildLoadout().CanUnequip(move.ToMoveInstance(moveDatabase));
+            LoadoutValidationResult validation = BuildLoadout(null).CanUnequip(move.ToMoveInstance(moveDatabase));
             if (!validation.isValid)
             {
                 SetStatus(validation.message);
@@ -201,71 +331,530 @@ namespace SignalJam.UI.MenuNavigation
             int slot = move.equippedSlot >= 0 ? move.equippedSlot : FindSlotForMove(move.moveItemId);
             if (slot < 0)
             {
-                SetStatus("Could not resolve the equipped slot for this move.");
+                SetStatus("Couldn't find that move's slot.");
                 return;
             }
 
-            await PersistMoveMutation(slot, "", "Unequipping move...");
+            await PersistMoveMutation(slot, "", $"Removing {GetMoveName(move)}…", $"{GetMoveName(move)} removed from slot {slot + 1}.");
         }
 
-        private async Task PersistMoveMutation(int slot, string moveItemId, string busyMessage)
+        private async void SwapInto(RowData slotRow)
+        {
+            MenuMoveItem incoming = pendingSwap;
+            MenuMoveItem outgoing = slotRow.move;
+            if (incoming == null || outgoing == null)
+                return;
+
+            string locked = LockReason(outgoing);
+            if (!string.IsNullOrEmpty(locked))
+            {
+                SetStatus(locked);
+                return;
+            }
+
+            LoadoutValidationResult validation = BuildLoadout(outgoing).CanEquip(incoming.ToMoveInstance(moveDatabase));
+            if (!validation.isValid)
+            {
+                SetStatus(validation.message);
+                return;
+            }
+
+            pendingSwap = null;
+            int slot = outgoing.equippedSlot >= 0 ? outgoing.equippedSlot : FindSlotForMove(outgoing.moveItemId);
+            await PersistMoveMutation(
+                slot,
+                incoming.moveItemId,
+                $"Swapping in {GetMoveName(incoming)}…",
+                $"{GetMoveName(incoming)} replaced {GetMoveName(outgoing)}.");
+        }
+
+        private async Task PersistMoveMutation(int slot, string moveItemId, string busyMessage, string doneMessage)
         {
             IMenuMoveEquipService service = ResolveMoveEquipService();
             if (service == null)
             {
-                SetStatus("No move equip service was found.");
+                SetStatus("Move changes are offline.");
                 return;
             }
 
             var session = GameSessionContext.Instance;
-            string chainlingId = entry != null && entry.snapshot != null ? entry.snapshot.backendChainlingId : "";
-            SetBusy(true, busyMessage);
+            string chainlingId = entry?.snapshot != null ? entry.snapshot.backendChainlingId : "";
+            int version = bindVersion;
+            isBusy = true;
+            SetStatus(busyMessage);
             MenuMutationResult result = await service.EquipMoveAsync(
                 session != null ? session.PlayerProfileId : "",
                 session != null ? session.WalletAddress : "",
                 chainlingId,
                 slot,
                 moveItemId);
+            if (this == null || version != bindVersion)
+                return;
 
+            isBusy = false;
             if (result == null || !result.success)
             {
-                SetBusy(false, result != null ? result.error : "Move mutation failed.");
+                SetStatus(result != null && !string.IsNullOrWhiteSpace(result.error) ? result.error : "That change didn't go through.");
                 return;
             }
 
             LoadoutChanged?.Invoke();
-            await RefreshInventoryAsync();
-            SetStatus(string.IsNullOrWhiteSpace(moveItemId) ? "Move unequipped." : "Move equipped.");
+            await RefreshInventoryAsync(version);
+            SetStatus(doneMessage);
         }
 
         private void RebuildLists()
         {
             equippedMoves.Clear();
-            allMoves.Clear();
-
-            if (inventory == null || inventory.moves == null || entry == null || entry.snapshot == null)
+            fittingMoves.Clear();
+            hiddenCount = 0;
+            if (entry?.snapshot == null)
+                return;
+            // An unfiled capture shares the empty id with every unequipped inventory move, so matching on it would
+            // pull the whole free list into this Chainling's slots and drop its move at capture.
+            bool filed = IsFiled;
+            if (inventory?.moves == null || !filed)
+                AddSnapshotPlaceholders();
+            if (inventory?.moves == null)
                 return;
 
-            string chainlingId = entry.snapshot.backendChainlingId ?? "";
+            string chainlingId = entry.snapshot.backendChainlingId;
+            SpeciesDefinitionSO species = ResolveSpecies();
             for (int i = 0; i < inventory.moves.Count; i++)
             {
                 MenuMoveItem move = inventory.moves[i];
                 if (move == null)
                     continue;
-
-                allMoves.Add(move);
-                if (string.Equals(move.equippedChainlingId, chainlingId, StringComparison.Ordinal))
+                if (filed && string.Equals(move.equippedChainlingId, chainlingId, StringComparison.Ordinal))
+                {
                     equippedMoves.Add(move);
+                    continue;
+                }
+
+                if (Fits(move, species))
+                    fittingMoves.Add(move);
+                else
+                    hiddenCount++;
             }
 
             equippedMoves.Sort((a, b) => a.equippedSlot.CompareTo(b.equippedSlot));
-            allMoves.Sort((a, b) => CompareMoveRows(a, b, chainlingId));
+            fittingMoves.Sort(CompareFittingMoves);
         }
 
-        private ChainlingLoadout BuildLoadout()
+        /// <summary>Until the inventory arrives, the slots show the moves the snapshot says are equipped.</summary>
+        private void AddSnapshotPlaceholders()
+        {
+            List<string> ids = entry.snapshot.moveIds;
+            for (int i = 0; ids != null && i < ids.Count; i++)
+            {
+                if (string.IsNullOrWhiteSpace(ids[i]))
+                    continue;
+                equippedMoves.Add(new MenuMoveItem
+                {
+                    moveId = ids[i].Trim(),
+                    equippedSlot = i,
+                    equippedChainlingId = entry.snapshot.backendChainlingId,
+                    equippedChainlingName = entry.snapshot.displayName,
+                });
+            }
+        }
+
+        private bool Fits(MenuMoveItem move, SpeciesDefinitionSO species)
+        {
+            MoveDefinitionSO def = moveDatabase != null ? moveDatabase.GetById(move.moveId) : null;
+            if (species == null || def == null)
+                return false;
+            ChainlingSnapshot snapshot = entry.snapshot;
+            return SpeciesMoveEquipRules.Evaluate(
+                species,
+                snapshot.isEntangled,
+                snapshot.isEntangled ? snapshot.entangledType : ChainlingType.None,
+                def.moveId,
+                def.baseType,
+                speciesDatabase).isValid;
+        }
+
+        /// <summary>Free moves first (the ones a press can file), then sealed or escrowed ones, then moves on other Chainlings.</summary>
+        private int CompareFittingMoves(MenuMoveItem left, MenuMoveItem right)
+        {
+            int leftGroup = ListGroup(left);
+            int rightGroup = ListGroup(right);
+            if (leftGroup != rightGroup)
+                return leftGroup.CompareTo(rightGroup);
+
+            MoveDefinitionSO leftDef = moveDatabase != null ? moveDatabase.GetById(left.moveId) : null;
+            MoveDefinitionSO rightDef = moveDatabase != null ? moveDatabase.GetById(right.moveId) : null;
+            int rarity = (rightDef != null ? (int)rightDef.rarity : -1).CompareTo(leftDef != null ? (int)leftDef.rarity : -1);
+            if (rarity != 0)
+                return rarity;
+            return string.Compare(GetMoveName(left), GetMoveName(right), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static int ListGroup(MenuMoveItem move)
+        {
+            if (!string.IsNullOrWhiteSpace(move.equippedChainlingId))
+                return 2;
+            return string.IsNullOrEmpty(LockReason(move)) ? 0 : 1;
+        }
+
+        private void RefreshRows()
+        {
+            ChainlingSnapshot snapshot = entry?.snapshot;
+            ChainlingLoadout loadout = BuildLoadout(null);
+            int maxSlots = loadout.MaxSlots;
+            if (slotSummaryLabel != null)
+                slotSummaryLabel.text = DossierCopy.SlotSummary(loadout.UsedSlots, maxSlots);
+            if (nextSlotNote != null)
+            {
+                string note = snapshot != null ? DossierCopy.NextSlotNote(snapshot.rebirthCount) : "";
+                nextSlotNote.text = note;
+                nextSlotNote.gameObject.SetActive(!string.IsNullOrEmpty(note));
+            }
+
+            var slots = new List<RowData>();
+            int openCapacity = Mathf.Max(0, loadout.AvailableSlots);
+            bool captureStamped = false;
+            for (int slot = 0; slot < maxSlots; slot++)
+            {
+                MenuMoveItem occupant = FindEquippedInSlot(slot);
+                if (occupant != null)
+                {
+                    bool atCapture = !captureStamped && IsMoveAtCapture(occupant);
+                    captureStamped |= atCapture;
+                    slots.Add(new RowData { kind = RowKind.FilledSlot, slot = slot, move = occupant, atCapture = atCapture });
+                }
+                else if (openCapacity-- > 0)
+                {
+                    slots.Add(new RowData { kind = RowKind.EmptySlot, slot = slot });
+                }
+            }
+
+            EnsureRows(slotRows, slotTemplate, loadoutRoot, slots.Count, "Slot");
+            for (int i = 0; i < slotRows.Count; i++)
+            {
+                bool active = i < slots.Count;
+                slotRows[i].gameObject.SetActive(active);
+                if (active)
+                    BindSlotRow(slotRows[i], slots[i]);
+            }
+
+            var moves = new List<RowData>();
+            for (int i = 0; i < fittingMoves.Count; i++)
+            {
+                MenuMoveItem move = fittingMoves[i];
+                moves.Add(new RowData
+                {
+                    kind = RowKind.Move,
+                    move = move,
+                    validation = loadout.CanEquip(move.ToMoveInstance(moveDatabase)),
+                });
+            }
+
+            EnsureRows(moveRows, moveRowTemplate, fitRoot, moves.Count, "Move");
+            for (int i = 0; i < moveRows.Count; i++)
+            {
+                bool active = i < moves.Count;
+                moveRows[i].gameObject.SetActive(active);
+                if (active)
+                    BindMoveRow(moveRows[i], moves[i]);
+            }
+
+            if (emptyStateLabel != null)
+            {
+                emptyStateLabel.gameObject.SetActive(moves.Count == 0);
+                emptyStateLabel.text = inventory != null
+                    ? "No other owned moves fit this Chainling."
+                    : loadFailed
+                        ? "The move file isn't available right now."
+                        : "Opening the move file…";
+            }
+
+            if (moreNote != null)
+            {
+                SpeciesDefinitionSO species = ResolveSpecies();
+                string note = DossierCopy.DontFitNote(hiddenCount, species != null ? species.primaryType : ChainlingType.None);
+                moreNote.text = note;
+                moreNote.gameObject.SetActive(!string.IsNullOrEmpty(note));
+            }
+
+            RestoreSelection();
+            NavigationChanged?.Invoke();
+        }
+
+        private void BindSlotRow(DossierRowView row, RowData data)
+        {
+            row.Payload = data;
+            row.SetValue($"SLOT {data.slot + 1}");
+            if (data.kind == RowKind.EmptySlot)
+            {
+                row.SetTitle(pendingSwap != null ? $"FILE {GetMoveName(pendingSwap).ToUpperInvariant()} HERE" : "EMPTY SLOT");
+                row.SetMeta(pendingSwap != null ? "" : "Pick a move below");
+                row.SetIcon(null);
+                row.SetPip(null);
+                row.SetChip("", freeInk);
+                row.SetStamp("");
+                row.SetLocked(false);
+                return;
+            }
+
+            MoveDefinitionSO def = moveDatabase != null ? moveDatabase.GetById(data.move.moveId) : null;
+            row.SetTitle(GetMoveName(data.move));
+            row.SetMeta(BuildMeta(def, data.move));
+            row.SetIcon(def != null && typeIcons != null ? typeIcons.GetIcon(def.baseType) : null);
+            row.SetPip(def != null && rarityPalette != null ? rarityPalette.ResolveRarityColor(def.rarity, false) : (Color?)null);
+            row.SetStamp(data.atCapture ? DossierCopy.MoveAtCaptureStamp : "");
+            bool sealedOrEscrowed = data.move.bindSealed || data.move.escrowLocked || data.move.locked;
+            row.SetLocked(sealedOrEscrowed);
+            if (pendingSwap != null)
+                row.SetChip("SWAP", swapInk);
+            else
+                row.SetChip(ChainlingLoadout.GetSlotCost(data.move.ToMoveInstance(moveDatabase)) > 1 ? "2 SLOTS" : "", takenInk);
+        }
+
+        private void BindMoveRow(DossierRowView row, RowData data)
+        {
+            row.Payload = data;
+            MenuMoveItem move = data.move;
+            MoveDefinitionSO def = moveDatabase != null ? moveDatabase.GetById(move.moveId) : null;
+            row.SetTitle(GetMoveName(move));
+            row.SetMeta(BuildMeta(def, move));
+            row.SetValue("");
+            row.SetIcon(def != null && typeIcons != null ? typeIcons.GetIcon(def.baseType) : null);
+            row.SetPip(def != null && rarityPalette != null ? rarityPalette.ResolveRarityColor(def.rarity, false) : (Color?)null);
+            row.SetLocked(move.bindSealed || move.escrowLocked || move.locked);
+
+            if (pendingSwap != null && ReferenceEquals(pendingSwap, move))
+                row.SetChip("SWAPPING", swapInk);
+            else if (!string.IsNullOrWhiteSpace(move.equippedChainlingId))
+                row.SetChip(DossierCopy.OwnerChip(move.equippedChainlingName), takenInk);
+            else if (move.bindSealed)
+                row.SetChip("SEALED", takenInk);
+            else if (move.escrowLocked || move.locked)
+                row.SetChip("ESCROW", takenInk);
+            else if (data.validation.error == LoadoutValidationError.DuplicateMove)
+                row.SetChip("IN LOADOUT", takenInk);
+            else if (data.validation.isValid || data.validation.error == LoadoutValidationError.NoSlotsAvailable)
+                row.SetChip("FREE", freeInk);
+            else
+                row.SetChip("CAN'T FILE", takenInk);
+        }
+
+        private void HandleRowFocused(DossierRowView row)
+        {
+            ShowDetails(row != null ? row.Payload as RowData : null);
+        }
+
+        private void ShowDetails(RowData data)
+        {
+            MenuMoveItem move = data?.move;
+            MoveDefinitionSO def = move != null && moveDatabase != null ? moveDatabase.GetById(move.moveId) : null;
+            if (data != null && data.kind == RowKind.EmptySlot)
+            {
+                SetDetail(null, null, $"SLOT {data.slot + 1}  ·  OPEN", "", "", "An open slot. Any move from the list below can go here.", pendingSwap != null
+                    ? $"Press to file {GetMoveName(pendingSwap)} here."
+                    : "Press to jump to the moves that fit.");
+                return;
+            }
+
+            if (move == null)
+            {
+                SetDetail(null, null, "MOVE CARD", "", "", "Highlight a slot or a move to read its card.", "");
+                return;
+            }
+
+            Sprite icon = def != null && typeIcons != null ? typeIcons.GetIcon(def.baseType) : null;
+            Color? pip = def != null && rarityPalette != null ? rarityPalette.ResolveRarityColor(def.rarity, false) : (Color?)null;
+            string effect = def != null && !string.IsNullOrWhiteSpace(def.description) ? def.description.Trim() : "";
+            SetDetail(icon, pip, GetMoveName(move).ToUpperInvariant(), DossierCopy.MoveCardMeta(def), def != null ? MoveDetailsCopy.Stats(def) : "", effect, BuildFooter(data));
+        }
+
+        /// <summary>The card's footer: the move-at-capture line when it applies, then what a press does here.</summary>
+        private string BuildFooter(RowData data)
+        {
+            string hint = BuildHint(data);
+            if (!data.atCapture)
+                return hint;
+            return string.IsNullOrEmpty(hint) ? DossierCopy.MoveAtCaptureNote : $"{DossierCopy.MoveAtCaptureNote}\n{hint}";
+        }
+
+        private string BuildHint(RowData data)
+        {
+            if (readOnly || !IsFiled)
+                return "Read only while the capture is filed.";
+            MenuMoveItem move = data.move;
+            if (data.kind == RowKind.FilledSlot)
+            {
+                string locked = LockReason(move);
+                if (!string.IsNullOrEmpty(locked))
+                    return locked;
+                if (pendingSwap != null)
+                    return $"Press to swap in {GetMoveName(pendingSwap)}.";
+                return inventory == null ? "" : "Press to remove it from the loadout.";
+            }
+
+            if (pendingSwap != null && ReferenceEquals(pendingSwap, move))
+                return "Press again to cancel the swap.";
+            string blocked = BlockedReason(move);
+            if (!string.IsNullOrEmpty(blocked))
+                return blocked;
+            if (data.validation.isValid)
+                return "Press to file it in the next open slot.";
+            if (data.validation.error == LoadoutValidationError.NoSlotsAvailable)
+                return "Press, then pick a slot to swap out.";
+            return data.validation.message;
+        }
+
+        private void SetDetail(Sprite icon, Color? pip, string name, string meta, string stats, string effect, string hint)
+        {
+            if (detailIcon != null)
+            {
+                detailIcon.sprite = icon;
+                detailIcon.enabled = icon != null;
+            }
+
+            if (detailPip != null)
+            {
+                detailPip.enabled = pip.HasValue;
+                if (pip.HasValue)
+                    detailPip.color = pip.Value;
+            }
+
+            if (detailName != null) detailName.text = name ?? "";
+            if (detailMeta != null) detailMeta.text = meta ?? "";
+            if (detailStats != null) detailStats.text = stats ?? "";
+            if (detailEffect != null) detailEffect.text = effect ?? "";
+            if (detailHint != null) detailHint.text = hint ?? "";
+        }
+
+        private string BuildMeta(MoveDefinitionSO def, MenuMoveItem move)
+        {
+            string meta = DossierCopy.MoveMeta(def);
+            if (move != null && move.tier == MoveTier.Stamped)
+                meta = string.IsNullOrEmpty(meta) ? "Stamped" : $"{meta}  ·  Stamped";
+            return meta;
+        }
+
+        /// <summary>Why a move can't change slots at all (archive seal or PvP escrow); empty when it can.</summary>
+        private static string LockReason(MenuMoveItem move)
+        {
+            if (move == null)
+                return "";
+            if (move.bindSealed)
+                return "Sealed in the archive, so it can't be moved.";
+            if (move.escrowLocked || move.locked)
+                return "Held in PvP escrow, so it can't be moved.";
+            return "";
+        }
+
+        /// <summary>Why a listed move can't be filed here: locked, or equipped on another Chainling.</summary>
+        private static string BlockedReason(MenuMoveItem move)
+        {
+            string locked = LockReason(move);
+            if (!string.IsNullOrEmpty(locked))
+                return locked;
+            if (move != null && !string.IsNullOrWhiteSpace(move.equippedChainlingId))
+            {
+                string owner = string.IsNullOrWhiteSpace(move.equippedChainlingName) ? "another Chainling" : move.equippedChainlingName.Trim();
+                return $"Equipped on {owner}. Remove it there first.";
+            }
+
+            return "";
+        }
+
+        private void SelectFirstFreeMove()
+        {
+            for (int i = 0; i < moveRows.Count; i++)
+            {
+                DossierRowView row = moveRows[i];
+                if (row != null && row.gameObject.activeInHierarchy && row.Payload is RowData data &&
+                    string.IsNullOrWhiteSpace(data.move?.equippedChainlingId) &&
+                    (data.validation.isValid || data.validation.error == LoadoutValidationError.NoSlotsAvailable))
+                {
+                    Select(row);
+                    SetStatus("Pick a move to file in that slot.");
+                    return;
+                }
+            }
+
+            SetStatus("No free move fits this Chainling right now.");
+        }
+
+        private void SelectSlotRow(int index)
+        {
+            if (index >= 0 && index < slotRows.Count && slotRows[index].gameObject.activeInHierarchy)
+                Select(slotRows[index]);
+        }
+
+        private static void Select(DossierRowView row)
+        {
+            if (row != null && EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(row.gameObject);
+        }
+
+        /// <summary>Keeps gamepad focus on a live row when a refresh hides the row that had it.</summary>
+        private void RestoreSelection()
+        {
+            EventSystem events = EventSystem.current;
+            GameObject selected = events != null ? events.currentSelectedGameObject : null;
+            if (selected == null || selected.activeInHierarchy || !selected.transform.IsChildOf(transform))
+            {
+                if (selected != null && selected.activeInHierarchy && selected.GetComponent<DossierRowView>() is DossierRowView live)
+                    HandleRowFocused(live);
+                return;
+            }
+
+            DossierRowView fallback = LastActive(moveRows) ?? LastActive(slotRows);
+            if (fallback != null)
+                Select(fallback);
+        }
+
+        private static DossierRowView LastActive(List<DossierRowView> rows)
+        {
+            for (int i = rows.Count - 1; i >= 0; i--)
+            {
+                if (rows[i] != null && rows[i].gameObject.activeSelf)
+                    return rows[i];
+            }
+
+            return null;
+        }
+
+        private void EnsureRows(List<DossierRowView> rows, DossierRowView template, RectTransform parent, int count, string prefix)
+        {
+            if (template == null || parent == null)
+                return;
+
+            while (rows.Count < count)
+            {
+                DossierRowView row = Instantiate(template, parent);
+                row.name = $"{prefix}_{rows.Count:D2}";
+                row.gameObject.SetActive(true);
+                row.Focused += HandleRowFocused;
+                if (row.Button != null)
+                {
+                    DossierRowView captured = row;
+                    row.Button.onClick.AddListener(() => HandleRowPressed(captured));
+                }
+
+                rows.Add(row);
+            }
+        }
+
+        private MenuMoveItem FindEquippedInSlot(int slot)
+        {
+            for (int i = 0; i < equippedMoves.Count; i++)
+            {
+                if (equippedMoves[i] != null && equippedMoves[i].equippedSlot == slot)
+                    return equippedMoves[i];
+            }
+
+            return null;
+        }
+
+        private ChainlingLoadout BuildLoadout(MenuMoveItem without)
         {
             SpeciesDefinitionSO species = ResolveSpecies();
-            var snapshot = entry != null ? entry.snapshot : null;
+            ChainlingSnapshot snapshot = entry?.snapshot;
             var loadout = new ChainlingLoadout
             {
                 speciesId = snapshot != null ? snapshot.speciesId : "",
@@ -282,7 +871,7 @@ namespace SignalJam.UI.MenuNavigation
             for (int i = 0; i < equippedMoves.Count; i++)
             {
                 MenuMoveItem move = equippedMoves[i];
-                if (move != null)
+                if (move != null && !ReferenceEquals(move, without))
                     loadout.equipped.Add(move.ToMoveInstance(moveDatabase));
             }
 
@@ -293,17 +882,7 @@ namespace SignalJam.UI.MenuNavigation
         {
             for (int slot = 0; slot < maxSlots; slot++)
             {
-                bool occupied = false;
-                for (int i = 0; i < equippedMoves.Count; i++)
-                {
-                    if (equippedMoves[i] != null && equippedMoves[i].equippedSlot == slot)
-                    {
-                        occupied = true;
-                        break;
-                    }
-                }
-
-                if (!occupied)
+                if (FindEquippedInSlot(slot) == null)
                     return slot;
             }
 
@@ -312,7 +891,7 @@ namespace SignalJam.UI.MenuNavigation
 
         private int FindSlotForMove(string moveItemId)
         {
-            if (inventory == null || inventory.loadouts == null)
+            if (inventory?.loadouts == null || entry?.snapshot == null)
                 return -1;
 
             for (int i = 0; i < inventory.loadouts.Count; i++)
@@ -327,192 +906,30 @@ namespace SignalJam.UI.MenuNavigation
             return -1;
         }
 
-        private void RefreshLabels()
-        {
-            SpeciesDefinitionSO species = ResolveSpecies();
-            string name = entry != null && entry.snapshot != null
-                ? (!string.IsNullOrWhiteSpace(entry.snapshot.displayName) ? entry.snapshot.displayName : entry.snapshot.speciesId)
-                : "Chainling";
-            if (headingLabel != null)
-                headingLabel.text = readOnly ? $"Move List - {name}" : $"Moves - {name}";
-
-            ChainlingLoadout loadout = BuildLoadout();
-            if (slotSummaryLabel != null)
-            {
-                string typeText = species != null
-                    ? species.secondaryType == ChainlingType.None
-                        ? species.primaryType.ToString()
-                        : $"{species.primaryType} / {species.secondaryType}"
-                    : "Type unknown";
-                slotSummaryLabel.text = $"{allMoves.Count} owned | {equippedMoves.Count} equipped | Slots {loadout.UsedSlots}/{loadout.MaxSlots} | {typeText}";
-            }
-        }
-
-        private bool UsesAuthoredWireframe => transform.Find("Content") != null;
-
-        private void RefreshMoveButtons()
-        {
-            if (emptyStateButton != null)
-            {
-                bool showEmpty = allMoves.Count == 0;
-                emptyStateButton.gameObject.SetActive(showEmpty);
-                emptyStateButton.interactable = false;
-                emptyStateButton.onClick.RemoveAllListeners();
-                if (showEmpty)
-                    SetButtonText(emptyStateButton, inventory == null ? "Loading move inventory..." : "No owned moves yet.");
-            }
-
-            EnsureMoveButtonCount(allMoves.Count);
-            ChainlingLoadout loadout = BuildLoadout();
-            string viewedChainlingId = entry != null && entry.snapshot != null ? entry.snapshot.backendChainlingId : "";
-            for (int i = 0; i < moveButtons.Count; i++)
-            {
-                Button button = moveButtons[i];
-                bool active = i < allMoves.Count;
-                button.gameObject.SetActive(active);
-                if (!active)
-                    continue;
-
-                MenuMoveItem move = allMoves[i];
-                bool equippedHere = string.Equals(move.equippedChainlingId, viewedChainlingId, StringComparison.Ordinal);
-                bool equippedElsewhere = !string.IsNullOrWhiteSpace(move.equippedChainlingId) && !equippedHere;
-                button.onClick.RemoveAllListeners();
-
-                if (equippedHere)
-                {
-                    LoadoutValidationResult validation = loadout.CanUnequip(move.ToMoveInstance(moveDatabase));
-                    string restriction = move.bindSealed
-                        ? "Bind sealed"
-                        : ((move.escrowLocked || move.locked) ? "PvP escrow" : (validation.isValid ? "Tap to unequip" : validation.message));
-                    SetButtonText(button, $"Slot {move.equippedSlot + 1}: {FormatMove(move)}\n{EquippedMark(move)} | {restriction}");
-                    button.interactable = !readOnly && !isBusy && !move.bindSealed &&
-                        !(move.escrowLocked || move.locked) && validation.isValid;
-                    button.onClick.AddListener(() => UnequipMove(move));
-                    continue;
-                }
-
-                if (equippedElsewhere)
-                {
-                    SetButtonText(button, $"{FormatMove(move)}\n{EquippedMark(move)}");
-                    button.interactable = false;
-                    continue;
-                }
-
-                LoadoutValidationResult equipValidation = loadout.CanEquip(move.ToMoveInstance(moveDatabase));
-                string equipRestriction = move.bindSealed
-                    ? "Bind sealed"
-                    : ((move.escrowLocked || move.locked) ? "PvP escrow" :
-                        (equipValidation.isValid ? $"{FitCue(move)} | Tap to equip" : equipValidation.message));
-                SetButtonText(button, $"{FormatMove(move)}\n{equipRestriction}");
-                button.interactable = !readOnly && !isBusy && !move.bindSealed &&
-                    !(move.escrowLocked || move.locked) && equipValidation.isValid;
-                button.onClick.RemoveAllListeners();
-                button.onClick.AddListener(() => EquipMove(move));
-            }
-
-            if (allMoves.Count == 0 && inventory != null)
-                SetStatus("No owned moves yet.");
-            else if (equippedMoves.Count == 0 && inventory != null)
-                SetStatus("No moves equipped on this Chainling yet.");
-            if (readOnly && inventory != null)
-                SetStatus("Capture dossier preview - move changes unlock after naming.");
-            NavigationChanged?.Invoke();
-        }
-
-        private string FormatMove(MenuMoveItem move)
-        {
-            MoveDefinitionSO def = moveDatabase != null ? moveDatabase.GetById(move.moveId) : null;
-            string name = GetMoveName(move);
-            string type = def != null ? MoveSelectDisplayUtility.FormatTypeName(def.baseType) : "Unknown";
-            string category = def != null ? def.category.ToString() : "Move";
-            string lockText = move.bindSealed
-                ? " | Bind sealed"
-                : ((move.escrowLocked || move.locked) ? " | PvP escrow" : "");
-            return $"{name} | {move.tier} | {type} | {category}{lockText}";
-        }
-
-        private string EquippedMark(MenuMoveItem move)
-        {
-            string name = move != null ? move.equippedChainlingName : "";
-            return $"Equipped · {(string.IsNullOrWhiteSpace(name) ? "Chainling" : name)}";
-        }
-
-        private int CompareMoveRows(MenuMoveItem left, MenuMoveItem right, string viewedChainlingId)
-        {
-            int leftGroup = MoveRowGroup(left, viewedChainlingId);
-            int rightGroup = MoveRowGroup(right, viewedChainlingId);
-            if (leftGroup != rightGroup)
-                return leftGroup.CompareTo(rightGroup);
-            if (leftGroup == 0)
-                return left.equippedSlot.CompareTo(right.equippedSlot);
-            if (leftGroup == 2)
-            {
-                int owner = string.Compare(left.equippedChainlingName, right.equippedChainlingName, StringComparison.OrdinalIgnoreCase);
-                if (owner != 0) return owner;
-            }
-            return string.Compare(GetMoveName(left), GetMoveName(right), StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static int MoveRowGroup(MenuMoveItem move, string viewedChainlingId)
-        {
-            if (move != null && string.Equals(move.equippedChainlingId, viewedChainlingId, StringComparison.Ordinal)) return 0;
-            if (move == null || string.IsNullOrWhiteSpace(move.equippedChainlingId)) return 1;
-            return 2;
-        }
-
-        private string FitCue(MenuMoveItem move)
-        {
-            SpeciesDefinitionSO species = ResolveSpecies();
-            MoveDefinitionSO def = moveDatabase != null ? moveDatabase.GetById(move.moveId) : null;
-            if (species == null || def == null)
-                return "Fit unknown";
-
-            bool entangled = entry != null && entry.snapshot != null && entry.snapshot.isEntangled;
-            ChainlingType entangledType = entry != null && entry.snapshot != null
-                ? entry.snapshot.entangledType
-                : ChainlingType.None;
-            string typeCue = SpeciesMoveEquipRules.DescribeFit(
-                species,
-                entangled,
-                entangledType,
-                def.moveId,
-                def.baseType,
-                speciesDatabase);
-            string statCue = "";
-            if (def.category == MoveCategory.DamagingMelee)
-                statCue = species.baseMeleeAtk >= species.baseRangedAtk ? "melee favored" : "melee weaker";
-            else if (def.category == MoveCategory.DamagingRanged)
-                statCue = species.baseRangedAtk >= species.baseMeleeAtk ? "ranged favored" : "ranged weaker";
-            else
-                statCue = "utility/passive";
-
-            return $"{typeCue}, {statCue}";
-        }
-
         private string GetMoveName(MenuMoveItem move)
         {
             if (move == null)
-                return "Unknown Move";
+                return "Unknown move";
             MoveDefinitionSO def = moveDatabase != null ? moveDatabase.GetById(move.moveId) : null;
-            if (def != null && !string.IsNullOrWhiteSpace(def.displayName))
-                return def.displayName;
-            return string.IsNullOrWhiteSpace(move.moveId) ? "Unknown Move" : move.moveId;
+            return DossierCopy.MoveName(def, move.moveId);
         }
 
         private SpeciesDefinitionSO ResolveSpecies()
         {
-            if (speciesDatabase == null || entry == null || entry.snapshot == null)
+            if (speciesDatabase == null || entry?.snapshot == null)
                 return null;
             return speciesDatabase.GetById(entry.snapshot.speciesId);
         }
 
-        private void SetBusy(bool busy, string message)
+        /// <summary>
+        /// True for the move this Chainling had when it was caught (<see cref="ChainlingSnapshot.knownMoveId"/>). Only
+        /// capture reveals know it: server roster rows don't carry it yet.
+        /// </summary>
+        private bool IsMoveAtCapture(MenuMoveItem move)
         {
-            isBusy = busy;
-            if (refreshButton != null)
-                refreshButton.interactable = !busy;
-            SetStatus(message);
-            RefreshMoveButtons();
+            string captureMoveId = entry?.snapshot?.knownMoveId;
+            return move != null && !string.IsNullOrWhiteSpace(move.moveId) && !string.IsNullOrWhiteSpace(captureMoveId) &&
+                   string.Equals(move.moveId.Trim(), captureMoveId.Trim(), StringComparison.Ordinal);
         }
 
         private void SetStatus(string value)
@@ -521,170 +938,12 @@ namespace SignalJam.UI.MenuNavigation
                 statusLabel.text = value ?? "";
         }
 
-        private void BindAuthoredLoadout()
-        {
-            if (loadoutRowLabels == null || loadoutRowLabels.Length == 0)
-                return;
-
-            var names = new List<string>();
-            if (equippedMoves.Count > 0)
-            {
-                for (int i = 0; i < equippedMoves.Count; i++)
-                    names.Add(GetMoveName(equippedMoves[i]));
-            }
-            else if (entry != null && entry.snapshot != null && entry.snapshot.moveIds != null)
-            {
-                for (int i = 0; i < entry.snapshot.moveIds.Count; i++)
-                {
-                    string moveId = entry.snapshot.moveIds[i];
-                    if (string.IsNullOrWhiteSpace(moveId))
-                        continue;
-                    MoveDefinitionSO definition = moveDatabase != null ? moveDatabase.GetById(moveId) : null;
-                    names.Add(definition != null && !string.IsNullOrWhiteSpace(definition.displayName)
-                        ? definition.displayName
-                        : moveId);
-                }
-            }
-
-            for (int i = 0; i < loadoutRowLabels.Length; i++)
-            {
-                TMP_Text label = loadoutRowLabels[i];
-                if (label == null)
-                    continue;
-                label.text = i < names.Count && !string.IsNullOrWhiteSpace(names[i])
-                    ? $"Slot {i + 1}\n{names[i]}"
-                    : $"Slot {i + 1}\nEmpty";
-            }
-        }
-
-        private void EnsureBuilt()
-        {
-            if (UsesAuthoredWireframe)
-            {
-                ResolveAuthoredMoveRows();
-                return;
-            }
-
-            if (moveRowsRoot != null && moveRowTemplate != null && refreshButton != null)
-                return;
-
-            var rootLayout = PlayerMenuUiFactory.VerticalLayout(gameObject, 10f);
-            rootLayout.padding = new RectOffset(14, 14, 14, 14);
-
-            var header = PlayerMenuUiFactory.CreateRect("Header", transform);
-            PlayerMenuUiFactory.LayoutElement(header.gameObject, preferredHeight: 62f);
-            PlayerMenuUiFactory.HorizontalLayout(header.gameObject, 10f);
-
-            var headerText = PlayerMenuUiFactory.CreateRect("HeaderText", header);
-            PlayerMenuUiFactory.LayoutElement(headerText.gameObject, flexibleWidth: 1f);
-            PlayerMenuUiFactory.VerticalLayout(headerText.gameObject, 2f);
-            headingLabel = headingLabel != null
-                ? headingLabel
-                : PlayerMenuUiFactory.CreateText("Heading", headerText, "Moves", 25f, TextAlignmentOptions.MidlineLeft, false);
-            slotSummaryLabel = slotSummaryLabel != null
-                ? slotSummaryLabel
-                : PlayerMenuUiFactory.CreateText("SlotSummary", headerText, "", 18f, TextAlignmentOptions.MidlineLeft, false);
-            slotSummaryLabel.color = PlayerMenuUiFactory.Muted;
-
-            refreshButton = refreshButton != null
-                ? refreshButton
-                : PlayerMenuUiFactory.CreateButton("RefreshMovesButton", header, "Refresh", PlayerMenuUiFactory.PanelAlt);
-            PlayerMenuUiFactory.LayoutElement(refreshButton.gameObject, preferredWidth: 130f, preferredHeight: 54f);
-
-            var columns = PlayerMenuUiFactory.CreateRect("MoveColumns", transform);
-            PlayerMenuUiFactory.LayoutElement(columns.gameObject, preferredHeight: 390f, flexibleWidth: 1f);
-            var horizontal = PlayerMenuUiFactory.HorizontalLayout(columns.gameObject, 12f);
-            horizontal.childForceExpandWidth = true;
-
-            var equippedColumn = CreateColumn("EquippedColumn", columns, "Equipped");
-            equippedRoot = PlayerMenuUiFactory.CreateRect("EquippedRoot", equippedColumn);
-            PlayerMenuUiFactory.VerticalLayout(equippedRoot.gameObject, 8f);
-            PlayerMenuUiFactory.LayoutElement(equippedRoot.gameObject, flexibleWidth: 1f);
-
-            var availableColumn = CreateColumn("AvailableColumn", columns, "Available");
-            availableRoot = PlayerMenuUiFactory.CreateRect("AvailableRoot", availableColumn);
-            PlayerMenuUiFactory.VerticalLayout(availableRoot.gameObject, 8f);
-            PlayerMenuUiFactory.LayoutElement(availableRoot.gameObject, flexibleWidth: 1f);
-            moveRowsRoot = availableRoot;
-            moveRowTemplate = PlayerMenuUiFactory.CreateButton("RowTemplate", moveRowsRoot, "Move", PlayerMenuUiFactory.PanelAlt);
-            PlayerMenuUiFactory.LayoutElement(moveRowTemplate.gameObject, preferredHeight: 72f, flexibleWidth: 1f);
-            moveRowTemplate.gameObject.SetActive(false);
-
-            statusLabel = statusLabel != null
-                ? statusLabel
-                : PlayerMenuUiFactory.CreateText("Status", transform, "", 19f, TextAlignmentOptions.MidlineLeft, true);
-            statusLabel.color = PlayerMenuUiFactory.Muted;
-            PlayerMenuUiFactory.LayoutElement(statusLabel.gameObject, preferredHeight: 54f);
-        }
-
-        private void ResolveAuthoredMoveRows()
-        {
-            if (moveRowsRoot == null)
-                moveRowsRoot = transform.Find("Content/Viewport/Rows") as RectTransform;
-            if (moveRowTemplate == null && moveRowsRoot != null)
-                moveRowTemplate = moveRowsRoot.Find("RowTemplate")?.GetComponent<Button>();
-            if (emptyStateButton == null && moveRowsRoot != null)
-                emptyStateButton = moveRowsRoot.Find("EmptyState")?.GetComponent<Button>();
-            if (moveRowTemplate != null)
-                moveRowTemplate.gameObject.SetActive(false);
-
-            // Old four-slot labels are presentation-only. Hide them rather than
-            // emitting a second copy of an equipped move beside the inventory.
-            if (moveRowsRoot != null)
-            {
-                for (int i = 0; i < moveRowsRoot.childCount; i++)
-                {
-                    Transform child = moveRowsRoot.GetChild(i);
-                    if (child == null || (moveRowTemplate != null && child == moveRowTemplate.transform))
-                        continue;
-                    if (child.name.StartsWith("Slot_", StringComparison.Ordinal) ||
-                        child.name.StartsWith("Compatible", StringComparison.Ordinal) ||
-                        string.Equals(child.name, "LoadoutHeader", StringComparison.Ordinal))
-                        child.gameObject.SetActive(false);
-                }
-            }
-        }
-
-        private static RectTransform CreateColumn(string name, Transform parent, string title)
-        {
-            RectTransform column = PlayerMenuUiFactory.CreateRect(name, parent);
-            PlayerMenuUiFactory.VerticalLayout(column.gameObject, 8f);
-            PlayerMenuUiFactory.LayoutElement(column.gameObject, flexibleWidth: 1f);
-            TMP_Text label = PlayerMenuUiFactory.CreateText("Title", column, title, 22f, TextAlignmentOptions.MidlineLeft, false);
-            PlayerMenuUiFactory.LayoutElement(label.gameObject, preferredHeight: 30f);
-            return column;
-        }
-
-        private void EnsureMoveButtonCount(int count)
-        {
-            if (moveRowsRoot == null || moveRowTemplate == null)
-                return;
-
-            while (moveButtons.Count < count)
-            {
-                Button button = Instantiate(moveRowTemplate, moveRowsRoot);
-                button.name = $"Move_{moveButtons.Count:D2}";
-                button.gameObject.SetActive(true);
-                TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
-                if (text != null)
-                    text.fontSize = 16f;
-                moveButtons.Add(button);
-            }
-        }
-
-        private static void SetButtonText(Button button, string value)
-        {
-            TMP_Text text = button != null ? button.GetComponentInChildren<TMP_Text>(true) : null;
-            if (text != null)
-                text.text = value ?? "";
-        }
-
         private IMoveInventoryProvider ResolveMoveInventoryProvider()
         {
             if (moveInventoryProviderBehaviour is IMoveInventoryProvider assigned)
                 return assigned;
 
-            MonoBehaviour[] behaviours = FindObjectsOfType<MonoBehaviour>(true);
+            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < behaviours.Length; i++)
             {
                 if (behaviours[i] is IMoveInventoryProvider service)
@@ -699,7 +958,7 @@ namespace SignalJam.UI.MenuNavigation
             if (moveEquipServiceBehaviour is IMenuMoveEquipService assigned)
                 return assigned;
 
-            MonoBehaviour[] behaviours = FindObjectsOfType<MonoBehaviour>(true);
+            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < behaviours.Length; i++)
             {
                 if (behaviours[i] is IMenuMoveEquipService service)

@@ -43,19 +43,25 @@ namespace Chainbound.Combat
 
         public static string FormatBattleReportCaptureLine(BattleCaptureRecord record)
         {
-            string subject = "wild Chainling";
-            if (record != null)
-            {
-                if (!string.IsNullOrWhiteSpace(record.subjectLabel))
-                    subject = record.subjectLabel.Trim();
-                else if (!string.IsNullOrWhiteSpace(record.displayName))
-                    subject = "wild " + record.displayName.Trim();
-            }
-
+            string subject = ResolveBattleReportSubject(record);
             float seconds = record != null && record.durationSeconds > 0f
                 ? record.durationSeconds
                 : 0f;
             return "Captured: " + subject + " in " + seconds.ToString("0.0") + " seconds";
+        }
+
+        /// <summary>The captured subject as the battle report names it ("wild mutated Kitsauto").</summary>
+        public static string ResolveBattleReportSubject(BattleCaptureRecord record)
+        {
+            if (record != null)
+            {
+                if (!string.IsNullOrWhiteSpace(record.subjectLabel))
+                    return record.subjectLabel.Trim();
+                if (!string.IsNullOrWhiteSpace(record.displayName))
+                    return "wild " + record.displayName.Trim();
+            }
+
+            return "wild Chainling";
         }
 
         public static string ResolveFailureCopy(CapturePresentationConfigSO board)

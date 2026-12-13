@@ -35,8 +35,9 @@ The safest path is **incremental migration**: per-instance state, idempotent ste
 
 ### Step_CallSequence
 
-- Sub-sequences run **synchronously** (call/return). Parent yields until child completes.
+- Meant as call/return, but it does not return: it calls `StartSequence`, which stops the parent (its coroutine, context and call stack) and makes the called sequence the main one, including its saved progress. Verified 2026-12-09; unused by content. Inline the steps or use a child track instead (`Docs/Narrative/SEQUENCE_AUTHORING_GUIDE.md`, Calling Sub-Sequences).
 - Not parallel execution.
+- Child tracks and jumps: `SequenceRunner.JumpToLabel(string)` moves the *active* execution, the one that started a step most recently. A step that branches after waiting should call `JumpToLabel(SequenceContext, string)`, which moves the execution that owns its context (main, or a child track with its own context).
 
 ---
 

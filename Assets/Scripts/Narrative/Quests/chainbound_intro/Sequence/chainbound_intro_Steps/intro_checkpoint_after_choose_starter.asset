@@ -23,4 +23,5 @@ MonoBehaviour:
   checkpointLabel: starter_committed
   saveToState: 1
   resumeSceneId: loom_lab
-  resumeSpawnId: lab_from_loomville
+  resumeSpawnId: lab_before_racks
+  resumeProfileWorldFlags: []

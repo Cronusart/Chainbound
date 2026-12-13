@@ -757,6 +757,11 @@ public class NPCMovementAgent : MonoBehaviour
             
             // 2. Node reached - fire event
             OnNodeReached?.Invoke(currentNode);
+
+            if (currentNode.faceOnArrival)
+            {
+                FaceDirection(currentNode.arrivalFacing);
+            }
             
             if (enableDebugLogs)
             {

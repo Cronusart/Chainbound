@@ -54,23 +54,7 @@ public class SanctuaryWakeCatalogSO : ScriptableObject
         if (pool == null || pool.Count == 0)
             return null;
 
-        int index = PlayerPrefs.GetInt(prefKey, 0);
-        if (index < 0)
-            index = 0;
-
-        DialogueSequenceSO picked = null;
-        for (int i = 0; i < pool.Count; i++)
-        {
-            int candidate = (index + i) % pool.Count;
-            DialogueSequenceSO line = pool[candidate];
-            if (line == null)
-                continue;
-            picked = line;
-            PlayerPrefs.SetInt(prefKey, candidate + 1);
-            PlayerPrefs.Save();
-            break;
-        }
-
-        return picked;
+        int picked = DialogueRoundRobin.PickNextIndex(pool.Count, prefKey, candidate => pool[candidate] != null);
+        return picked >= 0 ? pool[picked] : null;
     }
 }

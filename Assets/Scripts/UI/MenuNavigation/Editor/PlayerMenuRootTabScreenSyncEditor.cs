@@ -223,6 +223,11 @@ namespace SignalJam.UI.MenuNavigation.Editor
                 if (candidate == null || IsReferencedByTabScreens(candidate, tabScreensProperty))
                     continue;
 
+                // The RAM shop is embedded on purpose and is never a tab: the hub's RAM entry and the HUD Select
+                // button open it. Removing it here used to delete the shop whenever the tab screens were synced.
+                if (candidate is RamShopScreen)
+                    continue;
+
             if (candidate is ChainlingsPartyScreen partyScreen && partyScreen.HasEmbeddedLayout)
             {
                 Object.DestroyImmediate(candidate.gameObject);
@@ -236,12 +241,6 @@ namespace SignalJam.UI.MenuNavigation.Editor
             }
 
             if (candidate is ProfileMenuScreen profileScreen && profileScreen.HasEmbeddedLayout)
-            {
-                Object.DestroyImmediate(candidate.gameObject);
-                continue;
-            }
-
-            if (candidate is RamShopScreen ramShopScreen && ramShopScreen.HasEmbeddedLayout)
             {
                 Object.DestroyImmediate(candidate.gameObject);
                 continue;

@@ -69,6 +69,8 @@ namespace Chainbound.Combat
         public bool encounterCaptureEnabled;
         public string zoneId;
         public int captureScannerRating;
+        public int partyXpPercent;
+        public int benchSharePoints;
         public int captureLowHpThresholdBasisPoints;
         public List<AuthoritativeClientBattleTarget> targets = new List<AuthoritativeClientBattleTarget>();
         public AuthoritativeClientCaptureChallenge captureChallenge;

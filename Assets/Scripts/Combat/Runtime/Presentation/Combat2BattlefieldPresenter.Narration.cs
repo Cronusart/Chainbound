@@ -95,6 +95,11 @@ namespace Chainbound.Combat
             if (_activeNarrationPlan == null || presentedThrough < _activeNarrationPlan.lastEventTimestamp)
                 yield break;
 
+            // A move's hits can play ahead of callouts the resolver logged before them
+            // (CombatHitPresentationOrder); the closing pages wait for those as well.
+            if (HasQueuedEventThrough(_activeNarrationPlan.lastEventTimestamp))
+                yield break;
+
             if (_narrationController != null)
             {
                 foreach (CombatNarrationPage page in _activeNarrationPlan.EnumerateResolutionPages())
@@ -102,6 +107,17 @@ namespace Chainbound.Combat
             }
             _activeNarrationPlan = null;
             _activeNarrationModifierPopupKeys.Clear();
+        }
+
+        private bool HasQueuedEventThrough(int timestamp)
+        {
+            foreach (CombatEvent queued in _eventQueue)
+            {
+                if (queued.timestamp <= timestamp)
+                    return true;
+            }
+
+            return false;
         }
 
         private IEnumerator CompleteActiveNarrationWithoutEvent()

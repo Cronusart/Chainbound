@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37e42662d39fd314892b6967945a734a, type: 3}
+  m_Name: 38_switch_result
+  m_EditorClassIdentifier: Assembly-CSharp::Step_Switch
+  stepName: 38_switch_result
+  enableDebugLogs: 0
+  executeOnce: 0
+  failurePolicy: 0
+  onFailLabel: 
+  retryAttempts: 0
+  stepGuid: c2989bff-71ec-4be6-bc57-050287d6853b
+  variableKey: offer_result
+  cases:
+  - value: purchased
+    label: rog_thanks
+  - value: insufficient
+    label: rog_short
+  - value: unavailable
+    label: rog_not_live
+  defaultLabel: rog_try_later

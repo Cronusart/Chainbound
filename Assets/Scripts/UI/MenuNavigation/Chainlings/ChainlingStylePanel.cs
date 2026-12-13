@@ -2,15 +2,25 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Chainbound.Combat;
+using SignalJam.UI.MenuNavigation.PartyTab;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SignalJam.UI.MenuNavigation
 {
+    /// <summary>
+    /// STYLE page of the Chainling dossier: cosmetics only. A live photo preview, then one row per style slot grouped as
+    /// APPEARANCE and IN BATTLE. Pressing a row (A or a tap) files the next option the player owns; the arrow ends of a
+    /// row step back and forth by touch. SAVE files the look to the player's profile, REVERT drops unsaved changes, and
+    /// the stamp on the photo says whether the look on the page is ON FILE or UNSAVED.
+    /// The layout is authored in ChainlingDetailView.prefab (StylePage/Content); this fills it in.
+    /// </summary>
     [DisallowMultipleComponent]
     public class ChainlingStylePanel : MonoBehaviour
     {
+        private const int PageNumber = 4;
+
         private enum StyleSlot
         {
             Variant,
@@ -35,6 +45,27 @@ namespace SignalJam.UI.MenuNavigation
             public bool free;
         }
 
+        private static readonly StyleSlot[] AppearanceSlots =
+        {
+            StyleSlot.Variant,
+            StyleSlot.Aura,
+            StyleSlot.PartyColumn,
+            StyleSlot.HudCard,
+        };
+
+        private static readonly StyleSlot[] BattleSlots =
+        {
+            StyleSlot.IdleLoop,
+            StyleSlot.IdleFlourish,
+            StyleSlot.Melee,
+            StyleSlot.Ranged,
+            StyleSlot.Hit,
+            StyleSlot.SwapIn,
+            StyleSlot.SwapOut,
+            StyleSlot.Ko,
+            StyleSlot.Victory,
+        };
+
         [Header("Services")]
         [SerializeField] private SupabaseConfigSO supabaseConfig;
         [SerializeField] private MonoBehaviour cosmeticInventoryServiceBehaviour;
@@ -43,24 +74,43 @@ namespace SignalJam.UI.MenuNavigation
         [Header("Data")]
         [SerializeField] private CombatVisualDatabaseSO visualDatabase;
         [SerializeField] private ChainlingVisualIdentityDatabaseSO identityDatabase;
+        [SerializeField] private SpeciesDatabaseSO speciesDatabase;
+        [SerializeField] private ChainlingPartyTypeChromePaletteSO typeChrome;
 
-        [Header("UI")]
-        [SerializeField] private RectTransform slotListRoot;
-        [SerializeField] private RectTransform optionListRoot;
-        [SerializeField] private TMP_Text headingLabel;
-        [SerializeField] private TMP_Text statusLabel;
+        [Header("File header")]
+        [SerializeField] private TMP_Text fileLabel;
+
+        [Header("Preview")]
+        [SerializeField] private DossierPortrait preview;
+        [SerializeField] private Image previewStage;
+        [SerializeField] private Image previewPedestal;
+        [SerializeField] private TMP_Text previewCaption;
+        [Tooltip("ON FILE when the page matches the saved look, UNSAVED otherwise.")]
+        [SerializeField] private DossierStamp fileStamp;
+
+        [Header("Options")]
+        [SerializeField] private RectTransform appearanceRoot;
+        [SerializeField] private RectTransform battleRoot;
+        [Tooltip("Inactive option row cloned once per style slot.")]
+        [SerializeField] private DossierRowView optionTemplate;
+
+        [Header("Actions")]
         [SerializeField] private Button saveButton;
-        [Tooltip("Prefab wireframe. Skips the two-column slot builder and does not persist Save.")]
-        [SerializeField] private bool authoredWireframe;
+        [SerializeField] private Button revertButton;
+        [SerializeField] private TMP_Text statusLabel;
 
-        private readonly List<Button> slotButtons = new List<Button>();
-        private readonly List<Button> optionButtons = new List<Button>();
+        [Header("Inks")]
+        [SerializeField] private Color onFileInk = new Color(0.329f, 0.494f, 0.392f, 1f);
+        [SerializeField] private Color unsavedInk = new Color(0.702f, 0.220f, 0.192f, 1f);
+
+        private readonly List<DossierRowView> rows = new List<DossierRowView>();
         private readonly List<string> ownedCosmeticIds = new List<string>();
         private PlayerRosterSnapshot rosterCache;
         private PlayerRosterEntry entry;
         private ChainlingVisualIdentity editingIdentity;
-        private StyleSlot currentSlot;
+        private ChainlingVisualIdentity savedIdentity;
         private bool isSaving;
+        private bool listenersBound;
         private ICosmeticInventoryService cosmeticInventoryService;
         private IMenuVisualIdentityService visualIdentityService;
 
@@ -69,29 +119,40 @@ namespace SignalJam.UI.MenuNavigation
 
         private string CurrentSpeciesId => entry != null && entry.snapshot != null ? entry.snapshot.speciesId : string.Empty;
 
-        private void Awake()
-        {
-            EnsureBuilt();
-        }
+        /// <summary>True while the page shows a look that has not been saved yet.</summary>
+        public bool HasUnsavedChanges => editingIdentity != null && savedIdentity != null && !SameLook(editingIdentity, savedIdentity);
 
+        /// <summary>The authored prefab carries the layout; nothing is built at runtime.</summary>
         public void BuildDefaultLayoutForEditor()
         {
-            EnsureBuilt();
         }
-
-        private bool UsesAuthoredWireframe => authoredWireframe || transform.Find("Content") != null;
 
         private void OnEnable()
         {
-            if (UsesAuthoredWireframe || saveButton == null)
+            EnsureButtonListeners();
+        }
+
+        /// <summary>SAVE and REVERT listeners, once; Bind calls this too so a bind before OnEnable still wires them.</summary>
+        private void EnsureButtonListeners()
+        {
+            if (listenersBound)
                 return;
-            saveButton.onClick.AddListener(HandleSaveClicked);
+            if (saveButton != null)
+                saveButton.onClick.AddListener(HandleSaveClicked);
+            if (revertButton != null)
+                revertButton.onClick.AddListener(HandleRevertClicked);
+            listenersBound = true;
         }
 
         private void OnDisable()
         {
+            if (!listenersBound)
+                return;
             if (saveButton != null)
                 saveButton.onClick.RemoveListener(HandleSaveClicked);
+            if (revertButton != null)
+                revertButton.onClick.RemoveListener(HandleRevertClicked);
+            listenersBound = false;
         }
 
         public void Configure(
@@ -99,7 +160,8 @@ namespace SignalJam.UI.MenuNavigation
             CombatVisualDatabaseSO combatVisualDatabase,
             ChainlingVisualIdentityDatabaseSO chainlingIdentityDatabase,
             MonoBehaviour cosmeticInventoryServiceSource,
-            MonoBehaviour visualIdentityServiceSource = null)
+            MonoBehaviour visualIdentityServiceSource = null,
+            SpeciesDatabaseSO speciesDb = null)
         {
             if (config != null)
                 supabaseConfig = config;
@@ -107,8 +169,14 @@ namespace SignalJam.UI.MenuNavigation
                 visualDatabase = combatVisualDatabase;
             if (chainlingIdentityDatabase != null)
                 identityDatabase = chainlingIdentityDatabase;
+            if (speciesDb != null)
+                speciesDatabase = speciesDb;
             if (cosmeticInventoryServiceSource != null)
+            {
                 cosmeticInventoryServiceBehaviour = cosmeticInventoryServiceSource;
+                cosmeticInventoryService = null;
+            }
+
             if (visualIdentityServiceSource != null)
             {
                 visualIdentityServiceBehaviour = visualIdentityServiceSource;
@@ -118,27 +186,33 @@ namespace SignalJam.UI.MenuNavigation
 
         public void Bind(PlayerRosterEntry rosterEntry, PlayerRosterSnapshot cache)
         {
-            EnsureBuilt();
-            if (UsesAuthoredWireframe)
-                return;
-
+            EnsureButtonListeners();
             entry = rosterEntry;
             rosterCache = cache;
-            editingIdentity = ChainlingVisualIdentity.CloneForPlayerSave(entry != null && entry.snapshot != null
+            savedIdentity = ChainlingVisualIdentity.CloneForPlayerSave(entry != null && entry.snapshot != null
                 ? entry.snapshot.visualIdentity
                 : null);
-            currentSlot = StyleSlot.Variant;
+            editingIdentity = ChainlingVisualIdentity.CloneForPlayerSave(savedIdentity);
+            isSaving = false;
+
+            if (fileLabel != null)
+                fileLabel.text = DossierCopy.FileLine(DossierCopy.ResolveSpeciesNumber(speciesDatabase, CurrentSpeciesId), PageNumber);
+            SpeciesDefinitionSO species = speciesDatabase != null ? speciesDatabase.GetById(CurrentSpeciesId) : null;
+            ChainlingType type = species != null ? species.primaryType : ChainlingType.None;
+            if (previewStage != null && typeChrome != null)
+                previewStage.color = typeChrome.ResolveBackgroundColor(type);
+            if (previewPedestal != null && typeChrome != null)
+                previewPedestal.color = typeChrome.ResolvePedestalColor(type);
+
+            EnsureRows();
+            SetStatus("");
             _ = RefreshOwnershipAsync();
-            RefreshSlots();
-            RefreshOptions();
-            EmitPreview();
+            RefreshRows();
+            RefreshPreview();
         }
 
         public void RefreshCosmeticOwnership()
         {
-            if (UsesAuthoredWireframe)
-                return;
-
             cosmeticInventoryService = ResolveCosmeticInventoryService();
             if (cosmeticInventoryService is ICosmeticInventoryProvenanceService provenanceService)
                 provenanceService.ClearCosmeticCache();
@@ -148,126 +222,167 @@ namespace SignalJam.UI.MenuNavigation
 
         private async Task RefreshOwnershipAsync()
         {
-            ownedCosmeticIds.Clear();
             cosmeticInventoryService = ResolveCosmeticInventoryService();
             if (cosmeticInventoryService == null)
+            {
+                ownedCosmeticIds.Clear();
+                RefreshRows();
                 return;
+            }
 
             var session = GameSessionContext.Instance;
             IReadOnlyList<string> owned = await cosmeticInventoryService.FetchOwnedCosmeticIdsAsync(
                 session != null ? session.PlayerProfileId : "",
                 session != null ? session.WalletAddress : "");
+            if (this == null)
+                return;
 
+            ownedCosmeticIds.Clear();
             if (owned != null)
                 ownedCosmeticIds.AddRange(owned);
-
-            RefreshOptions();
+            RefreshRows();
         }
 
-        private void RefreshSlots()
+        private void EnsureRows()
         {
-            EnsureSlotButtonCount(13);
-            BindSlotButton(0, StyleSlot.Variant, "Appearance", "Variant");
-            BindSlotButton(1, StyleSlot.Aura, "Appearance", "Aura");
-            BindSlotButton(2, StyleSlot.HudCard, "Appearance", "HUD Card");
-            BindSlotButton(3, StyleSlot.PartyColumn, "Appearance", "Party Column");
-            BindSlotButton(4, StyleSlot.IdleLoop, "Battle Animations", "Idle Loop");
-            BindSlotButton(5, StyleSlot.IdleFlourish, "Battle Animations", "Idle Flourish");
-            BindSlotButton(6, StyleSlot.Melee, "Battle Animations", "Melee Strike");
-            BindSlotButton(7, StyleSlot.Ranged, "Battle Animations", "Ranged Strike");
-            BindSlotButton(8, StyleSlot.Hit, "Battle Animations", "Hit Reaction");
-            BindSlotButton(9, StyleSlot.SwapIn, "Battle Animations", "Swap In");
-            BindSlotButton(10, StyleSlot.SwapOut, "Battle Animations", "Swap Out");
-            BindSlotButton(11, StyleSlot.Ko, "Battle Animations", "KO");
-            BindSlotButton(12, StyleSlot.Victory, "Presentation", "Victory Pose");
+            if (rows.Count > 0 || optionTemplate == null)
+                return;
+
+            optionTemplate.gameObject.SetActive(false);
+            for (int i = 0; i < AppearanceSlots.Length; i++)
+                rows.Add(CreateRow(AppearanceSlots[i], appearanceRoot));
+            for (int i = 0; i < BattleSlots.Length; i++)
+                rows.Add(CreateRow(BattleSlots[i], battleRoot));
         }
 
-        private void BindSlotButton(int index, StyleSlot slot, string group, string label)
+        private DossierRowView CreateRow(StyleSlot slot, RectTransform parent)
         {
-            Button button = slotButtons[index];
-            TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
-            if (text != null)
-                text.text = $"{group}\n{label}";
-
-            Image image = button.targetGraphic as Image;
-            if (image != null)
-                image.color = slot == currentSlot ? PlayerMenuUiFactory.Accent : PlayerMenuUiFactory.PanelAlt;
-
-            button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(() =>
-            {
-                currentSlot = slot;
-                RefreshSlots();
-                RefreshOptions();
-            });
+            DossierRowView row = Instantiate(optionTemplate, parent != null ? parent : optionTemplate.transform.parent);
+            row.name = $"Style_{slot}";
+            row.gameObject.SetActive(true);
+            row.Payload = slot;
+            if (row.Button != null)
+                row.Button.onClick.AddListener(() => Step(slot, 1));
+            if (row.PreviousArrow != null)
+                row.PreviousArrow.Clicked += step => Step(slot, step);
+            if (row.NextArrow != null)
+                row.NextArrow.Clicked += step => Step(slot, step);
+            return row;
         }
 
-        private void RefreshOptions()
+        private void RefreshRows()
         {
             if (editingIdentity == null)
                 editingIdentity = ChainlingVisualIdentity.CreateDefault();
 
-            List<StyleOption> options = BuildOptions(currentSlot);
-            EnsureOptionButtonCount(options.Count);
-
-            for (int i = 0; i < optionButtons.Count; i++)
+            for (int i = 0; i < rows.Count; i++)
             {
-                Button button = optionButtons[i];
-                bool active = i < options.Count;
-                button.gameObject.SetActive(active);
-                if (!active)
+                DossierRowView row = rows[i];
+                if (row == null || !(row.Payload is StyleSlot slot))
                     continue;
 
-                StyleOption option = options[i];
-                bool owned = IsOptionAvailable(option);
-                bool equipped = string.Equals(GetCurrentId(currentSlot), option.id, StringComparison.Ordinal);
-                TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
-                if (text != null)
-                    text.text = $"{option.label}{(equipped ? " [Equipped]" : "")}{(owned ? "" : " [Locked]")}";
+                List<StyleOption> options = BuildOptions(slot);
+                int current = IndexOf(options, GetCurrentId(slot));
+                int available = 0;
+                int ownedIndex = 0;
+                for (int o = 0; o < options.Count; o++)
+                {
+                    if (!IsOptionAvailable(options[o]))
+                        continue;
+                    if (o == current)
+                        ownedIndex = available;
+                    available++;
+                }
 
-                Image image = button.targetGraphic as Image;
-                if (image != null)
-                    image.color = equipped ? PlayerMenuUiFactory.Accent : PlayerMenuUiFactory.PanelAlt;
-
-                button.interactable = owned;
-                button.onClick.RemoveAllListeners();
-                button.onClick.AddListener(() => SelectOption(option));
+                int locked = options.Count - available;
+                row.SetTitle(SlotLabel(slot));
+                row.SetValue(current >= 0 ? options[current].label : "Default");
+                row.SetMeta(DossierCopy.OptionMeta(ownedIndex, available, locked));
+                row.SetArrowsVisible(available > 1);
+                row.SetLocked(available <= 1 && locked > 0);
+                bool changed = savedIdentity != null &&
+                               !string.Equals(GetId(savedIdentity, slot), GetCurrentId(slot), StringComparison.Ordinal);
+                row.SetChip(changed ? "CHANGED" : "", unsavedInk);
             }
 
-            if (headingLabel != null)
-                headingLabel.text = SlotHeading(currentSlot);
-            if (statusLabel != null && !isSaving)
-                statusLabel.text = "Preview changes here, then save to wallet/profile data.";
+            RefreshFileStamp();
         }
 
-        private void SelectOption(StyleOption option)
+        /// <summary>Steps the slot to the next (or previous) option the player owns and previews it.</summary>
+        private void Step(StyleSlot slot, int direction)
         {
-            SetCurrentId(currentSlot, option.id);
-            editingIdentity = ChainlingVisualIdentity.CloneForPlayerSave(editingIdentity);
-            RefreshOptions();
-            EmitPreview();
+            if (isSaving || editingIdentity == null)
+                return;
+
+            List<StyleOption> options = BuildOptions(slot);
+            if (options.Count == 0)
+                return;
+
+            int current = Mathf.Max(0, IndexOf(options, GetCurrentId(slot)));
+            int step = direction < 0 ? -1 : 1;
+            for (int i = 1; i <= options.Count; i++)
+            {
+                int candidate = ((current + step * i) % options.Count + options.Count) % options.Count;
+                if (candidate == current)
+                    break;
+                if (!IsOptionAvailable(options[candidate]))
+                    continue;
+
+                SetCurrentId(slot, options[candidate].id);
+                editingIdentity = ChainlingVisualIdentity.CloneForPlayerSave(editingIdentity);
+                SetStatus("");
+                RefreshRows();
+                RefreshPreview();
+                return;
+            }
+
+            int locked = 0;
+            for (int i = 0; i < options.Count; i++)
+            {
+                if (!IsOptionAvailable(options[i]))
+                    locked++;
+            }
+
+            SetStatus(locked > 0
+                ? $"The other {SlotLabel(slot).ToLowerInvariant()} options are locked."
+                : $"Only one {SlotLabel(slot).ToLowerInvariant()} option so far.");
+        }
+
+        private void HandleRevertClicked()
+        {
+            if (isSaving)
+                return;
+            if (!HasUnsavedChanges)
+            {
+                SetStatus("Nothing to revert.");
+                return;
+            }
+
+            editingIdentity = ChainlingVisualIdentity.CloneForPlayerSave(savedIdentity);
+            SetStatus("Back to the look on file.");
+            RefreshRows();
+            RefreshPreview();
         }
 
         private async void HandleSaveClicked()
         {
             if (isSaving || entry == null || entry.snapshot == null)
                 return;
-
-            isSaving = true;
-            SetStatus("Saving style...");
-            if (saveButton != null)
-                saveButton.interactable = false;
+            if (!HasUnsavedChanges)
+            {
+                SetStatus("This look is already on file.");
+                return;
+            }
 
             IMenuVisualIdentityService service = ResolveVisualIdentityService();
             if (service == null)
             {
-                isSaving = false;
-                if (saveButton != null)
-                    saveButton.interactable = true;
-                SetStatus("No visual identity service was found.");
+                SetStatus("Style saving is offline.");
                 return;
             }
 
+            isSaving = true;
+            SetStatus("Filing the new look…");
             var session = GameSessionContext.Instance;
             IReadOnlyDictionary<string, string> cosmeticAssetIdsByCosmeticId = null;
             cosmeticInventoryService = ResolveCosmeticInventoryService();
@@ -285,25 +400,58 @@ namespace SignalJam.UI.MenuNavigation
                 identityDatabase,
                 entry.snapshot.speciesId,
                 cosmeticAssetIdsByCosmeticId);
+            if (this == null)
+                return;
 
             isSaving = false;
-            if (saveButton != null)
-                saveButton.interactable = true;
-
             if (result == null || !result.success)
             {
-                SetStatus(result != null ? result.error : "Style save failed.");
+                SetStatus(result != null && !string.IsNullOrWhiteSpace(result.error) ? result.error : "The look didn't save.");
                 return;
             }
 
             editingIdentity = ChainlingVisualIdentity.CloneForPlayerSave(result.visualIdentity);
-            if (entry.snapshot != null)
-                entry.snapshot.visualIdentity = ChainlingVisualIdentity.CloneForPlayerSave(editingIdentity);
-            SetStatus("Style saved.");
-            RefreshOptions();
-            EmitPreview();
+            savedIdentity = ChainlingVisualIdentity.CloneForPlayerSave(editingIdentity);
+            entry.snapshot.visualIdentity = ChainlingVisualIdentity.CloneForPlayerSave(editingIdentity);
+            SetStatus("New look filed.");
+            RefreshRows();
+            RefreshPreview();
             Saved?.Invoke(editingIdentity);
             RefreshCosmeticOwnership();
+        }
+
+        private void RefreshPreview()
+        {
+            ChainlingSnapshot snapshot = entry != null ? entry.snapshot : null;
+            CombatVisualProfileSO profile = null;
+            if (visualDatabase != null && snapshot != null)
+            {
+                ChainlingType entangledType = snapshot.isEntangled ? snapshot.entangledType : ChainlingType.None;
+                profile = visualDatabase.GetProfile(
+                    snapshot.speciesId,
+                    editingIdentity != null ? editingIdentity.visualVariantId : ChainlingVisualIdentity.BaseVariantId,
+                    entangledType);
+            }
+
+            if (preview != null)
+                preview.Show(profile);
+            if (previewCaption != null)
+            {
+                List<StyleOption> variants = BuildOptions(StyleSlot.Variant);
+                int index = IndexOf(variants, GetCurrentId(StyleSlot.Variant));
+                previewCaption.text = (index >= 0 ? variants[index].label : "Base Variant").ToUpperInvariant();
+            }
+
+            RefreshFileStamp();
+            PreviewIdentityChanged?.Invoke(ChainlingVisualIdentity.CloneForPlayerSave(editingIdentity));
+        }
+
+        private void RefreshFileStamp()
+        {
+            if (fileStamp == null)
+                return;
+            bool dirty = HasUnsavedChanges;
+            fileStamp.Show(dirty ? "UNSAVED" : "ON FILE", dirty ? unsavedInk : onFileInk);
         }
 
         private List<StyleOption> BuildOptions(StyleSlot slot)
@@ -335,15 +483,15 @@ namespace SignalJam.UI.MenuNavigation
                     AddDefinitions(options, identityDatabase != null ? identityDatabase.HudCardVariants : null);
                     break;
                 case StyleSlot.PartyColumn:
-                    options.Add(new StyleOption { id = ChainlingVisualIdentity.DefaultId, label = "Default Party Column", free = true });
+                    options.Add(new StyleOption { id = ChainlingVisualIdentity.DefaultId, label = "Default Party Card", free = true });
                     AddDefinitions(options, identityDatabase != null ? identityDatabase.PartyColumnVariants : null);
                     break;
                 case StyleSlot.IdleLoop:
-                    options.Add(new StyleOption { id = ChainlingVisualIdentity.NoneId, label = "Default Idle Loop", free = true });
+                    options.Add(new StyleOption { id = ChainlingVisualIdentity.NoneId, label = "Default Idle", free = true });
                     AddDefinitions(options, identityDatabase != null ? identityDatabase.IdleStyles : null);
                     break;
                 case StyleSlot.IdleFlourish:
-                    options.Add(new StyleOption { id = ChainlingVisualIdentity.NoneId, label = "No Idle Flourish", free = true });
+                    options.Add(new StyleOption { id = ChainlingVisualIdentity.NoneId, label = "No Flourish", free = true });
                     AddDefinitions(options, identityDatabase != null ? identityDatabase.IdleFlourishes : null);
                     break;
                 case StyleSlot.Melee:
@@ -355,7 +503,7 @@ namespace SignalJam.UI.MenuNavigation
                     AddDefinitions(options, identityDatabase != null ? identityDatabase.RangedAttackStyles : null);
                     break;
                 case StyleSlot.Hit:
-                    options.Add(new StyleOption { id = ChainlingVisualIdentity.NoneId, label = "Default Hit Reaction", free = true });
+                    options.Add(new StyleOption { id = ChainlingVisualIdentity.NoneId, label = "Default Hit", free = true });
                     AddDefinitions(options, identityDatabase != null ? identityDatabase.HitReactionStyles : null);
                     break;
                 case StyleSlot.SwapOut:
@@ -411,39 +559,67 @@ namespace SignalJam.UI.MenuNavigation
             options.Add(new StyleOption { id = id, label = string.IsNullOrWhiteSpace(label) ? id : label, free = free });
         }
 
+        private static int IndexOf(List<StyleOption> options, string id)
+        {
+            for (int i = 0; i < options.Count; i++)
+            {
+                if (string.Equals(options[i].id, id, StringComparison.Ordinal))
+                    return i;
+            }
+
+            return string.IsNullOrWhiteSpace(id) && options.Count > 0 ? 0 : -1;
+        }
+
         private bool IsOptionAvailable(StyleOption option)
         {
             if (option.free || IsFreeId(option.id))
                 return true;
-            if (ownedCosmeticIds.Count == 0)
-                return false;
             for (int i = 0; i < ownedCosmeticIds.Count; i++)
             {
                 if (string.Equals(ownedCosmeticIds[i], option.id, StringComparison.Ordinal))
                     return true;
             }
+
             return false;
         }
 
         private string GetCurrentId(StyleSlot slot)
         {
+            return GetId(editingIdentity, slot);
+        }
+
+        private static string GetId(ChainlingVisualIdentity identity, StyleSlot slot)
+        {
+            if (identity == null)
+                return "";
             switch (slot)
             {
-                case StyleSlot.Variant: return editingIdentity.visualVariantId;
-                case StyleSlot.Aura: return editingIdentity.auraId;
-                case StyleSlot.HudCard: return editingIdentity.hudCardVariantId;
-                case StyleSlot.PartyColumn: return editingIdentity.partyColumnVariantId;
-                case StyleSlot.IdleLoop: return editingIdentity.idleStyleId;
-                case StyleSlot.IdleFlourish: return editingIdentity.idleFlourishId;
-                case StyleSlot.Melee: return editingIdentity.meleeAttackStyleId;
-                case StyleSlot.Ranged: return editingIdentity.rangedAttackStyleId;
-                case StyleSlot.Hit: return editingIdentity.hitReactionStyleId;
-                case StyleSlot.SwapOut: return editingIdentity.swapOutFxId;
-                case StyleSlot.Ko: return editingIdentity.koFxId;
-                case StyleSlot.Victory: return editingIdentity.victoryPoseId;
-                case StyleSlot.SwapIn: return editingIdentity.swapInFxId;
+                case StyleSlot.Variant: return identity.visualVariantId;
+                case StyleSlot.Aura: return identity.auraId;
+                case StyleSlot.HudCard: return identity.hudCardVariantId;
+                case StyleSlot.PartyColumn: return identity.partyColumnVariantId;
+                case StyleSlot.IdleLoop: return identity.idleStyleId;
+                case StyleSlot.IdleFlourish: return identity.idleFlourishId;
+                case StyleSlot.Melee: return identity.meleeAttackStyleId;
+                case StyleSlot.Ranged: return identity.rangedAttackStyleId;
+                case StyleSlot.Hit: return identity.hitReactionStyleId;
+                case StyleSlot.SwapOut: return identity.swapOutFxId;
+                case StyleSlot.Ko: return identity.koFxId;
+                case StyleSlot.Victory: return identity.victoryPoseId;
+                case StyleSlot.SwapIn: return identity.swapInFxId;
                 default: return "";
             }
+        }
+
+        private static bool SameLook(ChainlingVisualIdentity a, ChainlingVisualIdentity b)
+        {
+            foreach (StyleSlot slot in (StyleSlot[])Enum.GetValues(typeof(StyleSlot)))
+            {
+                if (!string.Equals(GetId(a, slot) ?? "", GetId(b, slot) ?? "", StringComparison.Ordinal))
+                    return false;
+            }
+
+            return string.Equals(a.attackerKoStyleId ?? "", b.attackerKoStyleId ?? "", StringComparison.Ordinal);
         }
 
         private void SetCurrentId(StyleSlot slot, string id)
@@ -469,24 +645,24 @@ namespace SignalJam.UI.MenuNavigation
             }
         }
 
-        private static string SlotHeading(StyleSlot slot)
+        private static string SlotLabel(StyleSlot slot)
         {
             switch (slot)
             {
-                case StyleSlot.Variant: return "Variant";
-                case StyleSlot.Aura: return "Aura";
-                case StyleSlot.HudCard: return "HUD Card Variant";
-                case StyleSlot.PartyColumn: return "Party Column Card";
-                case StyleSlot.IdleLoop: return "Idle Loop";
-                case StyleSlot.IdleFlourish: return "Idle Flourish";
-                case StyleSlot.Melee: return "Melee Strike Variant";
-                case StyleSlot.Ranged: return "Ranged Strike Variant";
-                case StyleSlot.Hit: return "Hit Reaction";
-                case StyleSlot.SwapOut: return "Swap Out Variant";
+                case StyleSlot.Variant: return "VARIANT";
+                case StyleSlot.Aura: return "AURA";
+                case StyleSlot.HudCard: return "HUD CARD";
+                case StyleSlot.PartyColumn: return "PARTY CARD";
+                case StyleSlot.IdleLoop: return "IDLE";
+                case StyleSlot.IdleFlourish: return "FLOURISH";
+                case StyleSlot.Melee: return "MELEE";
+                case StyleSlot.Ranged: return "RANGED";
+                case StyleSlot.Hit: return "HIT";
+                case StyleSlot.SwapOut: return "SWAP OUT";
                 case StyleSlot.Ko: return "KO";
-                case StyleSlot.Victory: return "Victory Pose";
-                case StyleSlot.SwapIn: return "Swap In Variant";
-                default: return "Style";
+                case StyleSlot.Victory: return "VICTORY";
+                case StyleSlot.SwapIn: return "SWAP IN";
+                default: return "STYLE";
             }
         }
 
@@ -523,79 +699,10 @@ namespace SignalJam.UI.MenuNavigation
             return definition == null || definition.IsCompatibleWith(speciesId, visualVariantId);
         }
 
-        private void EmitPreview()
-        {
-            PreviewIdentityChanged?.Invoke(ChainlingVisualIdentity.CloneForPlayerSave(editingIdentity));
-        }
-
         private void SetStatus(string value)
         {
             if (statusLabel != null)
                 statusLabel.text = value ?? "";
-        }
-
-        private void EnsureBuilt()
-        {
-            if (UsesAuthoredWireframe)
-                return;
-
-            if (slotListRoot != null && optionListRoot != null && saveButton != null)
-                return;
-
-            var rootLayout = PlayerMenuUiFactory.VerticalLayout(gameObject, 12f);
-            rootLayout.padding = new RectOffset(14, 14, 14, 14);
-
-            headingLabel = headingLabel != null
-                ? headingLabel
-                : PlayerMenuUiFactory.CreateText("Heading", transform, "Style", 26f, TextAlignmentOptions.MidlineLeft, false);
-            PlayerMenuUiFactory.LayoutElement(headingLabel.gameObject, preferredHeight: 34f);
-
-            var body = PlayerMenuUiFactory.CreateRect("Body", transform);
-            PlayerMenuUiFactory.LayoutElement(body.gameObject, preferredHeight: 360f, flexibleWidth: 1f);
-            var horizontal = PlayerMenuUiFactory.HorizontalLayout(body.gameObject, 12f);
-            horizontal.childForceExpandWidth = true;
-
-            slotListRoot = slotListRoot != null ? slotListRoot : PlayerMenuUiFactory.CreateRect("SlotList", body);
-            PlayerMenuUiFactory.VerticalLayout(slotListRoot.gameObject, 8f);
-            PlayerMenuUiFactory.LayoutElement(slotListRoot.gameObject, preferredWidth: 230f, flexibleWidth: 0f);
-
-            optionListRoot = optionListRoot != null ? optionListRoot : PlayerMenuUiFactory.CreateRect("OptionList", body);
-            PlayerMenuUiFactory.VerticalLayout(optionListRoot.gameObject, 8f);
-            PlayerMenuUiFactory.LayoutElement(optionListRoot.gameObject, flexibleWidth: 1f);
-
-            statusLabel = statusLabel != null
-                ? statusLabel
-                : PlayerMenuUiFactory.CreateText("Status", transform, "", 20f, TextAlignmentOptions.MidlineLeft, true);
-            statusLabel.color = PlayerMenuUiFactory.Muted;
-            PlayerMenuUiFactory.LayoutElement(statusLabel.gameObject, preferredHeight: 54f);
-
-            saveButton = saveButton != null
-                ? saveButton
-                : PlayerMenuUiFactory.CreateButton("SaveStyleButton", transform, "Save Style", PlayerMenuUiFactory.Accent);
-            PlayerMenuUiFactory.LayoutElement(saveButton.gameObject, preferredHeight: 58f);
-        }
-
-        private void EnsureSlotButtonCount(int count)
-        {
-            while (slotButtons.Count < count)
-            {
-                Button button = PlayerMenuUiFactory.CreateButton($"Slot_{slotButtons.Count:D2}", slotListRoot, "", PlayerMenuUiFactory.PanelAlt);
-                PlayerMenuUiFactory.LayoutElement(button.gameObject, preferredHeight: 56f, flexibleWidth: 1f);
-                TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
-                if (text != null)
-                    text.fontSize = 17f;
-                slotButtons.Add(button);
-            }
-        }
-
-        private void EnsureOptionButtonCount(int count)
-        {
-            while (optionButtons.Count < count)
-            {
-                Button button = PlayerMenuUiFactory.CreateButton($"Option_{optionButtons.Count:D2}", optionListRoot, "", PlayerMenuUiFactory.PanelAlt);
-                PlayerMenuUiFactory.LayoutElement(button.gameObject, preferredHeight: 52f, flexibleWidth: 1f);
-                optionButtons.Add(button);
-            }
         }
 
         private ICosmeticInventoryService ResolveCosmeticInventoryService()
@@ -605,7 +712,7 @@ namespace SignalJam.UI.MenuNavigation
             if (cosmeticInventoryServiceBehaviour is ICosmeticInventoryService assigned)
                 return assigned;
 
-            MonoBehaviour[] behaviours = FindObjectsOfType<MonoBehaviour>(true);
+            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < behaviours.Length; i++)
             {
                 if (behaviours[i] is ICosmeticInventoryService service)
@@ -625,7 +732,7 @@ namespace SignalJam.UI.MenuNavigation
                 return visualIdentityService;
             }
 
-            MonoBehaviour[] behaviours = FindObjectsOfType<MonoBehaviour>(true);
+            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < behaviours.Length; i++)
             {
                 if (behaviours[i] is IMenuVisualIdentityService service)

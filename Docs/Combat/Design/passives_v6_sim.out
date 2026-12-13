@@ -1,0 +1,202 @@
+SIM burst_patch live gate is APAtMost 1; no arm equips low_ap_burst
+SIM species 17 pairs 272 hp_lo 102 hp_hi 168 opt N
+SIM baseline 1v1 early by2=104/272 share=0.3824 mean=2.9118 median=3.0 past7=0.0 published=104 d_pub=+0 d_base=+0 gate=report
+SIM baseline 1v1 mid by2=90/272 share=0.3309 mean=3.1471 median=3.0 past7=0.0074 published=90 d_pub=+0 d_base=+0 gate=pass
+SIM baseline 1v1 late by2=52/272 share=0.1912 mean=3.6471 median=3.0 past7=0.0147 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM baseline 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM baseline 2v2 mid by2=232/272 share=0.8529 mean=1.8603 median=2.0 past7=0.0 published=232 d_pub=+0 d_base=+0 gate=pass
+SIM baseline 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 published=202 d_pub=+0 d_base=+0 gate=pass
+BASE match=true published=104/90/52 240/232/202 first_team0=822/1632 riders=3320 priority_casts=50
+TRIG mid1v1 patience_holders=70 patience_raises=62 flow_above=42 flow_drops=42 ledger_first=144
+SIM jitter baseline envelope
+JITTER baseline 20261127 1v1_mid=90 1v1_late=50 2v2_mid=232 2v2_late=202
+JITTER baseline 20261128 1v1_mid=93 1v1_late=50 2v2_mid=232 2v2_late=204
+JITTER baseline 20261129 1v1_mid=90 1v1_late=50 2v2_mid=232 2v2_late=202
+JITTER baseline 20261130 1v1_mid=93 1v1_late=52 2v2_mid=232 2v2_late=202
+SIM jitter_ceiling 1v1_mid=93 1v1_late=52 2v2_mid=232 2v2_late=204
+CONTRIB strip uplink 1v1 mid by2=90 d_by2=+0 d_mean=+0.0000
+CONTRIB strip uplink 1v1 late by2=52 d_by2=+0 d_mean=+0.0000
+CONTRIB strip uplink 2v2 mid by2=232 d_by2=+0 d_mean=+0.0000
+CONTRIB strip uplink 2v2 late by2=202 d_by2=+0 d_mean=+0.0000
+CONTRIB holder uplink validape 1v1 mid base_w=10/16 stripped_w=10/16
+CONTRIB strip kindling 1v1 mid by2=88 d_by2=-2 d_mean=+0.0441
+CONTRIB strip kindling 1v1 late by2=52 d_by2=+0 d_mean=+0.0735
+CONTRIB strip kindling 2v2 mid by2=230 d_by2=-2 d_mean=+0.0073
+CONTRIB strip kindling 2v2 late by2=202 d_by2=+0 d_mean=+0.0074
+CONTRIB holder kindling cinislug 1v1 mid base_w=9/16 stripped_w=5/16
+CONTRIB strip streamlined_flow 1v1 mid by2=88 d_by2=-2 d_mean=+0.0588
+CONTRIB strip streamlined_flow 1v1 late by2=50 d_by2=-2 d_mean=+0.1176
+CONTRIB strip streamlined_flow 2v2 mid by2=232 d_by2=+0 d_mean=+0.0073
+CONTRIB strip streamlined_flow 2v2 late by2=202 d_by2=+0 d_mean=+0.0148
+CONTRIB holder streamlined_flow humpacked 1v1 mid base_w=2/16 stripped_w=4/16
+CONTRIB strip parallel_passive 1v1 mid by2=90 d_by2=+0 d_mean=+0.0000
+CONTRIB strip parallel_passive 1v1 late by2=52 d_by2=+0 d_mean=+0.0000
+CONTRIB strip parallel_passive 2v2 mid by2=232 d_by2=+0 d_mean=+0.0000
+CONTRIB strip parallel_passive 2v2 late by2=202 d_by2=+0 d_mean=+0.0000
+CONTRIB holder parallel_passive crackett 1v1 mid base_w=12/16 stripped_w=12/16
+CONTRIB strip immutable_ledger 1v1 mid by2=88 d_by2=-2 d_mean=+0.0367
+CONTRIB strip immutable_ledger 1v1 late by2=52 d_by2=+0 d_mean=+0.0955
+CONTRIB strip immutable_ledger 2v2 mid by2=226 d_by2=-6 d_mean=+0.0221
+CONTRIB strip immutable_ledger 2v2 late by2=202 d_by2=+0 d_mean=+0.0221
+CONTRIB holder immutable_ledger blockwyrm 1v1 mid base_w=13/16 stripped_w=10/16
+CONTRIB strip patience_passive 1v1 mid by2=90 d_by2=+0 d_mean=+0.0000
+CONTRIB strip patience_passive 1v1 late by2=52 d_by2=+0 d_mean=-0.0074
+CONTRIB strip patience_passive 2v2 mid by2=232 d_by2=+0 d_mean=+0.0000
+CONTRIB strip patience_passive 2v2 late by2=202 d_by2=+0 d_mean=+0.0000
+CONTRIB holder patience_passive hopoch 1v1 mid base_w=12/16 stripped_w=12/16
+CONTRIB strip status_resistance 1v1 mid by2=90 d_by2=+0 d_mean=+0.0000
+CONTRIB strip status_resistance 1v1 late by2=52 d_by2=+0 d_mean=+0.0000
+CONTRIB strip status_resistance 2v2 mid by2=232 d_by2=+0 d_mean=+0.0000
+CONTRIB strip status_resistance 2v2 late by2=202 d_by2=+0 d_mean=+0.0000
+CONTRIB holder status_resistance hopoch 1v1 mid base_w=12/16 stripped_w=12/16
+SIM honest_flow 1v1 early by2=104/272 share=0.3824 mean=2.9118 median=3.0 past7=0.0 published=104 d_pub=+0 d_base=+0 gate=report
+SIM honest_flow 1v1 mid by2=90/272 share=0.3309 mean=3.1471 median=3.0 past7=0.0074 published=90 d_pub=+0 d_base=+0 gate=pass
+SIM honest_flow 1v1 late by2=52/272 share=0.1912 mean=3.6471 median=3.0 past7=0.0147 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM honest_flow 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM honest_flow 2v2 mid by2=232/272 share=0.8529 mean=1.8603 median=2.0 past7=0.0 published=232 d_pub=+0 d_base=+0 gate=pass
+SIM honest_flow 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 published=202 d_pub=+0 d_base=+0 gate=pass
+GATE honest_flow D02 PASS
+SIM elapsed honest_flow 0.2s
+JITTER honest_flow 20261127 1v1_mid=90(+0) 1v1_late=50(+0) 2v2_mid=232(+0) 2v2_late=202(+0)
+JITTER honest_flow 20261128 1v1_mid=93(+0) 1v1_late=50(+0) 2v2_mid=232(+0) 2v2_late=204(+0)
+JITTER honest_flow 20261129 1v1_mid=90(+0) 1v1_late=50(+0) 2v2_mid=232(+0) 2v2_late=202(+0)
+JITTER honest_flow 20261130 1v1_mid=93(+0) 1v1_late=52(+0) 2v2_mid=232(+0) 2v2_late=202(+0)
+GATE honest_flow SEEDS PASS
+SIM deep_live 1v1 early by2=100/272 share=0.3676 mean=3.0662 median=3.0 past7=0.0074 published=104 d_pub=-4 d_base=-4 gate=report
+SIM deep_live 1v1 mid by2=84/272 share=0.3088 mean=3.2794 median=3.0 past7=0.0147 published=90 d_pub=-6 d_base=-6 gate=pass
+SIM deep_live 1v1 late by2=46/272 share=0.1691 mean=3.875 median=4.0 past7=0.0294 published=52 d_pub=-6 d_base=-6 gate=pass
+SIM deep_live 2v2 early by2=236/272 share=0.8676 mean=1.8235 median=2.0 past7=0.0 published=240 d_pub=-4 d_base=-4 gate=report
+SIM deep_live 2v2 mid by2=232/272 share=0.8529 mean=1.8603 median=2.0 past7=0.0 published=232 d_pub=+0 d_base=+0 gate=pass
+SIM deep_live 2v2 late by2=200/272 share=0.7353 mean=2.1471 median=2.0 past7=0.0 published=202 d_pub=-2 d_base=-2 gate=pass
+GATE deep_live D02 PASS
+SIM elapsed deep_live 0.2s
+SIM deep_low 1v1 early by2=100/272 share=0.3676 mean=3.0809 median=3.0 past7=0.0074 published=104 d_pub=-4 d_base=-4 gate=report
+SIM deep_low 1v1 mid by2=78/272 share=0.2868 mean=3.3162 median=3.0 past7=0.0221 published=90 d_pub=-12 d_base=-12 gate=pass
+SIM deep_low 1v1 late by2=40/272 share=0.1471 mean=3.9044 median=4.0 past7=0.0221 published=52 d_pub=-12 d_base=-12 gate=pass
+SIM deep_low 2v2 early by2=234/272 share=0.8603 mean=1.8309 median=2.0 past7=0.0 published=240 d_pub=-6 d_base=-6 gate=report
+SIM deep_low 2v2 mid by2=224/272 share=0.8235 mean=1.8897 median=2.0 past7=0.0 published=232 d_pub=-8 d_base=-8 gate=pass
+SIM deep_low 2v2 late by2=198/272 share=0.7279 mean=2.1544 median=2.0 past7=0.0 published=202 d_pub=-4 d_base=-4 gate=pass
+GATE deep_low D02 PASS
+SIM elapsed deep_low 0.2s
+JITTER deep_low 20261127 1v1_mid=79(-11) 1v1_late=40(-10) 2v2_mid=224(-8) 2v2_late=200(-2)
+JITTER deep_low 20261128 1v1_mid=84(-9) 1v1_late=44(-6) 2v2_mid=222(-10) 2v2_late=202(-2)
+JITTER deep_low 20261129 1v1_mid=79(-11) 1v1_late=40(-10) 2v2_mid=218(-14) 2v2_late=198(-4)
+JITTER deep_low 20261130 1v1_mid=84(-9) 1v1_late=42(-10) 2v2_mid=220(-12) 2v2_late=198(-4)
+GATE deep_low SEEDS PASS
+SIM bedrock 1v1 early by2=98/272 share=0.3603 mean=2.9338 median=3.0 past7=0.0 published=104 d_pub=-6 d_base=-6 gate=report
+SIM bedrock 1v1 mid by2=88/272 share=0.3235 mean=3.1618 median=3.0 past7=0.0074 published=90 d_pub=-2 d_base=-2 gate=pass
+SIM bedrock 1v1 late by2=52/272 share=0.1912 mean=3.6691 median=3.5 past7=0.0147 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM bedrock 2v2 early by2=240/272 share=0.8824 mean=1.8015 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM bedrock 2v2 mid by2=232/272 share=0.8529 mean=1.8676 median=2.0 past7=0.0 published=232 d_pub=+0 d_base=+0 gate=pass
+SIM bedrock 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 published=202 d_pub=+0 d_base=+0 gate=pass
+GATE bedrock D02 PASS
+SIM elapsed bedrock 0.2s
+JITTER bedrock 20261127 1v1_mid=90(+0) 1v1_late=52(+2) 2v2_mid=232(+0) 2v2_late=202(+0)
+JITTER bedrock 20261128 1v1_mid=89(-4) 1v1_late=52(+2) 2v2_mid=232(+0) 2v2_late=204(+0)
+JITTER bedrock 20261129 1v1_mid=86(-4) 1v1_late=52(+2) 2v2_mid=230(-2) 2v2_late=202(+0)
+JITTER bedrock 20261130 1v1_mid=89(-4) 1v1_late=50(-2) 2v2_mid=230(-2) 2v2_late=202(+0)
+GATE bedrock SEEDS FAIL 20261127 1v1 late +2, 20261128 1v1 late +2, 20261129 1v1 late +2
+SIM zero_balance 1v1 early by2=100/272 share=0.3676 mean=3.1029 median=3.0 past7=0.0147 published=104 d_pub=-4 d_base=-4 gate=report
+SIM zero_balance 1v1 mid by2=80/272 share=0.2941 mean=3.3162 median=3.0 past7=0.0221 published=90 d_pub=-10 d_base=-10 gate=pass
+SIM zero_balance 1v1 late by2=46/272 share=0.1691 mean=3.9338 median=4.0 past7=0.0368 published=52 d_pub=-6 d_base=-6 gate=pass
+SIM zero_balance 2v2 early by2=234/272 share=0.8603 mean=1.8309 median=2.0 past7=0.0 published=240 d_pub=-6 d_base=-6 gate=report
+SIM zero_balance 2v2 mid by2=226/272 share=0.8309 mean=1.8897 median=2.0 past7=0.0 published=232 d_pub=-6 d_base=-6 gate=pass
+SIM zero_balance 2v2 late by2=200/272 share=0.7353 mean=2.1544 median=2.0 past7=0.0 published=202 d_pub=-2 d_base=-2 gate=pass
+GATE zero_balance D02 PASS
+SIM elapsed zero_balance 0.2s
+JITTER zero_balance 20261127 1v1_mid=82(-8) 1v1_late=42(-8) 2v2_mid=228(-4) 2v2_late=200(-2)
+JITTER zero_balance 20261128 1v1_mid=82(-11) 1v1_late=48(-2) 2v2_mid=226(-6) 2v2_late=200(-4)
+JITTER zero_balance 20261129 1v1_mid=82(-8) 1v1_late=46(-4) 2v2_mid=224(-8) 2v2_late=198(-4)
+JITTER zero_balance 20261130 1v1_mid=82(-11) 1v1_late=46(-6) 2v2_mid=226(-6) 2v2_late=200(-2)
+GATE zero_balance SEEDS PASS
+SIM ap_gift 1v1 early by2=154/272 share=0.5662 mean=2.5809 median=2.0 past7=0.0 published=104 d_pub=+50 d_base=+50 gate=report
+SIM ap_gift 1v1 mid by2=132/272 share=0.4853 mean=2.7721 median=3.0 past7=0.0 published=90 d_pub=+42 d_base=+42 gate=FAIL
+SIM ap_gift 1v1 late by2=90/272 share=0.3309 mean=3.2279 median=3.0 past7=0.0074 published=52 d_pub=+38 d_base=+38 gate=FAIL
+SIM ap_gift 2v2 early by2=254/272 share=0.9338 mean=1.5074 median=1.0 past7=0.0 published=240 d_pub=+14 d_base=+14 gate=report
+SIM ap_gift 2v2 mid by2=248/272 share=0.9118 mean=1.625 median=2.0 past7=0.0 published=232 d_pub=+16 d_base=+16 gate=FAIL
+SIM ap_gift 2v2 late by2=238/272 share=0.875 mean=1.8235 median=2.0 past7=0.0 published=202 d_pub=+36 d_base=+36 gate=FAIL
+GATE ap_gift D02 FAIL 1v1 mid: by2 132>90; mean 2.7721<3.1271; by2 132>jitter_ceiling 93 | 1v1 late: by2 90>52; mean 3.2279<3.6271; by2 90>jitter_ceiling 52 | 2v2 mid: by2 248>232; mean 1.6250<1.8403; by2 248>jitter_ceiling 232 | 2v2 late: by2 238>202; mean 1.8235<2.0976; by2 238>jitter_ceiling 204
+SIM elapsed ap_gift 0.2s
+SIM reflex 1v1 early by2=70/272 share=0.2574 mean=3.4412 median=3.0 past7=0.0147 published=104 d_pub=-34 d_base=-34 gate=report
+SIM reflex 1v1 mid by2=48/272 share=0.1765 mean=3.75 median=3.5 past7=0.0221 published=90 d_pub=-42 d_base=-42 gate=pass
+SIM reflex 1v1 late by2=16/272 share=0.0588 mean=4.4118 median=4.0 past7=0.0515 published=52 d_pub=-36 d_base=-36 gate=pass
+SIM reflex 2v2 early by2=208/272 share=0.7647 mean=2.0368 median=2.0 past7=0.0 published=240 d_pub=-32 d_base=-32 gate=report
+SIM reflex 2v2 mid by2=200/272 share=0.7353 mean=2.1691 median=2.0 past7=0.0 published=232 d_pub=-32 d_base=-32 gate=pass
+SIM reflex 2v2 late by2=150/272 share=0.5515 mean=2.5441 median=2.0 past7=0.0 published=202 d_pub=-52 d_base=-52 gate=pass
+GATE reflex D02 PASS
+SIM elapsed reflex 0.2s
+SIM ledger_full 1v1 early by2=104/272 share=0.3824 mean=2.9338 median=3.0 past7=0.0074 published=104 d_pub=+0 d_base=+0 gate=report
+SIM ledger_full 1v1 mid by2=90/272 share=0.3309 mean=3.1544 median=3.0 past7=0.0147 published=90 d_pub=+0 d_base=+0 gate=pass
+SIM ledger_full 1v1 late by2=52/272 share=0.1912 mean=3.6691 median=3.0 past7=0.0221 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM ledger_full 2v2 early by2=240/272 share=0.8824 mean=1.8015 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM ledger_full 2v2 mid by2=230/272 share=0.8456 mean=1.875 median=2.0 past7=0.0 published=232 d_pub=-2 d_base=-2 gate=pass
+SIM ledger_full 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 published=202 d_pub=+0 d_base=+0 gate=pass
+GATE ledger_full D02 PASS
+SIM elapsed ledger_full 0.2s
+SIM gecko_live 1v1 early by2=104/272 share=0.3824 mean=2.9265 median=3.0 past7=0.0 published=104 d_pub=+0 d_base=+0 gate=report
+SIM gecko_live 1v1 mid by2=90/272 share=0.3309 mean=3.1691 median=3.0 past7=0.0147 published=90 d_pub=+0 d_base=+0 gate=pass
+SIM gecko_live 1v1 late by2=52/272 share=0.1912 mean=3.6618 median=3.0 past7=0.0221 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM gecko_live 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM gecko_live 2v2 mid by2=230/272 share=0.8456 mean=1.8676 median=2.0 past7=0.0 published=232 d_pub=-2 d_base=-2 gate=pass
+SIM gecko_live 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 published=202 d_pub=+0 d_base=+0 gate=pass
+GATE gecko_live D02 PASS
+SIM elapsed gecko_live 0.2s
+SIM drain_clock control is speed plus priority plus pool drains, not the N ceiling
+SIM drain_control 1v1 early by2=72/272 share=0.2647 mean=3.3897 median=3.0 past7=0.0147 published=104 d_pub=-32 d_base=-32 gate=report
+SIM drain_control 1v1 mid by2=62/272 share=0.2279 mean=3.5956 median=3.0 past7=0.0147 published=90 d_pub=-28 d_base=-28 gate=pass
+SIM drain_control 1v1 late by2=32/272 share=0.1176 mean=4.1691 median=4.0 past7=0.0368 published=52 d_pub=-20 d_base=-20 gate=pass
+SIM drain_control 2v2 early by2=206/272 share=0.7574 mean=2.0368 median=2.0 past7=0.0 published=240 d_pub=-34 d_base=-34 gate=report
+SIM drain_control 2v2 mid by2=196/272 share=0.7206 mean=2.1176 median=2.0 past7=0.0 published=232 d_pub=-36 d_base=-36 gate=pass
+SIM drain_control 2v2 late by2=162/272 share=0.5956 mean=2.4338 median=2.0 past7=0.0 published=202 d_pub=-40 d_base=-40 gate=pass
+SIM elapsed drain_control 0.4s
+SIM dsg 1v1 early by2=76/272 share=0.2794 mean=3.3824 median=3.0 past7=0.0147 published=104 d_pub=-28 d_base=-28 gate=report
+SIM dsg 1v1 mid by2=66/272 share=0.2426 mean=3.5882 median=3.0 past7=0.0147 published=90 d_pub=-24 d_base=-24 gate=pass
+SIM dsg 1v1 late by2=38/272 share=0.1397 mean=4.1765 median=4.0 past7=0.0368 published=52 d_pub=-14 d_base=-14 gate=pass
+SIM dsg 2v2 early by2=206/272 share=0.7574 mean=2.0368 median=2.0 past7=0.0 published=240 d_pub=-34 d_base=-34 gate=report
+SIM dsg 2v2 mid by2=196/272 share=0.7206 mean=2.1176 median=2.0 past7=0.0 published=232 d_pub=-36 d_base=-36 gate=pass
+SIM dsg 2v2 late by2=162/272 share=0.5956 mean=2.4338 median=2.0 past7=0.0 published=202 d_pub=-40 d_base=-40 gate=pass
+GATE dsg D02 PASS
+CONTRIB dsg_vs_drain 1v1 mid by2=66 d_drain=+4 d_mean=-0.0074
+CONTRIB dsg_vs_drain 1v1 late by2=38 d_drain=+6 d_mean=+0.0074
+CONTRIB dsg_vs_drain 2v2 mid by2=196 d_drain=+0 d_mean=+0.0000
+CONTRIB dsg_vs_drain 2v2 late by2=162 d_drain=+0 d_mean=+0.0000
+SIM dsg_cost 1v1 early by2=76/272 share=0.2794 mean=3.375 median=3.0 past7=0.0147 published=104 d_pub=-28 d_base=-28 gate=report
+SIM dsg_cost 1v1 mid by2=66/272 share=0.2426 mean=3.5809 median=3.0 past7=0.0147 published=90 d_pub=-24 d_base=-24 gate=pass
+SIM dsg_cost 1v1 late by2=38/272 share=0.1397 mean=4.1471 median=4.0 past7=0.0368 published=52 d_pub=-14 d_base=-14 gate=pass
+SIM dsg_cost 2v2 early by2=206/272 share=0.7574 mean=2.0368 median=2.0 past7=0.0 published=240 d_pub=-34 d_base=-34 gate=report
+SIM dsg_cost 2v2 mid by2=196/272 share=0.7206 mean=2.1176 median=2.0 past7=0.0 published=232 d_pub=-36 d_base=-36 gate=pass
+SIM dsg_cost 2v2 late by2=162/272 share=0.5956 mean=2.4265 median=2.0 past7=0.0 published=202 d_pub=-40 d_base=-40 gate=pass
+GATE dsg_cost D02 PASS
+CONTRIB dsg_cost_vs_drain 1v1 mid by2=66 d_drain=+4
+CONTRIB dsg_cost_vs_drain 1v1 late by2=38 d_drain=+6
+CONTRIB dsg_cost_vs_drain 2v2 mid by2=196 d_drain=+0
+CONTRIB dsg_cost_vs_drain 2v2 late by2=162 d_drain=+0
+SIM dry_fire 1v1 early by2=72/272 share=0.2647 mean=3.3897 median=3.0 past7=0.0147 published=104 d_pub=-32 d_base=-32 gate=report
+SIM dry_fire 1v1 mid by2=62/272 share=0.2279 mean=3.5956 median=3.0 past7=0.0147 published=90 d_pub=-28 d_base=-28 gate=pass
+SIM dry_fire 1v1 late by2=32/272 share=0.1176 mean=4.1691 median=4.0 past7=0.0368 published=52 d_pub=-20 d_base=-20 gate=pass
+SIM dry_fire 2v2 early by2=206/272 share=0.7574 mean=2.0368 median=2.0 past7=0.0 published=240 d_pub=-34 d_base=-34 gate=report
+SIM dry_fire 2v2 mid by2=196/272 share=0.7206 mean=2.1176 median=2.0 past7=0.0 published=232 d_pub=-36 d_base=-36 gate=pass
+SIM dry_fire 2v2 late by2=162/272 share=0.5956 mean=2.4338 median=2.0 past7=0.0 published=202 d_pub=-40 d_base=-40 gate=pass
+GATE dry_fire D02 PASS
+CONTRIB dry_fire_vs_drain 1v1 mid d_drain=+0
+CONTRIB dry_fire_vs_drain 1v1 late d_drain=+0
+CONTRIB dry_fire_vs_drain 2v2 mid d_drain=+0
+CONTRIB dry_fire_vs_drain 2v2 late d_drain=+0
+SIM zero_balance_drain 1v1 early by2=72/272 share=0.2647 mean=3.5074 median=3.0 past7=0.0147 published=104 d_pub=-32 d_base=-32 gate=report
+SIM zero_balance_drain 1v1 mid by2=56/272 share=0.2059 mean=3.7206 median=3.0 past7=0.0294 published=90 d_pub=-34 d_base=-34 gate=pass
+SIM zero_balance_drain 1v1 late by2=26/272 share=0.0956 mean=4.4191 median=4.0 past7=0.0588 published=52 d_pub=-26 d_base=-26 gate=pass
+SIM zero_balance_drain 2v2 early by2=204/272 share=0.75 mean=2.0441 median=2.0 past7=0.0 published=240 d_pub=-36 d_base=-36 gate=report
+SIM zero_balance_drain 2v2 mid by2=188/272 share=0.6912 mean=2.1544 median=2.0 past7=0.0 published=232 d_pub=-44 d_base=-44 gate=pass
+SIM zero_balance_drain 2v2 late by2=160/272 share=0.5882 mean=2.4485 median=2.0 past7=0.0 published=202 d_pub=-42 d_base=-42 gate=pass
+GATE zero_balance_drain D02 PASS
+JITTER dsg 20261127 1v1_mid=66(-24) 1v1_late=36(-16) 2v2_mid=198(-34) 2v2_late=162(-40)
+JITTER dsg 20261128 1v1_mid=69(-21) 1v1_late=36(-16) 2v2_mid=196(-36) 2v2_late=164(-38)
+JITTER dsg 20261129 1v1_mid=66(-24) 1v1_late=36(-16) 2v2_mid=196(-36) 2v2_late=162(-40)
+JITTER dsg 20261130 1v1_mid=67(-23) 1v1_late=38(-14) 2v2_mid=196(-36) 2v2_late=162(-40)
+GATE dsg SEEDS PASS
+JITTER dsg_cost 20261127 1v1_mid=66(-24) 1v1_late=36(-16) 2v2_mid=198(-34) 2v2_late=162(-40)
+JITTER dsg_cost 20261128 1v1_mid=69(-21) 1v1_late=36(-16) 2v2_mid=196(-36) 2v2_late=164(-38)
+JITTER dsg_cost 20261129 1v1_mid=66(-24) 1v1_late=36(-16) 2v2_mid=196(-36) 2v2_late=162(-40)
+JITTER dsg_cost 20261130 1v1_mid=67(-23) 1v1_late=38(-14) 2v2_mid=196(-36) 2v2_late=162(-40)
+GATE dsg_cost SEEDS PASS
+SIM total_s 10.8

@@ -22,6 +22,20 @@ namespace SignalJam.UI.MenuNavigation
             SetFocused(false);
         }
 
+        // An inactive object gets no OnDeselect: a selectable focused when its menu closed kept its ring, and showed it
+        // next to the real focus when the menu opened again. Clear on disable; on enable, show only if still selected.
+        private void OnEnable()
+        {
+            EventSystem events = EventSystem.current;
+            SetFocused(events != null && events.currentSelectedGameObject == gameObject);
+        }
+
+        private void OnDisable()
+        {
+            if (focusFrame != null)
+                focusFrame.enabled = false;
+        }
+
         public void OnSelect(BaseEventData eventData)
         {
             SetFocused(true);

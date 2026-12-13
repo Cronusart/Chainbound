@@ -235,7 +235,8 @@ public class SpawnService : MonoBehaviour
 
         foreach (var movement in playerMovements)
         {
-            if (movement == null)
+            // Hub avatars move with PlayerMovement3D too, but belong to the SocialLobby scene.
+            if (movement == null || movement.GetComponent<Chainbound.Hub.HubAvatar>() != null)
                 continue;
 
             GameObject rootPlayer = movement.gameObject;
@@ -822,6 +823,9 @@ public class SpawnService : MonoBehaviour
         if (playerObject == null && !string.IsNullOrEmpty(playerTag))
         {
             GameObject found = GameObject.FindGameObjectWithTag(playerTag);
+            // Hub avatars belong to the SocialLobby scene. Adopting one would carry it out of the hub.
+            if (found != null && found.GetComponentInParent<Chainbound.Hub.HubAvatar>(true) != null)
+                found = null;
             if (found == null)
             {
                 PlayerMovement3D[] movements = FindObjectsByType<PlayerMovement3D>(
@@ -829,7 +833,7 @@ public class SpawnService : MonoBehaviour
                     FindObjectsSortMode.None);
                 for (int i = 0; i < movements.Length; i++)
                 {
-                    if (movements[i] == null)
+                    if (movements[i] == null || movements[i].GetComponent<Chainbound.Hub.HubAvatar>() != null)
                         continue;
                     found = GetPlayerRoot(movements[i].gameObject);
                     if (found != null)

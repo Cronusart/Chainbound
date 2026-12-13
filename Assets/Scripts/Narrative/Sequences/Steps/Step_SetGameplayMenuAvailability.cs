@@ -13,6 +13,8 @@ public class Step_SetGameplayMenuAvailability : SequenceStep
         Suppress,
         Release,
         ClearAll,
+        /// <summary>Lifts the intro gate so a beat can teach the menu mid-intro; Release (same token key) restores it.</summary>
+        AllowDuringIntro,
     }
 
     [SerializeField] private AvailabilityAction action = AvailabilityAction.Suppress;
@@ -48,6 +50,16 @@ public class Step_SetGameplayMenuAvailability : SequenceStep
                     onComplete?.Invoke(StepOutcome.Failed($"No gameplay menu token stored under '{tokenKey}'."));
                 else
                     onComplete?.Invoke(StepOutcome.Success(released ? "Gameplay menu suppression released." : "No matching token to release."));
+                break;
+            }
+            case AvailabilityAction.AllowDuringIntro:
+            {
+                string effectiveReason = string.IsNullOrWhiteSpace(reason)
+                    ? $"Sequence:{context.CurrentSequenceId}:{GetStepName()}"
+                    : reason.Trim();
+                GameplayMenuAvailabilityToken token = service.AcquireIntroExemption(effectiveReason);
+                context.StoreGameplayMenuAvailabilityToken(tokenKey, token);
+                onComplete?.Invoke(StepOutcome.Success("Gameplay menu allowed before the intro completes."));
                 break;
             }
             case AvailabilityAction.ClearAll:

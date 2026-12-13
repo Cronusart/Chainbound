@@ -27,6 +27,16 @@ namespace SignalJam.UI.MenuNavigation
         [Tooltip("When enabled, the player menu opens even if gameplay menu availability is false.")]
         [SerializeField] private bool bypassAvailabilityGate;
 
+        [Header("Feature Unlocks (Editor and development builds only)")]
+        [Tooltip("Feature keys forced open in the Editor and development builds, e.g. ram_shop or handbook. " +
+                 "Release builds ignore this list.")]
+        [SerializeField] private string[] forceUnlockedFeatures = Array.Empty<string>();
+
+        [Header("Offers (Editor and development builds only)")]
+        [Tooltip("Treat every NPC offer (Rog's starter variant) as released and simulate its purchase, so each branch " +
+                 "can be played before skins exist. No RAM is spent. Release builds ignore this.")]
+        [SerializeField] private bool forceLiveOffers;
+
         [Header("Harness Generation")]
         [SerializeField] private int harnessSeed = 1776;
         [SerializeField, Range(1, 24)] private int generatedRosterSize = 9;
@@ -46,6 +56,8 @@ namespace SignalJam.UI.MenuNavigation
         public int GeneratedMoveInventorySize => generatedMoveInventorySize;
         public bool RegenerateHarnessOnEnable => regenerateHarnessOnEnable;
         public bool UnlockAllCosmetics => unlockAllCosmetics;
+        public string[] ForceUnlockedFeatures => forceUnlockedFeatures ?? Array.Empty<string>();
+        public bool ForceLiveOffers => forceLiveOffers;
         public bool IncludeCycleReadyChainling => includeCycleReadyChainling;
         [Obsolete("Use IncludeCycleReadyChainling.")]
         public bool IncludeRebirthReadyChainling => includeCycleReadyChainling;

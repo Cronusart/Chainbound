@@ -364,6 +364,8 @@ namespace Chainbound.Combat
 
         /// <summary>Total enemy KOs by species ID.</summary>
         public Dictionary<string, int> enemyKOsBySpecies;
+        public int equipmentPartyXpPercent;
+        public int equipmentBenchSharePoints;
 
         /// <summary>Total enemy KOs across the battle.</summary>
         public int totalEnemyKOs;

@@ -58,3 +58,12 @@ MonoBehaviour:
   libraryCardOutline: {fileID: 21300000, guid: 96c4826d2a24a854a9bcd0882837c57f, type: 3}
   riserHoldSeconds: 1.7
   settleOvershoot: 1.12
+  starUpFanfareSound: {fileID: 11400000, guid: bf0ef91348055a249813098e2d23c1c5, type: 2}
+  starStampSound: {fileID: 11400000, guid: d5f9b2c38e704f1b0d4c6e2f803195b7, type: 2}
+  rollTickSound: {fileID: 11400000, guid: 0f8016df1b9b8a245b9f6de9f2fc6e9b, type: 2}
+  rollPassSound: {fileID: 11400000, guid: a9c9624c73d92a845ae31b492640d190, type: 2}
+  moveLearnedSound: {fileID: 11400000, guid: 5a16dddf88771a84f8fbb036564e742b, type: 2}
+  moveMissedSound: {fileID: 11400000, guid: d5f9b2c38e704f1b0d4c6e2f803195b7, type: 2}
+  starStampInterval: 0.34
+  rollSweepSeconds: 2.1
+  rollPickSeconds: 1.5

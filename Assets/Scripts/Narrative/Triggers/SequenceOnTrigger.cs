@@ -24,9 +24,9 @@ public class SequenceOnTrigger : MonoBehaviour
         if (!Application.isPlaying)
             return;
 
-        registry = FindFirstObjectByType<TriggerRegistry>();
-        if (registry == null)
-            registry = TriggerRegistry.Instance;
+        // The singleton first: a scene-local duplicate registry can still be found here
+        // during scene load, just before it destroys itself.
+        registry = TriggerRegistry.Instance;
 
         if (registry != null)
             registry.OnTriggerFired += HandleTriggerFired;

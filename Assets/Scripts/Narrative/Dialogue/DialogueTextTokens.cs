@@ -9,6 +9,8 @@ using System.Text.RegularExpressions;
 ///
 /// Call-tags currently supported:
 ///   {playerName} -> GameSessionContext.DisplayName (fallback: "Trainer").
+///   {starterSpecies} -> the starter's species name, e.g. "Kitsauto" (fallback: "partner").
+///   {ramBalance} -> the player's RAM balance, e.g. "1,250".
 ///
 /// Extend by adding cases to <see cref="Lookup"/>; the rest of the pipeline is
 /// token-agnostic.
@@ -16,6 +18,7 @@ using System.Text.RegularExpressions;
 public static class DialogueTextTokens
 {
     private const string FallbackPlayerName = "Trainer";
+    private const string FallbackStarterName = "partner";
 
     private static readonly Regex TokenPattern =
         new Regex(@"\{(?<key>[a-zA-Z_][a-zA-Z0-9_]*)\}", RegexOptions.Compiled);
@@ -49,6 +52,11 @@ public static class DialogueTextTokens
         {
             case "playername":
                 return SafeName(GameSessionContext.Instance?.DisplayName);
+            case "starterspecies":
+                string species = GameSessionContext.Instance != null ? GameSessionContext.Instance.StarterSpeciesId : "";
+                return string.IsNullOrWhiteSpace(species) ? FallbackStarterName : Step_ResolveStarterOffer.SpeciesName(species);
+            case "rambalance":
+                return ConditionRamBalanceAtLeast.Balance().ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
             default:
                 return null;
         }

@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6314c6dbf57290240a8b1c21a4b1bbc1, type: 3}
+  m_Name: RamShopPresentation
+  m_EditorClassIdentifier: SignalJam.UI.MenuNavigation::SignalJam.UI.MenuNavigation.RamShopPresentationSO
+  packs:
+  - sku: ram_5
+    title: QUICK CACHE
+    tagline: A POCKETFUL
+    frames:
+    - {fileID: 21300000, guid: 1a04c5d5c2efcbd4aa2280fab50e1ef9, type: 3}
+    - {fileID: 21300000, guid: dde2058c7f28da3479306ad62a51aa77, type: 3}
+    - {fileID: 21300000, guid: 75235c9452027de4990310c512150711, type: 3}
+    - {fileID: 21300000, guid: fe681875cac29cf42a997f7a537b7908, type: 3}
+    - {fileID: 21300000, guid: 25964013d7644aa46a47e862086ce824, type: 3}
+    - {fileID: 21300000, guid: 7ce2238c0e72c014c8d5fa28f8d32c37, type: 3}
+    - {fileID: 21300000, guid: d80fef9a588e41440a375e788bdc09cf, type: 3}
+    - {fileID: 21300000, guid: 0be2be8475479794884364f09aa60a34, type: 3}
+    accent: {r: 0.26, g: 0.94, b: 0.77, a: 1}
+    badge: 0
+  - sku: ram_20
+    title: POWER PACK
+    tagline: A FEW GOOD DAYS
+    frames:
+    - {fileID: 21300000, guid: 3b86bec5c4bfddc4999d3fb1fe199633, type: 3}
+    - {fileID: 21300000, guid: 2e5cbde487271684d8dba2f6387d1591, type: 3}
+    - {fileID: 21300000, guid: 95f01a45566fbe74a9b3e2872d3009e2, type: 3}
+    - {fileID: 21300000, guid: 67a8a3ff7e74928448ce655c64094e06, type: 3}
+    - {fileID: 21300000, guid: 9d38a1c3bfcb2784a865ae210a3d16e9, type: 3}
+    - {fileID: 21300000, guid: 512e915917dafde459af6324e344268f, type: 3}
+    - {fileID: 21300000, guid: e84b2837602416348afd9fc2946384c1, type: 3}
+    - {fileID: 21300000, guid: 23796321acf3f864495403449599d1f0, type: 3}
+    accent: {r: 1, g: 0.82, b: 0.28, a: 1}
+    badge: 1
+  - sku: ram_100
+    title: MEGA STACK
+    tagline: A SEASON'S WORTH
+    frames:
+    - {fileID: 21300000, guid: c89db6c623a6c394697b30c0039d4608, type: 3}
+    - {fileID: 21300000, guid: c7f998ec4d30c6e429daf940baed1aca, type: 3}
+    - {fileID: 21300000, guid: a6125fcb47c5c0e4bb0b64830c507cba, type: 3}
+    - {fileID: 21300000, guid: ce40a486765744141a0091430acfeee1, type: 3}
+    - {fileID: 21300000, guid: 57729824de96dba429017e3329d5e220, type: 3}
+    - {fileID: 21300000, guid: 7413155aba5862349b839c5a915f719d, type: 3}
+    - {fileID: 21300000, guid: 4bcfcdcdce6d9224fb9757c513a4ae23, type: 3}
+    - {fileID: 21300000, guid: b335eaa320d10cf449bbdc0f4cd1aaea, type: 3}
+    accent: {r: 1, g: 0.31, b: 0.08, a: 1}
+    badge: 0
+  - sku: ram_t1
+    title: QUICK CACHE
+    tagline: A POCKETFUL
+    frames:
+    - {fileID: 21300000, guid: 1a04c5d5c2efcbd4aa2280fab50e1ef9, type: 3}
+    - {fileID: 21300000, guid: dde2058c7f28da3479306ad62a51aa77, type: 3}
+    - {fileID: 21300000, guid: 75235c9452027de4990310c512150711, type: 3}
+    - {fileID: 21300000, guid: fe681875cac29cf42a997f7a537b7908, type: 3}
+    - {fileID: 21300000, guid: 25964013d7644aa46a47e862086ce824, type: 3}
+    - {fileID: 21300000, guid: 7ce2238c0e72c014c8d5fa28f8d32c37, type: 3}
+    - {fileID: 21300000, guid: d80fef9a588e41440a375e788bdc09cf, type: 3}
+    - {fileID: 21300000, guid: 0be2be8475479794884364f09aa60a34, type: 3}
+    accent: {r: 0.26, g: 0.94, b: 0.77, a: 1}
+    badge: 0
+  - sku: ram_t2
+    title: POWER PACK
+    tagline: A FEW GOOD DAYS
+    frames:
+    - {fileID: 21300000, guid: 3b86bec5c4bfddc4999d3fb1fe199633, type: 3}
+    - {fileID: 21300000, guid: 2e5cbde487271684d8dba2f6387d1591, type: 3}
+    - {fileID: 21300000, guid: 95f01a45566fbe74a9b3e2872d3009e2, type: 3}
+    - {fileID: 21300000, guid: 67a8a3ff7e74928448ce655c64094e06, type: 3}
+    - {fileID: 21300000, guid: 9d38a1c3bfcb2784a865ae210a3d16e9, type: 3}
+    - {fileID: 21300000, guid: 512e915917dafde459af6324e344268f, type: 3}
+    - {fileID: 21300000, guid: e84b2837602416348afd9fc2946384c1, type: 3}
+    - {fileID: 21300000, guid: 23796321acf3f864495403449599d1f0, type: 3}
+    accent: {r: 1, g: 0.82, b: 0.28, a: 1}
+    badge: 0
+  - sku: ram_t3
+    title: SERVER RACK
+    tagline: THE 1,000 RAM PACK
+    frames:
+    - {fileID: 21300000, guid: 3b86bec5c4bfddc4999d3fb1fe199633, type: 3}
+    - {fileID: 21300000, guid: 2e5cbde487271684d8dba2f6387d1591, type: 3}
+    - {fileID: 21300000, guid: 95f01a45566fbe74a9b3e2872d3009e2, type: 3}
+    - {fileID: 21300000, guid: 67a8a3ff7e74928448ce655c64094e06, type: 3}
+    - {fileID: 21300000, guid: 9d38a1c3bfcb2784a865ae210a3d16e9, type: 3}
+    - {fileID: 21300000, guid: 512e915917dafde459af6324e344268f, type: 3}
+    - {fileID: 21300000, guid: e84b2837602416348afd9fc2946384c1, type: 3}
+    - {fileID: 21300000, guid: 23796321acf3f864495403449599d1f0, type: 3}
+    accent: {r: 0.3019608, g: 0.60784316, b: 0.9019608, a: 1}
+    badge: 1
+  - sku: ram_t4
+    title: MEGA STACK
+    tagline: A SEASON'S WORTH
+    frames:
+    - {fileID: 21300000, guid: c89db6c623a6c394697b30c0039d4608, type: 3}
+    - {fileID: 21300000, guid: c7f998ec4d30c6e429daf940baed1aca, type: 3}
+    - {fileID: 21300000, guid: a6125fcb47c5c0e4bb0b64830c507cba, type: 3}
+    - {fileID: 21300000, guid: ce40a486765744141a0091430acfeee1, type: 3}
+    - {fileID: 21300000, guid: 57729824de96dba429017e3329d5e220, type: 3}
+    - {fileID: 21300000, guid: 7413155aba5862349b839c5a915f719d, type: 3}
+    - {fileID: 21300000, guid: 4bcfcdcdce6d9224fb9757c513a4ae23, type: 3}
+    - {fileID: 21300000, guid: b335eaa320d10cf449bbdc0f4cd1aaea, type: 3}
+    accent: {r: 1, g: 0.31, b: 0.08, a: 1}
+    badge: 0
+  - sku: ram_t5
+    title: SERVER TOWER
+    tagline: THE WHOLE STACK
+    frames:
+    - {fileID: 21300000, guid: c89db6c623a6c394697b30c0039d4608, type: 3}
+    - {fileID: 21300000, guid: c7f998ec4d30c6e429daf940baed1aca, type: 3}
+    - {fileID: 21300000, guid: a6125fcb47c5c0e4bb0b64830c507cba, type: 3}
+    - {fileID: 21300000, guid: ce40a486765744141a0091430acfeee1, type: 3}
+    - {fileID: 21300000, guid: 57729824de96dba429017e3329d5e220, type: 3}
+    - {fileID: 21300000, guid: 7413155aba5862349b839c5a915f719d, type: 3}
+    - {fileID: 21300000, guid: 4bcfcdcdce6d9224fb9757c513a4ae23, type: 3}
+    - {fileID: 21300000, guid: b335eaa320d10cf449bbdc0f4cd1aaea, type: 3}
+    accent: {r: 0.7647059, g: 0.14117648, b: 0.32941177, a: 1}
+    badge: 0
+  fallbackFrames:
+  - {fileID: 21300000, guid: 3b86bec5c4bfddc4999d3fb1fe199633, type: 3}
+  - {fileID: 21300000, guid: 2e5cbde487271684d8dba2f6387d1591, type: 3}
+  - {fileID: 21300000, guid: 95f01a45566fbe74a9b3e2872d3009e2, type: 3}
+  - {fileID: 21300000, guid: 67a8a3ff7e74928448ce655c64094e06, type: 3}
+  - {fileID: 21300000, guid: 9d38a1c3bfcb2784a865ae210a3d16e9, type: 3}
+  - {fileID: 21300000, guid: 512e915917dafde459af6324e344268f, type: 3}
+  - {fileID: 21300000, guid: e84b2837602416348afd9fc2946384c1, type: 3}
+  - {fileID: 21300000, guid: 23796321acf3f864495403449599d1f0, type: 3}
+  fallbackAccent: {r: 0.26, g: 0.94, b: 0.77, a: 1}

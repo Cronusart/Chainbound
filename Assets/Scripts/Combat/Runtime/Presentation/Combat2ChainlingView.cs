@@ -582,10 +582,10 @@ namespace Chainbound.Combat
         }
 
         /// <summary>
-        /// Play the hit reaction: flash + Hit animation + recoil motion.
+        /// Play the hit reaction: palette silhouette flash + Hit animation + recoil motion.
         /// Returns the total reaction duration.
         /// </summary>
-        public float PlayHitReaction(Transform knockbackSource = null)
+        public float PlayHitReaction(Transform knockbackSource = null, CombatHitFlashRequest flash = default)
         {
             if (visualRoot == null)
                 return 0f;
@@ -593,11 +593,11 @@ namespace Chainbound.Combat
             KillSpawnEmphasis(resetScale: true);
             CacheBasePosition();
 
-            // Flash
+            // Hit pose first, so the flash drawn this frame is the hit pose's silhouette.
             if (combatVisual != null)
             {
-                combatVisual.Flash();
                 combatVisual.PlayOneShot(CombatChainlingVisual.CombatAnimState.Hit);
+                combatVisual.Flash(flash);
             }
 
             float hitAnimDuration = combatVisual != null
@@ -619,13 +619,13 @@ namespace Chainbound.Combat
             return total;
         }
 
-        public float PlayHitImpactOnly()
+        public float PlayHitImpactOnly(CombatHitFlashRequest flash = default)
         {
             if (combatVisual == null)
                 return 0.08f;
 
-            combatVisual.Flash();
             combatVisual.PlayOneShot(CombatChainlingVisual.CombatAnimState.Hit);
+            combatVisual.Flash(flash);
             return Mathf.Max(combatVisual.GetAnimationDuration(CombatChainlingVisual.CombatAnimState.Hit), 0.08f);
         }
 

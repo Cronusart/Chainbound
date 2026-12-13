@@ -30,6 +30,12 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField] private UnityEvent onShown = new UnityEvent();
         [SerializeField] private UnityEvent onHidden = new UnityEvent();
 
+        /// <summary>
+        /// Any menu screen finished showing: a tab's content, the RAM shop, a pushed screen. Narrative steps wait on it
+        /// (Step_WaitForPlayerMenu) without holding scene references.
+        /// </summary>
+        public static event System.Action<MenuScreen> AnyShown;
+
         public string ScreenId => screenId;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? screenId : displayName;
         public CanvasGroup CanvasGroup => canvasGroup;
@@ -65,6 +71,7 @@ namespace SignalJam.UI.MenuNavigation
                 defaultSelection.Select();
 
             onShown?.Invoke();
+            AnyShown?.Invoke(this);
         }
 
         public virtual void Hide()

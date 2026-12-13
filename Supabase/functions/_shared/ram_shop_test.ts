@@ -22,7 +22,11 @@ import {
   checkTreasuryTokenAccount,
   expectedTreasuryDestination,
   loadCreditMode,
+  parsePricingMode,
+  quoteTtlSeconds,
   requirePinnedTenderMint,
+  setPriceAccountReaderForTests,
+  USD_QUOTE_MAX_TTL_SECONDS,
   requireTreasuryDestination,
   resolveTreasuryOwner,
   secretsMatch,
@@ -715,4 +719,101 @@ Deno.test("reconciler secret: the endpoint uses the constant-time compare", asyn
   const source = await Deno.readTextFile(new URL("../ram_shop_reconcile/index.ts", import.meta.url));
   assertEquals(source.includes('secretsMatch(req.headers.get("x-reconciler-secret") ?? "", expected)'), true);
   assertEquals(source.includes('req.headers.get("x-reconciler-secret") !== expected'), false);
+});
+
+// R2 Task 10: USD pricing.
+
+function functionBody(source: string, signature: string): string {
+  const start = source.indexOf(signature);
+  if (start < 0) throw new Error(`missing ${signature}`);
+  const next = source.slice(start + signature.length).search(/\n(export )?(async )?function /);
+  return next < 0 ? source.slice(start) : source.slice(start, start + signature.length + next);
+}
+
+Deno.test("usd pricing: an unknown pricing_mode fails closed; usd quotes live at most 120 s", () => {
+  assertEquals(parsePricingMode("fixed_atomic"), "fixed_atomic");
+  assertEquals(parsePricingMode("usd_feed"), "usd_feed");
+  for (const value of ["", null, "USD_FEED", "hermes"]) {
+    try {
+      parsePricingMode(value);
+      throw new Error(`accepted ${value}`);
+    } catch (error) {
+      assertEquals(
+        error instanceof RamShopError && error.code === "pricing_mode_invalid" && error.httpStatus === 503,
+        true,
+      );
+    }
+  }
+  assertEquals(USD_QUOTE_MAX_TTL_SECONDS, 120);
+  assertEquals(quoteTtlSeconds("usd_feed", 60), 60);
+  assertEquals(quoteTtlSeconds("usd_feed", 600), 120);
+  assertEquals(quoteTtlSeconds("fixed_atomic", 600), 600, "fixed_atomic keeps its configured lifetime");
+});
+
+Deno.test("usd pricing: settlement never reads a price; it pays and credits what the order locked", async () => {
+  let reads = 0;
+  setPriceAccountReaderForTests(() => () => {
+    reads++;
+    throw new Error("settlement must not read a price");
+  });
+  try {
+    // The payment verifies against the order's stored payment_atomic_amount, not a fresh quote...
+    const payer = Keypair.generate();
+    const destination = Keypair.generate().publicKey;
+    const reference = Keypair.generate().publicKey;
+    const transaction = paymentTransaction(payer, destination, reference, 173015808n);
+    const order = await orderFor(transaction, payer.publicKey, destination, reference);
+    const locked: PurchaseOrderRow = { ...order, payment_atomic_amount: "173015808", usd_price_cents: 999 };
+    await verifyFixture(transaction, locked);
+    await assertRejects(() => verifyFixture(transaction, { ...locked, payment_atomic_amount: "173015809" }));
+
+    // ...and settlement credits the order by id, with no price in the call.
+    const db = settlementSupabase("postgres_only");
+    const settled = await advancePurchaseSettlement(db.client as never, {
+      ...(await verifiedOrder()),
+      usd_price_cents: 999,
+    });
+    assertEquals(settled.status, "settled");
+    assertEquals(Object.keys(db.rpcCalls[0].args).sort(), ["p_credit_signature", "p_order_id", "p_receipt_address"]);
+    assertEquals(reads, 0);
+  } finally {
+    setPriceAccountReaderForTests(null);
+  }
+});
+
+Deno.test("usd pricing: only the catalog and prepare read prices", async () => {
+  const source = await Deno.readTextFile(new URL("./ram_shop.ts", import.meta.url));
+  const readers = [...source.matchAll(/await readUsdPrice\(/g)].length;
+  assertEquals(readers, 2, "one read in the catalog, one in prepare");
+  assertEquals(functionBody(source, "export async function catalogResponse").includes("readUsdPrice("), true);
+  assertEquals(functionBody(source, "export async function preparePurchase").includes("readUsdPrice("), true);
+  const settlementPaths = [
+    "export async function confirmPurchase",
+    "export async function reconcileQuotedPurchase",
+    "export async function advancePurchaseSettlement",
+    "export async function verifyFinalizedPayment",
+    "export function orderResponse",
+  ];
+  for (const signature of settlementPaths) {
+    const body = functionBody(source, signature);
+    assertEquals(/readUsdPrice|getUsdPrice|quoteAtomicAmount/.test(body), false, `${signature} reads no price`);
+  }
+  for (const endpoint of ["ram_shop_confirm", "ram_shop_status", "ram_shop_reconcile"]) {
+    const index = await Deno.readTextFile(new URL(`../${endpoint}/index.ts`, import.meta.url));
+    assertEquals(index.includes("price_feeds"), false, `${endpoint} imports no price adapter`);
+  }
+});
+
+Deno.test("usd pricing: prepare prices before it builds or stores an order, and snapshots the reading", async () => {
+  const source = await Deno.readTextFile(new URL("./ram_shop.ts", import.meta.url));
+  const prepare = functionBody(source, "export async function preparePurchase");
+  const read = prepare.indexOf("await readUsdPrice(");
+  const build = prepare.indexOf("new Transaction(");
+  const insert = prepare.indexOf('.from("ram_purchase_orders").insert(');
+  assertEquals(read > 0 && read < build && build < insert, true, "a failed price read throws before any order exists");
+  assertEquals(prepare.includes("...priceSnapshot,"), true, "the order keeps the reading");
+  assertEquals(prepare.includes("quoteTtlSeconds(pricingMode, configuredTtl)"), true);
+  // 'fixed_atomic' is unchanged: the row's atomic amount, no snapshot.
+  const fixed = prepare.slice(prepare.indexOf("} else {", read), prepare.indexOf("} else {", read) + 80);
+  assertEquals(fixed.includes("amount = parseAtomicAmount(price.atomic_amount);"), true);
 });

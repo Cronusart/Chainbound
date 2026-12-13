@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Threading.Tasks;
 using Chainbound.Combat;
 using UnityEditor;
@@ -23,8 +24,8 @@ public sealed class SolanaMobileReleaseValidator : IPreprocessBuildWithReport, I
     private const string MwaManifestPath = MwaLibraryPath + "/src/main/AndroidManifest.xml";
     private const string MwaBridgePath = MwaLibraryPath + "/src/main/java/com/signaljam/solana/mwa/SignalJamMwaBridge.kt";
     private const string RequiredMwaDependency = "mobile-wallet-adapter-clientlib-ktx:2.0.7";
-    private const string RequiredKotlinPlugin = "id 'org.jetbrains.kotlin.android'";
-    private const string KotlinPluginVersion = "2.1.10";
+    private const string IncompatibleKotlinPlugin = "org.jetbrains.kotlin.android";
+    private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
     public int callbackOrder => -1000;
 
@@ -44,25 +45,51 @@ public sealed class SolanaMobileReleaseValidator : IPreprocessBuildWithReport, I
     public void OnPostGenerateGradleAndroidProject(string path)
     {
         string rootBuildGradle = Path.GetFullPath(Path.Combine(path, "..", "build.gradle"));
-        if (!File.Exists(rootBuildGradle))
-            throw new BuildFailedException($"Generated Android root build.gradle was not found at {rootBuildGradle}.");
+        if (File.Exists(rootBuildGradle))
+        {
+            var gradleLines = new List<string>(File.ReadAllLines(rootBuildGradle));
+            int removed = gradleLines.RemoveAll(line => line.Contains(IncompatibleKotlinPlugin, StringComparison.Ordinal));
+            if (removed > 0)
+                WriteGradleLines(rootBuildGradle, gradleLines);
+        }
 
-        string kotlinPluginLine =
-            $"    id 'org.jetbrains.kotlin.android' version '{KotlinPluginVersion}' apply false";
-        string[] lines = File.ReadAllLines(rootBuildGradle);
-        if (Array.Exists(lines, line => string.Equals(line.Trim(), kotlinPluginLine.Trim(), StringComparison.Ordinal)))
-            return;
+        string propertiesPath = Path.GetFullPath(Path.Combine(path, "..", "gradle.properties"));
+        if (!File.Exists(propertiesPath))
+            throw new BuildFailedException($"Generated Android gradle.properties was not found at {propertiesPath}.");
 
-        int androidLibraryPlugin = Array.FindIndex(
-            lines,
-            line => line.Contains("id 'com.android.library' version", StringComparison.Ordinal));
-        if (androidLibraryPlugin < 0)
-            throw new BuildFailedException("Could not locate the Android library plugin in generated root build.gradle.");
+        var propertyLines = new List<string>(File.ReadAllLines(propertiesPath));
+        // clientlib-ktx:2.0.7 and clientlib:2.0.7 both declare
+        // com.solana.mobilewalletadapter.clientlib and have no resources.
+        // AGP 9 treats that shared namespace as a manifest error.
+        EnsureGradleProperty(propertyLines, "android.builtInKotlin=true");
+        EnsureGradleProperty(propertyLines, "android.uniquePackageNames=false");
+        WriteGradleLines(propertiesPath, propertyLines);
 
-        var patched = new List<string>(lines);
-        patched.Insert(androidLibraryPlugin + 1, kotlinPluginLine);
-        File.WriteAllLines(rootBuildGradle, patched);
-        Debug.Log($"[SolanaMobileReleaseValidator] Pinned generated Kotlin plugin to {KotlinPluginVersion}.");
+        Debug.Log("[SolanaMobileReleaseValidator] Enabled AGP built-in Kotlin, allowed the shared MWA namespace, and removed the external Kotlin Android plugin.");
+    }
+
+    private static void EnsureGradleProperty(List<string> lines, string assignment)
+    {
+        int separator = assignment.IndexOf('=');
+        string key = assignment.Substring(0, separator + 1);
+        bool replaced = false;
+        for (int i = 0; i < lines.Count; i++)
+        {
+            if (lines[i].TrimStart().StartsWith(key, StringComparison.Ordinal))
+            {
+                lines[i] = assignment;
+                replaced = true;
+            }
+        }
+
+        if (!replaced)
+            lines.Add(assignment);
+    }
+
+    private static void WriteGradleLines(string path, IEnumerable<string> lines)
+    {
+        // Gradle treats a leading UTF-8 BOM as an unexpected character on line 1.
+        File.WriteAllLines(path, lines, Utf8NoBom);
     }
 
     [MenuItem("Tools/Chainbound/Solana Mobile/Validate Android Release")]
@@ -171,13 +198,31 @@ public sealed class SolanaMobileReleaseValidator : IPreprocessBuildWithReport, I
                 try
                 {
                     string endpoint = config.rpcEndpoint.Trim();
+                    string expectedGenesis = config.expectedGenesisHash.Trim();
+                    // Read the profile being validated on the main thread. The proxy needs a
+                    // player session, so its genesis probe uses the public cluster RPC instead.
+                    SolanaRpcProxyCredentials proxyCredentials = profile.SupabaseConfig == null
+                        ? default
+                        : new SolanaRpcProxyCredentials(
+                            profile.SupabaseConfig.supabaseAnonKey,
+                            profile.SupabaseConfig.ResolvedEdgeFunctionBaseUrl);
+                    string probeEndpoint = SolanaRpcService.ResolveGenesisProbeEndpoint(
+                        endpoint,
+                        cluster,
+                        proxyCredentials);
+                    SolanaRpcProxyCredentials probeCredentials = string.Equals(
+                        probeEndpoint,
+                        endpoint,
+                        StringComparison.Ordinal)
+                        ? proxyCredentials
+                        : default;
                     string actualGenesis = Task.Run(async () =>
                     {
-                        using (var rpc = new SolanaRpcService(endpoint, profile.SupabaseConfig))
+                        using (var rpc = new SolanaRpcService(probeEndpoint, probeCredentials))
                             return await rpc.GetGenesisHashAsync().ConfigureAwait(false);
                     }).GetAwaiter().GetResult();
-                    if (!string.Equals(actualGenesis, config.expectedGenesisHash.Trim(), StringComparison.Ordinal))
-                        errors.Add($"RPC genesis mismatch: expected {config.expectedGenesisHash.Trim()}, received {actualGenesis}.");
+                    if (!string.Equals(actualGenesis, expectedGenesis, StringComparison.Ordinal))
+                        errors.Add($"RPC genesis mismatch: expected {expectedGenesis}, received {actualGenesis}.");
                 }
                 catch (Exception exception)
                 {
@@ -208,8 +253,8 @@ public sealed class SolanaMobileReleaseValidator : IPreprocessBuildWithReport, I
             errors.Add($"Missing native Mobile Wallet Adapter Android library at {MwaLibraryPath}.");
         else if (!File.ReadAllText(MwaGradlePath).Contains(RequiredMwaDependency, StringComparison.Ordinal))
             errors.Add($"Native MWA library must pin the reviewed {RequiredMwaDependency} dependency.");
-        else if (!File.ReadAllText(MwaGradlePath).Contains(RequiredKotlinPlugin, StringComparison.Ordinal))
-            errors.Add("Native MWA library must apply the Kotlin Android plugin required by MWA 2.0.7.");
+        else if (File.ReadAllText(MwaGradlePath).Contains(IncompatibleKotlinPlugin, StringComparison.Ordinal))
+            errors.Add("Native MWA library must use Android Gradle Plugin built-in Kotlin. org.jetbrains.kotlin.android crashes on AGP 9.");
 
         if (!File.Exists(MwaManifestPath) ||
             !File.ReadAllText(MwaManifestPath).Contains("SignalJamMwaActivity", StringComparison.Ordinal))

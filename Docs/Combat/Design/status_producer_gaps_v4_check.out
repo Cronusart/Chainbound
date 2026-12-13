@@ -1,0 +1,333 @@
+PASS GT-01 Docs/GameTheory was not opened; present=False
+PASS INV-01 Statuses.csv rows=61
+PASS INV-02 StatusId members including None=69 Assets/Scripts/Combat/Runtime/Data/StatusId.cs
+PASS INV-03 enum-only BridgedOut,CompressedData,DustStorm,ForkedChain,MemeSurge,NodeRelay,Reinforced
+PASS INV-04 csv ids missing from enum: 
+PASS INV-05 status assets=61 csv=61
+PASS SIG-01 Node ('Pumped', 'AttackerAlly', 1)
+PASS SIG-02 Bot ('Drained', 'Defender', 1)
+PASS SIG-03 Glitched ('Exposed', 'Defender', 1)
+PASS SIG-04 Shard ('Shattered', 'Defender', 1)
+PASS SIG-05 Gas ('Taxed', 'Defender', 1)
+PASS SIG-06 signatures=13 meme_absent=True
+PASS SIG-07 Forked ('Splinter', 'Attacker', 1)
+PASS SIG-08 Staked ('Drip', 'Attacker', 2)
+PASS SIG-09 Burned ('Rugged', 'Defender', 2)
+PASS SIG-10 Frozen ('Slowed', 'Defender', 1)
+PASS SIG-11 Block ('Anchored', 'Defender', 1)
+PASS SIG-12 Encrypted ('Jammed', 'Defender', 1)
+PASS SIG-13 Compressed ('Discount', 'Attacker', 1)
+PASS SIG-14 Mined ('Pumped', 'Attacker', 1)
+PASS MAT-01 matrix non-zero=57 backlash=2
+PASS MAT-03 fight lookup uses the signature Assets/Scripts/Combat/Runtime/ScriptableObjects/TypeChemistryMatrixSO.cs:283
+PASS DEP-01 deprecated n=17 Overclocked,Bridged,Firewalled,Halted,Crashed,Evasive,Amplified,Narrowcast,BacklashType,LiquidityPump,TypeCoating,HypedTypeCoating,Rekt,Offline,Overleveraged,Unsealed,Relay
+PASS DEP-02 dormant Leaked,Defueled,FOMO,Siphoned,Dusted,Corroded,CascadeFailure,Isolated,Firewall
+PASS POOL-01 thread_lock, mev_extract, packet_skim are in no learn list
+PASS POOL-02 kitsauto=multi_thread_shot|script_loop|refined_striker|fox_feint|blade_flurry
+PASS POOL-03 balloom flagship=gas_cloud
+PASS POOL-04 hopoch flagship=yield_spike
+PASS POOL-05 partition_shot learned by marrowhead; lock_assets unpooled
+PASS POOL-06 hype_train, crash_routine, bot_swarm unpooled
+PASS POOL-07 spite_counter is in no learn list
+PASS POOL-08 forkrook=fork_split|chain_arc|split_volley|fork_spray|chain_fork
+PASS POOL-09 crystal_focus and hibernate are in no learn list
+PASS POOL-10 proof_shield and verification_lock unpooled
+PASS HP-01 keyper raw=102 base=120
+PASS HP-02 blockwyrm raw=168 base=192
+PASS HP-03 meme primaries=ghost ghost hp=0
+PASS HP-06 species with a non-zero secondaryType: 
+PASS HP-07 starters=gilarime,kitsauto,validape
+PASS HP-04 cyclePickHpPercent Assets/Data/Combat/Config/ProgressionConfig_Default.asset:27
+PASS HP-05 sustainAnchor 0=Core Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:32
+PASS MEV-01 regen-cut pair Assets/Scripts/Combat/Runtime/Engine/StatusClock.cs:41
+PASS MEV-02 end-step AP skips regen cuts Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:224
+PASS MEV-04 mev card still says an end step; token MEVExtracted:2:1.0:
+PASS MEV-05 catalog still says: Drain 1 AP per turn
+PASS MEV-06 chip Assets/Scripts/Combat/Runtime/Presentation/CombatEffectChipFormatter.cs:179
+PASS DRN-01 Drained dur=1 summary=Next turn AP regen is reduced by 1.
+PASS HODL-01 yield_spike HODLed:3:1.0:Self
+PASS HODL-03 Melee Def +1 at each end step (max +2)
+PASS HODL-05 stage line 248 before tick line 273
+PASS BOT-01 debuff_script stages=MeleeAtk:-1:1.0:false|MeleeDef:-1:1.0:false
+PASS BOT-02 bot_swarm Epic BotSwarm:1:1.0:
+PASS BOT-03 debuff_script Bot Common, unpooled
+PASS HYPE-01 hype_train Meme Legendary power=52 status empty
+PASS DIFF-01 V3 debuff_script retarget has not landed
+PASS DIFF-02 V3 hype_train Surging rider has not landed
+PASS DIFF-03 V3 MEV sentence has not landed
+PASS DIFF-04 HODLed duration is still 3
+PASS DIFF-05 Splinter catalog still says: Next damaging move spreads at 65% power; one foe takes more. Holds through the next turn if unused.
+PASS DIFF-06 resolver runs Focus Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2160
+PASS DIFF-07 Drip catalog still says: Heal 6% MaxHP at End of Turn
+PASS DIFF-08 Drip tick uses ResolveAnchor Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:198 anchor=202
+PASS DIFF-09 catalog names Kindled only (Melee Atk -1; Kindled damage heals the applier.); heal flag count=2
+ROW Pumped class=learn dur=3 origin=ChemistryOnly classcol=Duration debuff=false buff=true eot=0 ap=1 learn=signature:Node,signature:Mined types=- cu=- summary=+1 AP at End of Turn
+ROW Drained class=learn dur=1 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0 ap=0 learn=signature:Bot types=- cu=- summary=Next turn AP regen is reduced by 1.
+ROW Rugged class=learn dur=3 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0.0625 ap=0 learn=signature:Burned types=- cu=- summary=Escalating MaxHP DoT at End of Turn
+ROW Overclocked class=deprecated dur=3 origin=ChemistryOnly classcol=Duration debuff=false buff=false eot=0 ap=0 learn=- types=- cu=- summary=Legacy Forked recoil reaction; no longer authored
+ROW Leaked class=dormant dur=3 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=On action: 10% own MaxHP while the side is leaked
+ROW Defueled class=dormant dur=0 origin=ChemistryOnly classcol=Instant debuff=false buff=false eot=0 ap=0 learn=- types=- cu=- summary=Remove one harmful chemistry status from self
+ROW Bridged class=deprecated dur=3 origin=ChemistryOnly classcol=Consumed debuff=false buff=true eot=0 ap=0 learn=- types=- cu=- summary=Legacy spread marker; no longer authored
+ROW Firewalled class=deprecated dur=2 origin=ChemistryOnly classcol=Duration debuff=false buff=true eot=0 ap=0 learn=- types=- cu=- summary=Legacy projectile immunity; no longer authored
+ROW Jammed class=learn dur=2 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0 ap=0 learn=signature:Encrypted types=- cu=- summary=Accuracy -1 for 2 turns
+ROW Halted class=deprecated dur=1 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=Legacy guaranteed action skip; no longer authored
+ROW Crashed class=deprecated dur=0 origin=ChemistryOnly classcol=Instant debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=Legacy 50% current HP hit; no longer authored
+ROW FOMO class=dormant dur=3 origin=ChemistryOnly classcol=Duration debuff=false buff=true eot=0.0625 ap=0 learn=- types=- cu=- summary=Atk +1 and self DoT
+ROW Siphoned class=dormant dur=3 origin=ChemistryOnly classcol=Duration debuff=false buff=true eot=0 ap=0 learn=- types=- cu=- summary=Heal 25% damage dealt
+ROW Evasive class=deprecated dur=3 origin=ChemistryOnly classcol=Duration debuff=false buff=true eot=0 ap=0 learn=- types=- cu=- summary=Legacy evasion spike; no longer authored
+ROW Anchored class=learn dur=1 origin=ChemistryOnly classcol=Consumed debuff=true buff=false eot=0 ap=0 learn=isolation_tool,signature:Block types=Shard cu=isolation_tool:Shard:Common:learn:2 summary=Next damaging move hits one target. Holds through the next turn if unused.
+ROW Amplified class=deprecated dur=1 origin=ChemistryOnly classcol=Consumed debuff=false buff=true eot=0 ap=0 learn=- types=- cu=- summary=Next move x2 power. Holds through the next turn if unused.
+ROW Dusted class=dormant dur=2 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=Eva -3 and Spd -3
+ROW Narrowcast class=deprecated dur=3 origin=ChemistryOnly classcol=Consumed debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=Legacy duplicate of Anchored; no longer authored
+ROW BacklashType class=deprecated dur=3 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=Retired. The cell deals advantage damage and applies nothing.
+ROW Corroded class=dormant dur=2 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=Def -1 at End of Turn
+ROW LiquidityPump class=deprecated dur=3 origin=ChemistryOnly classcol=Duration debuff=false buff=true eot=0 ap=0 learn=- types=- cu=- summary=Legacy bulk heal; no longer authored
+ROW TypeCoating class=deprecated dur=3 origin=ChemistryOnly classcol=Duration debuff=false buff=false eot=0 ap=0 learn=- types=- cu=- summary=Override to mono-type
+ROW HypedTypeCoating class=deprecated dur=3 origin=ChemistryOnly classcol=Duration debuff=false buff=false eot=0 ap=0 learn=- types=- cu=- summary=Universal type override
+ROW CascadeFailure class=dormant dur=0 origin=ChemistryOnly classcol=Counter debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=At 3 counters deal 25% MaxHP damage; resets on swap
+ROW Isolated class=dormant dur=2 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=Cannot receive ally Support, AP transfer, healing, or stage buffs from allies
+ROW Firewall class=dormant dur=2 origin=ChemistryOnly classcol=Duration debuff=false buff=true eot=0 ap=0 learn=- types=- cu=- summary=First projectile hit each turn takes 30% less damage
+ROW Slowed class=learn dur=2 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0 ap=0 learn=signature:Frozen types=- cu=- summary=Speed -2
+ROW Shattered class=learn dur=0 origin=ChemistryOnly classcol=Instant debuff=true buff=false eot=0 ap=0 learn=signature:Shard types=- cu=- summary=Chip 8% current HP and Def -1
+ROW Drip class=learn dur=3 origin=ChemistryOnly classcol=Duration debuff=false buff=true eot=0 ap=0 learn=signature:Staked types=- cu=- summary=Heal 6% MaxHP at End of Turn
+ROW Splinter class=learn dur=1 origin=ChemistryOnly classcol=Consumed debuff=false buff=true eot=0 ap=0 learn=signature:Forked types=- cu=- summary=Next damaging move spreads at 65% power; one foe takes more. Holds through the next turn if unused.
+ROW Exposed class=learn dur=1 origin=ChemistryOnly classcol=Duration debuff=true buff=false eot=0 ap=0 learn=signature:Glitched types=- cu=- summary=+15% damage taken from any attacker; never stacks with Exploit Mark
+ROW Taxed class=learn dur=1 origin=ChemistryOnly classcol=Consumed debuff=true buff=false eot=0 ap=0 learn=signature:Gas types=- cu=- summary=Next move costs +1 AP. Holds through the next turn if unused.
+ROW Discount class=learn dur=1 origin=ChemistryOnly classcol=Consumed debuff=false buff=true eot=0 ap=0 learn=signature:Compressed types=- cu=- summary=Next move costs 1 AP less (min 0; not recharge moves). Holds through the next turn if unused.
+ROW Rekt class=deprecated dur=2 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=Deprecated; no producer.
+ROW Offline class=deprecated dur=2 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=Deprecated; no producer.
+ROW GlitchedMind class=candy dur=2 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=Glitched cu=- summary=50% chance to mis-act
+ROW FUD class=candy dur=2 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=Encrypted cu=- summary=Broad stat pressure
+ROW HODLed class=learn dur=3 origin=General classcol=Duration debuff=false buff=true eot=0 ap=0 learn=yield_spike types=Staked cu=- summary=Melee Def +1 at each end step (max +2)
+ROW FiftyOnePercentAttacked class=candy dur=2 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=Block cu=- summary=Speed -1 for two turns
+ROW MEVExtracted class=candy dur=2 origin=General classcol=Duration debuff=true buff=false eot=0 ap=-1 learn=- types=Bot cu=- summary=Drain 1 AP per turn
+ROW Overleveraged class=deprecated dur=2 origin=General classcol=Consumed debuff=true buff=false eot=0 ap=0 learn=- types=- cu=- summary=Deprecated; no producer.
+ROW BotSwarm class=candy dur=1 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=Bot cu=- summary=Atk and Def down for the rest of this turn
+ROW ShardPartition class=learn dur=2 origin=General classcol=Duration debuff=false buff=true eot=0 ap=0 learn=shard_partition types=Shard cu=- summary=Team speed +1
+ROW EncryptedSeal class=candy dur=1 origin=General classcol=Duration debuff=false buff=true eot=0 ap=0 learn=- types=Encrypted cu=proof_shield:Encrypted:Uncommon:unpooled:0 summary=Debuff statuses fail; stat drops still land
+ROW BurnedTokens class=candy dur=2 origin=General classcol=Duration debuff=false buff=false eot=0 ap=0 learn=- types=Burned cu=- summary=Melee Atk -1; Kindled damage heals the applier.
+ROW FrozenAssets class=learn dur=1 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=partition_shot types=Frozen,Shard cu=- summary=Prevent switches
+ROW GasSpike class=candy dur=2 origin=General classcol=Duration debuff=false buff=false eot=0 ap=0 learn=- types=Gas cu=- summary=Atk +2 and Def -2
+ROW ThreadLock class=candy dur=1 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=Bot cu=- summary=Target cannot gain AP
+ROW ExploitMark class=learn dur=2 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=exploit_window types=Mined cu=- summary=Any attacker deals +15% dmg to target
+ROW Broadcast class=candy dur=1 origin=General classcol=Consumed debuff=false buff=true eot=0 ap=0 learn=- types=- cu=- summary=Next damaging move hits all foes. Holds through the next turn if unused.
+ROW Yield class=candy dur=3 origin=General classcol=Duration debuff=false buff=true eot=0 ap=1 learn=- types=Mined,Staked cu=rally_cry:None:Uncommon:unpooled:0 summary=+1 AP at End of Turn
+ROW Immovable class=learn dur=2 origin=General classcol=Duration debuff=false buff=true eot=0 ap=0 learn=immovable_stance types=Block cu=- summary=Def +2 while active
+ROW Staggered class=learn dur=1 origin=General classcol=Consumed debuff=true buff=false eot=0 ap=0 learn=bug_fix types=Glitched cu=bug_fix:Glitched:Common:learn:1 summary=Next move deals -10% power. Holds through the next turn if unused.
+ROW Surging class=candy dur=1 origin=General classcol=Consumed debuff=false buff=true eot=0 ap=0 learn=- types=Forked cu=- summary=Next move deals +25% power. Holds through the next turn if unused.
+ROW Unsealed class=deprecated dur=2 origin=General classcol=Duration debuff=false buff=true eot=0 ap=0 learn=- types=- cu=- summary=Deprecated; no producer
+ROW Relay class=deprecated dur=1 origin=General classcol=Consumed debuff=false buff=true eot=0 ap=0 learn=- types=- cu=- summary=Deprecated; no producer.
+ROW DamageIntercept class=candy dur=1 origin=General classcol=Consumed debuff=false buff=true eot=0 ap=0 learn=- types=Node cu=damage_intercept:None:Uncommon:unpooled:0,signal_redirect:Node:Uncommon:unpooled:0 summary=Redirect the next single-target hit. Holds through the next turn if unused.
+ROW Recharging class=learn dur=0 origin=General classcol=Consumed debuff=false buff=false eot=0 ap=0 learn=barrier_wall,blockade,system_reset,memory_leak,ember_wall,ice_wall,compound_guard,fox_feint,bean_sip types=- cu=- summary=Move recharge timer
+ROW SearField class=candy dur=2 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=- types=Burned cu=- summary=Atk -1 for two turns
+ROW Kindled class=learn dur=1 origin=General classcol=Duration debuff=true buff=false eot=0.06 ap=0 learn=kindling types=- cu=kindling:Burned:Uncommon:learn:1 summary=6% MaxHP at end of turn
+ROW CipherLocked class=learn dur=2 origin=General classcol=Duration debuff=true buff=false eot=0 ap=0 learn=cipher_shot types=Encrypted cu=cipher_shot:Encrypted:Uncommon:learn:1 summary=Cannot receive buffs
+PASS GAP-01 learn=21 candy=14 dormant=9 deprecated=17 none=0
+PASS DIFF-10 V3 reach classes are unchanged: 21 learn, 14 candy
+OWN Node HODLed cu_learn=- cu_any=- on_type=-
+OWN Node Immovable cu_learn=- cu_any=- on_type=-
+OWN Gas GasSpike cu_learn=- cu_any=- on_type=fuel_surge:Mythic:unpooled
+OWN Gas MEVExtracted cu_learn=- cu_any=- on_type=-
+OWN Block HODLed cu_learn=- cu_any=- on_type=-
+OWN Block Immovable cu_learn=- cu_any=- on_type=immovable_stance:Rare:learn
+OWN Block FiftyOnePercentAttacked cu_learn=- cu_any=- on_type=majority_pressure:Epic:unpooled
+OWN Encrypted EncryptedSeal cu_learn=- cu_any=proof_shield:Uncommon:unpooled on_type=proof_shield:Uncommon:unpooled
+OWN Encrypted MEVExtracted cu_learn=- cu_any=- on_type=-
+OWN Burned BurnedTokens cu_learn=- cu_any=- on_type=deflation_mark:Rare:unpooled
+OWN Burned FUD cu_learn=- cu_any=- on_type=-
+OWN Frozen FrozenAssets cu_learn=- cu_any=- on_type=lock_assets:Rare:unpooled
+OWN Frozen HODLed cu_learn=- cu_any=- on_type=-
+OWN Forked Splinter cu_learn=- cu_any=- on_type=signature:Forked
+OWN Mined FOMO cu_learn=- cu_any=- on_type=-
+OWN Staked HODLed cu_learn=- cu_any=- on_type=yield_spike:Legendary:learn
+OWN Staked Yield cu_learn=- cu_any=- on_type=yield_cycle:Rare:unpooled
+OWN Bot BotSwarm cu_learn=- cu_any=- on_type=bot_swarm:Epic:unpooled
+OWN Bot MEVExtracted cu_learn=- cu_any=- on_type=mev_extract:Rare:unpooled
+OWN Bot ThreadLock cu_learn=- cu_any=- on_type=thread_lock:Legendary:unpooled
+OWN Glitched GlitchedMind cu_learn=- cu_any=- on_type=crash_routine:Legendary:unpooled
+OWN Glitched ExploitMark cu_learn=- cu_any=- on_type=-
+OWN Shard ShardPartition cu_learn=- cu_any=- on_type=shard_partition:Epic:learn
+OWN Meme Staggered cu_learn=- cu_any=- on_type=-
+OWN Meme Surging cu_learn=- cu_any=- on_type=-
+PASS CU-05 profile-key cells=25
+PASS CLK-01 next-action hold list Staggered,Surging,Splinter,Amplified,DamageIntercept,Broadcast,Anchored,Taxed,Discount Assets/Scripts/Combat/Runtime/Data/StatusInstance.cs:169
+PASS CLK-02 end-step tick list includes Rugged,Kindled,Drip,Pumped,Yield,FOMO,Corroded,HODLed
+PASS CLK-03 turn-start queued Assets/Scripts/Combat/Runtime/Engine/StatusClock.cs:24
+PASS CLK-04 move and passive burns precede chemistry and other status ticks Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:118
+PASS CU-01 profile keys with an on-type Common/Uncommon move inside a learn pool: none
+PASS CU-02 Encrypted Seal's only C/U move is unpooled proof_shield
+PASS CU-03 no on-type C/U move at all for BotSwarm, Surging, FOMO
+PASS CU-04 Frozen Assets, FUD, and Gas Spike have no on-type Common or Uncommon move
+CU_LEARN -
+CU_CANDY Encrypted:EncryptedSeal:proof_shield:Uncommon:unpooled
+CU_NONE Node:HODLed; Node:Immovable; Gas:GasSpike; Gas:MEVExtracted; Block:HODLed; Block:Immovable; Block:FiftyOnePercentAttacked; Encrypted:MEVExtracted; Burned:BurnedTokens; Burned:FUD; Frozen:FrozenAssets; Frozen:HODLed; Forked:Splinter; Mined:FOMO; Staked:HODLed; Staked:Yield; Bot:BotSwarm; Bot:MEVExtracted; Bot:ThreadLock; Glitched:GlitchedMind; Glitched:ExploitMark; Shard:ShardPartition; Meme:Staggered; Meme:Surging
+PASS BAND-01 band violations: none
+PASS ZERO-01 absent move ids=double_spend_guard,lossless_spark,trickle_charge,backtrace,keepalive,core_drill,packed_shot,ember_flick,splinter_shot,stake_tap,quick_shot,twin_tap
+PASS ZERO-02 runtime symbols for the 0-AP gate or Double-Spend Guard: 
+PASS ZERO-03 crystal_focus ap=0 heal=10 type=Frozen rarity=Common
+PASS ZERO-04 crystal_focus ActiveConditionType and SelectionPolicy are empty; the 0 AP line is description only
+PASS ZERO-05 ActiveConditionType has SelfHPBelowPercent and no zero-AP member
+PASS WALL-01 family moves with a status cell=- block windows=8
+PASS WALL-02 Firewall the status has no move producer
+PASS WALL-03 ash_guard heals 5% and says Core HP; unpooled
+PASS WALL-04 compound_guard is in Rattlestake and writes a Def stage the block does not own
+PASS WALL-05 guard_posture is Armor, unpooled, no status
+PASS WALL-06 Core anchor call sites resolver=3971 processor=202
+PASS WALL-07 6.7-c barrier pool reads the sustain anchor Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:6713
+PASS DEAD-01 dead payoffs include FOMO, Dusted, Relay, Amplified; n=14
+PASS DEAD-02 learn-dead consumers include Broadcast, Surging, GlitchedMind
+PASS DEAD-03 Recharging is not dead setup
+DEAD_PAYOFF Leaked,Defueled,FOMO,Siphoned,Amplified,Dusted,Corroded,CascadeFailure,Isolated,Firewall,Rekt,Offline,Unsealed,Relay
+LEARN_DEAD GlitchedMind,MEVExtracted,EncryptedSeal,BurnedTokens,ThreadLock,Broadcast,Yield,Surging,DamageIntercept
+DEAD_SETUP 
+PASS CON-01 GlitchedMind 1556
+PASS CON-02 shared damage read 165
+PASS CON-04 Rest cleanse Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1624
+PASS CON-06 AI reads Anchored and Splinter when picking a target
+PASS CON-07 utility AI skips a foe that is already Kindled
+PASS CON-08 script_loop is in Kitsauto and hits harder into a debuffed foe
+PASS CON-09 Kindled is applied from the kindling passive Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:5845
+PASS ENG-01 engine ids 2905
+PASS ENG-03 modifier 6.1-c applies Staggered 5691
+PASS ENG-04 modifier 6.2-c applies Surging 5723
+PASS HELD-01 runtime files that both mention a held item and ApplyStatus: 
+PASS TYPE-01 Broadcast move types=None
+PASS TYPE-02 broadcast is typeless Rare and unpooled
+PASS TYPE-03 FrozenAssets producers lock_assets:Frozen:Rare:unpooled:-; partition_shot:Shard:Rare:learn:marrowhead
+PASS TYPE-04 FUD producers [('verification_lock', 'Encrypted', 'Epic', 'unpooled')]
+PASS TYPE-05 ExploitMark producers [('exploit_window', 'Mined', 'Rare', 'learn')] learners ['minefolk']
+PASS TYPE-06 Staggered move producers [('bug_fix', 'Glitched', 'learn')]
+EMPTY position_swap:None:Common:unpooled; ap_donation:None:Uncommon:unpooled; damage_intercept:None:Uncommon:unpooled; effect_relay:None:Uncommon:unpooled; ap_redistribution:None:Uncommon:unpooled; relay_packet:Node:Uncommon:unpooled
+PASS EMPTY-01 hype_train is power 52, not an empty row; empty power-0 rows=6
+PASS EMPTY-02 power-0 empty payload rows are the six engine-id moves
+SPECIES Node validape
+SPECIES Gas balloom,deghoul
+SPECIES Block blockwyrm
+SPECIES Encrypted keyper
+SPECIES Burned cinislug
+SPECIES Frozen gilarime
+SPECIES Forked forkrook
+SPECIES Mined kodiax,minefolk
+SPECIES Staked cofi_lootwak,hopoch,rattlestake
+SPECIES Compressed humpacked
+SPECIES Bot kitsauto
+SPECIES Glitched kreechank
+SPECIES Shard crackett,marrowhead
+SPECIES Meme ghost
+PASS SPC-01 type membership gas/shard/bot/meme
+PASS SPC-02 isolation_tool learners=crackett,marrowhead
+PASS SIM-01 published package-N by-turn-2 counts reproduced
+PASS SIM-02 Surging on the same power-52 move does not fail the paired gate
+PASS SIM-03 adding the power-52 move to every kit is reported against N
+PASS SIM-04 a free Bot Swarm drop is gated
+PASS SIM-05 a free FOMO is gated
+PASS SIM-06 a free Dusted is gated
+PASS SIM-07 a paid Bot Swarm opener does not fail the gate
+PASS SIM-08 putting ungated Crystal Focus on every kit does not move the chooser
+PASS SIM-09 a passive the N clock does not read does not move the N counts
+PASS SIM-10 seed spread recorded
+PASS SIM-11 baseline status apply counts recorded
+PASS SIM-12 turn-order tally recorded
+PASS SIM-13 priority and rider casts recorded
+PASS SIM-14 Double-Spend Guard passive matches the priority clock on every cell
+PASS SIM-15 the N clock records no living turn that starts at 0 AP
+PASS SIM-16 learn-clock applies omit BotSwarm,Surging,MEV,GlitchedMind,Yield,FUD,ExploitMark
+SIMLINE PLAYABLE 17 PAIRS 272
+SIMLINE NCLK start
+SIMLINE NCLK 1v1 early k2=104/272 by2=0.3824 mean=2.912 med=3.0 past7=0.0000 ge3=0.6176 ge4=0.2059 published_k2=104 gap=+0
+SIMLINE NCLK 2v2 early k2=240/272 by2=0.8824 mean=1.794 med=2.0 past7=0.0000 ge3=0.1176 ge4=0.0074 published_k2=240 gap=+0
+SIMLINE NCLK 1v1 mid k2=90/272 by2=0.3309 mean=3.147 med=3.0 past7=0.0074 ge3=0.6691 ge4=0.2941 published_k2=90 gap=+0
+SIMLINE NCLK 2v2 mid k2=232/272 by2=0.8529 mean=1.860 med=2.0 past7=0.0000 ge3=0.1471 ge4=0.0221 published_k2=232 gap=+0
+SIMLINE NCLK 1v1 late k2=52/272 by2=0.1912 mean=3.647 med=3.0 past7=0.0147 ge3=0.8088 ge4=0.4853 published_k2=52 gap=+0
+SIMLINE NCLK 2v2 late k2=202/272 by2=0.7426 mean=2.118 med=2.0 past7=0.0000 ge3=0.2574 ge4=0.0368 published_k2=202 gap=+0
+SIMLINE NCLK_OK True
+SIMLINE STATUS_NCLK Anchored:a110/r38/c62 CipherLocked:a182/r258/c0 Discount:a240/r0/c150 Drained:a60/r192/c0 Drip:a144/r160/c0 Exposed:a48/r110/c0 FrozenAssets:a164/r104/c0 HODLed:a258/r142/c0 Jammed:a60/r116/c0 Kindled:a414/r128/c352 Pumped:a628/r0/c374 Rugged:a120/r220/c0 Shattered:a168/r192/c0 Slowed:a96/r152/c0 Splinter:a226/r112/c136 Taxed:a252/r172/c204
+SIMLINE FIRST_ACTOR team0=822/1632 share=0.5037
+SIMLINE ZERO_AP entries=0/11560 share=0.0000
+SIMLINE PRIORITY_CASTS baseline_jab=50 total_prior_flags=50
+SIMLINE RIDER_CASTS 3320
+SIMLINE PRIO start
+SIMLINE PRIO 1v1 early k2=98/272 by2=0.3603 mean=2.963 med=3.0 past7=0.0000 ge3=0.6397 ge4=0.2206 dBy2=-6 dMean=+0.051
+SIMLINE PRIO 2v2 early k2=240/272 by2=0.8824 mean=1.794 med=2.0 past7=0.0000 ge3=0.1176 ge4=0.0074 dBy2=+0 dMean=+0.000
+SIMLINE PRIO 1v1 mid k2=88/272 by2=0.3235 mean=3.169 med=3.0 past7=0.0000 ge3=0.6765 ge4=0.2941 dBy2=-2 dMean=+0.022
+SIMLINE PRIO 2v2 mid k2=226/272 by2=0.8309 mean=1.890 med=2.0 past7=0.0000 ge3=0.1691 ge4=0.0294 dBy2=-6 dMean=+0.029
+SIMLINE PRIO 1v1 late k2=52/272 by2=0.1912 mean=3.676 med=3.0 past7=0.0147 ge3=0.8088 ge4=0.4926 dBy2=+0 dMean=+0.029
+SIMLINE PRIO 2v2 late k2=200/272 by2=0.7353 mean=2.140 med=2.0 past7=0.0000 ge3=0.2647 ge4=0.0515 dBy2=-2 dMean=+0.022
+SIMLINE STATUS_PRIO Anchored:a122/r46/c74 CipherLocked:a182/r260/c0 Discount:a244/r0/c154 Drained:a60/r188/c0 Drip:a144/r162/c0 Exposed:a48/r116/c0 FrozenAssets:a164/r104/c0 HODLed:a258/r142/c0 Jammed:a60/r116/c0 Kindled:a414/r130/c358 Pumped:a630/r0/c374 Rugged:a120/r220/c0 Shattered:a168/r192/c0 Slowed:a96/r152/c0 Splinter:a226/r112/c136 Taxed:a270/r160/c216
+SIMLINE PRIORITY_CASTS_PRIO total_prior_flags=62 RIDER_CASTS 3525
+SIMLINE HYPE_OFF_VS_N 1v1 early k2=124/272 by2=0.4559 mean=2.676 med=3.0 past7=0.0000 ge3=0.5441 ge4=0.1103 dBy2=+20 dMean=-0.235
+SIMLINE HYPE_OFF_VS_N 2v2 early k2=260/272 by2=0.9559 mean=1.529 med=1.0 past7=0.0000 ge3=0.0441 ge4=0.0000 dBy2=+20 dMean=-0.265
+SIMLINE HYPE_OFF_VS_N 1v1 mid k2=108/272 by2=0.3971 mean=2.846 med=3.0 past7=0.0000 ge3=0.6029 ge4=0.1838 dBy2=+18 dMean=-0.301
+SIMLINE HYPE_OFF_VS_N 2v2 mid k2=256/272 by2=0.9412 mean=1.647 med=2.0 past7=0.0000 ge3=0.0588 ge4=0.0074 dBy2=+24 dMean=-0.213
+SIMLINE HYPE_OFF_VS_N 1v1 late k2=56/272 by2=0.2059 mean=3.338 med=3.0 past7=0.0000 ge3=0.7941 ge4=0.3971 dBy2=+4 dMean=-0.309
+SIMLINE HYPE_OFF_VS_N 2v2 late k2=238/272 by2=0.8750 mean=1.941 med=2.0 past7=0.0000 ge3=0.1250 ge4=0.0221 dBy2=+36 dMean=-0.176
+SIMLINE HYPE_OFF_VS_N_FAILS 4
+SIMLINE HYPE_SURGE 1v1 early k2=118/272 by2=0.4338 mean=2.699 med=3.0 past7=0.0000 ge3=0.5662 ge4=0.1103 dBy2=-6 dMean=+0.022
+SIMLINE HYPE_SURGE 2v2 early k2=260/272 by2=0.9559 mean=1.529 med=1.0 past7=0.0000 ge3=0.0441 ge4=0.0000 dBy2=+0 dMean=+0.000
+SIMLINE HYPE_SURGE 1v1 mid k2=104/272 by2=0.3824 mean=2.853 med=3.0 past7=0.0000 ge3=0.6176 ge4=0.1691 dBy2=-4 dMean=+0.007
+SIMLINE HYPE_SURGE 2v2 mid k2=256/272 by2=0.9412 mean=1.647 med=2.0 past7=0.0000 ge3=0.0588 ge4=0.0074 dBy2=+0 dMean=+0.000
+SIMLINE HYPE_SURGE 1v1 late k2=54/272 by2=0.1985 mean=3.346 med=3.0 past7=0.0000 ge3=0.8015 ge4=0.3897 dBy2=-2 dMean=+0.007
+SIMLINE HYPE_SURGE 2v2 late k2=234/272 by2=0.8603 mean=1.956 med=2.0 past7=0.0000 ge3=0.1397 ge4=0.0221 dBy2=-4 dMean=+0.015
+SIMLINE HYPE_SURGE_FAILS 0
+SIMLINE STATUS_HYPE_SURGE Anchored:a122/r46/c74 CipherLocked:a24/r4/c0 Drained:a70/r62/c14 Drip:a72/r40/c0 Exposed:a42/r70/c0 FrozenAssets:a86/r36/c0 HODLed:a258/r138/c0 Jammed:a42/r4/c4 Kindled:a292/r78/c252 Pumped:a492/r0/c274 Shattered:a160/r176/c0 Slowed:a96/r152/c0 Surging:a3771/r0/c2982 Taxed:a204/r90/c176
+SIMLINE BOTSWARM_FREE start
+SIMLINE BOTSWARM_FREE 1v1 early k2=120/272 by2=0.4412 mean=2.853 med=3.0 past7=0.0000 ge3=0.5588 ge4=0.2353 dBy2=+22 dMean=-0.110
+SIMLINE BOTSWARM_FREE 2v2 early k2=244/272 by2=0.8971 mean=1.669 med=2.0 past7=0.0000 ge3=0.1029 ge4=0.0110 dBy2=+4 dMean=-0.125
+SIMLINE BOTSWARM_FREE 1v1 mid k2=108/272 by2=0.3971 mean=3.022 med=3.0 past7=0.0000 ge3=0.6029 ge4=0.2794 dBy2=+20 dMean=-0.147
+SIMLINE BOTSWARM_FREE 2v2 mid k2=234/272 by2=0.8603 mean=1.757 med=2.0 past7=0.0000 ge3=0.1397 ge4=0.0184 dBy2=+8 dMean=-0.132
+SIMLINE BOTSWARM_FREE 1v1 late k2=54/272 by2=0.1985 mean=3.603 med=3.0 past7=0.0147 ge3=0.8015 ge4=0.4412 dBy2=+2 dMean=-0.074
+SIMLINE BOTSWARM_FREE 2v2 late k2=203/272 by2=0.7463 mean=2.114 med=2.0 past7=0.0000 ge3=0.2537 ge4=0.0404 dBy2=+3 dMean=-0.026
+SIMLINE BOTSWARM_FREE_FAILS 4
+SIMLINE STATUS_BOTSWARM_FREE Anchored:a109/r52/c62 BotSwarm:a2448/r0/c819 CipherLocked:a179/r264/c0 Discount:a229/r0/c139 Drained:a60/r168/c0 Drip:a133/r166/c0 Exposed:a48/r96/c0 FrozenAssets:a160/r99/c0 HODLed:a232/r145/c0 Jammed:a56/r110/c0 Kindled:a398/r122/c345 Pumped:a607/r0/c354 Rugged:a119/r219/c0 Shattered:a168/r198/c0 Slowed:a96/r152/c0 Splinter:a214/r90/c124 Taxed:a258/r135/c195
+SIMLINE FOMO_FREE start
+SIMLINE FOMO_FREE 1v1 early k2=149/272 by2=0.5478 mean=2.574 med=2.0 past7=0.0000 ge3=0.4522 ge4=0.1324 dBy2=+51 dMean=-0.390
+SIMLINE FOMO_FREE 2v2 early k2=259/272 by2=0.9522 mean=1.548 med=1.0 past7=0.0000 ge3=0.0478 ge4=0.0037 dBy2=+19 dMean=-0.246
+SIMLINE FOMO_FREE 1v1 mid k2=127/272 by2=0.4669 mean=2.739 med=3.0 past7=0.0000 ge3=0.5331 ge4=0.1728 dBy2=+39 dMean=-0.430
+SIMLINE FOMO_FREE 2v2 mid k2=253/272 by2=0.9301 mean=1.629 med=2.0 past7=0.0000 ge3=0.0699 ge4=0.0074 dBy2=+27 dMean=-0.261
+SIMLINE FOMO_FREE 1v1 late k2=79/272 by2=0.2904 mean=3.195 med=3.0 past7=0.0037 ge3=0.7096 ge4=0.2978 dBy2=+27 dMean=-0.482
+SIMLINE FOMO_FREE 2v2 late k2=230/272 by2=0.8456 mean=1.923 med=2.0 past7=0.0000 ge3=0.1544 ge4=0.0110 dBy2=+30 dMean=-0.217
+SIMLINE FOMO_FREE_FAILS 4
+SIMLINE STATUS_FOMO_FREE Anchored:a96/r41/c48 CipherLocked:a177/r230/c0 Discount:a209/r0/c119 Drained:a60/r150/c0 Drip:a133/r131/c0 Exposed:a48/r81/c0 FOMO:a2448/r0/c184 FrozenAssets:a158/r88/c0 HODLed:a222/r87/c0 Jammed:a56/r94/c0 Kindled:a364/r114/c321 Pumped:a552/r0/c302 Rugged:a119/r192/c0 Shattered:a168/r164/c0 Slowed:a96/r146/c0 Splinter:a196/r76/c106 Taxed:a219/r116/c159
+SIMLINE DUSTED_FREE start
+SIMLINE DUSTED_FREE 1v1 early k2=99/272 by2=0.3640 mean=2.971 med=3.0 past7=0.0000 ge3=0.6360 ge4=0.2243 dBy2=+1 dMean=+0.007
+SIMLINE DUSTED_FREE 2v2 early k2=242/272 by2=0.8897 mean=1.783 med=2.0 past7=0.0000 ge3=0.1103 ge4=0.0074 dBy2=+2 dMean=-0.011
+SIMLINE DUSTED_FREE 1v1 mid k2=88/272 by2=0.3235 mean=3.158 med=3.0 past7=0.0000 ge3=0.6765 ge4=0.2868 dBy2=+0 dMean=-0.011
+SIMLINE DUSTED_FREE 2v2 mid k2=229/272 by2=0.8419 mean=1.875 med=2.0 past7=0.0000 ge3=0.1581 ge4=0.0294 dBy2=+3 dMean=-0.015
+SIMLINE DUSTED_FREE 1v1 late k2=51/272 by2=0.1875 mean=3.699 med=4.0 past7=0.0147 ge3=0.8125 ge4=0.5000 dBy2=-1 dMean=+0.022
+SIMLINE DUSTED_FREE 2v2 late k2=204/272 by2=0.7500 mean=2.121 med=2.0 past7=0.0000 ge3=0.2500 ge4=0.0478 dBy2=+4 dMean=-0.018
+SIMLINE DUSTED_FREE_FAILS 2
+SIMLINE BOT_TIMED_OPEN start
+SIMLINE BOT_TIMED_OPEN 1v1 early k2=70/272 by2=0.2574 mean=3.301 med=3.0 past7=0.0000 ge3=0.7426 ge4=0.3713 dBy2=-28 dMean=+0.338
+SIMLINE BOT_TIMED_OPEN 2v2 early k2=230/272 by2=0.8456 mean=1.967 med=2.0 past7=0.0000 ge3=0.1544 ge4=0.0184 dBy2=-10 dMean=+0.173
+SIMLINE BOT_TIMED_OPEN 1v1 mid k2=53/272 by2=0.1949 mean=3.515 med=3.0 past7=0.0037 ge3=0.8051 ge4=0.4301 dBy2=-35 dMean=+0.346
+SIMLINE BOT_TIMED_OPEN 2v2 mid k2=221/272 by2=0.8125 mean=2.059 med=2.0 past7=0.0000 ge3=0.1875 ge4=0.0331 dBy2=-5 dMean=+0.169
+SIMLINE BOT_TIMED_OPEN 1v1 late k2=20/272 by2=0.0735 mean=4.088 med=4.0 past7=0.0257 ge3=0.9265 ge4=0.6176 dBy2=-32 dMean=+0.412
+SIMLINE BOT_TIMED_OPEN 2v2 late k2=180/272 by2=0.6618 mean=2.342 med=2.0 past7=0.0000 ge3=0.3382 ge4=0.0662 dBy2=-20 dMean=+0.202
+SIMLINE BOT_TIMED_OPEN_FAILS 0
+SIMLINE STATUS_BOT_TIMED_OPEN Anchored:a127/r41/c79 BotSwarm:a2362/r0/c1062 CipherLocked:a170/r198/c0 Discount:a231/r0/c146 Drained:a60/r178/c0 Drip:a133/r159/c0 Exposed:a48/r96/c0 FrozenAssets:a165/r97/c0 HODLed:a232/r155/c0 Jammed:a60/r98/c0 Kindled:a398/r85/c340 Pumped:a591/r0/c374 Rugged:a120/r191/c0 Shattered:a168/r165/c0 Slowed:a96/r123/c0 Splinter:a219/r110/c131 Taxed:a259/r149/c208
+SIMLINE CRYSTAL start
+SIMLINE CRYSTAL 1v1 early k2=98/272 by2=0.3603 mean=2.978 med=3.0 past7=0.0000 ge3=0.6397 ge4=0.2279 dBy2=+0 dMean=+0.015
+SIMLINE CRYSTAL 2v2 early k2=240/272 by2=0.8824 mean=1.794 med=2.0 past7=0.0000 ge3=0.1176 ge4=0.0074 dBy2=+0 dMean=+0.000
+SIMLINE CRYSTAL 1v1 mid k2=88/272 by2=0.3235 mean=3.176 med=3.0 past7=0.0000 ge3=0.6765 ge4=0.2941 dBy2=+0 dMean=+0.007
+SIMLINE CRYSTAL 2v2 mid k2=226/272 by2=0.8309 mean=1.890 med=2.0 past7=0.0000 ge3=0.1691 ge4=0.0294 dBy2=+0 dMean=+0.000
+SIMLINE CRYSTAL 1v1 late k2=52/272 by2=0.1912 mean=3.684 med=3.0 past7=0.0147 ge3=0.8088 ge4=0.4926 dBy2=+0 dMean=+0.007
+SIMLINE CRYSTAL 2v2 late k2=200/272 by2=0.7353 mean=2.140 med=2.0 past7=0.0000 ge3=0.2647 ge4=0.0515 dBy2=+0 dMean=+0.000
+SIMLINE CRYSTAL_FAILS 0
+SIMLINE CRYSTAL_NOTE control=priority clock; 0 AP entries on N are 0 so a real gate would not cast
+SIMLINE GUARD_FAILS 0
+SIMLINE GUARD_MATCHES_PRIO True
+SIMLINE JITTER start
+SIMLINE JITTER seed=20261127 factor=1.00 arm=HYPE_SURGE fails=0 1v1 104/108 dMean=+0.007 2v2 256/256 dMean=+0.000
+SIMLINE JITTER seed=20261127 factor=1.00 arm=BOT_TIMED_OPEN fails=0 1v1 53/88 dMean=+0.346 2v2 221/226 dMean=+0.169
+SIMLINE JITTER seed=20261127 factor=1.00 arm=FOMO_FREE fails=2 1v1 127/88 dMean=-0.430 2v2 253/226 dMean=-0.261
+SIMLINE JITTER seed=20261128 factor=0.97 arm=HYPE_SURGE fails=0 1v1 100/102 dMean=-0.007 2v2 250/250 dMean=+0.000
+SIMLINE JITTER seed=20261128 factor=0.97 arm=BOT_TIMED_OPEN fails=0 1v1 45/84 dMean=+0.386 2v2 218/226 dMean=+0.188
+SIMLINE JITTER seed=20261128 factor=0.97 arm=FOMO_FREE fails=2 1v1 122/84 dMean=-0.445 2v2 251/226 dMean=-0.250
+SIMLINE JITTER seed=20261129 factor=1.03 arm=HYPE_SURGE fails=0 1v1 110/114 dMean=+0.029 2v2 258/258 dMean=+0.000
+SIMLINE JITTER seed=20261129 factor=1.03 arm=BOT_TIMED_OPEN fails=0 1v1 59/94 dMean=+0.357 2v2 225/230 dMean=+0.165
+SIMLINE JITTER seed=20261129 factor=1.03 arm=FOMO_FREE fails=2 1v1 135/94 dMean=-0.426 2v2 255/230 dMean=-0.246
+SIMLINE JITTER seed=20261130 factor=0.99 arm=HYPE_SURGE fails=0 1v1 100/106 dMean=+0.007 2v2 254/254 dMean=+0.000
+SIMLINE JITTER seed=20261130 factor=0.99 arm=BOT_TIMED_OPEN fails=0 1v1 50/86 dMean=+0.368 2v2 221/226 dMean=+0.165
+SIMLINE JITTER seed=20261130 factor=0.99 arm=FOMO_FREE fails=2 1v1 126/86 dMean=-0.445 2v2 253/226 dMean=-0.268
+SIMLINE JITTER_FAIL_ARMS 4/12
+TALLY 127 PASS / 0 FAIL / 127 claims

@@ -242,7 +242,11 @@ Configure on `SequenceRunner`:
 
 ### Calling Sub-Sequences
 
-Use `Step_CallSequence` to call another sequence:
+> **Warning (2026-12-09): `Step_CallSequence` does not return.** It starts the called sequence with `SequenceRunner.StartSequence`, which stops the calling sequence, clears its context and call stack, and saves the called sequence as the main sequence's progress. The steps after the call never run, and a rail such as the intro loses its place. No content uses it.
+>
+> To run another sequence's steps inside a sequence, list the same step assets in the parent sequence, as the intro does with Rog's beat (`Docs/Narrative/ROG_RAM_ONBOARDING.md`); keep label names unique across both. To run a sequence alongside, start it as a child track (see Parallel Tracks).
+
+The step's intended use, for reference:
 
 1. Create `Step_CallSequence` step
 2. Assign `Sub Sequence` asset

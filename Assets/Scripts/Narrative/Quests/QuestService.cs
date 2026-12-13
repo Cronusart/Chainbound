@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Chainbound.Combat;
 using UnityEngine;
 
 /// <summary>
@@ -73,6 +74,8 @@ public class QuestService : MonoBehaviour
 
     private void RaiseLifecycleChanged(string questId, QuestLifecycleState from, QuestLifecycleState to)
     {
+        // Features can unlock on a completed quest (the RAM shop after the intro); the runtime ignores other quests.
+        FeatureUnlockRuntime.ReportQuestCompleted("", questId, to == QuestLifecycleState.Completed);
         OnQuestLifecycleStateChanged?.Invoke(questId, from, to);
         if (enableDebugLogs)
             Debug.Log($"[QuestService] '{questId}' lifecycle: {from} -> {to}");
@@ -500,6 +503,11 @@ public class QuestService : MonoBehaviour
                 };
             }
         }
+
+        // A restore raises no lifecycle events, so hand the feature gates the whole completed set.
+        FeatureUnlockRuntime.ReportCompletedQuests("", questEntries
+            .Where(pair => pair.Value != null && pair.Value.Lifecycle == QuestLifecycleState.Completed)
+            .Select(pair => pair.Key));
 
         IsHydrated = true;
         OnHydrationStateChanged?.Invoke(true);

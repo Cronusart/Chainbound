@@ -1,0 +1,9 @@
+newmtl scenery
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 0
+Ns 0.000000
+map_Kd ../social_lobby_scenery.png
+map_d ../social_lobby_scenery.png

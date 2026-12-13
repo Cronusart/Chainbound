@@ -1134,6 +1134,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6ea52d1260ce6b3408b84c2a3366731f, type: 3}
   m_PrefabInstance: {fileID: 2089249991}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &16201229
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 16201230}
+  - component: {fileID: 16201231}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_vessa_exit
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &16201230
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 16201229}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 20.463001, y: -16.777601, z: 120.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &16201231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 16201229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_vessa_exit
+  enableDebugLogs: 0
 --- !u!1 &16857383
 GameObject:
   m_ObjectHideFlags: 0
@@ -1910,6 +1956,68 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1001 &30544079
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1113364866314422356}
+    m_Modifications:
+    - target: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 70.86301
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 7.0202675
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 84.511024
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532846959905418684, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+      propertyPath: m_Name
+      value: Pruitt
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+--- !u!4 &30544080 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1143665898871098748, guid: f036d4e9f382062468fbe215c03e071a, type: 3}
+  m_PrefabInstance: {fileID: 30544079}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &30744534
 GameObject:
   m_ObjectHideFlags: 0
@@ -2157,6 +2265,52 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   waypointId: docks
+  enableDebugLogs: 0
+--- !u!1 &35375698
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 35375699}
+  - component: {fileID: 35375700}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_dot_b
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &35375699
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 35375698}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 12.463001, y: -16.8321, z: 111.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &35375700
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 35375698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_dot_b
   enableDebugLogs: 0
 --- !u!1001 &35490237
 PrefabInstance:
@@ -5044,6 +5198,52 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1900655002}
   m_SourcePrefab: {fileID: 100100000, guid: 2058ef076bb9e28428bbb5e25f0cc075, type: 3}
+--- !u!1 &71006454
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 71006455}
+  - component: {fileID: 71006456}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_gus_lamp
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &71006455
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71006454}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -101.037, y: -16.7521, z: 13.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &71006456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71006454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_gus_lamp
+  enableDebugLogs: 0
 --- !u!1 &71139147 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 67bb8f9c709ed1a46afdb8a5fd835c58, type: 3}
@@ -12002,6 +12202,52 @@ Transform:
   - {fileID: 1560015564}
   m_Father: {fileID: 174832479}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &160306708
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 160306709}
+  - component: {fileID: 160306710}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_gus_lamp_approach
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &160306709
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 160306708}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -98.037, y: -16.7521, z: 15.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &160306710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 160306708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_gus_lamp_approach
+  enableDebugLogs: 0
 --- !u!1 &160474463 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2b1c019198031cb4d9f4434bc40fc0dc, type: 3}
@@ -16192,6 +16438,52 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 219519623}
   m_Mesh: {fileID: 1677128463}
+--- !u!1 &219777587
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 219777588}
+  - component: {fileID: 219777589}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_gus_dock
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &219777588
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219777587}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -59.537, y: -17.993792, z: 0.011024475}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &219777589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219777587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_gus_dock
+  enableDebugLogs: 0
 --- !u!1001 &221148664
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23591,6 +23883,52 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -346033565408168453, guid: 2058ef076bb9e28428bbb5e25f0cc075, type: 3}
+--- !u!1 &336163735
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 336163736}
+  - component: {fileID: 336163737}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_thistlewick_harbor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &336163736
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 336163735}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -17.536999, y: -16.767414, z: 15.511024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &336163737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 336163735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_thistlewick_harbor
+  enableDebugLogs: 0
 --- !u!1001 &336419817
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -34387,6 +34725,52 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &509828616
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 509828617}
+  - component: {fileID: 509828618}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_thistlewick_lab
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &509828617
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509828616}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -85.537, y: -12.85215, z: 86.511024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &509828618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509828616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_thistlewick_lab
+  enableDebugLogs: 0
 --- !u!1 &510886087 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2058ef076bb9e28428bbb5e25f0cc075, type: 3}
@@ -43052,6 +43436,52 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 4.5, y: 4.5, z: 4.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &619394845
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 619394846}
+  - component: {fileID: 619394847}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_scrounge_crates
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &619394846
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 619394845}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -23.536999, y: -16.8321, z: 128.51102}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &619394847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 619394845}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_scrounge_crates
+  enableDebugLogs: 0
 --- !u!1 &620383541
 GameObject:
   m_ObjectHideFlags: 0
@@ -47171,6 +47601,52 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3, y: 0.2, z: 2.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &681649401
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 681649402}
+  - component: {fileID: 681649403}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_amberly_sanctuary
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &681649402
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 681649401}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 108.963, y: 2.470768, z: 118.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &681649403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 681649401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_amberly_sanctuary
+  enableDebugLogs: 0
 --- !u!1 &682411871
 GameObject:
   m_ObjectHideFlags: 0
@@ -60874,6 +61350,52 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -346033565408168453, guid: 2058ef076bb9e28428bbb5e25f0cc075, type: 3}
+--- !u!1 &892210983
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 892210984}
+  - component: {fileID: 892210985}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_thistlewick_exit
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &892210984
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 892210983}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 25.963001, y: -16.760782, z: 116.511024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &892210985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 892210983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_thistlewick_exit
+  enableDebugLogs: 0
 --- !u!1 &893063159
 GameObject:
   m_ObjectHideFlags: 0
@@ -64360,6 +64882,52 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 943252435}
   m_Mesh: {fileID: 1677128463}
+--- !u!1 &943324086
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 943324087}
+  - component: {fileID: 943324088}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_dot_exit
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &943324087
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 943324086}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 20.463001, y: -16.802788, z: 113.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &943324088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 943324086}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_dot_exit
+  enableDebugLogs: 0
 --- !u!1 &945368807
 GameObject:
   m_ObjectHideFlags: 0
@@ -72229,6 +72797,68 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1084129941}
   m_Mesh: {fileID: 1677128463}
+--- !u!1001 &1084860733
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1113364866314422356}
+    m_Modifications:
+    - target: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 108.963
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.470768
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 118.011024
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532846959905418684, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+      propertyPath: m_Name
+      value: Amberly
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+--- !u!4 &1084860734 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1143665898871098748, guid: caaba16a3624c8a43af863a45e34b98a, type: 3}
+  m_PrefabInstance: {fileID: 1084860733}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1085601604
 GameObject:
   m_ObjectHideFlags: 0
@@ -78394,6 +79024,68 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 2104678272}
   m_SourcePrefab: {fileID: 100100000, guid: b74f4acd5b45c504f835b5a30aef9f4a, type: 3}
+--- !u!1001 &1177419490
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1113364866314422356}
+    m_Modifications:
+    - target: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -59.537
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -17.993792
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.011024475
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532846959905418684, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+      propertyPath: m_Name
+      value: Gus
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+--- !u!4 &1177419491 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1143665898871098748, guid: f4ca487c416519f44ad1c3d7aa127973, type: 3}
+  m_PrefabInstance: {fileID: 1177419490}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1177999008 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8e8de7f55acb01644a354b9d50b0cebb, type: 3}
@@ -79641,6 +80333,52 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1207258592}
   m_SourcePrefab: {fileID: 100100000, guid: fdf5aeebf4949ee4f81af587e005bedb, type: 3}
+--- !u!1 &1205647289
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1205647290}
+  - component: {fileID: 1205647291}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_dot_d
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1205647290
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1205647289}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.4630013, y: -16.8321, z: 116.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1205647291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1205647289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_dot_d
+  enableDebugLogs: 0
 --- !u!1 &1205925098
 GameObject:
   m_ObjectHideFlags: 0
@@ -83080,6 +83818,68 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 8344771316054394784, guid: 2b1c019198031cb4d9f4434bc40fc0dc, type: 3}
+--- !u!1001 &1262503771
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1113364866314422356}
+    m_Modifications:
+    - target: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.9630013
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -16.8321
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 122.011024
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532846959905418684, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+      propertyPath: m_Name
+      value: Vessa
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+--- !u!4 &1262503772 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1143665898871098748, guid: c0fee47a2619df140b89b2b48016aab5, type: 3}
+  m_PrefabInstance: {fileID: 1262503771}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1265241897
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -95337,6 +96137,68 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1001 &1458841328
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1113364866314422356}
+    m_Modifications:
+    - target: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -6.5369987
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -16.8321
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 115.511024
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532846959905418684, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+      propertyPath: m_Name
+      value: Thistlewick
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+--- !u!4 &1458841329 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1143665898871098748, guid: 2bf49b51da0732b4ab290004ec934be1, type: 3}
+  m_PrefabInstance: {fileID: 1458841328}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1462933490
 GameObject:
   m_ObjectHideFlags: 0
@@ -96108,6 +96970,52 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1472785831}
   m_Mesh: {fileID: 1677128463}
+--- !u!1 &1472947595
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1472947596}
+  - component: {fileID: 1472947597}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_pruitt_fence
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1472947596
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1472947595}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 70.86301, y: 7.0202675, z: 84.511024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1472947597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1472947595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_pruitt_fence
+  enableDebugLogs: 0
 --- !u!1001 &1473627466
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -100951,6 +101859,52 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1542282511}
   m_Mesh: {fileID: 1677128463}
+--- !u!1 &1542536660
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1542536661}
+  - component: {fileID: 1542536662}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_thistlewick_mart
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1542536661
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542536660}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6.5369987, y: -16.8321, z: 115.511024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1542536662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542536660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_thistlewick_mart
+  enableDebugLogs: 0
 --- !u!1 &1542962866
 GameObject:
   m_ObjectHideFlags: 0
@@ -104709,6 +105663,52 @@ MonoBehaviour:
   attachedPointLight: {fileID: 0}
   autoCreatePointLight: 0
   enableDebugLogs: 0
+--- !u!1 &1599347161
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1599347162}
+  - component: {fileID: 1599347163}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_gus_dock_approach
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1599347162
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1599347161}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -59.537, y: -17.98153, z: 4.0110245}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1599347163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1599347161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_gus_dock_approach
+  enableDebugLogs: 0
 --- !u!1001 &1602095848
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -107108,6 +108108,52 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1635138152}
   m_Mesh: {fileID: 1677128463}
+--- !u!1 &1637012521
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1637012522}
+  - component: {fileID: 1637012523}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_scrounge_harbor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1637012522
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1637012521}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -33.537, y: -16.780674, z: 16.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1637012523
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1637012521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_scrounge_harbor
+  enableDebugLogs: 0
 --- !u!1 &1638069959
 GameObject:
   m_ObjectHideFlags: 0
@@ -108350,6 +109396,52 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0ce3d589e805a6b438987717335bd4fd, type: 3}
+--- !u!1 &1666047651
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1666047652}
+  - component: {fileID: 1666047653}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_thistlewick_coffee
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1666047652
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666047651}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -79.537, y: -16.8321, z: 38.511024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1666047653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666047651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_thistlewick_coffee
+  enableDebugLogs: 0
 --- !u!1 &1666095713 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2058ef076bb9e28428bbb5e25f0cc075, type: 3}
@@ -130346,6 +131438,52 @@ MonoBehaviour:
   smoothRotation: 0
   rotationSpeed: 10
   enableDebugLogs: 0
+--- !u!1 &1963488748
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1963488749}
+  - component: {fileID: 1963488750}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_dot_a
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1963488749
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1963488748}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.4630013, y: -16.8321, z: 111.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1963488750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1963488748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_dot_a
+  enableDebugLogs: 0
 --- !u!1001 &1964931280
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -132238,6 +133376,130 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 595933199}
   m_SourcePrefab: {fileID: 100100000, guid: 52ed31406412fa04285a1947f157c4f7, type: 3}
+--- !u!1001 &1994812229
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1113364866314422356}
+    m_Modifications:
+    - target: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.4630013
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -16.8321
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 111.011024
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532846959905418684, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+      propertyPath: m_Name
+      value: Dot
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+--- !u!4 &1994812230 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1143665898871098748, guid: 9319a0ac77cc24e44a434b041a72f043, type: 3}
+  m_PrefabInstance: {fileID: 1994812229}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1995013704
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1113364866314422356}
+    m_Modifications:
+    - target: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -23.536999
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -16.8321
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 128.51102
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532846959905418684, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+      propertyPath: m_Name
+      value: Scrounge
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+--- !u!4 &1995013705 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1143665898871098748, guid: 7a0a1a2b7daceb843b35be57ecac2e0f, type: 3}
+  m_PrefabInstance: {fileID: 1995013704}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2000870274 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6cd5499fe121fe248a6f6ac12172513d, type: 3}
@@ -134887,6 +136149,52 @@ MonoBehaviour:
   lockYRotation: 1
   smoothRotation: 0
   rotationSpeed: 10
+  enableDebugLogs: 0
+--- !u!1 &2033233585
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2033233586}
+  - component: {fileID: 2033233587}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_vessa_office
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2033233586
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2033233585}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.9630013, y: -16.8321, z: 122.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2033233587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2033233585}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_vessa_office
   enableDebugLogs: 0
 --- !u!1 &2033352192
 GameObject:
@@ -140628,6 +141936,52 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 3728164851148566158, guid: 053d90a69c3309f41abe5634207c50c5, type: 3}
+--- !u!1 &2124588561
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2124588562}
+  - component: {fileID: 2124588563}
+  m_Layer: 0
+  m_Name: waypoint_tip_loomville_dot_c
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2124588562
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2124588561}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 12.463001, y: -16.82707, z: 116.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2164435523992397936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2124588563
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2124588561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6573496df2a8264291eaf19197110ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWaypointMarker
+  waypointId: tip_loomville_dot_c
+  enableDebugLogs: 0
 --- !u!1 &2124754555
 GameObject:
   m_ObjectHideFlags: 0
@@ -142799,6 +144153,13 @@ Transform:
   - {fileID: 2164435523992397936}
   - {fileID: 545795719}
   - {fileID: 910000000000000002}
+  - {fileID: 30544080}
+  - {fileID: 1994812230}
+  - {fileID: 1262503772}
+  - {fileID: 1177419491}
+  - {fileID: 1458841329}
+  - {fileID: 1995013705}
+  - {fileID: 1084860734}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1383177485772857828
@@ -142857,6 +144218,26 @@ Transform:
   - {fileID: 7583320946100955868}
   - {fileID: 910000000000000011}
   - {fileID: 910000000000000021}
+  - {fileID: 1472947596}
+  - {fileID: 1963488749}
+  - {fileID: 35375699}
+  - {fileID: 2124588562}
+  - {fileID: 1205647290}
+  - {fileID: 943324087}
+  - {fileID: 2033233586}
+  - {fileID: 16201230}
+  - {fileID: 1599347162}
+  - {fileID: 219777588}
+  - {fileID: 160306709}
+  - {fileID: 71006455}
+  - {fileID: 1542536661}
+  - {fileID: 509828617}
+  - {fileID: 1666047652}
+  - {fileID: 336163736}
+  - {fileID: 892210984}
+  - {fileID: 619394846}
+  - {fileID: 1637012522}
+  - {fileID: 681649402}
   m_Father: {fileID: 1113364866314422356}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &2166669382221847978

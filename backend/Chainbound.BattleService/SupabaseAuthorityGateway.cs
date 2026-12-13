@@ -591,8 +591,14 @@ public sealed class SupabaseAuthorityGateway
 
     private static AuthorityLoadoutSnapshot ParseLoadout(JsonElement json)
     {
+        bool hasEffects = json.TryGetProperty("wearable_effects", out JsonElement effects) && effects.ValueKind == JsonValueKind.Object;
+        int Bonus(string id, int cap) => hasEffects ? Math.Clamp(ReadInt(effects, id), 0, cap) : 0;
         var snapshot = new AuthorityLoadoutSnapshot
         {
+            EncounterFavorPoints = Bonus("favor", 20) + Bonus("rare_encounters", 20),
+            MaterialFindPercent = Bonus("material_find", 20),
+            PartyXpPercent = Bonus("party_xp", 15),
+            BenchSharePoints = Bonus("bench_training", 10),
             HeadItemId = ReadString(json, "head_item_id"),
             BodyItemId = ReadString(json, "body_item_id"),
             GearEffects = ReadEffect(json, "gear_effects"),

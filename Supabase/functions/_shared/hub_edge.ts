@@ -32,6 +32,8 @@ export async function handleHub(
   if (op === "unlock") {
     return rpc(supabase, "hub_unlock_service", { p_profile_id: profile.player_profile_id });
   }
+  const gate = await supabase.rpc("hub_enqueue_allowed", { p_profile_id: profile.player_profile_id });
+  if (gate.error || gate.data) return jsonResponse({ success: false, error: gate.data || "hub_unavailable" }, 403);
   if (op === "verify") {
     return verifyTicket(supabase, str(body.ticket));
   }
@@ -68,6 +70,8 @@ async function verifyTicket(supabase: SupabaseClient, ticket: string): Promise<R
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(checked.profile)) {
     return jsonResponse({ success: false, error: "ticket_rejected" }, 401);
   }
+  const gate = await supabase.rpc("hub_enqueue_allowed", { p_profile_id: checked.profile });
+  if (gate.error || gate.data) return jsonResponse({ success: false, error: "ticket_rejected" }, 403);
   const { data, error } = await supabase
     .from("hub_identities")
     .select("ugs_player_id")

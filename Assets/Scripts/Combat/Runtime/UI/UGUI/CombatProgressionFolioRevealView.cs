@@ -8,8 +8,9 @@ using UnityEngine.UI;
 namespace Chainbound.Combat
 {
     /// <summary>
-    /// Post-battle folio overlay. An issued Known move prints onto the library card.
-    /// Missed, pending, and interrupted grants keep the short paper notice.
+    /// Post-battle folio overlay. An issued Known move prints onto the library card, with the move details panel beside
+    /// it labelling each thing as it prints (see <see cref="UseDetailsPanel"/>). Missed, pending, and interrupted grants
+    /// keep the short paper notice.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CombatProgressionFolioRevealView : MonoBehaviour
@@ -19,6 +20,10 @@ namespace Chainbound.Combat
         const float BeatGapSeconds = 1.7f;
         const float DissolveSeconds = 0.46f;
         const float OutlineFlashSeconds = 1f;
+        /// <summary>Space between the card and the move details panel.</summary>
+        const float DetailsGap = 40f;
+        /// <summary>The card's largest scale with the details panel beside it.</summary>
+        const float CardScaleWithDetails = 0.86f;
 
         [SerializeField] private CanvasGroup rootGroup;
         [SerializeField] private RectTransform document;
@@ -46,6 +51,8 @@ namespace Chainbound.Combat
         [SerializeField] private Image moveDot;
         [SerializeField] private Image outlineFlash;
         [SerializeField] private Button continueButton;
+        [Tooltip("Labelled move details beside the card as it prints. The report hands over its authored MoveDetailsPanel.")]
+        [SerializeField] private CombatMoveDetailsPanelView detailsPanel;
 
         private readonly List<Sprite> spawnedStrips = new List<Sprite>();
         private Tween activeTween;
@@ -55,8 +62,13 @@ namespace Chainbound.Combat
         private bool sequenceCompleted;
         private MonoBehaviour cachedAudioBridgeBehaviour;
         private static Sprite circleSprite;
+        private RectTransform continueAnchor;
+        private CombatUiSelectableButtonVisual continueVisual;
+        private bool continueStyled;
+        private float cardRestX;
 
         public bool AwaitingContinue { get; private set; }
+        public CombatMoveDetailsPanelView DetailsPanel => detailsPanel;
         public bool CanAccelerate => !AwaitingContinue && activeTween != null && activeTween.IsActive() && Time.unscaledTime >= accelerationUnlockTime;
 
         public static CombatProgressionFolioRevealView Create(Transform parent, TMP_FontAsset font)
@@ -104,6 +116,8 @@ namespace Chainbound.Combat
                 return null;
             profile = profile != null ? profile : ProgressionFolioPresentationSO.CreateRuntimeDefault();
             EnsureAuthoredLayout(null);
+            if (TryGetComponent(out Image backdrop))
+                backdrop.color = profile.backdropColor;
             KillActive();
             AwaitingContinue = false;
             sequenceCompleted = false;
@@ -115,13 +129,16 @@ namespace Chainbound.Combat
                 accelerationButton.interactable = true;
 
             bool issued = grant.outcome == ProgressionGrantOutcome.FolioIssued;
+            bool withDetails = issued && detailsPanel != null;
             if (document != null)
                 document.gameObject.SetActive(!issued);
             if (cardRoot != null)
                 cardRoot.gameObject.SetActive(issued);
+            if (detailsPanel != null && !withDetails)
+                detailsPanel.Hide();
 
             Sequence sequence = issued
-                ? BuildIssuedSequence(grant, move, typePalette, profile)
+                ? BuildIssuedSequence(grant, move, typePalette, profile, withDetails)
                 : BuildNoticeSequence(grant, move, typePalette, profile);
             sequence.OnComplete(ShowContinue);
             sequence.OnKill(HandleSequenceKilled);
@@ -150,10 +167,13 @@ namespace Chainbound.Combat
             ProgressionGrantResult grant,
             MoveDefinitionSO move,
             TypeIconPaletteSO typePalette,
-            ProgressionFolioPresentationSO profile)
+            ProgressionFolioPresentationSO profile,
+            bool withDetails)
         {
             BindCard(grant, move, typePalette, profile);
-            FitCard();
+            if (withDetails)
+                detailsPanel.Bind(move, grant, typePalette);
+            FitCard(withDetails);
             HidePrintedInk();
             PoseCardOffscreen();
             rootGroup.alpha = 1f;
@@ -162,17 +182,27 @@ namespace Chainbound.Combat
             Sequence sequence = DOTween.Sequence().SetUpdate(true).SetTarget(this);
             sequence.AppendCallback(() => PlaySound(profile.cardSlideSound));
             AppendEntrance(sequence);
-            AppendDissolveBeat(sequence, FadeImages(DissolveSeconds, cardTypeIcon), profile, rarity);
+            if (withDetails)
+                sequence.Insert(Mathf.Max(0f, sequence.Duration(false) - 0.3f), detailsPanel.PlayEnter());
+            AppendDissolveBeat(sequence, FadeImages(DissolveSeconds, cardTypeIcon), profile, rarity, withDetails, MoveDetailBeat.Type);
             sequence.AppendInterval(BeatGapSeconds);
             sequence.AppendCallback(() => PlaySound(profile.cardRiserSound));
-            AppendDissolveBeat(sequence, FadeImages(DissolveSeconds, moveDot), profile, rarity);
+            AppendDissolveBeat(sequence, FadeImages(DissolveSeconds, moveDot), profile, rarity, withDetails, MoveDetailBeat.Rarity);
             sequence.AppendInterval(BeatGapSeconds);
-            AppendDissolveBeat(sequence, FadeImages(DissolveSeconds, moveNameStamp, statsStamp), profile, rarity);
+            AppendDissolveBeat(sequence, FadeImages(DissolveSeconds, moveNameStamp, statsStamp), profile, rarity, withDetails, MoveDetailBeat.Name);
             return sequence;
         }
 
-        private void AppendDissolveBeat(Sequence sequence, Tween dissolve, ProgressionFolioPresentationSO profile, RarityTier rarity)
+        /// <summary>One print beat: the stamp sound and outline flash, the ink fading in, and the detail lines it labels.</summary>
+        private void AppendDissolveBeat(
+            Sequence sequence,
+            Tween dissolve,
+            ProgressionFolioPresentationSO profile,
+            RarityTier rarity,
+            bool withDetails,
+            MoveDetailBeat beat)
         {
+            float beatAt = sequence.Duration(false);
             sequence.AppendCallback(() =>
             {
                 PlaySound(profile.cardPrintSound);
@@ -180,6 +210,8 @@ namespace Chainbound.Combat
             });
             if (dissolve != null)
                 sequence.Append(dissolve);
+            if (withDetails)
+                sequence.Insert(beatAt + 0.08f, detailsPanel.RevealBeat(beat));
         }
 
         private Sequence BuildNoticeSequence(
@@ -324,7 +356,7 @@ namespace Chainbound.Combat
                 return;
             float startTilt = Random.Range(-18f, 18f);
             float settleTilt = Random.Range(-6f, 6f);
-            cardRoot.anchoredPosition = new Vector2(0f, EntranceOffsetY);
+            cardRoot.anchoredPosition = new Vector2(cardRestX, EntranceOffsetY);
             cardRoot.localRotation = Quaternion.Euler(0f, 0f, startTilt);
             cardRoot.localScale = Vector3.one * (fitScale * 0.98f);
             sequence.Append(cardRoot.DOAnchorPosY(0f, EntranceDuration).SetEase(Ease.OutCubic));
@@ -413,6 +445,8 @@ namespace Chainbound.Combat
             sequenceCompleted = false;
             ReleaseStrips();
             SetContinueVisible(false);
+            if (detailsPanel != null)
+                detailsPanel.Hide();
             if (gameObject != null)
                 gameObject.SetActive(false);
         }
@@ -566,6 +600,53 @@ namespace Chainbound.Combat
             image.gameObject.SetActive(false);
         }
 
+        /// <summary>
+        /// Swaps the plain paper Continue for a copy of <paramref name="template"/> (the page's own Continue) that sits
+        /// exactly over it, so the card print shows a single Continue in the game's button style. Safe to call each time:
+        /// the copy is made once and follows the template's position whenever it shows.
+        /// </summary>
+        public void UseContinueStyle(Button template)
+        {
+            if (template == null)
+                return;
+            continueAnchor = template.transform as RectTransform;
+            if (continueStyled)
+                return;
+
+            EnsureAuthoredLayout(null);
+            GameObject copy = Instantiate(template.gameObject, transform);
+            copy.name = "ContinueButton";
+            copy.SetActive(false);
+            Button button = copy.GetComponent<Button>();
+            button.onClick = new Button.ButtonClickedEvent();
+            button.onClick.AddListener(ConfirmContinue);
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.interactable = true;
+            if (copy.TryGetComponent(out CanvasGroup group))
+            {
+                group.alpha = 1f;
+                group.interactable = true;
+                group.blocksRaycasts = true;
+            }
+
+            copy.TryGetComponent(out continueVisual);
+            RectTransform rect = (RectTransform)copy.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.localRotation = Quaternion.identity;
+            rect.localScale = Vector3.one;
+
+            if (continueButton != null)
+            {
+                if (Application.isPlaying)
+                    Destroy(continueButton.gameObject);
+                else
+                    DestroyImmediate(continueButton.gameObject);
+            }
+
+            continueButton = button;
+            continueStyled = true;
+        }
+
         public void FocusContinueButton()
         {
             if (continueButton == null || !continueButton.gameObject.activeInHierarchy)
@@ -583,30 +664,78 @@ namespace Chainbound.Combat
         {
             if (continueButton == null)
                 return;
+            if (!visible && continueVisual != null)
+                continueVisual.SetSelected(false);
             if (visible)
+            {
                 continueButton.transform.SetAsLastSibling();
+                PlaceContinueOverAnchor();
+            }
+
             continueButton.gameObject.SetActive(visible);
+            if (visible && continueVisual != null)
+                continueVisual.SetSelected(true);
+        }
+
+        /// <summary>A styled Continue sits exactly over the page's own Continue, so only one shows.</summary>
+        private void PlaceContinueOverAnchor()
+        {
+            if (!continueStyled || continueAnchor == null)
+                return;
+            RectTransform rect = (RectTransform)continueButton.transform;
+            rect.pivot = continueAnchor.pivot;
+            rect.sizeDelta = continueAnchor.rect.size;
+            rect.position = continueAnchor.position;
         }
 
         private void PoseCardOffscreen()
         {
             if (cardRoot == null)
                 return;
-            cardRoot.anchoredPosition = new Vector2(0f, EntranceOffsetY);
+            cardRoot.anchoredPosition = new Vector2(cardRestX, EntranceOffsetY);
             cardRoot.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-18f, 18f));
             cardRoot.localScale = Vector3.one * fitScale;
         }
 
-        private void FitCard()
+        /// <summary>
+        /// Scales the card to the overlay. With the details panel the two sit side by side, centred as a pair: the card
+        /// on the left (a little smaller), the panel on the right, as tall as the card.
+        /// </summary>
+        private void FitCard(bool withDetails)
         {
             fitScale = 1f;
+            cardRestX = 0f;
             if (cardRoot == null || cardRoot.parent is not RectTransform parent)
                 return;
             float width = parent.rect.width;
             if (width < 32f)
                 return;
-            fitScale = Mathf.Max(0.2f, Mathf.Min(1f, (width - 24f) / LibraryCardLayout.CardWidth));
+            float panelWidth = withDetails ? detailsPanel.Width : 0f;
+            float gap = withDetails ? DetailsGap : 0f;
+            float largest = withDetails ? CardScaleWithDetails : 1f;
+            fitScale = Mathf.Max(0.2f, Mathf.Min(largest, (width - 24f - gap - panelWidth) / LibraryCardLayout.CardWidth));
             cardRoot.localScale = Vector3.one * fitScale;
+            if (!withDetails)
+                return;
+
+            float cardWidth = LibraryCardLayout.CardWidth * fitScale;
+            float pair = cardWidth + gap + panelWidth;
+            cardRestX = (-pair * 0.5f) + (cardWidth * 0.5f);
+            detailsPanel.transform.SetAsLastSibling();
+            detailsPanel.Place(new Vector2((pair * 0.5f) - (panelWidth * 0.5f), 0f), LibraryCardLayout.CardHeight * fitScale);
+        }
+
+        /// <summary>
+        /// Hands over the move details panel shown beside an issued card (the report's authored one). It moves under
+        /// this overlay, hidden until a card prints. Safe to call each time.
+        /// </summary>
+        public void UseDetailsPanel(CombatMoveDetailsPanelView panel)
+        {
+            if (panel == null || panel == detailsPanel)
+                return;
+            detailsPanel = panel;
+            panel.transform.SetParent(transform, false);
+            panel.gameObject.SetActive(false);
         }
 
         private void HidePrintedInk()

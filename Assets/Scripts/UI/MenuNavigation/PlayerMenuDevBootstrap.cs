@@ -71,6 +71,16 @@ namespace SignalJam.UI.MenuNavigation
                 controller.SetBypassAvailabilityGate(true);
             }
 
+            if (devConfig != null && ShouldApply() && (IsEditor() || IsDevelopmentBuild()))
+            {
+                foreach (string feature in devConfig.ForceUnlockedFeatures)
+                    FeatureUnlockRuntime.SetDevOverride(feature, true);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (devConfig.ForceLiveOffers && !OfferRuntime.ForceLive)
+                    OfferRuntime.InstallDevOverride(new DevOfferPurchaseService());
+#endif
+            }
+
             if (useHarness)
             {
                 ChainlingsMenuTestHarness harness = EnsureHarness(partyScreen);

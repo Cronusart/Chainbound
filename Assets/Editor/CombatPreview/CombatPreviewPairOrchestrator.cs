@@ -347,7 +347,7 @@ namespace Chainbound.Combat.Editor
             if (!TryResolvePhaseConfig(phase, out CombatVFXLibrary.VFXPhaseConfig config) || config == null || config.vfxPrefab == null)
                 return false;
 
-            SpawnPhaseVfxNow(config);
+            SpawnPhaseVfxNow(config, ResolvePhaseTarget(phase));
             return true;
         }
 
@@ -356,14 +356,36 @@ namespace Chainbound.Combat.Editor
             if (!TryResolvePhaseConfig(phase, out CombatVFXLibrary.VFXPhaseConfig config) || config == null || config.vfxPrefab == null)
                 return;
 
+            CombatAnimationPreviewSubject target = ResolvePhaseTarget(phase);
             float spawnDelay = Mathf.Max(0f, config.spawnDelay);
             if (spawnDelay <= 0f)
             {
-                SpawnPhaseVfxNow(config);
+                SpawnPhaseVfxNow(config, target);
                 return;
             }
 
-            _pendingPhaseVfx.Add(new PendingPhaseVfxPreview(config, Mathf.Max(0f, triggerTime) + spawnDelay));
+            _pendingPhaseVfx.Add(new PendingPhaseVfxPreview(config, Mathf.Max(0f, triggerTime) + spawnDelay, target));
+        }
+
+        /// <summary>
+        /// Mirrors the runtime presenter: a utility move's Impact is its role effect on the recipient.
+        /// Self and ally targeting land on the user (the previewer has no partner, so the attacker stands in).
+        /// </summary>
+        private CombatAnimationPreviewSubject ResolvePhaseTarget(CombatVFXLibrary.VFXPhase phase)
+        {
+            bool utility = _moveCategory == MoveCategory.StatusUtility || _moveCategory == MoveCategory.Support;
+            if (phase != CombatVFXLibrary.VFXPhase.Impact || !utility || _moveDefinition == null)
+                return _defender;
+
+            switch (_moveDefinition.targeting)
+            {
+                case MoveTargeting.Self:
+                case MoveTargeting.SingleAlly:
+                case MoveTargeting.AllAllies:
+                    return _attacker ?? _defender;
+                default:
+                    return _defender;
+            }
         }
 
         private bool TryResolveWallStateRow(out CombatVFXFallbacks.WallStateRow row)
@@ -381,11 +403,11 @@ namespace Chainbound.Combat.Editor
             float spawnDelay = Mathf.Max(0f, config.spawnDelay);
             if (spawnDelay <= 0f)
             {
-                SpawnPhaseVfxNow(config);
+                SpawnPhaseVfxNow(config, _defender);
                 return;
             }
 
-            _pendingPhaseVfx.Add(new PendingPhaseVfxPreview(config, Mathf.Max(0f, triggerTime) + spawnDelay));
+            _pendingPhaseVfx.Add(new PendingPhaseVfxPreview(config, Mathf.Max(0f, triggerTime) + spawnDelay, _defender));
         }
 
         private bool SpawnPendingPhaseVfx()
@@ -398,26 +420,29 @@ namespace Chainbound.Combat.Editor
                     continue;
 
                 _pendingPhaseVfx.RemoveAt(i);
-                SpawnPhaseVfxNow(pending.Config);
+                SpawnPhaseVfxNow(pending.Config, pending.Target);
                 changed = true;
             }
 
             return changed;
         }
 
-        private void SpawnPhaseVfxNow(CombatVFXLibrary.VFXPhaseConfig config)
+        private void SpawnPhaseVfxNow(CombatVFXLibrary.VFXPhaseConfig config, CombatAnimationPreviewSubject target)
         {
             if (config == null || config.vfxPrefab == null)
                 return;
 
+            if (target == null)
+                target = _defender;
+            bool targetWall = _targetWall && target == _defender;
             bool usesTravel = config.travel != null && config.travel.enabled;
             bool mirrorX = ResolveVfxMirror();
-            Transform staticAnchor = ResolveAnchorTransform(config.anchor, _attacker, _defender, _targetWall);
+            Transform staticAnchor = ResolveAnchorTransform(config.anchor, _attacker, target, targetWall);
             Vector3 staticRawSpawnPosition = ResolveSpawnPosition(
                 config.anchor,
                 _attacker,
-                _defender,
-                _targetWall,
+                target,
+                targetWall,
                 staticAnchor);
             staticRawSpawnPosition += ApplyVfxFacingToOffset(config.spawnOffset, mirrorX);
             Vector3 staticSpawnPosition = ApplyPreviewCameraDepthOffset(staticRawSpawnPosition, config.cameraDepthOffset);
@@ -432,22 +457,27 @@ namespace Chainbound.Combat.Editor
                     config,
                     config.travel.start,
                     mirrorX,
+                    target,
+                    targetWall,
                     out travelStartAnchor);
                 travelEndPosition = ResolveTravelEndpoint(
                     config,
                     config.travel.end,
                     mirrorX,
+                    target,
+                    targetWall,
                     out travelEndAnchor);
             }
 
             Vector3 spawnPosition = usesTravel ? travelStartPosition : staticSpawnPosition;
             Transform rotationAnchor = usesTravel ? travelStartAnchor : staticAnchor;
             Quaternion rotation = rotationAnchor != null ? rotationAnchor.rotation : Quaternion.identity;
-            Transform attachTarget = ResolveAttachTarget(config.attachPolicy, _attacker, _defender);
+            Transform attachTarget = ResolveAttachTarget(config.attachPolicy, _attacker, target);
             CombatAnimationPreviewSubject host = ResolveHostSubject(
-                usesTravel && config.travel.start != null ? config.travel.start.anchor : config.anchor);
+                usesTravel && config.travel.start != null ? config.travel.start.anchor : config.anchor,
+                target);
             if (host == null)
-                host = _attacker ?? _defender;
+                host = _attacker ?? target;
 
             Transform parent = usesTravel || config.attachPolicy == CombatVFXLibrary.VFXAttachPolicy.World
                 ? host.PreviewVfxRoot
@@ -534,11 +564,13 @@ namespace Chainbound.Combat.Editor
             CombatVFXLibrary.VFXPhaseConfig config,
             CombatVFXLibrary.VFXTravelEndpoint endpoint,
             bool mirrorX,
+            CombatAnimationPreviewSubject target,
+            bool targetWall,
             out Transform anchor)
         {
             CombatVFXLibrary.VFXAnchor endpointAnchor = endpoint != null ? endpoint.anchor : config.anchor;
-            anchor = ResolveAnchorTransform(endpointAnchor, _attacker, _defender, _targetWall);
-            Vector3 position = ResolveSpawnPosition(endpointAnchor, _attacker, _defender, _targetWall, anchor);
+            anchor = ResolveAnchorTransform(endpointAnchor, _attacker, target, targetWall);
+            Vector3 position = ResolveSpawnPosition(endpointAnchor, _attacker, target, targetWall, anchor);
             position += ApplyVfxFacingToOffset(config.spawnOffset, mirrorX);
             if (endpoint != null)
                 position += ApplyVfxFacingToOffset(endpoint.offset, mirrorX);
@@ -618,14 +650,19 @@ namespace Chainbound.Combat.Editor
 
         private sealed class PendingPhaseVfxPreview
         {
-            public PendingPhaseVfxPreview(CombatVFXLibrary.VFXPhaseConfig config, float spawnTime)
+            public PendingPhaseVfxPreview(
+                CombatVFXLibrary.VFXPhaseConfig config,
+                float spawnTime,
+                CombatAnimationPreviewSubject target)
             {
                 Config = config;
                 SpawnTime = spawnTime;
+                Target = target;
             }
 
             public CombatVFXLibrary.VFXPhaseConfig Config { get; }
             public float SpawnTime { get; }
+            public CombatAnimationPreviewSubject Target { get; }
         }
 
         private bool TryResolvePhaseConfig(CombatVFXLibrary.VFXPhase phase, out CombatVFXLibrary.VFXPhaseConfig config)
@@ -639,13 +676,15 @@ namespace Chainbound.Combat.Editor
                    (_entry != null && _entry.TryGetPhaseConfig(CombatVFXLibrary.VFXPhase.Cast, out _));
         }
 
-        private CombatAnimationPreviewSubject ResolveHostSubject(CombatVFXLibrary.VFXAnchor anchor)
+        private CombatAnimationPreviewSubject ResolveHostSubject(
+            CombatVFXLibrary.VFXAnchor anchor,
+            CombatAnimationPreviewSubject target)
         {
             switch (anchor)
             {
                 case CombatVFXLibrary.VFXAnchor.TargetBarrier:
                 case CombatVFXLibrary.VFXAnchor.TargetImpact:
-                    return _defender ?? _attacker;
+                    return target ?? _attacker;
                 default:
                     return _attacker ?? _defender;
             }

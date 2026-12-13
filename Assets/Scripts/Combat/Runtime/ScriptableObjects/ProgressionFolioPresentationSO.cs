@@ -63,6 +63,26 @@ namespace Chainbound.Combat
         [Min(0f)] public float riserHoldSeconds = 1.7f;
         [Min(1f)] public float settleOvershoot = 1.12f;
 
+        [Header("Star-up panel")]
+        [Tooltip("Short level-up cue as the star-up panel lands. Keep it brief: the victory music is still playing.")]
+        public SoundEventSO starUpFanfareSound;
+        [Tooltip("Each new star stamping into the panel's star row.")]
+        public SoundEventSO starStampSound;
+        [Tooltip("Each tick of a move roll: the needle bouncing or crossing between NEW MOVE and NO MOVE, and the move list stepping.")]
+        public SoundEventSO rollTickSound;
+        [Tooltip("The needle stopping on NEW MOVE, before the move list picks the move.")]
+        public SoundEventSO rollPassSound;
+        [Tooltip("The move list landing on the move a passed roll taught.")]
+        public SoundEventSO moveLearnedSound;
+        [Tooltip("The NO NEW MOVE stamp. Keep it soft (never an error buzz), or leave it empty for silence.")]
+        public SoundEventSO moveMissedSound;
+        [Tooltip("Seconds between each new star stamping in.")]
+        [Min(0.05f)] public float starStampInterval = 0.34f;
+        [Tooltip("Seconds the roll needle sweeps before it stops.")]
+        [Min(0.3f)] public float rollSweepSeconds = 2.1f;
+        [Tooltip("Seconds the move list steps before it lands on the move a passed roll taught.")]
+        [Min(0.3f)] public float rollPickSeconds = 1.5f;
+
         public Color GetRarityColor(RarityTier rarity)
         {
             for (int i = 0; i < rarityColors.Count; i++)

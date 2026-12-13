@@ -73,9 +73,13 @@ namespace SignalJam.UI.MenuNavigation
 
         private int nextTokenId = 1;
         private readonly Dictionary<int, string> activeSuppressions = new Dictionary<int, string>();
+        private readonly Dictionary<int, string> activeIntroExemptions = new Dictionary<int, string>();
 
         public bool HasSuppression => activeSuppressions.Count > 0;
         public int ActiveSuppressionCount => activeSuppressions.Count;
+
+        /// <summary>True while a narrative beat lets the menu open before the intro completes.</summary>
+        public bool HasIntroExemption => activeIntroExemptions.Count > 0;
 
         public bool CanOpen
         {
@@ -93,7 +97,7 @@ namespace SignalJam.UI.MenuNavigation
                 if (keyboard != null && keyboard.IsOpen)
                     return false;
 
-                return !requireIntroComplete || IsIntroComplete();
+                return !requireIntroComplete || HasIntroExemption || IsIntroComplete();
             }
         }
 
@@ -126,6 +130,23 @@ namespace SignalJam.UI.MenuNavigation
             return new GameplayMenuAvailabilityToken(id, effectiveReason, ReleaseSuppression);
         }
 
+        /// <summary>
+        /// Lets the menu open before the intro completes, for a beat that teaches the menu mid-intro (Rog's RAM
+        /// tutorial). It lifts only the intro gate: suppressions, the PlayerMenu input lock and the on-screen keyboard
+        /// still close the menu. Release the token when the beat ends.
+        /// </summary>
+        public GameplayMenuAvailabilityToken AcquireIntroExemption(string reason)
+        {
+            int id = nextTokenId++;
+            string effectiveReason = string.IsNullOrWhiteSpace(reason) ? "gameplay_menu_intro_exemption" : reason.Trim();
+            activeIntroExemptions[id] = effectiveReason;
+
+            if (enableDebugLogs)
+                Debug.Log($"[GameplayMenuAvailabilityService] Intro gate lifted: {effectiveReason} id={id}");
+
+            return new GameplayMenuAvailabilityToken(id, effectiveReason, ReleaseIntroExemption);
+        }
+
         public IReadOnlyList<string> GetActiveReasons()
         {
             var reasons = new List<string>(activeSuppressions.Count);
@@ -151,6 +172,15 @@ namespace SignalJam.UI.MenuNavigation
 
             if (enableDebugLogs)
                 Debug.Log($"[GameplayMenuAvailabilityService] Released: {reason} id={id}");
+        }
+
+        private void ReleaseIntroExemption(int id)
+        {
+            if (!activeIntroExemptions.TryGetValue(id, out string reason)) return;
+            activeIntroExemptions.Remove(id);
+
+            if (enableDebugLogs)
+                Debug.Log($"[GameplayMenuAvailabilityService] Intro gate restored: {reason} id={id}");
         }
 
         private bool IsIntroComplete()

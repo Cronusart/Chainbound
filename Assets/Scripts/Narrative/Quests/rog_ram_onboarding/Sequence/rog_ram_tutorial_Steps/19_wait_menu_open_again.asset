@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcd37d6c4057a814abf0f7699249e178, type: 3}
+  m_Name: 19_wait_menu_open_again
+  m_EditorClassIdentifier: Assembly-CSharp::Step_WaitForPlayerMenu
+  stepName: 19_wait_menu_open_again
+  enableDebugLogs: 0
+  executeOnce: 0
+  failurePolicy: 0
+  onFailLabel: 
+  retryAttempts: 0
+  stepGuid: d9fc5ff0-0be5-41e8-b96c-5a607edfa98f
+  until: 0
+  screenId: 
+  timeoutSeconds: 15
+  timeoutLabel: rog_menu_force
+  closedLabel: 

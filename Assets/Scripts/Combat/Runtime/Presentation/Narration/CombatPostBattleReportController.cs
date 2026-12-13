@@ -47,6 +47,18 @@ namespace Chainbound.Combat
         [SerializeField] private Button continueButton;
         [SerializeField] private ScrollRect contentScroll;
 
+        [Header("Battle Log Reading")]
+        [Tooltip("Control hint under the log (LogHint). Optional.")]
+        [SerializeField] private TextMeshProUGUI logHintText;
+        [Tooltip("Outline around the log viewport (ViewportFrame); tinted while the log is being read. Optional.")]
+        [SerializeField] private Image logFrame;
+        [Tooltip("Scroll position track beside the log (LogScrollTrack) and its thumb (LogScrollThumb). Optional.")]
+        [SerializeField] private RectTransform logScrollTrack;
+        [SerializeField] private RectTransform logScrollThumb;
+        [SerializeField] private Color logReadingAccent = new Color(0.95f, 0.55f, 0.18f, 1f);
+        [Tooltip("Scroll speed in canvas units per second while a direction is held.")]
+        [SerializeField, Min(100f)] private float logScrollSpeed = 900f;
+
         [Header("Rewards")]
         [SerializeField] private GameObject rewardsSurface;
         [SerializeField] private Transform xpRowsRoot;
@@ -54,6 +66,8 @@ namespace Chainbound.Combat
         [SerializeField] private TextMeshProUGUI rewardsBodyText;
         [SerializeField] private GameObject lootRow;
         [SerializeField] private TextMeshProUGUI lootLabel;
+        [Tooltip("Spoils panel heading (SpoilsTitle). Optional.")]
+        [SerializeField] private TextMeshProUGUI spoilsTitleText;
         [SerializeField] private Button rewardsContinueButton;
 
         [Header("XP Rows")]
@@ -67,6 +81,12 @@ namespace Chainbound.Combat
         [Header("Progression Folio")]
         [SerializeField] private CombatProgressionFolioRevealView progressionFolioReveal;
         [SerializeField] private ProgressionFolioPresentationSO progressionFolioPresentation;
+
+        [Header("Star Up")]
+        [Tooltip("Optional authored star-up panel (StarUpPanel under the overlay). Built at runtime from the rewards page when missing.")]
+        [SerializeField] private CombatStarUpPanelView starUpPanel;
+        [Tooltip("Optional authored move details panel shown beside a printing library card (MoveDetailsPanel under the overlay). Built at runtime when missing.")]
+        [SerializeField] private CombatMoveDetailsPanelView moveDetailsPanel;
 
         private CombatBattleController _battleController;
         private Combat2BattlefieldPresenter _presenter;
@@ -103,7 +123,22 @@ namespace Chainbound.Combat
         private TextMeshProUGUI _rewardsBody;
         private GameObject _lootRow;
         private TextMeshProUGUI _lootLabel;
+        private TextMeshProUGUI _spoilsTitle;
         private Button _rewardsContinue;
+        private TextMeshProUGUI _logHint;
+        private Image _logFrame;
+        private Color _logFrameRestColor = Color.white;
+        private RectTransform _logScrollTrack;
+        private RectTransform _logScrollThumb;
+        private Image _logScrollThumbImage;
+        private Color _logScrollThumbRestColor = Color.white;
+        private bool _readingLog;
+        private int _logToggleFrame = -1;
+        private float _logScrollHeldSeconds;
+        private MaterialDropState _materialState;
+        private EquipmentDropReceipt _materialReceipt;
+        private BattleResult _materialResult;
+        private int _materialReadVersion;
         private bool _showingLog;
         private bool _dismissRequested;
         private bool _complete = true;
@@ -133,12 +168,25 @@ namespace Chainbound.Combat
         private readonly List<Tween> _activeTweens = new List<Tween>();
         private readonly List<CombatPostBattleXpRowView> _xpRows = new List<CombatPostBattleXpRowView>();
         private readonly List<ChainlingXpReward> _xpRowRewards = new List<ChainlingXpReward>();
+        private CombatVictoryCelebration _celebration;
 
         private const string XpRowTemplateName = "XpRowTemplate";
         private const float RewardsRowAppearDelay = 0.16f;
         private const float RewardsRowStagger = 0.1f;
         private const float RewardsXpFillDuration = 0.5f;
         private const float RewardsStarUpDuration = 0.5f;
+        private const float LogLineNudge = 44f;
+        private const float LogStickDeadZone = 0.25f;
+        private const int MaterialReadRounds = 3;
+        private const float MaterialReadRetrySeconds = 2f;
+
+        private enum MaterialDropState
+        {
+            None,
+            Pending,
+            Ready,
+            Unavailable
+        }
 
         public bool IsPresentationComplete => _complete;
         public bool DidPresentThisBattle { get; private set; }
@@ -166,6 +214,10 @@ namespace Chainbound.Combat
         private void OnDisable()
         {
             _ramRecoveryVersion++;
+            _materialReadVersion++;
+            ResetLogReading();
+            EndVictoryCelebration();
+            HideStarUpPanel();
             Unbind();
             KillTweens();
             ReleaseInputLock();
@@ -255,12 +307,17 @@ namespace Chainbound.Combat
             if (mode == CombatUiPresentationMode.Hidden ||
                 (result != null && result.skipPostBattlePresentation))
             {
+                _materialReadVersion++;
+                _materialState = MaterialDropState.None;
                 _complete = true;
                 if (_battleController == null || !_battleController.HasRewardsRouterOverride)
                     OnReportDismissed?.Invoke(_result);
                 return;
             }
 
+            // Start reading the material drop receipt now, so it is usually in hand by the time the
+            // rewards page opens (the banner and report pages cover the server's settlement time).
+            BeginMaterialDropRead(result);
             _complete = false;
             StartCoroutine(ShowWhenReady());
         }
@@ -289,6 +346,7 @@ namespace Chainbound.Combat
 
             DidPresentThisBattle = true;
             _showingLog = false;
+            _readingLog = false;
             AcquireInputLock();
             ResolveCombatSfx()?.PlayPostBattle(_result);
 
@@ -335,6 +393,7 @@ namespace Chainbound.Combat
                 if (page == FlowPage.Banner)
                 {
                     StartBannerTitleFrames();
+                    BeginVictoryCelebration();
                     _bannerUnlocked = false;
                     float lockout = bannerProfile != null ? Mathf.Max(0f, bannerProfile.initialLockoutSeconds) : 0.8f;
                     if (_bannerPrompt != null)
@@ -360,6 +419,11 @@ namespace Chainbound.Combat
                         if (_bannerUnlocked && BannerAdvancePressed())
                             _dismissRequested = true;
                     }
+                    else if (page == FlowPage.Report && _readingLog)
+                    {
+                        // Reading the log owns the inputs: directions scroll, Back (or Confirm) closes it.
+                        TickLogReading();
+                    }
                     else if (PageAdvancePressed(page))
                     {
                         _dismissRequested = true;
@@ -381,6 +445,8 @@ namespace Chainbound.Combat
             }
             finally
             {
+                if (page == FlowPage.Report)
+                    ResetLogReading();
                 RestorePageAdvance(page);
             }
 
@@ -501,6 +567,9 @@ namespace Chainbound.Combat
 
         private IEnumerator PlayPageExit(FlowPage page)
         {
+            if (page == FlowPage.Banner)
+                EndVictoryCelebration();
+
             Sequence sequence = null;
             switch (page)
             {
@@ -577,6 +646,25 @@ namespace Chainbound.Combat
                 if (hasFrames)
                     _bannerImage.sprite = _bannerFrames[0];
             }
+        }
+
+        /// <summary>Victory and capture banners loop the celebration (rays, glint sweep, winner hops, fireworks).</summary>
+        private void BeginVictoryCelebration()
+        {
+            EndVictoryCelebration();
+            if (_outcome.Kind != BattleOutcomeKind.Victory && _outcome.Kind != BattleOutcomeKind.Capture)
+                return;
+
+            RectTransform surface = _bannerSurface != null ? _bannerSurface.transform as RectTransform : null;
+            int winner = _result != null ? _result.winnerTeamIndex : 0;
+            _celebration = CombatVictoryCelebration.Begin(surface, _bannerCard, _presenter, winner);
+        }
+
+        private void EndVictoryCelebration()
+        {
+            if (_celebration != null)
+                _celebration.End();
+            _celebration = null;
         }
 
         private void StartBannerTitleFrames()
@@ -738,6 +826,7 @@ namespace Chainbound.Combat
         private void BindRewards()
         {
             KillTweens();
+            HideStarUpPanel();
             if (_preparedRewards != null && ReferenceEquals(_preparedRewards.result, _result))
             {
                 _rewardSummary = _preparedRewards.summary;
@@ -752,110 +841,46 @@ namespace Chainbound.Combat
             if (_rewardsBody != null)
             {
                 _rewardsBody.gameObject.SetActive(true);
-                _rewardsBody.text = defeatPage ? BuildDefeatCopy() : BuildRewardsIntro();
+                _rewardsBody.text = BuildRewardsHeadline(defeatPage);
             }
 
             BindRamTicker(defeatPage);
-            BindLootRow();
+            BindSpoilsPanel(defeatPage);
             BindXpRows(defeatPage);
             EnsureRewardPlates();
         }
 
-        private string BuildRewardsIntro()
+        /// <summary>Outcome title plus one line on who grew from the fight (and any gear bonus that applied).</summary>
+        private string BuildRewardsHeadline(bool defeatPage)
         {
-            if (_rewardSummary == null)
-                return "No rewards calculated.";
+            string title = PostBattleRewardsCopy.RewardsTitle(_outcome.Kind);
+            if (defeatPage)
+                return PostBattleRewardsCopy.ComposeHeadline(title, PostBattleRewardsCopy.DefeatIntro);
 
-            return FormatRewardsIntro(
+            string intro = PostBattleRewardsCopy.RewardsIntro(
                 _outcome.DidCapture,
                 _outcome.Kind,
                 BattleOutcomePresentation.ResolveCapturedDisplayName(_result),
-                _rewardSummary,
-                _result != null ? _result.authoritativeRamSettlement : null);
+                _rewardSummary);
+            string gear = GearBonusApplies(_result, _outcome.Kind)
+                ? PostBattleRewardsCopy.GearBonusLine(_result.equipmentPartyXpPercent, _result.equipmentBenchSharePoints)
+                : string.Empty;
+            return PostBattleRewardsCopy.ComposeHeadline(title, intro, gear);
         }
 
-        private string BuildDefeatCopy()
+        /// <summary>Matches the reward calculator: worn XP boosts apply to PvE wins and captures only.</summary>
+        private static bool GearBonusApplies(BattleResult result, BattleOutcomeKind kind)
         {
-            int recoveryCount = CountKoRecoveryPreview(_result);
+            return result != null && result.battleType == BattleType.PvE && !result.wasFled &&
+                   (kind == BattleOutcomeKind.Victory || kind == BattleOutcomeKind.Capture);
+        }
+
+        private static int ResolveDefeatRecoveryPercent()
+        {
             PostBattleRewardsConfigSO config = BalanceConfigRuntime.PostBattleRewards;
-            int recoveryPercent = config != null
+            return config != null
                 ? Mathf.RoundToInt(Mathf.Clamp01(config.defeatKoRespawnHpFraction) * 100f)
                 : 0;
-            return FormatDefeatCopy(recoveryCount, recoveryPercent);
-        }
-
-        public static string FormatRewardsIntro(
-            bool didCapture,
-            BattleOutcomeKind kind,
-            string capturedDisplayName,
-            BattleRewardSummary summary,
-            BattleRewardSettlement settlement = null)
-        {
-            if (didCapture)
-            {
-                string name = string.IsNullOrWhiteSpace(capturedDisplayName) ? "the target" : capturedDisplayName;
-                return "Recorded " + name + ". Confirm returns you to the overworld.";
-            }
-
-            if (summary == null || summary.chainlingRewards == null || summary.chainlingRewards.Count == 0)
-            {
-                return kind == BattleOutcomeKind.Draw
-                    ? "Draw. No XP earned. Confirm returns you to the overworld."
-                    : "No XP rewards available for this battle.";
-            }
-
-            if (settlement != null && string.Equals(settlement.Status, BattleRewardStatus.Settled, StringComparison.Ordinal) && settlement.AppliedRam > 0)
-                return "XP fills live. RAM was granted automatically. Confirm saves XP and returns you to the overworld.";
-
-            return "XP fills live. Confirm saves XP and returns you to the overworld.";
-        }
-
-        public static string FormatDefeatCopy(int recoveryCount, int recoveryPercent)
-        {
-            var builder = new StringBuilder();
-            builder.AppendLine("No XP earned.");
-            builder.AppendLine("Confirm returns you to your recovery point.");
-            if (recoveryCount > 0)
-            {
-                string label = recoveryCount == 1 ? "Chainling" : "Chainlings";
-                builder.Append(recoveryCount).Append(" KO'd ").Append(label)
-                    .Append(" restored to ").Append(recoveryPercent).Append("% HP.");
-            }
-
-            return builder.ToString();
-        }
-
-        public static string FormatRamTicker(bool defeatPage, int ramEarned)
-        {
-            _ = ramEarned;
-            return FormatRamTicker(defeatPage, null);
-        }
-
-        public static string FormatRamTicker(bool defeatPage, BattleRewardSettlement settlement)
-        {
-            if (settlement == null ||
-                string.Equals(settlement.Status, BattleRewardStatus.Pending, StringComparison.Ordinal) ||
-                string.Equals(settlement.Status, BattleRewardStatus.Unavailable, StringComparison.Ordinal) ||
-                string.Equals(settlement.Status, BattleRewardStatus.Failed, StringComparison.Ordinal))
-            {
-                return "RAM reward unavailable — check your balance";
-            }
-
-            if (settlement.AppliedRam > 0)
-            {
-                bool capped = settlement.RequestedRam > settlement.AppliedRam;
-                return capped
-                    ? $"+{settlement.AppliedRam:N0} RAM — daily cap reached"
-                    : $"+{settlement.AppliedRam:N0} RAM — granted";
-            }
-
-            bool dailyCapReached = string.Equals(settlement.Reason, "daily_cap_reached", StringComparison.Ordinal) ||
-                                   (settlement.RequestedRam > 0 && settlement.DailyCap.HasValue &&
-                                    settlement.DailyEarned.GetValueOrDefault() >= settlement.DailyCap.Value);
-            if (dailyCapReached)
-                return "Daily RAM cap reached";
-
-            return defeatPage ? "No RAM lost this battle" : "RAM unchanged this battle";
         }
 
         private static int CountKoRecoveryPreview(BattleResult result)
@@ -880,8 +905,34 @@ namespace Chainbound.Combat
                 return;
 
             BattleRewardSettlement settlement = _result != null ? _result.authoritativeRamSettlement : null;
-            _ramLabel.text = FormatRamTicker(defeatPage, settlement);
+            bool tracked = IsRamTracked(_result);
+            _ramLabel.gameObject.SetActive(tracked);
+            _ramLabel.text = CurrentRamLine(defeatPage);
             ApplyRamSettlement(settlement);
+        }
+
+        /// <summary>The RAM line for the spoils panel, or empty when the battle has no RAM receipt to report.</summary>
+        private string CurrentRamLine(bool defeatPage)
+        {
+            if (!IsRamTracked(_result))
+                return string.Empty;
+            return PostBattleRewardsCopy.RamLine(defeatPage, _result != null ? _result.authoritativeRamSettlement : null);
+        }
+
+        /// <summary>
+        /// RAM is reported for battles the server tracks. Local and offline battles have no receipt,
+        /// so the panel leaves the line out instead of warning about a balance that never moves.
+        /// </summary>
+        private static bool IsRamTracked(BattleResult result)
+        {
+            if (result == null)
+                return false;
+            if (result.authoritativeRamSettlement != null)
+                return true;
+            GameSessionContext session = GameSessionContext.Instance;
+            if (session != null && session.IsOfflineSession)
+                return false;
+            return !string.IsNullOrWhiteSpace(AuthoritativeBattleLaunchContext.Current?.BattleId);
         }
 
         private static void ApplyRamSettlement(BattleRewardSettlement settlement)
@@ -933,7 +984,9 @@ namespace Chainbound.Combat
                     return;
                 }
 
-                _ramLabel.text = FormatRamTicker(_outcome.Kind == BattleOutcomeKind.Defeat, recovered);
+                _ramLabel.gameObject.SetActive(true);
+                _ramLabel.maxVisibleCharacters = 99999;
+                _ramLabel.text = PostBattleRewardsCopy.RamLine(_outcome.Kind == BattleOutcomeKind.Defeat, recovered);
             }
             catch (Exception exception)
             {
@@ -941,28 +994,152 @@ namespace Chainbound.Combat
             }
         }
 
-        private void BindLootRow()
+        /// <summary>
+        /// The spoils panel (RAMandLoot) always shows on the rewards page: the RAM line on top, then
+        /// what was found (Picks, materials rarest first, items). A defeat turns it into the aftermath.
+        /// </summary>
+        private void BindSpoilsPanel(bool defeatPage)
         {
-            if (_lootRow == null && _lootLabel == null)
+            if (_lootRow != null)
+                _lootRow.SetActive(true);
+            if (_spoilsTitle != null)
+                _spoilsTitle.text = defeatPage ? PostBattleRewardsCopy.AftermathTitle : PostBattleRewardsCopy.SpoilsTitle;
+            if (_lootLabel == null)
                 return;
 
-            string lootText = BuildLootText(_rewardSummary);
-            bool show = !string.IsNullOrWhiteSpace(lootText);
-            if (_lootRow != null)
-                _lootRow.SetActive(show);
-            if (_lootLabel != null)
-            {
-                _lootLabel.gameObject.SetActive(show);
-                _lootLabel.text = lootText;
-            }
+            _lootLabel.gameObject.SetActive(true);
+            _lootLabel.text = BuildSpoilsText(defeatPage);
         }
 
-        private static string BuildLootText(BattleRewardSummary summary)
+        private string BuildSpoilsText(bool defeatPage)
         {
-            if (summary == null)
-                return string.Empty;
+            if (defeatPage)
+            {
+                string recovery = PostBattleRewardsCopy.RecoveryLine(CountKoRecoveryPreview(_result), ResolveDefeatRecoveryPercent());
+                return string.IsNullOrEmpty(recovery) ? PostBattleRewardsCopy.DefeatNoRecovery : recovery;
+            }
 
+            bool currentBattle = ReferenceEquals(_materialResult, _result);
+            EquipmentDropReceipt receipt = currentBattle && _materialState == MaterialDropState.Ready ? _materialReceipt : null;
+            bool pending = currentBattle && _materialState == MaterialDropState.Pending;
+            List<PostBattleRewardsCopy.SpoilsLine> lines = PostBattleRewardsCopy.BuildSpoilsLines(
+                receipt,
+                receipt != null ? EquipmentWorkbench.Catalog : null,
+                CollectItemNames(_rewardSummary));
+            return PostBattleRewardsCopy.FormatSpoilsList(lines, pending, HasMaterialIcon);
+        }
+
+        private static TMPro.TMP_SpriteAsset _materialIcons;
+        private static bool _materialIconsLoaded;
+
+        /// <summary>True when the material portrait sprite exists, so the spoils line can show it (TMP prints an unresolved tag).</summary>
+        private static bool HasMaterialIcon(string spriteName)
+        {
+            if (!_materialIconsLoaded)
+            {
+                _materialIconsLoaded = true;
+                _materialIcons = Resources.Load<TMPro.TMP_SpriteAsset>(PostBattleRewardsCopy.MaterialIconResourcePath);
+            }
+
+            return _materialIcons != null && _materialIcons.GetSpriteIndexFromName(spriteName) >= 0;
+        }
+
+        /// <summary>Wild PvE wins and captures roll materials on the server; other battles never have a receipt.</summary>
+        private static bool IsMaterialDropEligible(BattleResult result)
+        {
+            return result != null && !result.wasFled && result.battleType == BattleType.PvE &&
+                   (result.PlayerWon || result.DidCapture);
+        }
+
+        private void BeginMaterialDropRead(BattleResult result)
+        {
+            int version = ++_materialReadVersion;
+            _materialResult = result;
+            _materialReceipt = null;
+            _materialState = MaterialDropState.None;
+            if (!IsMaterialDropEligible(result))
+                return;
+
+            string battleId = AuthoritativeBattleLaunchContext.Current?.BattleId;
+            if (string.IsNullOrWhiteSpace(battleId))
+                return;
+
+            // Never show another battle's receipt: the RAM receipt, when present, names this battle.
+            string settledBattleId = result.authoritativeRamSettlement?.BattleId;
+            if (!string.IsNullOrWhiteSpace(settledBattleId) &&
+                !string.Equals(settledBattleId, battleId, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            _materialState = MaterialDropState.Pending;
+            ReadMaterialDropsAsync(result, battleId, version);
+        }
+
+        /// <summary>
+        /// Reads the battle's drop receipt a few times while the server settles the battle. The read is
+        /// display only: battle settlement owns delivery, so a failed read never issues another grant.
+        /// </summary>
+        private async void ReadMaterialDropsAsync(BattleResult result, string battleId, int version)
+        {
+            EquipmentDropReceipt receipt = null;
+            for (int round = 0; round < MaterialReadRounds && receipt == null; round++)
+            {
+                try
+                {
+                    if (round > 0)
+                        await System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(MaterialReadRetrySeconds));
+                    if (this == null || version != _materialReadVersion)
+                        return;
+                    receipt = await EquipmentWorkbench.ReadDropsAsync(battleId);
+                }
+                catch (Exception)
+                {
+                    receipt = null;
+                }
+
+                if (this == null || version != _materialReadVersion)
+                    return;
+            }
+
+            ApplyMaterialReceipt(result, receipt);
+        }
+
+        private void ApplyMaterialReceipt(BattleResult result, EquipmentDropReceipt receipt)
+        {
+            if (!ReferenceEquals(result, _materialResult))
+                return;
+
+            _materialReceipt = receipt;
+            _materialState = receipt != null ? MaterialDropState.Ready : MaterialDropState.Unavailable;
+            RefreshSpoilsLive(PostBattleRewardsCopy.HasAnySpoils(receipt), PostBattleRewardsCopy.HasRareSpoils(receipt));
+        }
+
+        /// <summary>Drops that land while the rewards page is open pop into the list with a sound.</summary>
+        private void RefreshSpoilsLive(bool celebrate, bool rare)
+        {
+            if (_lootLabel == null || _rewardsSurface == null || !_rewardsSurface.activeInHierarchy ||
+                !ReferenceEquals(_materialResult, _result) || _outcome.Kind == BattleOutcomeKind.Defeat)
+                return;
+
+            _lootLabel.text = BuildSpoilsText(false);
+            _lootLabel.maxVisibleCharacters = 99999;
+            if (!celebrate)
+                return;
+
+            PunchScale(_lootLabel.transform, 0.08f, 0.32f);
+            UiHapticsService.Instance?.TriggerSelection();
+            ICombatSfxOrchestrator sfx = ResolveCombatSfx();
+            if (rare)
+                sfx?.PlayStarUp(_rewardSummary);
+            else
+                sfx?.PlayRamTick();
+        }
+
+        private static List<string> CollectItemNames(BattleRewardSummary summary)
+        {
             var names = new List<string>();
+            if (summary == null)
+                return names;
+
             AddLootName(names, summary.rareConsumableItemId);
             if (summary.bonusItemIds != null)
             {
@@ -970,9 +1147,7 @@ namespace Chainbound.Combat
                     AddLootName(names, summary.bonusItemIds[i]);
             }
 
-            if (names.Count == 0)
-                return string.Empty;
-            return "Loot: " + string.Join("  ·  ", names);
+            return names;
         }
 
         private static void AddLootName(List<string> names, string itemId)
@@ -1118,8 +1293,23 @@ namespace Chainbound.Combat
                 cycleIconPalette,
                 progression,
                 _rewardsAuthored);
+            if (reward.xpEarned <= 0 && IsCapturedReward(reward))
+                row.ShowTag(PostBattleRewardsCopy.NewCaptureTag);
             _xpRows.Add(row);
             _xpRowRewards.Add(reward);
+        }
+
+        /// <summary>Same identity checks the reward calculator uses for the Chainling captured this battle.</summary>
+        private bool IsCapturedReward(ChainlingXpReward reward)
+        {
+            if (reward == null || _result == null || !_result.DidCapture)
+                return false;
+            if (!string.IsNullOrWhiteSpace(_result.capturedBackendChainlingId) &&
+                string.Equals(_result.capturedBackendChainlingId, reward.backendChainlingId, StringComparison.Ordinal))
+                return true;
+            return !string.IsNullOrWhiteSpace(_result.capturedChainlingPda) &&
+                   (string.Equals(_result.capturedChainlingPda, reward.instanceId, StringComparison.Ordinal) ||
+                    string.Equals(_result.capturedChainlingPda, reward.backendChainlingId, StringComparison.Ordinal));
         }
 
         private CombatPostBattleXpRowView InstantiateXpRow(TMP_FontAsset font)
@@ -1209,39 +1399,308 @@ namespace Chainbound.Combat
                     yield return null;
             }
 
+            // One Chainling at a time: its row marks each milestone, then the star-up panel shows each roll's odds and
+            // reveals it when the player rolls. A roll that taught a move prints its library card over the panel; a
+            // miss or an unconfirmed roll is told by the panel alone.
             for (int rowIndex = 0; rowIndex < _xpRows.Count && rowIndex < _xpRowRewards.Count; rowIndex++)
             {
                 CombatPostBattleXpRowView row = _xpRows[rowIndex];
                 ChainlingXpReward reward = _xpRowRewards[rowIndex];
-                if (row == null || reward?.progressionGrants == null)
+                if (row == null || !StarUpSummaryBuilder.HasMilestone(reward))
+                    continue;
+                if (_dismissRequested)
+                    yield break;
+
+                StarUpSummary summary = BuildStarUpSummary(reward);
+                yield return PlayRowMilestones(row, summary);
+                yield return PlayStarUpPanel(summary);
+            }
+        }
+
+        /// <summary>Each milestone on the reward row: the star fills (or all five sweep for Mastery) as the row flashes.</summary>
+        private IEnumerator PlayRowMilestones(CombatPostBattleXpRowView row, StarUpSummary summary)
+        {
+            int starStep = 0;
+            int masteryStep = 0;
+            for (int i = 0; i < summary.rolls.Count; i++)
+            {
+                StarUpRoll roll = summary.rolls[i];
+                if (roll == null)
                     continue;
 
-                int starStep = 0;
-                int masteryStep = 0;
-                for (int eventIndex = 0; eventIndex < reward.progressionGrants.Count; eventIndex++)
+                if (roll.hasRoll)
+                    row.SetFolioChance(roll.gatePercent, roll.IsMastery);
+                Tween milestone = roll.IsMastery
+                    ? row.PlayMasteryCycle(masteryStep++, ResolveMasterySweepDuration())
+                    : row.PlayStarUp(starStep++, RewardsStarUpDuration);
+                Tween flash = row.PlayMilestoneFlash(StarUpCopy.RowTag(roll.eventType, roll.starIndex), RewardsStarUpDuration);
+
+                UiHapticsService.Instance?.TriggerSelection();
+                ResolveCombatSfx()?.PlayStarUp(_rewardSummary);
+                Sequence cue = DOTween.Sequence().SetUpdate(true);
+                if (milestone != null)
+                    cue.Join(milestone);
+                if (flash != null)
+                    cue.Join(flash);
+                cue.AppendInterval(0.12f);
+                _activeTweens.Add(cue);
+                yield return AwaitTween(cue, 6f);
+            }
+        }
+
+        /// <summary>
+        /// The star-up panel for one Chainling. A (or B, or a tap) speeds the intro and each roll up, and otherwise
+        /// presses the panel's button: ROLL FOR MOVE, then NEXT ROLL, then CONTINUE. A roll that taught a move prints
+        /// its library card over the panel before the button returns.
+        /// </summary>
+        private IEnumerator PlayStarUpPanel(StarUpSummary summary)
+        {
+            if (summary == null || !summary.HasMilestone)
+                yield break;
+
+            CombatStarUpPanelView panel = EnsureStarUpPanel();
+            Tween intro = panel != null ? panel.Play(summary, ResolveStarUpPortrait(summary)) : null;
+            if (intro == null)
+            {
+                // No panel to roll on: each learned move still prints.
+                for (int i = 0; i < summary.rolls.Count && !_dismissRequested; i++)
                 {
-                    ProgressionGrantResult grant = reward.progressionGrants[eventIndex];
-                    if (grant == null)
-                        continue;
+                    StarUpRoll roll = summary.rolls[i];
+                    if (roll != null && roll.learned && roll.grant != null)
+                        yield return PlayFolioOutcome(roll.grant);
+                }
 
-                    bool mastery = grant.eventType == ProgressionGrantEventType.MasteryCycle;
-                    row.SetFolioChance(grant.gatePercent, mastery);
-                    Tween milestone = mastery
-                        ? row.PlayMasteryCycle(masteryStep++, ResolveMasterySweepDuration())
-                        : row.PlayStarUp(starStep++, RewardsStarUpDuration);
+                yield break;
+            }
 
-                    UiHapticsService.Instance?.TriggerSelection();
-                    ResolveCombatSfx()?.PlayStarUp(_rewardSummary);
-                    if (milestone != null)
+            _latchedConfirm = false;
+            _latchedCancel = false;
+            bool focused = false;
+            float closing = 0f;
+            while (panel.IsOpen && !_dismissRequested)
+            {
+                StarUpRoll learned = panel.TakePendingCard();
+                if (learned != null)
+                {
+                    yield return PlayFolioOutcome(learned.grant);
+                    // The press that closed the card must not also press the panel's button.
+                    _latchedConfirm = false;
+                    _latchedCancel = false;
+                    panel.ResumeAfterCard();
+                    focused = false;
+                    yield return null;
+                    continue;
+                }
+
+                // Read both, so neither press is left latched for the next frame.
+                bool confirm = ConsumeConfirm();
+                bool cancel = ConsumeCancel();
+                if (confirm || cancel)
+                    panel.HandleConfirm();
+
+                if (panel.AwaitingInput)
+                {
+                    if (!focused)
                     {
-                        _activeTweens.Add(milestone);
-                        milestone.Play();
-                        yield return AwaitTween(milestone, 6f);
+                        FocusButton(panel.ContinueButton);
+                        focused = true;
                     }
+                }
+                else
+                {
+                    focused = false;
+                }
 
-                    yield return PlayFolioOutcome(grant);
+                closing = panel.Phase == StarUpPanelPhase.Closing ? closing + Time.unscaledDeltaTime : 0f;
+                if (closing > 2f)
+                    panel.Hide();
+                yield return null;
+            }
+
+            if (panel.IsOpen)
+                panel.Hide();
+        }
+
+        private StarUpSummary BuildStarUpSummary(ChainlingXpReward reward)
+        {
+            SpeciesDatabaseSO speciesDb = _battleController != null ? _battleController.SpeciesDatabase : null;
+            SpeciesDefinitionSO species = speciesDb != null && !string.IsNullOrWhiteSpace(reward?.speciesId)
+                ? speciesDb.GetById(reward.speciesId)
+                : null;
+            MoveDatabaseSO moves = _battleController != null ? _battleController.MoveDatabase : null;
+            ChainlingProgressionRewardTablesSO tables = _preparedRewards != null ? _preparedRewards.progressionRewardTables : null;
+            if (tables == null)
+            {
+                PostBattleRewardsConfigSO rewardConfig = BalanceConfigRuntime.PostBattleRewards;
+                tables = rewardConfig != null ? rewardConfig.progressionRewardTables : null;
+            }
+
+            ChainlingProgressionEventCatalogSO events = _preparedRewards != null ? _preparedRewards.progressionEventCatalog : null;
+            return StarUpSummaryBuilder.Build(reward, species, moves, BalanceConfigRuntime.Progression, tables, events);
+        }
+
+        private CombatStarUpPanelView EnsureStarUpPanel()
+        {
+            if (starUpPanel == null && _overlay != null)
+            {
+                // The authored StarUpPanel prefab is nested, hidden, in the report.
+                GameObject authored = FindChild(_overlay.transform, CombatStarUpPanelView.ObjectName);
+                if (authored != null)
+                    starUpPanel = authored.GetComponent<CombatStarUpPanelView>();
+                if (starUpPanel != null)
+                    starUpPanel.Configure(BuildStarUpPanelStyle());
+            }
+
+            if (starUpPanel == null && _overlay != null)
+                starUpPanel = CombatStarUpPanelView.Create(_overlay.transform, BuildStarUpPanelStyle());
+            return starUpPanel;
+        }
+
+        private void HideStarUpPanel()
+        {
+            if (starUpPanel != null && starUpPanel.gameObject.activeSelf)
+                starUpPanel.Hide();
+        }
+
+        /// <summary>The labelled panel beside a printing library card: the report's authored one, else built from the rewards page.</summary>
+        private CombatMoveDetailsPanelView EnsureMoveDetailsPanel()
+        {
+            if (moveDetailsPanel == null && _overlay != null)
+            {
+                // The authored MoveDetailsPanel prefab is nested, hidden, in the report.
+                GameObject authored = FindChild(_overlay.transform, CombatMoveDetailsPanelView.ObjectName);
+                if (authored != null)
+                    moveDetailsPanel = authored.GetComponent<CombatMoveDetailsPanelView>();
+            }
+
+            if (moveDetailsPanel == null && progressionFolioReveal != null)
+                moveDetailsPanel = CombatMoveDetailsPanelView.Create(progressionFolioReveal.transform, BuildStarUpPanelStyle());
+            return moveDetailsPanel;
+        }
+
+        /// <summary>The panel borrows the authored rewards page and banner art so it matches them.</summary>
+        private StarUpPanelStyle BuildStarUpPanelStyle()
+        {
+            Transform rewards = _rewardsSurface != null ? _rewardsSurface.transform : null;
+            Transform rowTemplate = _xpRowsRoot != null ? _xpRowsRoot.Find(XpRowTemplateName) : null;
+            CombatCinematicsProfileSO cinematics = ResolveCinematicsProfile();
+            var style = new StarUpPanelStyle
+            {
+                font = xpRowFont != null ? xpRowFont : Resources.Load<TMP_FontAsset>("TextMesh Pro/Fonts/PixeloidSans SDF"),
+                titleTemplate = _bannerTitle,
+                continueTemplate = _rewardsContinue,
+                starArt = compactStarArt,
+                cyclePalette = cycleIconPalette,
+                typePalette = typeIconPalette,
+                presentation = progressionFolioPresentation,
+            };
+
+            if (rewards != null)
+            {
+                style.plateTemplate = FindComponent<Image>(rewards, null);
+                style.frameTemplate = rewards.Find("Frame") as RectTransform;
+                style.scanlineTemplate = rewards.Find("ScanlineWindow") as RectTransform;
+                style.rowPlateTemplate = FindComponent<Image>(rewards, "RewardsBody");
+            }
+
+            if (rowTemplate != null)
+            {
+                style.starsTemplate = FindComponent<CompactStarRatingDisplay>(rowTemplate, "StarRating");
+                style.cycleTemplate = FindComponent<CycleIconDisplay>(rowTemplate, "CycleIcon");
+            }
+
+            if (cinematics != null)
+            {
+                style.raysShader = cinematics.victoryRaysShader;
+                style.sparkleTexture = cinematics.glintsTexture;
+                style.artPixelRows = cinematics.artPixelRows;
+            }
+
+            return style;
+        }
+
+        /// <summary>A component on <paramref name="root"/> (or its named child), or a real null.</summary>
+        private static T FindComponent<T>(Transform root, string childName) where T : Component
+        {
+            Transform target = string.IsNullOrEmpty(childName) ? root : root != null ? root.Find(childName) : null;
+            if (target == null)
+                return null;
+            return target.TryGetComponent(out T component) ? component : null;
+        }
+
+        private CombatCinematicsProfileSO ResolveCinematicsProfile()
+        {
+            CombatCinematicsDirector director = _presenter != null ? _presenter.GetComponent<CombatCinematicsDirector>() : null;
+            return director != null ? director.Profile : null;
+        }
+
+        /// <summary>The Chainling's own idle frames when it is on the field, else its species art.</summary>
+        private StarUpPortrait ResolveStarUpPortrait(StarUpSummary summary)
+        {
+            var portrait = new StarUpPortrait();
+            Combat2ChainlingView view = FindPlayerView(summary.instanceId);
+            CombatChainlingVisual visual = view != null ? view.Visual : null;
+            if (visual != null)
+            {
+                int count = visual.GetFrameCount(CombatChainlingVisual.CombatAnimState.Idle);
+                if (count > 0)
+                {
+                    var frames = new Sprite[count];
+                    for (int i = 0; i < count; i++)
+                        frames[i] = visual.GetFrameSprite(CombatChainlingVisual.CombatAnimState.Idle, i);
+                    portrait.frames = frames;
+                    portrait.fps = visual.GetFramesPerSecond(CombatChainlingVisual.CombatAnimState.Idle);
+                    return portrait;
                 }
             }
+
+            CombatVisualProfileSO profile = ResolveSpeciesVisualProfile(summary.speciesId);
+            if (profile != null)
+            {
+                if (profile.idleSequence != null && profile.idleSequence.Length > 0)
+                {
+                    portrait.frames = profile.idleSequence.sprites;
+                    portrait.fps = profile.idleFPS;
+                }
+
+                portrait.still = profile.portrait;
+            }
+
+            return portrait;
+        }
+
+        private Combat2ChainlingView FindPlayerView(string instanceId)
+        {
+            if (_presenter == null || string.IsNullOrWhiteSpace(instanceId))
+                return null;
+
+            for (int slot = 0; slot < 2; slot++)
+            {
+                Combat2ChainlingView view = _presenter.GetSlotView(0, slot);
+                if (view != null && string.Equals(view.InstanceId, instanceId, StringComparison.Ordinal))
+                    return view;
+            }
+
+            return null;
+        }
+
+        private static CombatVisualProfileSO ResolveSpeciesVisualProfile(string speciesId)
+        {
+            if (string.IsNullOrWhiteSpace(speciesId))
+                return null;
+
+            CombatVisualDatabaseSO[] loaded = Resources.FindObjectsOfTypeAll<CombatVisualDatabaseSO>();
+            for (int i = 0; i < loaded.Length; i++)
+            {
+                CombatVisualDatabaseSO database = loaded[i];
+                if (database == null || (database.hideFlags & HideFlags.HideAndDontSave) != 0)
+                    continue;
+                CombatVisualProfileSO profile = database.GetProfileExact(speciesId);
+                if (profile != null)
+                    return profile;
+            }
+
+            return null;
         }
 
         private IEnumerator PlayFolioOutcome(ProgressionGrantResult grant)
@@ -1254,6 +1713,11 @@ namespace Chainbound.Combat
             MoveDefinitionSO move = moveDatabase != null && !string.IsNullOrWhiteSpace(grant.moveId)
                 ? moveDatabase.GetById(grant.moveId)
                 : null;
+            // One Continue on screen: the card's sits over the page's, in the page's style. The card prints over the
+            // star-up panel, with the labelled move details beside it.
+            progressionFolioReveal.UseContinueStyle(_rewardsContinue);
+            progressionFolioReveal.UseDetailsPanel(EnsureMoveDetailsPanel());
+            progressionFolioReveal.transform.SetAsLastSibling();
             Tween reveal = progressionFolioReveal.Play(
                 grant,
                 move,
@@ -1264,17 +1728,19 @@ namespace Chainbound.Combat
 
             _activeTweens.Add(reveal);
             reveal.Play();
-            bool done = false;
-            reveal.OnComplete(() => done = true);
-            reveal.OnKill(() => done = true);
+            // Poll instead of setting OnComplete/OnKill here: DOTween replaces callbacks rather than adding them, and
+            // the view's own OnComplete is what shows its Continue button (and its OnKill is what hides it).
             float elapsed = 0f;
-            while (!done && reveal.IsActive() && elapsed < 12f)
+            while (reveal.IsActive() && !reveal.IsComplete() && !progressionFolioReveal.AwaitingContinue && elapsed < 12f)
             {
                 if (ConsumeConfirm())
                     progressionFolioReveal.Accelerate();
                 elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
+
+            if (reveal.IsActive() && !reveal.IsComplete())
+                reveal.Complete(true);
 
             progressionFolioReveal?.FocusContinueButton();
             while (progressionFolioReveal != null && progressionFolioReveal.AwaitingContinue && !_dismissRequested)
@@ -1375,7 +1841,7 @@ namespace Chainbound.Combat
 
                 if (piece.CountsRam && countingRam)
                 {
-                    _ramLabel.text = "+0 RAM";
+                    _ramLabel.text = PostBattleRewardsCopy.FormatRamAmount(0);
                     _ramLabel.maxVisibleCharacters = 99999;
                 }
 
@@ -1461,13 +1927,12 @@ namespace Chainbound.Combat
             _lastRamTickUnscaledTime = -1f;
             float duration = Mathf.Clamp(0.55f + (target * 0.012f), 0.7f, 1.35f);
             bool defeatPage = _outcome.Kind == BattleOutcomeKind.Defeat;
-            BattleRewardSettlement settlement = _result != null ? _result.authoritativeRamSettlement : null;
             return DOTween.To(() => shown, value =>
                 {
                     shown = value;
                     int displayed = Mathf.Clamp(Mathf.RoundToInt(shown), 0, target);
                     if (_ramLabel != null)
-                        _ramLabel.text = $"+{displayed:N0} RAM";
+                        _ramLabel.text = PostBattleRewardsCopy.FormatRamAmount(displayed);
                     if (displayed == lastDisplayed)
                         return;
 
@@ -1484,8 +1949,29 @@ namespace Chainbound.Combat
                 .OnComplete(() =>
                 {
                     if (_ramLabel != null)
-                        _ramLabel.text = FormatRamTicker(defeatPage, settlement);
+                    {
+                        _ramLabel.text = CurrentRamLine(defeatPage);
+                        PunchScale(_ramLabel.transform, 0.12f, 0.26f);
+                    }
                 });
+        }
+
+        /// <summary>A short scale punch that always settles back to the rest scale, even when killed early.</summary>
+        private void PunchScale(Transform target, float strength, float duration)
+        {
+            if (target == null)
+                return;
+
+            target.DOKill(true);
+            Vector3 rest = target.localScale;
+            Tween punch = target.DOPunchScale(Vector3.one * strength, duration, 6, 0.6f)
+                .SetUpdate(true)
+                .OnKill(() =>
+                {
+                    if (target != null)
+                        target.localScale = rest;
+                });
+            _activeTweens.Add(punch);
         }
 
         private static Tween BuildTypewriterTween(TextMeshProUGUI text)
@@ -1522,7 +2008,6 @@ namespace Chainbound.Combat
         private void RestoreAuthoredRewardsReveal()
         {
             bool defeatPage = _outcome.Kind == BattleOutcomeKind.Defeat;
-            BattleRewardSettlement settlement = _result != null ? _result.authoritativeRamSettlement : null;
             for (int i = 0; i < _rewardPieces.Count; i++)
             {
                 RewardRevealPiece piece = _rewardPieces[i];
@@ -1533,7 +2018,7 @@ namespace Chainbound.Combat
                 if (piece.CountsRam && _ramLabel != null)
                 {
                     _ramLabel.maxVisibleCharacters = 99999;
-                    _ramLabel.text = FormatRamTicker(defeatPage, settlement);
+                    _ramLabel.text = CurrentRamLine(defeatPage);
                 }
 
                 for (int t = 0; t < piece.Typewriters.Count; t++)
@@ -1649,11 +2134,15 @@ namespace Chainbound.Combat
             _xpRowsRoot = xpRowsRoot != null ? xpRowsRoot : FindChild(_overlay.transform, "XpRows")?.transform;
             _ramLabel = ramLabel != null ? ramLabel : FindText(_overlay.transform, "RamLabel");
             _rewardsBody = rewardsBodyText != null ? rewardsBodyText : FindText(_overlay.transform, "RewardsBody");
-            _lootRow = lootRow != null ? lootRow : FindChild(_overlay.transform, "LootRow");
+            _lootRow = lootRow != null
+                ? lootRow
+                : FindChild(_overlay.transform, "RAMandLoot") ?? FindChild(_overlay.transform, "LootRow");
             _lootLabel = lootLabel != null ? lootLabel : FindText(_overlay.transform, "LootLabel");
+            _spoilsTitle = spoilsTitleText != null ? spoilsTitleText : FindText(_overlay.transform, "SpoilsTitle");
             _rewardsContinue = rewardsContinueButton != null ? rewardsContinueButton : FindButton(_overlay.transform, "RewardsContinueButton");
             _reportGroup = _reportSurface != null ? _reportSurface.GetComponent<CanvasGroup>() : null;
             _rewardsGroup = _rewardsSurface != null ? _rewardsSurface.GetComponent<CanvasGroup>() : null;
+            BindLogReadingChrome();
             EnsureLogOverflowFade();
 
             if (_title == null || _content == null)
@@ -1897,7 +2386,7 @@ namespace Chainbound.Combat
             xpLayout.childForceExpandWidth = true;
             xpLayout.childForceExpandHeight = false;
 
-            _rewardsContinue = CreateButton("RewardsContinueButton", _rewardsSurface.transform, "CONFIRM", Dismiss);
+            _rewardsContinue = CreateButton("RewardsContinueButton", _rewardsSurface.transform, "CONTINUE", Dismiss);
             rewardsContinueButton = _rewardsContinue;
             RectTransform continueRect = (RectTransform)_rewardsContinue.transform;
             continueRect.anchorMin = new Vector2(0.32f, 0.05f);
@@ -1928,62 +2417,23 @@ namespace Chainbound.Combat
             RefreshLogButtonLabel();
             Canvas.ForceUpdateCanvases();
             if (_scroll != null)
+            {
+                _scroll.velocity = Vector2.zero;
                 _scroll.verticalNormalizedPosition = 1f;
+            }
+
+            UpdateLogScrollIndicator();
+            RefreshReportHint();
         }
 
         private string BuildSummary()
         {
-            if (_result == null)
-                return "Battle complete.";
-            var builder = new StringBuilder();
-            builder.Append("Turns: ").AppendLine(Mathf.Max(0, _result.turnCount).ToString());
-            builder.Append("Battle time: ").Append(Mathf.Max(0f, _result.durationSeconds).ToString("0.0")).AppendLine(" seconds");
-            if (_result.totalEnemyKOs > 0)
-                builder.Append("Opposing Chainlings knocked out: ").AppendLine(_result.totalEnemyKOs.ToString());
-            if (_outcome.DidCapture)
-            {
-                builder.AppendLine();
-                List<BattleCaptureRecord> captures = BattleOutcomePresentation.GetSuccessfulCaptures(_result);
-                if (captures.Count > 0)
-                {
-                    for (int i = 0; i < captures.Count; i++)
-                        builder.AppendLine(CaptureResultCopy.FormatBattleReportCaptureLine(captures[i]));
-                }
-                else
-                {
-                    builder.Append("Recorded: ").AppendLine(BattleOutcomePresentation.ResolveCapturedDisplayName(_result));
-                }
-            }
-
-            builder.AppendLine();
-            builder.Append("Open BATTLE LOG for the complete action transcript.");
-            return builder.ToString();
+            return PostBattleRewardsCopy.Summary(_result, _outcome.DidCapture);
         }
 
         private string BuildBattleLog()
         {
-            List<CombatNarrationTranscriptEntry> entries = _battleController?.ReplayData?.narrationTranscript;
-            if (entries == null || entries.Count == 0)
-                return "No player-readable battle entries were recorded.";
-
-            var builder = new StringBuilder();
-            int displayedTurn = int.MinValue;
-            for (int i = 0; i < entries.Count; i++)
-            {
-                CombatNarrationTranscriptEntry entry = entries[i];
-                if (entry == null || string.IsNullOrWhiteSpace(entry.text))
-                    continue;
-                if (entry.kind != CombatNarrationPageKind.BattleResult && entry.turnIndex != displayedTurn)
-                {
-                    if (builder.Length > 0)
-                        builder.AppendLine();
-                    displayedTurn = entry.turnIndex;
-                    builder.Append("<b>TURN ").Append(Mathf.Max(1, displayedTurn)).AppendLine("</b>");
-                }
-                builder.Append("<b>").Append(string.IsNullOrWhiteSpace(entry.speaker) ? "BATTLE LINK" : entry.speaker)
-                    .Append(":</b> ").AppendLine(entry.text.Trim());
-            }
-            return builder.ToString();
+            return PostBattleRewardsCopy.BattleLog(_battleController?.ReplayData?.narrationTranscript);
         }
 
         private bool ConsumeConfirm()
@@ -2092,9 +2542,17 @@ namespace Chainbound.Combat
             button.navigation = new Navigation { mode = Navigation.Mode.None };
         }
 
+        /// <summary>The BATTLE LOG button opens the log for reading; pressing it again (or Back) closes it.</summary>
         private void ToggleBattleLog()
         {
-            SetTab(!_showingLog);
+            // One key or pad press can reach the button twice in a frame: the UI module's submit and
+            // this page's own confirm read. Only the first one toggles.
+            if (_logToggleFrame == Time.frameCount)
+                return;
+            if (_readingLog)
+                ExitLogReading();
+            else
+                EnterLogReading();
         }
 
         private void RefreshLogButtonLabel()
@@ -2104,7 +2562,7 @@ namespace Chainbound.Combat
 
             TMP_Text label = _logTab.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
-                label.text = _showingLog ? "SUMMARY" : "BATTLE LOG";
+                label.text = _readingLog ? PostBattleRewardsCopy.LogButtonClose : PostBattleRewardsCopy.LogButtonOpen;
         }
 
         private void FocusReportDefault()
@@ -2113,6 +2571,7 @@ namespace Chainbound.Combat
             _previousMobileReportStick = _mobileInput != null ? _mobileInput.GetMovementInput() : Vector2.zero;
             _reportFocus = _continueButton != null ? _continueButton : _logTab;
             FocusButton(_reportFocus);
+            RefreshReportHint();
         }
 
         private void TickReportNavigation()
@@ -2138,6 +2597,213 @@ namespace Chainbound.Combat
 
             _reportFocus = target;
             FocusButton(target);
+            RefreshReportHint();
+        }
+
+        // ------------------------------------------------------------------ battle log reading
+
+        /// <summary>
+        /// Opens the battle log for reading. While reading, Up/Down (keys, D-pad, sticks, on-screen
+        /// pad) scroll the log, L/R and Page Up/Down jump a page, and Back closes it again.
+        /// </summary>
+        private void EnterLogReading()
+        {
+            _logToggleFrame = Time.frameCount;
+            _readingLog = true;
+            _showingLog = true;
+            _logScrollHeldSeconds = 0f;
+            RefreshContent();
+            if (_logTab != null)
+            {
+                _reportFocus = _logTab;
+                FocusButton(_logTab);
+            }
+
+            ApplyLogReadingVisuals(true);
+            RefreshReportHint();
+            UiHapticsService.Instance?.TriggerSelection();
+        }
+
+        /// <summary>Closes the log: the panel returns to the summary and Up/Down move between buttons again.</summary>
+        private void ExitLogReading()
+        {
+            _logToggleFrame = Time.frameCount;
+            _readingLog = false;
+            _showingLog = false;
+            RefreshContent();
+            ApplyLogReadingVisuals(false);
+            if (_logTab != null && _logTab.gameObject.activeInHierarchy)
+            {
+                _reportFocus = _logTab;
+                FocusButton(_logTab);
+            }
+
+            // A direction still held from scrolling must not move the focus on the next frame.
+            _previousReportStick = Gamepad.current != null ? Gamepad.current.leftStick.ReadValue() : Vector2.zero;
+            _previousMobileReportStick = _mobileInput != null ? _mobileInput.GetMovementInput() : Vector2.zero;
+            RefreshReportHint();
+        }
+
+        /// <summary>Leaves reading mode without touching the content (page exit, disable).</summary>
+        private void ResetLogReading()
+        {
+            if (!_readingLog)
+                return;
+            _readingLog = false;
+            ApplyLogReadingVisuals(false);
+        }
+
+        private void TickLogReading()
+        {
+            bool cancel = ConsumeCancel();
+            bool confirm = ConsumeConfirm();
+            if ((cancel || confirm) && _logToggleFrame != Time.frameCount)
+            {
+                ExitLogReading();
+                return;
+            }
+
+            if (_logTab != null && CurrentFocusedButton() != _logTab)
+                FocusButton(_logTab);
+
+            ApplyLogScrollInput();
+            ApplyReadingScroll(_scroll);
+            UpdateLogScrollIndicator();
+            UpdateLogOverflowFade();
+            RefreshReportHint();
+            SyncFocusedButtonVisual();
+        }
+
+        /// <summary>Held directions scroll smoothly and speed up; a fresh press also nudges about a line.</summary>
+        private void ApplyLogScrollInput()
+        {
+            ScrollRect scroll = _scroll;
+            if (scroll == null || scroll.content == null || scroll.viewport == null)
+                return;
+
+            float range = scroll.content.rect.height - scroll.viewport.rect.height;
+            if (range <= 1f)
+                return;
+
+            float axis = 0f;
+            bool pressedThisFrame = false;
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null)
+            {
+                if (keyboard.upArrowKey.isPressed || keyboard.wKey.isPressed)
+                    axis += 1f;
+                if (keyboard.downArrowKey.isPressed || keyboard.sKey.isPressed)
+                    axis -= 1f;
+                pressedThisFrame |= keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame ||
+                                    keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame;
+            }
+
+            Gamepad pad = Gamepad.current;
+            if (pad != null)
+            {
+                if (pad.dpad.up.isPressed)
+                    axis += 1f;
+                if (pad.dpad.down.isPressed)
+                    axis -= 1f;
+                pressedThisFrame |= pad.dpad.up.wasPressedThisFrame || pad.dpad.down.wasPressedThisFrame;
+                float stick = pad.leftStick.y.ReadValue();
+                if (Mathf.Abs(stick) > LogStickDeadZone)
+                    axis += stick;
+            }
+
+            if (_mobileInput != null)
+            {
+                float mobile = _mobileInput.GetMovementInput().y;
+                if (Mathf.Abs(mobile) > LogStickDeadZone)
+                    axis += mobile;
+            }
+
+            axis = Mathf.Clamp(axis, -1f, 1f);
+            if (Mathf.Abs(axis) < 0.01f)
+            {
+                _logScrollHeldSeconds = 0f;
+                return;
+            }
+
+            _logScrollHeldSeconds += Time.unscaledDeltaTime;
+            float speed = logScrollSpeed * Mathf.Lerp(0.6f, 1.6f, Mathf.Clamp01(_logScrollHeldSeconds / 0.8f));
+            float delta = axis * speed * Time.unscaledDeltaTime;
+            if (pressedThisFrame)
+                delta += Mathf.Sign(axis) * LogLineNudge;
+
+            scroll.velocity = Vector2.zero;
+            scroll.verticalNormalizedPosition = Mathf.Clamp01(scroll.verticalNormalizedPosition + (delta / range));
+        }
+
+        private bool IsLogScrollable()
+        {
+            return _scroll != null && _scroll.content != null && _scroll.viewport != null &&
+                   _scroll.content.rect.height - _scroll.viewport.rect.height > 1f;
+        }
+
+        /// <summary>Sizes and places the thumb beside the log; the track hides when everything fits.</summary>
+        private void UpdateLogScrollIndicator()
+        {
+            if (_logScrollTrack == null)
+                return;
+
+            bool scrollable = IsLogScrollable();
+            if (_logScrollTrack.gameObject.activeSelf != scrollable)
+                _logScrollTrack.gameObject.SetActive(scrollable);
+            if (!scrollable || _logScrollThumb == null)
+                return;
+
+            float visible = Mathf.Clamp(_scroll.viewport.rect.height / _scroll.content.rect.height, 0.08f, 1f);
+            float bottom = (1f - visible) * Mathf.Clamp01(_scroll.verticalNormalizedPosition);
+            _logScrollThumb.anchorMin = new Vector2(0f, bottom);
+            _logScrollThumb.anchorMax = new Vector2(1f, bottom + visible);
+            _logScrollThumb.offsetMin = Vector2.zero;
+            _logScrollThumb.offsetMax = Vector2.zero;
+        }
+
+        private void RefreshReportHint()
+        {
+            if (_logHint == null)
+                return;
+
+            string hint;
+            bool logAvailable = _logTab != null && _logTab.gameObject.activeInHierarchy;
+            if (_readingLog)
+                hint = IsLogScrollable() ? PostBattleRewardsCopy.HintReadingScroll : PostBattleRewardsCopy.HintReadingStatic;
+            else if (!logAvailable)
+                hint = PostBattleRewardsCopy.HintContinueOnly;
+            else if (_reportFocus == _logTab)
+                hint = PostBattleRewardsCopy.HintLogFocused;
+            else
+                hint = PostBattleRewardsCopy.HintContinueFocused;
+
+            if (!string.Equals(_logHint.text, hint, StringComparison.Ordinal))
+                _logHint.text = hint;
+        }
+
+        private void ApplyLogReadingVisuals(bool reading)
+        {
+            if (_logFrame != null)
+                _logFrame.color = reading ? logReadingAccent : _logFrameRestColor;
+            if (_logScrollThumbImage != null)
+                _logScrollThumbImage.color = reading ? logReadingAccent : _logScrollThumbRestColor;
+        }
+
+        private void BindLogReadingChrome()
+        {
+            Transform root = _reportSurface != null ? _reportSurface.transform : _overlay != null ? _overlay.transform : null;
+            if (root == null)
+                return;
+
+            _logHint = logHintText != null ? logHintText : FindText(root, "LogHint");
+            _logFrame = logFrame != null ? logFrame : FindImage(root, "ViewportFrame");
+            if (_logFrame != null)
+                _logFrameRestColor = _logFrame.color;
+            _logScrollTrack = logScrollTrack != null ? logScrollTrack : FindChild(root, "LogScrollTrack")?.transform as RectTransform;
+            _logScrollThumb = logScrollThumb != null ? logScrollThumb : FindChild(root, "LogScrollThumb")?.transform as RectTransform;
+            _logScrollThumbImage = _logScrollThumb != null ? _logScrollThumb.GetComponent<Image>() : null;
+            if (_logScrollThumbImage != null)
+                _logScrollThumbRestColor = _logScrollThumbImage.color;
         }
 
         private int ReadReportMove()
@@ -2261,6 +2927,7 @@ namespace Chainbound.Combat
         private void TickReportScroll()
         {
             ApplyReadingScroll(_scroll);
+            UpdateLogScrollIndicator();
             UpdateLogOverflowFade();
         }
 

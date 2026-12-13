@@ -52,16 +52,27 @@ public sealed class PlayerMovementSpeedModifierStack : MonoBehaviour, IPlayerMov
 
     private void OnEnable()
     {
+        EquipmentWorkbench.Changed += SyncEquipmentSpeed;
+        SyncEquipmentSpeed();
         PlayerMovementSpeedModifierRuntime.Register(this);
         RegisterWithMovement();
     }
 
     private void OnDisable()
     {
+        EquipmentWorkbench.Changed -= SyncEquipmentSpeed;
         pipeline.RemoveExpiringSources();
         timeOverride = null;
         UnregisterFromMovement();
         PlayerMovementSpeedModifierRuntime.Unregister(this);
+    }
+
+    private void SyncEquipmentSpeed()
+    {
+        const string source = "equipment.loadout";
+        int percent = EquipmentWorkbench.Bonus("movement_speed");
+        if (percent == 0) RemoveSource(source);
+        else SetSource(source, PlayerMovementSpeedModifierKind.Wearable, percent / 100f, 0f);
     }
 
     private void Update()

@@ -80,6 +80,7 @@ public class InteractableIndicator : MonoBehaviour
     private InputLockService inputLockService;
     private bool inRange;
     private float targetAlpha;
+    private string caption = string.Empty;
     private int nextSuppressionId = 1;
     private readonly HashSet<int> activeSuppressions = new HashSet<int>();
 
@@ -143,7 +144,14 @@ public class InteractableIndicator : MonoBehaviour
             }
         }
 
-        keyText.text = prompt;
+        keyText.text = string.IsNullOrEmpty(caption) ? prompt : caption + "   " + prompt;
+    }
+
+    /// <summary>Line shown beside the key, for example "Enter the Arena".</summary>
+    public void SetCaption(string value)
+    {
+        caption = value ?? string.Empty;
+        UpdateKeyText();
     }
 
     /// <summary>Called by InteractableObject when player enters/exits range.</summary>

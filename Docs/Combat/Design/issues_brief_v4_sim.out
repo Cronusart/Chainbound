@@ -1,0 +1,43 @@
+SIM playable=17 lo=102 hi=168
+SIM order first_team0=822/1632 riders=3320 priority=50 signatures=3616 typeless_casts=2244 zero_ap_selections=0 selections=9853 hype_casts=0 stage_bonus_casts=0
+SIM baseline_match by2=true order=true published_by2=104/90/52 240/232/202 published_order=822/1632 riders=3320 priority=50 signatures=3616
+SIM baseline 1v1 early by2=104/272 share=0.3824 mean=2.9118 median=3.0 past7=0.0 published=104 d_pub=+0 d_base=+0 gate=report
+SIM baseline 1v1 mid by2=90/272 share=0.3309 mean=3.1471 median=3.0 past7=0.0074 published=90 d_pub=+0 d_base=+0 gate=pass
+SIM baseline 1v1 late by2=52/272 share=0.1912 mean=3.6471 median=3.0 past7=0.0147 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM baseline 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM baseline 2v2 mid by2=232/272 share=0.8529 mean=1.8603 median=2.0 past7=0.0 published=232 d_pub=+0 d_base=+0 gate=pass
+SIM baseline 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 published=202 d_pub=+0 d_base=+0 gate=pass
+SIM typeless_neutral order first_team0=822/1632 riders=3414 priority=50 signatures=2838 typeless_casts=2418 zero_ap_selections=0
+SIM typeless_neutral 1v1 early by2=92/272 share=0.3382 mean=3.0368 median=3.0 past7=0.0 published=104 d_pub=-12 d_base=-12 gate=report
+SIM typeless_neutral 1v1 mid by2=84/272 share=0.3088 mean=3.2279 median=3.0 past7=0.0074 published=90 d_pub=-6 d_base=-6 gate=pass
+SIM typeless_neutral 1v1 late by2=48/272 share=0.1765 mean=3.8015 median=4.0 past7=0.0147 published=52 d_pub=-4 d_base=-4 gate=pass
+SIM typeless_neutral 2v2 early by2=232/272 share=0.8529 mean=1.8088 median=2.0 past7=0.0 published=240 d_pub=-8 d_base=-8 gate=report
+SIM typeless_neutral 2v2 mid by2=222/272 share=0.8162 mean=1.8971 median=2.0 past7=0.0 published=232 d_pub=-10 d_base=-10 gate=pass
+SIM typeless_neutral 2v2 late by2=192/272 share=0.7059 mean=2.1765 median=2.0 past7=0.0 published=202 d_pub=-10 d_base=-10 gate=pass
+SIM typeless_neutral gate=true
+SIM stage_debuff order first_team0=822/1632 riders=3320 priority=50 stage_bonus_casts=18
+SIM stage_debuff 1v1 early by2=104/272 share=0.3824 mean=2.9118 median=3.0 past7=0.0 published=104 d_pub=+0 d_base=+0 gate=report
+SIM stage_debuff 1v1 mid by2=90/272 share=0.3309 mean=3.1471 median=3.0 past7=0.0074 published=90 d_pub=+0 d_base=+0 gate=pass
+SIM stage_debuff 1v1 late by2=52/272 share=0.1912 mean=3.6471 median=3.0 past7=0.0147 published=52 d_pub=+0 d_base=+0 gate=pass
+SIM stage_debuff 2v2 early by2=240/272 share=0.8824 mean=1.7941 median=2.0 past7=0.0 published=240 d_pub=+0 d_base=+0 gate=report
+SIM stage_debuff 2v2 mid by2=232/272 share=0.8529 mean=1.8603 median=2.0 past7=0.0 published=232 d_pub=+0 d_base=+0 gate=pass
+SIM stage_debuff 2v2 late by2=202/272 share=0.7426 mean=2.1176 median=2.0 past7=0.0 published=202 d_pub=+0 d_base=+0 gate=pass
+SIM stage_debuff gate=true
+SIM jitter baseline envelope
+JITTER baseline 20261127 1v1_mid=89 1v1_late=48 2v2_mid=230 2v2_late=202
+JITTER baseline 20261128 1v1_mid=91 1v1_late=50 2v2_mid=230 2v2_late=204
+JITTER baseline 20261129 1v1_mid=88 1v1_late=52 2v2_mid=230 2v2_late=202
+JITTER baseline 20261130 1v1_mid=91 1v1_late=52 2v2_mid=232 2v2_late=200
+SIM jitter typeless_neutral
+JITTER typeless_neutral 20261127 1v1_mid=83(-6) 1v1_late=46(-2) 2v2_mid=220(-10) 2v2_late=190(-12) fail=false
+JITTER typeless_neutral 20261128 1v1_mid=85(-6) 1v1_late=46(-4) 2v2_mid=218(-12) 2v2_late=192(-12) fail=false
+JITTER typeless_neutral 20261129 1v1_mid=82(-6) 1v1_late=48(-4) 2v2_mid=220(-10) 2v2_late=190(-12) fail=false
+JITTER typeless_neutral 20261130 1v1_mid=85(-6) 1v1_late=46(-6) 2v2_mid=222(-10) 2v2_late=188(-12) fail=false
+SIM jitter_typeless_neutral seed_fails=0/4
+SIM jitter stage_debuff
+JITTER stage_debuff 20261127 1v1_mid=89(+0) 1v1_late=48(+0) 2v2_mid=230(+0) 2v2_late=202(+0) fail=false
+JITTER stage_debuff 20261128 1v1_mid=91(+0) 1v1_late=50(+0) 2v2_mid=230(+0) 2v2_late=204(+0) fail=false
+JITTER stage_debuff 20261129 1v1_mid=88(+0) 1v1_late=52(+0) 2v2_mid=230(+0) 2v2_late=202(+0) fail=false
+JITTER stage_debuff 20261130 1v1_mid=91(+0) 1v1_late=52(+0) 2v2_mid=232(+0) 2v2_late=200(+0) fail=false
+SIM jitter_stage_debuff seed_fails=0/4
+SIM note hype_burst is power 0 and is not in the damage kit, casts=0; baseline zero-AP selections=0

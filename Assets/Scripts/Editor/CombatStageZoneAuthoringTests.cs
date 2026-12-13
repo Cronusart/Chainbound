@@ -18,6 +18,7 @@ public sealed class CombatStageZoneAuthoringTests
         Assert.That(CombatStageIds.Normalize(null), Is.EqualTo(CombatStageIds.Loomville));
         Assert.That(CombatStageIds.Normalize("  "), Is.EqualTo(CombatStageIds.Loomville));
         Assert.That(CombatStageIds.Normalize(" Link1 "), Is.EqualTo(CombatStageIds.Link1));
+        Assert.That(CombatStageIds.Normalize("Colosseum"), Is.EqualTo(CombatStageIds.Colosseum));
     }
 
     [Test]

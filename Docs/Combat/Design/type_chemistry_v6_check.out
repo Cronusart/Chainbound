@@ -1,0 +1,152 @@
+C01 PASS Assets/Scripts/Combat/Runtime/Data/ChainlingType.cs:24 enum ids [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+C02 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset:16 cells 57
+C03 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset meme cells 0
+C04 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset self cells 0
+C05 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset mutual 0
+C06 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset backlash status 118 [(5, 11), (11, 8)]
+C07 PASS Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:22 factors 1.2 and 0.8
+C08 PASS Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:24 stab off
+C09 PASS Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:46 chain marks off
+C10 PASS Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:43 focus 1.15 stored; 0.65 stored and not applied by the resolver
+C11 PASS Assets/Scripts/Combat/Runtime/ScriptableObjects/TypeChemistryMatrixSO.cs:211 13 signatures, Meme falls through
+C12 PASS Assets/Scripts/Combat/Runtime/ScriptableObjects/TypeChemistryMatrixSO.cs:260 backlash cell returns retired
+C13 PASS Assets/Scripts/Combat/Runtime/ScriptableObjects/TypeChemistryMatrixSO.cs:283 fight lookup writes the signature, not the asset status
+C14 PASS Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:548 typeless move inherits primary type
+C15 PASS Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:165 Exposed shares Exploit Mark 1.15
+C16 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2367 chemistry resolve 2367 before damage 2425
+C17 PASS Assets/Scripts/Combat/Runtime/Engine/ChemistryResolver.cs:632 Shattered chip is applied inside chemistry resolve, before damage
+C18 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2219 Splinter focuses a spread at +15% and does not create a splash
+C19 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs resolver never reads splinterDamageMultiplier 0.65
+C20 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:538 end step passive 538, mitigation 546, barrier 547, status 551
+C21 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:569 after status: buff-expired 569, accuracy 570, reactive AP 571, armed 572, bench recharge 577
+C22 PASS Assets/Scripts/Combat/Runtime/Engine/StatusProcessor.cs:122 Kindled 122 before Rugged 140 before duration decrement 273; recharge shares that decrement at 285
+C23 PASS Assets/Scripts/Combat/Runtime/Engine/StatusClock.cs:41 Drained is a regen cut
+C24 PASS Assets/Scripts/Combat/Runtime/Engine/StatusClock.cs:41 MEV shares the regen-cut clock
+C25 PASS Assets/Scripts/Combat/Runtime/Data/CombatConstants.cs:10 regen 2, drained cut 1, burn 6/12, shatter chip 8%
+C26 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2106 modifier context 2106, chemistry 2367, damage 2425, on-hit passive 2721
+C27 PASS Assets/Scripts/Combat/Runtime/Engine/ChemistryResolver.cs:177 dual defender types sum to one flat relation; a resist cancels an advantage; the first advantage owns the reaction
+C28 PASS Assets/Data/Combat/ChainlingSpecies species 19 secondary set []
+C29 PASS Assets/Data/Combat/ChainlingSpecies playable 17 ['balloom', 'blockwyrm', 'cinislug', 'crackett', 'deghoul', 'forkrook', 'gilarime', 'hopoch', 'humpacked', 'keyper', 'kitsauto', 'kodiax', 'kreechank', 'marrowhead', 'minefolk', 'rattlestake', 'validape']
+C30 PASS Assets/Data/Combat/ChainlingSpecies/Ghost.asset ghost type 14 hp 0
+C31 PASS Assets/Data/Combat/ChainlingSpecies playable per type {'Gas': 2, 'Block': 1, 'Burned': 1, 'Shard': 2, 'Forked': 1, 'Frozen': 1, 'Staked': 2, 'Compressed': 1, 'Encrypted': 1, 'Bot': 1, 'Mined': 2, 'Glitched': 1, 'Node': 1}
+C32 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset matrix beats match COMBAT_TypeProfiles role lists
+DATA chart
+CHART Node beats=4 weak=4 off=1.0 taken=1.0 species_adv=5 species_weak=6 roster=1
+CHART Gas beats=4 weak=4 off=1.0 taken=1.0 species_adv=5 species_weak=5 roster=2
+CHART Block beats=3 weak=5 off=0.971 taken=1.029 species_adv=4 species_weak=7 roster=1
+CHART Encrypted beats=4 weak=4 off=1.0 taken=1.0 species_adv=5 species_weak=6 roster=1
+CHART Burned beats=7 weak=4 off=1.043 taken=0.957 species_adv=11 species_weak=4 roster=1
+CHART Frozen beats=5 weak=5 off=1.0 taken=1.0 species_adv=8 species_weak=6 roster=1
+CHART Forked beats=4 weak=4 off=1.0 taken=1.0 species_adv=5 species_weak=6 roster=1
+CHART Mined beats=5 weak=5 off=1.0 taken=1.0 species_adv=7 species_weak=6 roster=2
+CHART Staked beats=3 weak=5 off=0.971 taken=1.029 species_adv=4 species_weak=7 roster=2
+CHART Compressed beats=3 weak=4 off=0.986 taken=1.014 species_adv=3 species_weak=6 roster=1
+CHART Bot beats=5 weak=5 off=1.0 taken=1.0 species_adv=7 species_weak=6 roster=1
+CHART Glitched beats=4 weak=4 off=1.0 taken=1.0 species_adv=4 species_weak=5 roster=1
+CHART Shard beats=6 weak=4 off=1.029 taken=0.971 species_adv=7 species_weak=5 roster=2
+CHART Meme beats=0 weak=0 off=1.0 taken=1.0 species_adv=0 species_weak=0 roster=0
+C33 PASS Assets/Data/Combat/Type/Chemistry/TypeChemistryMatrix.asset Burned advantages 11 playable species; Compressed advantages 3
+C34 PASS Assets/Scripts/Combat/Runtime/Data/SpeciesMoveEquipRules.cs:43 equip reads primary, entangled, and Meme primary; it does not read secondary
+C35 PASS Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:510 chemistry types are coating, else primary plus secondary when set
+C36 PASS Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:405 STAB would count secondary, and enableStab is off
+C37 PASS Assets/Scripts/Combat/Runtime/Services/PvpEligibilityEvaluator.cs:186 PvP type filter still unions secondary
+C38 PASS Assets/Scripts/Combat/Runtime/ScriptableObjects/CombatRulesetSO.cs:81 ruleset eligibility still accepts secondary
+C39 PASS Assets/Scripts/Combat/Runtime/ScriptableObjects/SpeciesDatabaseSO.cs:31 species lookup still matches secondary
+C40 PASS Assets/Scripts/Combat/Tests/SpeciesMovePoolRulesTests.cs:21 fixture proves a Gas secondary does not equip a Gas move
+C41 PASS Assets/Scripts/Combat/Tests/CombatChemistryReactionRedesignTests.cs:211 dual advantages collapse to one 1.2 and the primary reaction
+DATA secondary_files
+SECFILE Assets/Scripts/Combat/Editor/AuthoritativeGameplayManifestExporter.cs
+SECFILE Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs
+SECFILE Assets/Scripts/Combat/Runtime/Data/ChainlingLoadout.cs
+SECFILE Assets/Scripts/Combat/Runtime/Data/CombatForensicLogModels.cs
+SECFILE Assets/Scripts/Combat/Runtime/Engine/CombatFactory.cs
+SECFILE Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs
+SECFILE Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs
+SECFILE Assets/Scripts/Combat/Runtime/Engine/RosterSlotUtility.cs
+SECFILE Assets/Scripts/Combat/Runtime/ScriptableObjects/CombatRulesetSO.cs
+SECFILE Assets/Scripts/Combat/Runtime/ScriptableObjects/PvpModeCatalogSO.cs
+SECFILE Assets/Scripts/Combat/Runtime/ScriptableObjects/SpeciesDatabaseSO.cs
+SECFILE Assets/Scripts/Combat/Runtime/ScriptableObjects/SpeciesDefinitionSO.cs
+SECFILE Assets/Scripts/Combat/Runtime/Services/PvpEligibilityEvaluator.cs
+SECFILE Assets/Scripts/Combat/Runtime/Services/PvpModeCatalogExport.cs
+SECFILE Assets/Scripts/Combat/Tests/ChainlingPartyColumnVariantTests.cs
+SECFILE Assets/Scripts/Combat/Tests/CombatChemistryReactionRedesignTests.cs
+SECFILE Assets/Scripts/Combat/Tests/PvpEligibilityParityTests.cs
+SECFILE Assets/Scripts/Combat/Tests/PvpModeCatalogTests.cs
+SECFILE Assets/Scripts/Combat/Tests/SpeciesMovePoolRulesTests.cs
+C42 PASS Assets/Scripts secondary readers 19
+C43 PASS Docs/Specs/Combat/Data/Moves.csv:1 moves 214 wp8 still absent ['packed_shot', 'ember_flick', 'splinter_shot', 'stake_tap', 'quick_shot', 'twin_tap', 'core_drill', 'lossless_spark', 'trickle_charge', 'backtrace', 'double_spend_guard', 'keepalive']
+C44 PASS Docs/Specs/Combat/Data/Moves.csv:117 rapid_strike is Uncommon power 10 priority spread, not the older Rare power 24
+C45 PASS Docs/Specs/Combat/Data/Moves.csv:74 gas_cloud is 0-power Accuracy -1 and Evasion -1
+C46 PASS Docs/Specs/Combat/Data/Moves.csv:61 relay_packet is a blank Node Uncommon
+C47 PASS Docs/Specs/Combat/Data/Moves.csv:162 mev_extract still describes an end-step drain
+C48 PASS Docs/Specs/Combat/Data/Moves.csv:160 debuff_script is a permanent Atk and Def stage
+C49 PASS Docs/Specs/Combat/Data/Moves.csv:198 hype_train is an empty Meme Legendary power 52
+C50 PASS Docs/Specs/Combat/Data/SpeciesMovePools.csv forkrook ['fork_split', 'chain_arc', 'split_volley', 'fork_spray', 'chain_fork']
+C51 PASS Docs/Specs/Combat/Data/SpeciesMovePools.csv kitsauto ['multi_thread_shot', 'script_loop', 'refined_striker', 'fox_feint', 'blade_flurry']
+C52 PASS Docs/Specs/Combat/Data/SpeciesMovePools.csv band breaks []
+C53 PASS _plans/learn_pool_rarity_6d7ff36f.plan.md:22 plan bars new moves, records no Staked Common, and leaves Validape and Kitsauto
+DATA learn_pool
+POOL None Cc=26/p=6 Uc=14/p=2 Rc=14/p=1 Ec=4/p=0 Lc=1/p=0 Mc=0/p=0
+POOL Node Cc=0/p=0 Uc=6/p=3 Rc=1/p=0 Ec=3/p=0 Lc=2/p=1 Mc=0/p=0
+POOL Gas Cc=2/p=2 Uc=2/p=1 Rc=2/p=0 Ec=2/p=2 Lc=1/p=0 Mc=1/p=0
+POOL Block Cc=3/p=1 Uc=1/p=1 Rc=2/p=1 Ec=4/p=1 Lc=1/p=1 Mc=0/p=0
+POOL Encrypted Cc=4/p=3 Uc=2/p=1 Rc=1/p=0 Ec=2/p=0 Lc=1/p=1 Mc=0/p=0
+POOL Burned Cc=2/p=2 Uc=3/p=1 Rc=2/p=0 Ec=2/p=0 Lc=2/p=1 Mc=0/p=0
+POOL Frozen Cc=5/p=2 Uc=1/p=1 Rc=3/p=1 Ec=0/p=0 Lc=2/p=1 Mc=0/p=0
+POOL Forked Cc=2/p=2 Uc=4/p=1 Rc=1/p=1 Ec=2/p=0 Lc=2/p=1 Mc=2/p=0
+POOL Mined Cc=2/p=2 Uc=2/p=1 Rc=4/p=3 Ec=1/p=0 Lc=1/p=1 Mc=0/p=0
+POOL Staked Cc=0/p=0 Uc=3/p=1 Rc=3/p=2 Ec=4/p=0 Lc=3/p=2 Mc=0/p=0
+POOL Compressed Cc=6/p=3 Uc=0/p=0 Rc=2/p=1 Ec=0/p=0 Lc=1/p=1 Mc=0/p=0
+POOL Bot Cc=5/p=2 Uc=3/p=1 Rc=2/p=0 Ec=2/p=1 Lc=1/p=0 Mc=0/p=0
+POOL Glitched Cc=2/p=2 Uc=1/p=1 Rc=2/p=0 Ec=2/p=1 Lc=1/p=0 Mc=3/p=0
+POOL Shard Cc=1/p=1 Uc=2/p=0 Rc=4/p=3 Ec=2/p=1 Lc=2/p=1 Mc=0/p=0
+POOL Meme Cc=3/p=0 Uc=1/p=0 Rc=0/p=0 Ec=0/p=0 Lc=1/p=0 Mc=5/p=0
+C54 PASS Docs/Specs/Combat/Data/Moves.csv node commons 0 staked commons 0 meme in playable pools 0 compressed U/E 0/0
+C55 PASS Docs/Specs/Combat/Data/Moves.csv chip median typed common 36.0 n=15; typeless common 26.0 n=13; rare typeless [('refined_slam', 48.0, '3'), ('overdraw_snipe', 46.0, '3')]
+C56 PASS Docs/Specs/Combat/Data/Moves.csv blank rows ['ap_donation', 'ap_redistribution', 'damage_intercept', 'effect_relay', 'position_swap', 'relay_packet']
+C57 PASS Docs/Specs/Combat/Data/Statuses.csv:31 61 statuses; Splinter summary still says 65% spread
+C58 PASS Docs/Specs/Combat/Data/Statuses.csv:3 Drained duration 1, Rugged catalog fraction 0.0625, Backlash summary says retired
+DATA producers
+PROD Node HODLed own=- own_pool=- other=['yield_spike/Staked/pool'] chem_sig=False
+PROD Node Immovable own=- own_pool=- other=['immovable_stance/Block/pool'] chem_sig=False
+PROD Gas GasSpike own=['fuel_surge'] own_pool=- other=- chem_sig=False
+PROD Gas MEVExtracted own=- own_pool=- other=['mev_extract/Bot/candy'] chem_sig=False
+PROD Block HODLed own=- own_pool=- other=['yield_spike/Staked/pool'] chem_sig=False
+PROD Block Immovable own=['immovable_stance'] own_pool=['immovable_stance'] other=- chem_sig=False
+PROD Block FiftyOnePercentAttacked own=['majority_pressure'] own_pool=- other=- chem_sig=False
+PROD Encrypted EncryptedSeal own=['proof_shield'] own_pool=- other=- chem_sig=False
+PROD Encrypted MEVExtracted own=- own_pool=- other=['mev_extract/Bot/candy'] chem_sig=False
+PROD Burned BurnedTokens own=['deflation_mark'] own_pool=- other=- chem_sig=False
+PROD Burned FUD own=- own_pool=- other=['verification_lock/Encrypted/candy'] chem_sig=False
+PROD Frozen FrozenAssets own=['lock_assets'] own_pool=- other=['partition_shot/Shard/pool'] chem_sig=False
+PROD Frozen HODLed own=- own_pool=- other=['yield_spike/Staked/pool'] chem_sig=False
+PROD Forked Splinter own=- own_pool=- other=- chem_sig=True
+PROD Mined FOMO own=- own_pool=- other=- chem_sig=False
+PROD Staked HODLed own=['yield_spike'] own_pool=['yield_spike'] other=- chem_sig=False
+PROD Staked Yield own=['yield_cycle'] own_pool=- other=['rally_cry/None/candy', 'refinery/Mined/candy'] chem_sig=False
+PROD Bot BotSwarm own=['bot_swarm'] own_pool=- other=- chem_sig=False
+PROD Bot MEVExtracted own=['mev_extract'] own_pool=- other=- chem_sig=False
+PROD Bot ThreadLock own=['thread_lock'] own_pool=- other=- chem_sig=False
+PROD Glitched GlitchedMind own=['crash_routine'] own_pool=- other=- chem_sig=False
+PROD Glitched ExploitMark own=- own_pool=- other=['exploit_window/Mined/pool'] chem_sig=False
+PROD Shard ShardPartition own=['shard_partition'] own_pool=['shard_partition'] other=- chem_sig=False
+PROD Meme Staggered own=- own_pool=- other=['bug_fix/Glitched/pool'] chem_sig=False
+PROD Meme Surging own=- own_pool=- other=['risk_spike/Forked/candy'] chem_sig=False
+C59 PASS Docs/Specs/Combat/Data/Moves.csv profile keys with no same-type move ['Node:HODLed', 'Node:Immovable', 'Gas:MEVExtracted', 'Block:HODLed', 'Encrypted:MEVExtracted', 'Burned:FUD', 'Frozen:HODLed', 'Mined:FOMO', 'Glitched:ExploitMark', 'Meme:Staggered', 'Meme:Surging']
+C60 PASS Docs/Specs/Combat/Data/Moves.csv:90 FUD move is Encrypted; Frozen Assets in a pool is Shard partition_shot
+C61 PASS Docs/Specs/Combat/Data/Moves.csv FOMO has no move; Bot keys, Gas Spike, and lock_assets are candy; HODLed is Hopoch's signature
+DATA prior_pool
+PRIOR gilarime:ice_wall:Support:0
+PRIOR cinislug:ember_wall:Support:0
+PRIOR rattlestake:compound_guard:Support:0
+PRIOR rattlestake:baseline_jab:DamagingMelee:16
+PRIOR humpacked:barrier_wall:Support:0
+PRIOR crackett:baseline_jab:DamagingMelee:16
+PRIOR blockwyrm:blockade:Support:0
+C62 PASS Docs/Specs/Combat/Data/SpeciesMovePools.csv damaging priority in playable pools ['rattlestake:baseline_jab:DamagingMelee:16', 'crackett:baseline_jab:DamagingMelee:16']
+C63 PASS Docs/Specs/Combat/Data/SpeciesMovePools.csv off-type {'crackett': 'cold_snap', 'hopoch': 'deep_reap', 'marrowhead': 'precision_strike', 'kodiax': 'solid_strike', 'balloom': 'recoil_strike'}
+C66 PASS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2912 the six CSV-blank moves already resolve by move id; relay_packet moves one General status
+C64 PASS /tmp/cb_snap_r59 equip_rules files in snapshot []
+C65 PASS Docs/Combat/COMBAT_ISSUES_MASTER_V3.md:497 D-02 keeps N; dual-type removal is deferred, not a reason to author a second type
+TALLY 66 PASS / 0 FAIL / 66 checked

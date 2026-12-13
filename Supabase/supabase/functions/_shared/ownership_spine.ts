@@ -2407,7 +2407,7 @@ function meta(pubkey: PublicKey, isSigner: boolean, isWritable: boolean) {
   return { pubkey, isSigner, isWritable };
 }
 type InstructionData = ConstructorParameters<typeof TransactionInstruction>[0]["data"];
-function instructionData(value: Uint8Array): InstructionData {
+export function instructionData(value: Uint8Array): InstructionData {
   return Buffer.from(value) as unknown as InstructionData;
 }
 function utf8(value: string): Uint8Array {

@@ -57,10 +57,11 @@ namespace Chainbound.Combat
             var rng = new System.Random(seed);
 
             double chanceRoll = rng.NextDouble();
-            if (chanceRoll >= table.encounterChance)
+            float chance = table.encounterChance * (1f - EquipmentWorkbench.Bonus("quiet_travel") * .01f);
+            if (chanceRoll >= chance)
             {
                 Debug.Log(
-                    $"[EncounterRoll] No encounter. seed={seed}, roll={chanceRoll:F4} >= chance={table.encounterChance:F4} | {table.debugResolvedSummary}");
+                    $"[EncounterRoll] No encounter. seed={seed}, roll={chanceRoll:F4} >= chance={chance:F4} | {table.debugResolvedSummary}");
                 return false;
             }
 
@@ -78,7 +79,7 @@ namespace Chainbound.Combat
 
             for (int i = 0; i < partySize; i++)
             {
-                var picked = WeightedPick(table.entries, rng, effectiveFavor, favor);
+                var picked = WeightedPick(table.entries, rng, effectiveFavor + EquipmentWorkbench.Bonus("rare_encounters"), favor);
 
                 int starOffset = (picked.starVariance > 0)
                     ? rng.Next(2 * picked.starVariance + 1) - picked.starVariance

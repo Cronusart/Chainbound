@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: facb0292c8d05d94e81dc2fab9150ee9, type: 3}
+  m_Name: StarterVariantOffers
+  m_EditorClassIdentifier: Chainbound.Combat.Runtime::Chainbound.Combat.OfferCatalogSO
+  offers:
+  - offerId: starter_variant_validape
+    speciesId: validape
+    variantId: 
+    displayName: VALIDAPE VARIANT
+    ramPrice: 1000
+    released: 0
+  - offerId: starter_variant_gilarime
+    speciesId: gilarime
+    variantId: 
+    displayName: GILARIME VARIANT
+    ramPrice: 1000
+    released: 0
+  - offerId: starter_variant_kitsauto
+    speciesId: kitsauto
+    variantId: 
+    displayName: KITSAUTO VARIANT
+    ramPrice: 1000
+    released: 0

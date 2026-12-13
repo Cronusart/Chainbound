@@ -1,0 +1,132 @@
+PASS W4-MOVE-ember_wall Docs/Specs/Combat/Data/Moves.csv:106 ember_wall Ember Wall ap=2 rech=2 util=BlockWindow:50%:Melee:2:wall_ember|WallHitRetaliation:1:wall_ember stage=- heal=-
+PASS W4-POOL-ember_wall SpeciesMovePools.csv holders=['cinislug']
+PASS W4-FLAG-ember SpeciesMovePools.csv:9 cinislug flagship=ember_wall
+PASS W4-MOVE-blockade Docs/Specs/Combat/Data/Moves.csv:83 blockade Blockade ap=3 rech=2 util=BlockWindow:60%:Melee:2:wall_blockade stage=- heal=-
+PASS W4-POOL-blockade SpeciesMovePools.csv holders=['blockwyrm']
+PASS W4-MOVE-ice_wall Docs/Specs/Combat/Data/Moves.csv:111 ice_wall Ice Wall ap=2 rech=2 util=BlockWindow:40%:Melee:2:wall_ice|GainApOnDamageIfSpeedHigher:1:1:1:wall_ice_ap stage=- heal=0
+PASS W4-POOL-ice_wall SpeciesMovePools.csv holders=['gilarime']
+PASS W4-MOVE-barrier_wall Docs/Specs/Combat/Data/Moves.csv:42 barrier_wall Buffer Barrier ap=1 rech=2 util=BlockWindow:25%:Ranged:2:barrier_buffer stage=- heal=0
+PASS W4-POOL-barrier_wall SpeciesMovePools.csv holders=['humpacked']
+PASS W4-MOVE-vapor_barrier Docs/Specs/Combat/Data/Moves.csv:78 vapor_barrier Vapor Barrier ap=1 rech=2 util=BlockWindow:30%:Ranged:2:barrier_vapor stage=- heal=-
+PASS W4-POOL-vapor_barrier SpeciesMovePools.csv holders=none
+PASS W4-MOVE-compound_guard Docs/Specs/Combat/Data/Moves.csv:143 compound_guard Compound Barrier ap=2 rech=2 util=BlockWindow:35%:Ranged:2:barrier_compound stage=MeleeDef:1:1.0:false heal=-
+PASS W4-POOL-compound_guard SpeciesMovePools.csv holders=['cofi_lootwak', 'rattlestake']
+PASS W4-MOVE-ash_guard Docs/Specs/Combat/Data/Moves.csv:102 ash_guard Ash Barrier ap=2 rech=2 util=BlockWindow:35%:Ranged:2:barrier_ash stage=- heal=5
+PASS W4-POOL-ash_guard SpeciesMovePools.csv holders=none
+PASS W4-MOVE-lattice_guard Docs/Specs/Combat/Data/Moves.csv:189 lattice_guard Lattice Barrier ap=2 rech=2 util=BlockWindow:40%:Ranged:2:barrier_lattice|BlockReflect:20%:barrier_lattice stage=- heal=-
+PASS W4-POOL-lattice_guard SpeciesMovePools.csv holders=none
+PASS W4-ARMOR-ROW Moves.csv:36 Guard Posture util=MitigationWindow:25%:2:1:armor_guard_posture tags=ARMOR
+PASS W4-ARMOR-UNPOOLED guard_posture holders=none
+PASS W4-STANCE-ROW Moves.csv:86 stage=MeleeDef:2:1.0:true util=-
+PASS W4-STANCE-UNPOOLED guard_stance holders=none
+PASS W4-SHATTER-ROW Moves.csv:187 util empty category=Passive
+PASS W4-SHATTER-UNPOOLED shattered_armor holders=none
+PASS W4-LEDGER-ROW Moves.csv:84 utility empty; SpeciesMovePools.csv:17 flagship
+PASS W4-FIREWALL-P Moves.csv:93 Cipher Screen util=IncomingDamageMitigation:25%:Projectile:firewall_passive
+PASS W4-REFLEX-ROW Moves.csv:49 util=IncomingDamageMitigation:20%:Any:defensive_reflex|NextMoveAPSurcharge:1:100%:SingleEnemy:defensive_reflex_tax
+PASS W4-BREAK-baseline_barrage Moves.csv:9 Pellet Storm hits=2-3 util=- pools=none
+PASS W4-BREAK-baseline_multi_strike Moves.csv:11 Rapid Pummel hits=2-5 util=- pools=none
+PASS W4-BREAK-guardbreaker_combo Moves.csv:16 Breach Rush hits=3-4 util=- pools=none
+PASS W4-BREAK-refined_barrage Moves.csv:21 Ricochet Storm hits=2-3 util=- pools=none
+PASS W4-NO-CORE Moves.csv has neither core_breach nor core_drill
+PASS W4-ADDBLOCK-HITS1 Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:678 source.hitsRemaining = 1;
+PASS W4-ADDBLOCK-DENY Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:672 if (!@override)
+PASS W4-ADDBLOCK-NOOVERRIDE ChainlingInstance.cs:673 return false when override is false
+PASS W4-OVERRIDE-ORIGIN Assets/Scripts/Combat/Runtime/Engine/UtilityEffectExecutor.cs:985 (context.origin == UtilityEffectExecutionOrigin.Passive ||
+PASS W4-BLOCK-HITS-FORCED Assets/Scripts/Combat/Runtime/Engine/UtilityEffectExecutor.cs:485 hitsRemaining = 1,
+PASS W4-PREFIX Assets/Scripts/Combat/Runtime/Data/CombatWallStateUtility.cs:215 return normalized.StartsWith("wall_", StringComparison.OrdinalIgnoreCase) ||
+PASS W4-PREFIX-BARRIER Assets/Scripts/Combat/Runtime/Data/CombatWallStateUtility.cs:216 normalized.StartsWith("barrier_", StringComparison.OrdinalIgnoreCase);
+PASS W4-ICE-EARLY Assets/Scripts/Combat/Runtime/Engine/UtilityEffectExecutor.cs:938 if (CombatWallStateUtility.MovePlacesBlock(move))
+PASS W4-ICE-GRANT Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2599 if (consumedBlock != null && consumedBlock.apGainOnConsumeIfFaster > 0 && attacker != null &&
+PASS W4-APGAIN-AUTHORED Assets/Scripts/Combat/Runtime/Data/CombatWallEffectUtility.cs:129 return Math.Max(0, effect.apGain > 0 ? effect.apGain : 1);
+PASS W4-BYPASS-SKIP Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:480 if (bypassBlocks && source.blockKind != BlockKind.None)
+PASS W4-CONSUME-SKIP Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2450 consumeBlocks: !bypassBarrier,
+PASS W4-IGNORE-FLAG Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2411 bool ignoreMitigationForHit = resolveProfile.damage != null && resolveProfile.damage.ignoreMitigation;
+PASS W4-IGNORE-SKIP-CONSUME Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:2446 if (!ignoreMitigationForHit)
+PASS W4-MIN-DMG Assets/Scripts/Combat/Runtime/Data/MoveResolveProfile.cs:257 public int minimumFinalDamage = 1;
+PASS W4-FLOOR-ASSET Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:30 mitigationFloor: 0.1
+PASS W4-STAB-OFF Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:24 enableStab: 0
+PASS W4-ANCHOR-CORE Assets/Data/Combat/Config/CombatResolverConfig_Default.asset:32 sustainAnchor: 0
+PASS W4-TIMERS-BEFORE-STATUS Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:546 ProcessMitigationTimers(c, turn);
+PASS W4-TIMERS-ORDER CombatResolver.cs:546 mitigation timers before ProcessEndOfTurn
+PASS W4-DOT-EVENT Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:556 eventType = CombatEventType.BlockIgnoredDot,
+PASS W4-BENCH-RECHARGE Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:592 _statusProcessor.TickRechargeWhileBenched(chainling, turn);
+PASS W4-CLEAR-DEFENSES Assets/Scripts/Combat/Runtime/Data/ChainlingInstance.cs:806 public void ClearTemporaryDefenses()
+PASS W4-CLEAR-CALLS CombatResolver.cs calls ClearTemporaryDefenses at 619, 1442, 2744, 2826, 5306, 5838, 7004, 7217
+PASS W4-BYPASS-COMMENT Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7655 /// Bypass sources: chemistry advantage, Relay status (full bypass, consumed),
+PASS W4-BYPASS-CHEM-UNUSED Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:7779 private BarrierBypassResult CheckBarrierBypass(
+PASS W4-BYPASS-NO-CHEM CombatResolver.cs:7779 CheckBarrierBypass reads Relay, Unsealed, barrierBypassChance; chemResult unused
+PASS W4-MOD-43 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:5062 else if (section.Equals("4.3-b", StringComparison.OrdinalIgnoreCase) ||
+PASS W4-MOD-48 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:5063 section.Equals("4.8-a", StringComparison.OrdinalIgnoreCase))
+PASS W4-MOD-46 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:5068 else if (section.Equals("4.6-a", StringComparison.OrdinalIgnoreCase))
+PASS W4-MOD-67 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:6687 if (StartsWithSection(mod.sectionId, "6.7-"))
+PASS W4-67-ADDBARRIER Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:6718 replaced = attacker.AddBarrier(
+PASS W4-ELIG-ACTIVE Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:110 return new BlockTargetEvaluation(false, "BlockAlreadyActive");
+PASS W4-ELIG-QUEUED Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:116 return new BlockTargetEvaluation(false, "BlockAlreadyQueued");
+PASS W4-ELIG-ALL Assets/Scripts/Combat/Runtime/Engine/CombatActionEligibilityService.cs:86 return new MoveSelectionEvaluation(false, conditionMet, "AllTargetsBlocked");
+PASS W4-SAFETY-BEFORE-SPEND Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:1816 $"{actor.displayName} cannot place {move.displayName} on {target?.displayName ?? "that target"}: block already active or queued.",
+PASS W4-SAFETY-ORDER CombatResolver.cs safety 1816 is before TrySpendCost 1891
+PASS W4-UI-ALLBLOCK Assets/Scripts/Combat/Runtime/UI/UGUI/CombatSelectionCoordinatorUGUI.cs:353 _activeTargetingPromptMessage = "Every target already has a block.";
+PASS W4-UI-HASBLOCK Assets/Scripts/Combat/Runtime/UI/UGUI/CombatSelectionCoordinatorUGUI.cs:353 _activeTargetingPromptMessage = "Every target already has a block.";
+PASS W4-UI-SKIP Assets/Scripts/Combat/Runtime/UI/UGUI/CombatSelectionCoordinatorUGUI.cs:1487 if (!_invalidBlockTargetIds.Contains(instanceId))
+PASS W4-AI-AGG Assets/Scripts/Combat/Runtime/AI/AggressiveAI.cs:66 score = 0.1f;
+PASS W4-AI-BANK Assets/Scripts/Combat/Runtime/AI/AIHelpers.cs:325 if (mitigation <= 0.5f || move.apCost <= CombatConstants.AP_PER_TURN || actor.currentAP >= move.apCost)
+PASS W4-AI-DEF-40 Assets/Scripts/Combat/Runtime/AI/DefensiveAI.cs:20 private const float HEAL_HP_THRESHOLD = 0.40f;    // Prioritize heals when ally below 40% HP (was 60% â€” triggered too early)
+PASS W4-CPU-DEFAULT Assets/Scripts/Combat/Runtime/Presentation/CombatBattleController.cs:85 [SerializeField] private AIPersonality cpuAI = AIPersonality.Aggressive;
+PASS W4-SHATTER-HARD Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:4756 if (defId == "shattered_armor" && superEffective && chainling.MarkOncePerTurn(defId, turn))
+PASS W4-SHATTER-5 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:4758 chainling.AddMitigationSource(0.05f, 1, -1, defId, defId);
+PASS W4-LEDGER-FALLBACK Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:5450 bool ledger = defId == "immutable_ledger";
+PASS W4-LEDGER-20 Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:5457 mitigation = 0.20f;
+PASS W4-ASH-ANCHOR Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:3971 int healAmount = (int)(SustainHpUtility.ResolveAnchor(target, _resolverConfig) * move.healPercentMaxHP / 100f);
+PASS W4-RECHARGE-TEXT Assets/Scripts/Combat/Runtime/Engine/CombatResolver.cs:607 int skippedTurns = Math.Max(0, rechargeTurns - 1);
+PASS W4-PRODUCT Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:484 surviving *= 1f - capped;
+PASS W4-CONTACT-FILTER Assets/Scripts/Combat/Runtime/Engine/DamageCalculator.cs:502 if (source.contactFilter == UtilityContactFilter.Contact)
+PASS W4-ENUM-BLOCK MoveEnums.cs UtilityEffectType.BlockWindow index 31
+PASS W4-ENUM-MIT MoveEnums.cs UtilityEffectType.MitigationWindow index 0
+PASS W4-ASSET-ember_wall Assets/Data/Combat/Moves/Move_ember_wall.asset display=True ap=True effectType 31=True spriteEmpty=True
+PASS W4-ASSET-blockade Assets/Data/Combat/Moves/Move_blockade.asset display=True ap=True effectType 31=True spriteEmpty=True
+PASS W4-ASSET-ice_wall Assets/Data/Combat/Moves/Move_ice_wall.asset display=True ap=True effectType 31=True spriteEmpty=True
+PASS W4-ASSET-barrier_wall Assets/Data/Combat/Moves/Move_barrier_wall.asset display=True ap=True effectType 31=True spriteEmpty=True
+PASS W4-ASSET-vapor_barrier Assets/Data/Combat/Moves/Move_vapor_barrier.asset display=True ap=True effectType 31=True spriteEmpty=True
+PASS W4-ASSET-compound_guard Assets/Data/Combat/Moves/Move_compound_guard.asset display=True ap=True effectType 31=True spriteEmpty=True
+PASS W4-ASSET-ash_guard Assets/Data/Combat/Moves/Move_ash_guard.asset display=True ap=True effectType 31=True spriteEmpty=True
+PASS W4-ASSET-lattice_guard Assets/Data/Combat/Moves/Move_lattice_guard.asset display=True ap=True effectType 31=True spriteEmpty=True
+PASS W4-ASSET-guard Move_guard_posture.asset stackKey armor_guard_posture, wallSfxId still wall_guard_posture, magnitude 0.25, effectType 0, sprite empty
+PASS W4-TEST-Wall_BlocksMeleeOnly_BarrierBlocksRangedOnly Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:23 public void Wall_BlocksMeleeOnly_BarrierBlocksRangedOnly()
+PASS W4-TEST-Block_MitigatesTierPercent_OnOneHit_ThenConsumed Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:36 public void Block_MitigatesTierPercent_OnOneHit_ThenConsumed()
+PASS W4-TEST-BlockTarget_HoldingIntactBlock_IsNotSelectable Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:85 public void BlockTarget_HoldingIntactBlock_IsNotSelectable()
+PASS W4-TEST-BlockMove_AllTargetsBlocked_StaysUnavailable_NoApSpent Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:120 public void BlockMove_AllTargetsBlocked_StaysUnavailable_NoApSpent()
+PASS W4-TEST-Block_PassiveOrModifier_OverridesIntactBlock Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:149 public void Block_PassiveOrModifier_OverridesIntactBlock()
+PASS W4-TEST-GuardPosture_IsArmor_StacksWithBlock_NotABlockTarget Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:183 public void GuardPosture_IsArmor_StacksWithBlock_NotABlockTarget()
+PASS W4-TEST-WallTag_PrefixOnly_FirewallIsNotAWall Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:194 public void WallTag_PrefixOnly_FirewallIsNotAWall()
+PASS W4-TEST-Block_AuthoredRecharge2_ShowsRecharge1_UsableTurnAfterNext Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:203 public void Block_AuthoredRecharge2_ShowsRecharge1_UsableTurnAfterNext()
+PASS W4-TEST-CoreBreach_IgnoresArmorAndBlock_ConsumesNeither Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:226 public void CoreBreach_IgnoresArmorAndBlock_ConsumesNeither()
+PASS W4-TEST-IceWall_GrantsAtMost1Ap_OnlyWhenHolderFaster Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:246 public void IceWall_GrantsAtMost1Ap_OnlyWhenHolderFaster()
+PASS W4-TEST-CompoundBarrier_MeleeDefStacksOnRecast Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:267 public void CompoundBarrier_MeleeDefStacksOnRecast()
+PASS W4-TEST-LatticeBarrier_Reflects20PercentOfPrevented Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:306 public void LatticeBarrier_Reflects20PercentOfPrevented()
+PASS W4-TEST-Block_PriorityHitAfterBlock_IsMitigated Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:330 public void Block_PriorityHitAfterBlock_IsMitigated()
+PASS W4-TEST-SwapOut_ClearsBlocks_BenchDoesNotTickThem Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:356 public void SwapOut_ClearsBlocks_BenchDoesNotTickThem()
+PASS W4-TEST-WallTimers_TickBeforeStatusTicks_AndDotIgnoresActiveBlock Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:380 public void WallTimers_TickBeforeStatusTicks_AndDotIgnoresActiveBlock()
+PASS W4-TEST-Resolver_BlockedCastSafetyNet_PassNoApNoRechargeNoEffects Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:410 public void Resolver_BlockedCastSafetyNet_PassNoApNoRechargeNoEffects()
+PASS W4-TEST-AI_NeverQueuesBlockedCast Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:470 public void AI_NeverQueuesBlockedCast()
+PASS W4-TEST-MoveCatalog_RarityTypePoolsUnchanged Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:533 public void MoveCatalog_RarityTypePoolsUnchanged()
+PASS W4-TEST-IGNORE-SET Assets/Scripts/Combat/Tests/WallsBarriersTieredV1Tests.cs:234 move.resolveProfile.damage.ignoreMitigation = true;
+PASS W4-POOL-BAND wild pools checked=14 breaks=none
+PASS W4-POOL-TEST Assets/Scripts/Combat/Tests/CombatCsvIntegrityTests.cs:130 public void PlayableLearnPoolsFollowTheBodyBand()
+PASS W4-NO-DUAL playable secondary types set: none
+PASS W4-MODROW-43 Modifiers.csv:33 4.3-b,Wallbreaker,INIT,Active,Legendary,0,0,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,None,0,Priority + bypas
+PASS W4-MODROW-48 Modifiers.csv:136 4.8-a,Ignore Walls,AUG,Active,Epic,0,0,DamagingMelee|DamagingRanged,4.3-b|4.6-a,0,false,false,MeleeAtk,None,0,First hit 
+PASS W4-MODROW-46 Modifiers.csv:105 4.6-a,Slipstream,AUG,Active,Rare,20,35,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,None,0,20-35% chance to bypa
+PASS W4-MODROW-47 Modifiers.csv:106 4.7-a,Bleedthrough,AUG,Active,Epic,20,35,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,None,0,20-35% of damage pe
+PASS W4-MODROW-67a Modifiers.csv:122 6.7-a,Afterguard,TRG,Active,Uncommon,1,1,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,OnHit,1.0,After hit: grant
+PASS W4-MODROW-67b Modifiers.csv:123 6.7-b,Double Guard,TRG,Active,Rare,2,2,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,OnHit,1.0,After hit: grant a
+PASS W4-MODROW-67c Modifiers.csv:124 6.7-c,Threshold Guard,TRG,Active,Epic,15,25,DamagingMelee|DamagingRanged,,0,false,false,MeleeAtk,OnHit,1.0,After hit: gr
+PASS W4-HELD-D16 COMBAT_ISSUES_DECISION_BRIEF_V4.md:84 | D-16 | V3 §3 line 97 | Held | **held** | Not built. Report only | balance | engine |
+PASS W4-HELD-D20 COMBAT_ISSUES_DECISION_BRIEF_V4.md:85 | D-20 | V3 §3 line 101 | Held | **held** | Hammer has the 0.2 damage rider and cap 1.2, and no partner GainAP [C27] [C118] | balance | data-only if revived |
+PASS W4-HELD-D25 COMBAT_ISSUES_DECISION_BRIEF_V4.md:86 | D-25 / D-26 | V3 §3 lines 106–107 | Held / N/A | **held** | WP5 parked. No overcharge symbol in this pass | balance | engine if revived |
+PASS W4-HELD-D32 COMBAT_ISSUES_DECISION_BRIEF_V4.md:87 | D-32 | V3 §3 line 113 | Held | **held** | No Fragile Shell symbol [C118] | balance | engine if revived |
+PASS W4-D02-TEXT Docs/Combat/COMBAT_ISSUES_MASTER_V3.md:83 | **D-02** | Fight-length budget: how much of N's gain may shortening items give back? | A) None: shortening items must be offset; B) At most half; C) Anything down to today's live numbers | **A) None.** The HP package's fight-length gains must be kept in full. Any change that shortens fights (partner borrow, AP gifts, power raises, new 1 AP moves, riders that add damage or AP) must be fight-length-neutral, proven by sim, or carry an offsetting cost. B and C rejected. | Gate (M6): mid and late 1v1 and 2v2 by-turn-2 shares no higher than the N baseline: 1v1 `.382 / .331 / .191` (C0 / mid / late), 2v2 `.882 / .853 / .743`. Applies to: D-14 (AP Router gift), D-16 (borrow, held), D-28 (Low AP Burst +1 AP), PS-05 (`on_crit_bonus` `GainAP:1`, WP0a), D-10 (WP8 spark moves), and the WP8 zero-AP moves that add damage or AP (`lossless_spark`, a free power-32 hit; `trickle_charge`, an AP gift; Cronus 2026-11-01). **Exception (Cronus, t120u, 2026-11-01 7:40 PM CT):** `lossless_spark` and `trickle_charge` are measured and reported in SR-WP8 but not gated by M6, and have no fallback levers (Cronus judges them low-impact counters to stalled battles). **Exception (Cronus, 2026-11-06):** PS-05 `on_crit_bonus` (+1 AP per crit) is also measured and reported, not gated. The M6 rerun (WP0a section) failed all four gated cells by +0.4 to +0.6 points with every Chainling carrying it, and the 50% / once-per-turn / once-per-battle levers did not bring it under. | WP0a (PS-05), WP3, WP4, WP6, WP8 acceptance | **Decided (2026-11-01, Cronus)** |
+PASS W4-NO-FLAT-OPCODE MoveEnums.cs has no FlatArmor or ArmorFlat utility type
+PASS W4-NO-DEF-ASSET combat assets naming Defensive personality: none
+PASS W4-GECKO-OFF gilarime pool=['frost_shot', 'ice_wall', 'frost_shards', 'chilling_retort', 'cryo_ray'] flagship=cryo_ray
+CHECK TALLY: 131 PASS / 0 FAIL / 131 claims

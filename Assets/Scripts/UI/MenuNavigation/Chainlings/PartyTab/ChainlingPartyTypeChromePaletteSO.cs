@@ -8,7 +8,7 @@ namespace SignalJam.UI.MenuNavigation.PartyTab
     [CreateAssetMenu(
         fileName = "ChainlingPartyTypeChromePalette",
         menuName = "Chainbound/UI/Party Tab Type Chrome Palette")]
-    public sealed class ChainlingPartyTypeChromePaletteSO : ScriptableObject
+    public sealed class ChainlingPartyTypeChromePaletteSO : ScriptableObject, IChainlingTypeChromePalette
     {
         [Serializable]
         public struct TypeChromeEntry

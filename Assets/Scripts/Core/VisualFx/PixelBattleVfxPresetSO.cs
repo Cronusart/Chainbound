@@ -25,6 +25,8 @@ namespace SignalJam.VisualFx
 
         [Header("Pixel Style")]
         [SerializeField] private PixelBattleVfxStyleSO style;
+        [Tooltip("Samples one virtual pixel per source texel of the frame canvas (shader _PixelCells = 0), so palette art keeps its own pixel grid at any canvas size. Style and multiplier are ignored when on.")]
+        [SerializeField] private bool nativePixelGrid;
         [Min(0.125f)]
         [SerializeField] private float pixelCellMultiplier = 1f;
         [Min(0f)]
@@ -50,6 +52,7 @@ namespace SignalJam.VisualFx
         public bool OverridesSourceTexture => overrideSourceTexture && sourceTextureOverride != null;
         public Texture SourceTextureOverride => sourceTextureOverride;
         public PixelBattleVfxStyleSO Style => style;
+        public bool NativePixelGrid => nativePixelGrid;
         public float PixelCellMultiplier => pixelCellMultiplier;
         public Color Tint => tint;
         public float EmissionStrength => emissionStrength;
@@ -113,8 +116,14 @@ namespace SignalJam.VisualFx
                 targetMaterial.SetFloat(EmissionStrengthId, emissionStrength);
         }
 
-        private float ResolvePixelCells()
+        /// <summary>
+        /// Shader pixel-cell density. Zero selects the native source grid (one virtual pixel per texel).
+        /// </summary>
+        public float ResolvePixelCells()
         {
+            if (nativePixelGrid)
+                return 0f;
+
             float baseCells = style != null ? style.BasePixelCells : 16f;
             return Mathf.Max(1f, baseCells * pixelCellMultiplier);
         }

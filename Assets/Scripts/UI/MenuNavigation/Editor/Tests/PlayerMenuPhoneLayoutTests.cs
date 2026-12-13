@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Chainbound.Combat;
 using NUnit.Framework;
 using TMPro;
@@ -16,6 +17,9 @@ namespace SignalJam.UI.MenuNavigation.Editor.Tests
     public sealed class PlayerMenuPhoneLayoutTests
     {
         private const string InventoryPath = "Assets/Prefabs/UI/PlayerMenu/InventoryView.prefab";
+        private const string ShopPath = "Assets/Prefabs/UI/PlayerMenu/RamShopView.prefab";
+        // The HUD's top-centre notch: content under it ends at this fraction of the screen height.
+        private const float NotchBottom = 0.889f;
         private const string ListArea = "SafeContent/ListPanel/ItemListArea";
         private const string DetailFrame = "SafeContent/ListPanel/ItemDetailArea/ItemDescriptionFrame";
         private static readonly Vector2[] PhoneCanvases = { new Vector2(2670f, 1200f), new Vector2(2387f, 1342f), new Vector2(2756f, 1163f) };
@@ -136,6 +140,117 @@ namespace SignalJam.UI.MenuNavigation.Editor.Tests
                     Object.DestroyImmediate(host);
                 }
             }
+        }
+
+        /// <summary>
+        /// The RAM shop with the five-tier USD ladder and Rog's request: the five cards sit side by side inside their row
+        /// without overlapping, the featured card is the widest, and every label on every card fits without being cut.
+        /// </summary>
+        [Test]
+        public void RamShop_FivePacksAndTheirTextFitAtAnyPhoneShape()
+        {
+            foreach (Vector2 size in PhoneCanvases)
+            {
+                GameObject host = PlaceShop(size, out RectTransform hostRect, out RamShopScreen shop);
+                try
+                {
+                    shop.ApplyOpenRequest(new RamShopOpenRequest { TargetRam = 1000, SpeakerName = "Rog", ReasonLine = "VARIANT FOR KITSAUTO" });
+                    shop.PreviewCatalog(LadderCatalog());
+                    var row = (RectTransform)shop.transform.GetComponentsInChildren<Transform>(true).Single(t => t.name == "BundleRow");
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(row);
+
+                    RamBundleCardPresenter[] cards = row.GetComponentsInChildren<RamBundleCardPresenter>(false);
+                    Assert.That(cards.Length, Is.EqualTo(5), size + ": one card per pack");
+                    Rect rowRect = RectIn(hostRect, row);
+                    var rects = cards.Select(card => RectIn(hostRect, card.transform)).ToList();
+                    for (int i = 0; i < rects.Count; i++)
+                    {
+                        Assert.That(Inside(rowRect, rects[i]), Is.True, size + " " + cards[i].Sku + " inside the row");
+                        for (int j = i + 1; j < rects.Count; j++)
+                            Assert.That(rects[i].Overlaps(rects[j]), Is.False, size + " " + cards[i].Sku + " overlaps " + cards[j].Sku);
+                    }
+
+                    int featured = System.Array.FindIndex(cards, card => card.Featured);
+                    Assert.That(rects[featured].width, Is.GreaterThan(rects[(featured + 1) % rects.Count].width), size + ": the featured card is wider");
+                    Assert.That(cards.Single(card => card.Model.CoversRequest).Sku, Is.EqualTo("ram_t3"));
+
+                    var cut = new List<string>();
+                    foreach (RamBundleCardPresenter card in cards)
+                    {
+                        foreach (TMP_Text label in card.GetComponentsInChildren<TMP_Text>(false))
+                        {
+                            if (string.IsNullOrEmpty(label.text)) continue;
+                            label.ForceMeshUpdate();
+                            if (label.isTextTruncated || label.isTextOverflowing)
+                                cut.Add(card.Sku + "/" + label.name + " '" + label.text + "'");
+                        }
+                    }
+
+                    Assert.That(cut, Is.Empty, size + ": cut off: " + string.Join(", ", cut));
+                }
+                finally
+                {
+                    Object.DestroyImmediate(host);
+                }
+            }
+        }
+
+        /// <summary>The shop's header and signal bar end below the HUD's top-centre notch at every phone shape.</summary>
+        [Test]
+        public void RamShop_HeaderClearsTheNotchAtAnyPhoneShape()
+        {
+            foreach (Vector2 size in PhoneCanvases)
+            {
+                GameObject host = PlaceShop(size, out RectTransform hostRect, out RamShopScreen shop);
+                try
+                {
+                    float limit = hostRect.rect.yMin + NotchBottom * hostRect.rect.height + 0.5f;
+                    foreach (string part in new[] { "RamHeader", "TopSignal" })
+                    {
+                        Transform node = shop.GetComponentsInChildren<Transform>(true).Single(t => t.name == part);
+                        Assert.That(RectIn(hostRect, node).yMax, Is.LessThanOrEqualTo(limit), size + ": " + part + " under the notch");
+                    }
+                }
+                finally
+                {
+                    Object.DestroyImmediate(host);
+                }
+            }
+        }
+
+        private static RamCatalog LadderCatalog()
+        {
+            var catalog = new RamCatalog { checkoutAvailable = true, authoritativeBalance = "0" };
+            (string sku, int ram, long cents)[] tiers =
+            {
+                ("ram_t1", 100, 99), ("ram_t2", 525, 499), ("ram_t3", 1100, 999), ("ram_t4", 2300, 1999), ("ram_t5", 6250, 4999),
+            };
+            foreach (var tier in tiers)
+            {
+                var bundle = new RamBundle { sku = tier.sku, displayName = tier.sku, ramAmount = tier.ram.ToString(), usdPriceCents = tier.cents };
+                // Indicative SOL at a long-tail price (~$15): the longest note the shop will show.
+                bundle.prices.Add(new RamTender { tender = "SOL", atomicAmount = (tier.cents * 666667L).ToString(), decimals = 9, indicative = true });
+                catalog.bundles.Add(bundle);
+            }
+
+            return catalog;
+        }
+
+        private static GameObject PlaceShop(Vector2 size, out RectTransform hostRect, out RamShopScreen shop)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ShopPath);
+            Assert.That(prefab, Is.Not.Null, ShopPath);
+            var host = new GameObject("PhoneCanvas", typeof(RectTransform), typeof(Canvas));
+            host.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            hostRect = (RectTransform)host.transform;
+            hostRect.sizeDelta = size;
+            GameObject view = Object.Instantiate(prefab, hostRect, false);
+            var viewRect = (RectTransform)view.transform;
+            viewRect.anchorMin = Vector2.zero;
+            viewRect.anchorMax = Vector2.one;
+            viewRect.offsetMin = viewRect.offsetMax = Vector2.zero;
+            shop = view.GetComponent<RamShopScreen>();
+            return host;
         }
 
         [System.Serializable]

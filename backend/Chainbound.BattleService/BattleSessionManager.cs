@@ -91,15 +91,15 @@ public sealed class BattleSessionManager
         }
 
         uint seed = unchecked((uint)RandomNumberGenerator.GetInt32(1, int.MaxValue));
+        AuthorityLoadoutSnapshot loadout = await _gateway.GetLoadoutAsync(owner.ProfileId, now, cancellationToken);
         ManifestEncounter encounter = _catalog.ResolveEncounter(
             request.ZoneId,
             request.NarrativeEncounterId,
             seed,
-            now);
+            now, loadout.EncounterFavorPoints);
         bool rewardsDisabled = string.Equals(_options.BattleRewardMode, "off", StringComparison.Ordinal);
         bool rewardEligible = !rewardsDisabled &&
             await _gateway.IsNarrativeRewardEligibleAsync(owner.ProfileId, encounter, cancellationToken);
-        AuthorityLoadoutSnapshot loadout = await _gateway.GetLoadoutAsync(owner.ProfileId, now, cancellationToken);
         List<CombatVitalSnapshot> partyVitals = await _gateway.GetPartyVitalsAsync(owner.ProfileId, cancellationToken);
         Guid battleId = Guid.NewGuid();
         string rewardTier = rewardEligible ? encounter.RewardTier : BattleRewardTier.None;
@@ -125,6 +125,10 @@ public sealed class BattleSessionManager
                 HeadItemId = loadout.HeadItemId,
                 BodyItemId = loadout.BodyItemId,
                 GearEffects = loadout.GearEffects,
+                EncounterFavorPoints = loadout.EncounterFavorPoints,
+                MaterialFindPercent = loadout.MaterialFindPercent,
+                PartyXpPercent = loadout.PartyXpPercent,
+                BenchSharePoints = loadout.BenchSharePoints,
                 AuthorityUnixMilliseconds = now,
             },
             State = BuildInitialState(encounter, request.ZoneId, partyVitals, seed),
@@ -461,6 +465,8 @@ public sealed class BattleSessionManager
             RewardConfigHash = session.RewardConfigHash,
             TerminalOutcome = session.TerminalOutcome,
             CaptureScannerRating = session.LockedLoadout.GearEffects.ScanRating,
+            PartyXpPercent = session.LockedLoadout.PartyXpPercent,
+            BenchSharePoints = session.LockedLoadout.BenchSharePoints,
             CaptureLowHpThresholdBasisPoints = session.LockedLoadout.GearEffects.ScanRating > 0
                 ? _catalog.Balance.LowHpThresholdBasisPoints
                 : 0,
@@ -556,6 +562,7 @@ public sealed class BattleSessionManager
             return Rejected("implausible_terminal_claim", plausibilityError);
         }
 
+        nextState.DefeatLootOutcome = terminalOutcome;
         int nextVersion = session.StateVersion + 1;
         long nextExpiry = _time.RequireUnixMilliseconds() + (long)_options.BattleResumeWindow.TotalMilliseconds;
         JsonElement persisted = await _gateway.CommitActionStepAsync(
@@ -696,6 +703,7 @@ public sealed class BattleSessionManager
             bool battleContinues;
             if (kind is CaptureOutcomeKind.Locked or CaptureOutcomeKind.Escaped)
             {
+                target.ExcludedFromDefeatLoot = true;
                 target.IsRemoved = true;
                 target.IsActive = false;
                 AuthoritativeBattleTarget? replacement = session.State.Targets.FirstOrDefault(x => !x.IsRemoved && !x.IsActive && x.CaptureContext.CurrentHp > 0);
@@ -735,6 +743,7 @@ public sealed class BattleSessionManager
                     ? BattleTerminalOutcome.Capture
                     : BattleTerminalOutcome.Defeat
                 : null;
+            session.State.DefeatLootOutcome = terminalOutcome ?? "";
             JsonElement grant = await _gateway.FinalizeCaptureAttemptAsync(
                 session,
                 attemptId,
@@ -1189,9 +1198,10 @@ public sealed class BattleSessionManager
 
         for (int i = 0; i < state.Targets.Count; i++)
         {
+            if (state.Targets[i].ExcludedFromDefeatLoot) continue;
             CombatVitalSnapshot? targetVital = normalized.FirstOrDefault(v =>
                 v.TeamIndex == 1 &&
-                (v.RosterIndex == i || string.Equals(v.EntityId, state.Targets[i].TargetId, StringComparison.Ordinal)));
+                v.RosterIndex == i);
             if (targetVital == null)
                 continue;
             state.Targets[i].CaptureContext.CurrentHp = Math.Clamp(

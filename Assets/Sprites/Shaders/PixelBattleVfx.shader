@@ -6,9 +6,16 @@ Shader "SignalJam/VFX/PixelBattleVfx"
         [HDR] _Color ("Tint Color", Color) = (1, 1, 1, 1)
 
         [Header(Pixel Grid)]
-        _PixelCells ("Pixel Cells", Range(1, 128)) = 16
+        // 0 = native grid: one virtual pixel per source texel of the frame canvas.
+        _PixelCells ("Pixel Cells (0 = Native Source Grid)", Range(0, 128)) = 16
         _PixelCanvasSize ("Pixel Canvas Size (Pixels)", Vector) = (0, 0, 0, 0)
         _PosterizeSteps ("Posterize Steps (0 = Off)", Float) = 0
+
+        [Header(Palette)]
+        // Palette Exact: rgb = source x tint x vertex colour (no emission or posterize), and
+        // alpha becomes a 4x4 ordered dither in sprite-pixel space, so every drawn pixel keeps
+        // a palette colour while fades still read.
+        [ToggleUI] _PaletteExact ("Palette Exact (Dithered Alpha)", Float) = 0
 
         [Header(Alpha)]
         _AlphaCutoff ("Alpha Cutoff", Range(0, 1)) = 0.01
@@ -83,6 +90,7 @@ Shader "SignalJam/VFX/PixelBattleVfx"
                 float _PixelCells;
                 float4 _PixelCanvasSize;
                 float _PosterizeSteps;
+                float _PaletteExact;
                 float _AlphaCutoff;
                 float _DissolveAmount;
                 float _DissolveFeather;
@@ -122,16 +130,29 @@ Shader "SignalJam/VFX/PixelBattleVfx"
                 return max(inferredCanvasSize, float2(1.0, 1.0));
             }
 
-            float2 PixelGridUv(float2 localUv)
+            // Returns the snapped frame UV and, through pixelCell, the integer virtual-pixel
+            // coordinate that the ordered dither is keyed on.
+            float2 PixelGridUv(float2 localUv, out float2 pixelCell)
             {
                 float2 canvasSize = ResolvePixelCanvasSize();
+                float2 clampedUv = min(saturate(localUv), 1.0 - 0.0001);
+
+                if (_PixelCells < 0.5)
+                {
+                    // Native grid: one virtual pixel per source texel, sampled at the texel centre,
+                    // so every canvas size (47, 64, 96 px...) maps 1:1 with no dropped or doubled columns.
+                    float2 nativeCells = max(round(canvasSize), float2(1.0, 1.0));
+                    pixelCell = floor(clampedUv * nativeCells);
+                    return (pixelCell + 0.5) / nativeCells;
+                }
+
                 float cellsX = max(_PixelCells, 1.0);
                 // _PixelCells is the horizontal density. Deriving the vertical
                 // count keeps each virtual pixel square on rectangular canvases.
                 float cellsY = max(1.0, round(cellsX * canvasSize.y / max(canvasSize.x, 1.0)));
                 float2 cells = float2(cellsX, cellsY);
-                float2 clampedUv = min(saturate(localUv), 1.0 - 0.0001);
-                return (floor(clampedUv * cells) + 0.45) / cells;
+                pixelCell = floor(clampedUv * cells);
+                return (pixelCell + 0.45) / cells;
             }
 
             float3 Posterize(float3 color)
@@ -141,6 +162,24 @@ Shader "SignalJam/VFX/PixelBattleVfx"
                     return color;
 
                 return floor(saturate(color) * steps + 0.5) / steps;
+            }
+
+            // 2x2 Bayer index for binary coordinates: (0,0)=0 (1,0)=2 (0,1)=3 (1,1)=1.
+            float Bayer2(float2 bit)
+            {
+                return 2.0 * abs(bit.x - bit.y) + bit.y;
+            }
+
+            // 4x4 Bayer threshold in (0, 1), keyed on the virtual pixel so the pattern
+            // stays locked to the sprite's own pixels when it moves, scales or mirrors.
+            // Arithmetic form (no arrays or integer ops) so it compiles the same on GLES and Vulkan.
+            float BayerThreshold(float2 pixelCell)
+            {
+                float2 p = fmod(abs(pixelCell), 4.0);
+                float2 lowBit = fmod(p, 2.0);
+                float2 highBit = floor(p * 0.5);
+                float index = 4.0 * Bayer2(lowBit) + Bayer2(highBit);
+                return (index + 0.5) / 16.0;
             }
 
             Varyings vert(Attributes input)
@@ -157,7 +196,8 @@ Shader "SignalJam/VFX/PixelBattleVfx"
 
             half4 frag(Varyings input) : SV_Target
             {
-                float2 snappedLocalUv = PixelGridUv(input.localUv);
+                float2 pixelCell;
+                float2 snappedLocalUv = PixelGridUv(input.localUv, pixelCell);
                 float2 sourceUv = snappedLocalUv * _MainTex_ST.xy + _MainTex_ST.zw;
                 half4 source = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, sourceUv);
                 half4 color = source * input.color * _Color;
@@ -169,6 +209,15 @@ Shader "SignalJam/VFX/PixelBattleVfx"
                     float noise = ValueNoise(noiseUv);
                     float feather = max(_DissolveFeather, 0.001);
                     color.a *= smoothstep(_DissolveAmount - feather, _DissolveAmount + feather, noise);
+                }
+
+                if (_PaletteExact > 0.5)
+                {
+                    // Hard-edged pixels only: partial coverage becomes an ordered dither,
+                    // and colour is never boosted, posterized or blended with the background.
+                    clip(color.a - max(_AlphaCutoff, 0.001));
+                    clip(color.a - BayerThreshold(pixelCell));
+                    return half4(color.rgb, 1.0);
                 }
 
                 clip(color.a - _AlphaCutoff);

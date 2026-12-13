@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1800" viewBox="0 0 2800 1800">
+<rect width="100%" height="100%" fill="rgb(236,230,216)"/>
+<rect x="0.0" y="0.0" width="2800.0" height="110.0" fill="rgb(44,40,36)" stroke="rgb(44,40,36)" stroke-width="0"/>
+<rect x="0.0" y="110.0" width="2800.0" height="4.0" fill="rgb(212,160,86)" stroke="rgb(212,160,86)" stroke-width="0"/>
+<text x="48.0" y="33.6" font-size="22" font-weight="700" fill="rgb(212,160,86)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">CHAINBOUND  ·  SEWERS</text>
+<text x="48.0" y="84.4" font-size="48" font-weight="700" fill="rgb(236,230,216)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">ISO  MASSING  —  FULL MAP  (PROPOSAL / ROUGH DRAFT)</text>
+<text x="2752.0" y="33.2" font-size="14" font-weight="500" fill="rgb(200,190,174)" text-anchor="end" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Programmatic isometric block-out. Topology is the source of truth.</text>
+<text x="2752.0" y="55.2" font-size="14" font-weight="500" fill="rgb(200,190,174)" text-anchor="end" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Color-coded tiers. T4 is offset sideways off the falls axis.</text>
+<text x="2752.0" y="77.2" font-size="14" font-weight="500" fill="rgb(200,190,174)" text-anchor="end" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Academy basement is a disconnected inset, not a player path.</text>
+<polygon points="1235.2,147.6 1324.8,192.4 1324.8,223.2 1235.2,178.4" fill="rgb(121,102,71)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1397.6,156.0 1324.8,192.4 1324.8,223.2 1397.6,186.8" fill="rgb(152,128,90)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1308.0,111.2 1397.6,156.0 1324.8,192.4 1235.2,147.6" fill="rgb(196,165,116)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<text x="1316.4" y="133.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">LOOM LAB</text>
+<polygon points="1358.4,223.4 1420.0,254.2 1420.0,265.2 1358.4,234.4" fill="rgb(115,73,59)" stroke="rgb(140,70,50)" stroke-width="1"/>
+<polygon points="1481.6,223.4 1420.0,254.2 1420.0,265.2 1481.6,234.4" fill="rgb(145,92,74)" stroke="rgb(140,70,50)" stroke-width="1"/>
+<polygon points="1420.0,192.6 1481.6,223.4 1420.0,254.2 1358.4,223.4" fill="rgb(186,118,96)" stroke="rgb(140,70,50)" stroke-width="2"/>
+<text x="1420.0" y="209.4" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">LID</text>
+<polygon points="1123.2,354.7 1268.8,427.5 1268.8,430.8 1123.2,358.0" fill="rgb(55,80,69)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="1448.0,337.9 1268.8,427.5 1268.8,430.8 1448.0,341.2" fill="rgb(70,101,87)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="1302.4,265.1 1448.0,337.9 1268.8,427.5 1123.2,354.7" fill="rgb(90,130,112)" stroke="rgb(60,95,85)" stroke-width="2"/>
+<polygon points="1106.4,324.4 1162.4,352.4 1162.4,383.2 1106.4,355.2" fill="rgb(115,73,59)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1352.8,257.2 1162.4,352.4 1162.4,383.2 1352.8,288.0" fill="rgb(145,92,74)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1296.8,229.2 1352.8,257.2 1162.4,352.4 1106.4,324.4" fill="rgb(186,118,96)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="1302.4,372.0 1386.4,414.0 1386.4,444.8 1302.4,402.8" fill="rgb(119,81,68)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1470.4,372.0 1386.4,414.0 1386.4,444.8 1470.4,402.8" fill="rgb(149,102,86)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1386.4,330.0 1470.4,372.0 1386.4,414.0 1302.4,372.0" fill="rgb(192,131,111)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<text x="1219.6" y="282.8" font-size="22" font-weight="700" fill="rgb(36,34,32)" text-anchor="end" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T1  UPPER DRAINS</text>
+<text x="1386.4" y="364.0" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">plate</text>
+<polygon points="1078.4,483.6 1302.4,483.6 1302.4,518.8 1078.4,518.8" fill="rgb(60,91,81)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<ellipse cx="1190.4" cy="483.6" rx="112.0" ry="56.0" fill="rgb(86,130,116)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="913.2,400.4 1014.0,450.8 1014.0,483.8 913.2,433.4" fill="rgb(63,88,79)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1114.8,400.4 1014.0,450.8 1014.0,483.8 1114.8,433.4" fill="rgb(79,110,100)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1014.0,350.0 1114.8,400.4 1014.0,450.8 913.2,400.4" fill="rgb(102,142,129)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="1260.4,574.0 1361.2,624.4 1361.2,657.4 1260.4,607.0" fill="rgb(63,88,79)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1462.0,574.0 1361.2,624.4 1361.2,657.4 1462.0,607.0" fill="rgb(79,110,100)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1361.2,523.6 1462.0,574.0 1361.2,624.4 1260.4,574.0" fill="rgb(102,142,129)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="972.0,566.6 1072.8,617.0 1072.8,628.0 972.0,577.6" fill="rgb(105,80,55)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1123.2,591.8 1072.8,617.0 1072.8,628.0 1123.2,602.8" fill="rgb(132,101,70)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1022.4,541.4 1123.2,591.8 1072.8,617.0 972.0,566.6" fill="rgb(170,130,90)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<text x="1190.4" y="475.6" font-size="22" font-weight="700" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T2  HUB</text>
+<text x="1014.0" y="394.4" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">PUMP</text>
+<text x="1361.2" y="568.0" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">LOCKS</text>
+<text x="1047.6" y="573.2" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">DOCK</text>
+<polygon points="815.2,669.1 927.2,725.1 927.2,728.4 815.2,672.4" fill="rgb(55,80,69)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="1072.8,652.3 927.2,725.1 927.2,728.4 1072.8,655.6" fill="rgb(70,101,87)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="960.8,596.3 1072.8,652.3 927.2,725.1 815.2,669.1" fill="rgb(90,130,112)" stroke="rgb(60,95,85)" stroke-width="2"/>
+<polygon points="815.2,634.8 949.6,702.0 949.6,728.4 815.2,661.2" fill="rgb(75,85,49)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1089.6,632.0 949.6,702.0 949.6,728.4 1089.6,658.4" fill="rgb(95,107,62)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="955.2,564.8 1089.6,632.0 949.6,702.0 815.2,634.8" fill="rgb(122,138,80)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="731.2,665.6 888.0,744.0 888.0,770.4 731.2,692.0" fill="rgb(83,92,60)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="955.2,710.4 888.0,744.0 888.0,770.4 955.2,736.8" fill="rgb(105,116,75)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="798.4,632.0 955.2,710.4 888.0,744.0 731.2,665.6" fill="rgb(135,149,97)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="585.6,598.4 697.6,654.4 697.6,680.8 585.6,624.8" fill="rgb(75,85,49)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="809.6,598.4 697.6,654.4 697.6,680.8 809.6,624.8" fill="rgb(95,107,62)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="697.6,542.4 809.6,598.4 697.6,654.4 585.6,598.4" fill="rgb(122,138,80)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<text x="944.4" y="627.4" font-size="22" font-weight="700" fill="rgb(36,34,32)" text-anchor="end" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T3  RAFT</text>
+<text x="843.2" y="682.0" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">DIVERTER</text>
+<text x="697.6" y="592.4" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">BRANCH A</text>
+<polygon points="876.8,760.8 932.8,788.8 932.8,837.2 876.8,809.2" fill="rgb(55,80,69)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="988.8,760.8 932.8,788.8 932.8,837.2 988.8,809.2" fill="rgb(70,101,87)" stroke="rgb(60,95,85)" stroke-width="1"/>
+<polygon points="932.8,732.8 988.8,760.8 932.8,788.8 876.8,760.8" fill="rgb(90,130,112)" stroke="rgb(60,95,85)" stroke-width="2"/>
+<text x="972.8" y="743.6" font-size="16" font-weight="500" fill="rgb(120,70,40)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">FALLS</text>
+<text x="972.8" y="758.4" font-size="12" font-weight="500" fill="rgb(120,70,40)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">one-way drop</text>
+<polygon points="1056.0,816.6 1336.0,956.6 1336.0,994.0 1056.0,854.0" fill="rgb(59,62,66)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1588.0,830.6 1336.0,956.6 1336.0,994.0 1588.0,868.0" fill="rgb(74,78,84)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1308.0,690.6 1588.0,830.6 1336.0,956.6 1056.0,816.6" fill="rgb(96,100,108)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="1235.2,719.8 1333.2,768.8 1333.2,804.0 1235.2,755.0" fill="rgb(68,71,75)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1417.2,726.8 1333.2,768.8 1333.2,804.0 1417.2,762.0" fill="rgb(85,90,95)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1319.2,677.8 1417.2,726.8 1333.2,768.8 1235.2,719.8" fill="rgb(110,116,122)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="1411.6,794.4 1478.8,828.0 1478.8,854.4 1411.6,820.8" fill="rgb(142,140,133)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1540.4,797.2 1478.8,828.0 1478.8,854.4 1540.4,823.6" fill="rgb(179,176,168)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1473.2,763.6 1540.4,797.2 1478.8,828.0 1411.6,794.4" fill="rgb(230,226,216)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<text x="1322.0" y="803.6" font-size="22" font-weight="700" fill="rgb(239,231,214)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T4  DEEP WORKS</text>
+<text x="1326.2" y="717.3" font-size="12" font-weight="500" fill="rgb(239,231,214)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">pumps</text>
+<text x="1476.0" y="789.8" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">portal</text>
+<polygon points="1350.0,1002.6 1602.0,1128.6 1602.0,1177.0 1350.0,1051.0" fill="rgb(53,54,63)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1854.0,1002.6 1602.0,1128.6 1602.0,1177.0 1854.0,1051.0" fill="rgb(67,68,79)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<polygon points="1602.0,876.6 1854.0,1002.6 1602.0,1128.6 1350.0,1002.6" fill="rgb(86,88,102)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<polygon points="1557.2,985.0 1646.8,985.0 1646.8,1002.6 1557.2,1002.6" fill="rgb(105,105,98)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<ellipse cx="1602.0" cy="985.0" rx="44.8" ry="22.4" fill="rgb(150,150,140)" stroke="rgb(36,34,32)" stroke-width="2"/>
+<text x="1602.0" y="986.6" font-size="22" font-weight="700" fill="rgb(239,231,214)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">CAVERN  (space only)</text>
+<text x="1602.0" y="979.0" font-size="12" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">clog</text>
+<text x="1602.0" y="1031.8" font-size="14" font-weight="500" fill="rgb(240,200,180)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">NO EXIT TO ACADEMY</text>
+<polygon points="2120.0,669.8 2288.0,753.8 2288.0,789.0 2120.0,705.0" fill="rgb(143,137,124)" stroke="rgb(140,110,70)" stroke-width="1"/>
+<polygon points="2400.0,697.8 2288.0,753.8 2288.0,789.0 2400.0,733.0" fill="rgb(180,173,156)" stroke="rgb(140,110,70)" stroke-width="1"/>
+<polygon points="2232.0,613.8 2400.0,697.8 2288.0,753.8 2120.0,669.8" fill="rgb(232,222,200)" stroke="rgb(140,110,70)" stroke-width="2"/>
+<text x="2260.0" y="667.8" font-size="16" font-weight="500" fill="rgb(36,34,32)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">ACADEMY BASEMENT</text>
+<text x="2260.0" y="699.4" font-size="12" font-weight="500" fill="rgb(160,110,60)" text-anchor="middle" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">related space  ·  not a path</text>
+<rect x="48.0" y="1540.0" width="2700.0" height="220.0" fill="rgb(250,246,236)" stroke="rgb(36,34,32)" stroke-width="2" rx="8" ry="8"/>
+<text x="64.0" y="1574.8" font-size="26" font-weight="700" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">COLOR KEY  ·  FLOW  ·  NOTES</text>
+<rect x="64.0" y="1594.0" width="22.0" height="14.0" fill="rgb(196,165,116)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="94.0" y="1605.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Loomville (outside)</text>
+<rect x="424.0" y="1594.0" width="22.0" height="14.0" fill="rgb(186,118,96)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="454.0" y="1605.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T1 Upper Drains</text>
+<rect x="784.0" y="1594.0" width="22.0" height="14.0" fill="rgb(86,130,116)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="814.0" y="1605.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T2 Hub Cistern</text>
+<rect x="1144.0" y="1594.0" width="22.0" height="14.0" fill="rgb(122,138,80)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="1174.0" y="1605.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T3 Raft / Falls</text>
+<rect x="64.0" y="1622.0" width="22.0" height="14.0" fill="rgb(96,100,108)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="94.0" y="1633.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">T4 Deep Works</text>
+<rect x="424.0" y="1622.0" width="22.0" height="14.0" fill="rgb(86,88,102)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="454.0" y="1633.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Cavern (space)</text>
+<rect x="784.0" y="1622.0" width="22.0" height="14.0" fill="rgb(232,222,200)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="814.0" y="1633.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Academy basement (inset)</text>
+<rect x="1144.0" y="1622.0" width="22.0" height="14.0" fill="rgb(90,130,112)" stroke="rgb(36,34,32)" stroke-width="1"/>
+<text x="1174.0" y="1633.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Water / sewage</text>
+<text x="1600.0" y="1605.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Flow: lid -&gt; T1 -&gt; T2 -&gt; raft -&gt; diverter B -&gt; falls -&gt; T4 -&gt; cavern.</text>
+<text x="1600.0" y="1629.2" font-size="14" font-weight="500" fill="rgb(36,34,32)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">Return: T4 lift -&gt; T2, T1 grate -&gt; lid. No sewer-to-Academy path.</text>
+<text x="1600.0" y="1651.6" font-size="12" font-weight="500" fill="rgb(120,78,36)" text-anchor="start" font-family="Barlow Condensed, Geist, DejaVu Sans, sans-serif">PROPOSAL / ROUGH DRAFT. Approximate relative scale, ~10 m per grid step.</text>
+</svg>

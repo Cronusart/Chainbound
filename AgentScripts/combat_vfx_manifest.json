@@ -1,0 +1,2749 @@
+{
+ "palette": "Resurrect 64",
+ "pixelsPerUnit": 12.8,
+ "strips": [
+  {
+   "id": "vfx_particles_bits",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_bits.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 4,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "bits"
+  },
+  {
+   "id": "vfx_particles_bubbles",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_bubbles.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 4,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "bubbles"
+  },
+  {
+   "id": "vfx_particles_coins",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_coins.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 4,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "coins"
+  },
+  {
+   "id": "vfx_particles_confetti",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_confetti.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 6,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "confetti"
+  },
+  {
+   "id": "vfx_particles_dust",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_dust.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 4,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "dust"
+  },
+  {
+   "id": "vfx_particles_embers",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_embers.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 4,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "embers"
+  },
+  {
+   "id": "vfx_particles_glints",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_glints.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 4,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "glints"
+  },
+  {
+   "id": "vfx_particles_hearts",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_hearts.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 2,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "hearts"
+  },
+  {
+   "id": "vfx_particles_pluses",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_pluses.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 2,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "pluses"
+  },
+  {
+   "id": "vfx_particles_shards",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_shards.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 4,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "shards"
+  },
+  {
+   "id": "vfx_particles_snow",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_snow.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 4,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "snow"
+  },
+  {
+   "id": "vfx_particles_sparks",
+   "path": "Assets/Sprites/Combat/VFX/Particles/vfx_particles_sparks.png",
+   "folder": "Particles",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 4,
+   "fps": 0,
+   "loop": false,
+   "kind": "particles",
+   "tag": "sparks"
+  },
+  {
+   "id": "vfx_role_apdrain",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_apdrain.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "apdrain"
+  },
+  {
+   "id": "vfx_role_apgain",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_apgain.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "apgain"
+  },
+  {
+   "id": "vfx_role_armor",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_armor.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 11,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "armor"
+  },
+  {
+   "id": "vfx_role_barrier",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_barrier.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "barrier"
+  },
+  {
+   "id": "vfx_role_buff",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_buff.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "buff"
+  },
+  {
+   "id": "vfx_role_cleanse",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_cleanse.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "cleanse"
+  },
+  {
+   "id": "vfx_role_debuff",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_debuff.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "debuff"
+  },
+  {
+   "id": "vfx_role_heal",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_heal.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "heal"
+  },
+  {
+   "id": "vfx_role_swap",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_swap.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 11,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "swap"
+  },
+  {
+   "id": "vfx_role_utility",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_utility.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 11,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "utility"
+  },
+  {
+   "id": "vfx_role_wall",
+   "path": "Assets/Sprites/Combat/VFX/Roles/vfx_role_wall.png",
+   "folder": "Roles",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 18,
+   "loop": false,
+   "kind": "role",
+   "tag": "wall"
+  },
+  {
+   "id": "vfx_shared_aura",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_aura.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "none"
+  },
+  {
+   "id": "vfx_shared_cast",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_cast.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "none"
+  },
+  {
+   "id": "vfx_shared_dash",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_dash.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "cast",
+   "tag": "none"
+  },
+  {
+   "id": "vfx_shared_impact",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_impact.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "none"
+  },
+  {
+   "id": "vfx_shared_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_impact_heavy.png",
+   "folder": "Shared",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "none"
+  },
+  {
+   "id": "vfx_shared_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_impact_multi.png",
+   "folder": "Shared",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "none"
+  },
+  {
+   "id": "vfx_shared_legacy_blast_l",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_blast_l.png",
+   "folder": "Shared",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 8,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "source": "prefab:PF_PixelBattle_ImpactBlast"
+  },
+  {
+   "id": "vfx_shared_legacy_blast_l2",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_blast_l2.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 8,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "source": "folder:impact_l_blast2"
+  },
+  {
+   "id": "vfx_shared_legacy_blast_m",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_blast_m.png",
+   "folder": "Shared",
+   "cell": [
+    47,
+    47
+   ],
+   "frames": 7,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "source": "prefab:PF_PixelBattle_ImpactBurst"
+  },
+  {
+   "id": "vfx_shared_legacy_chargeup",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_chargeup.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 8,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "source": "prefab:PF_PixelBattle_Chargeup"
+  },
+  {
+   "id": "vfx_shared_legacy_pulse_shot",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_pulse_shot.png",
+   "folder": "Shared",
+   "cell": [
+    96,
+    69
+   ],
+   "frames": 12,
+   "fps": 18.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source": "prefab:PF_PixelBattle_ProjectileBolt"
+  },
+  {
+   "id": "vfx_shared_legacy_quickjab",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_quickjab.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 8,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    3,
+    3,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "source": "prefab:PF_PixelBattle_QuickJab"
+  },
+  {
+   "id": "vfx_shared_legacy_quicklunge",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_quicklunge.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 8,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "source": "prefab:PF_PixelBattle_QuickLunge"
+  },
+  {
+   "id": "vfx_shared_legacy_slash_m",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_slash_m.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "source": "prefab:PF_PixelBattle_ImpactSlash"
+  },
+  {
+   "id": "vfx_shared_legacy_striker",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_striker.png",
+   "folder": "Shared",
+   "cell": [
+    96,
+    69
+   ],
+   "frames": 14,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "source": "prefab:PF_PixelBattle_StrikeSlash"
+  },
+  {
+   "id": "vfx_shared_legacy_striker_burst",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_striker_burst.png",
+   "folder": "Shared",
+   "cell": [
+    47,
+    71
+   ],
+   "frames": 6,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "source": "folder:baseline_striker:baseline_striker"
+  },
+  {
+   "id": "vfx_shared_legacy_wave_l",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_legacy_wave_l.png",
+   "folder": "Shared",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 9,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "source": "folder:impact_l_wave"
+  },
+  {
+   "id": "vfx_shared_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_projectile.png",
+   "folder": "Shared",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "none"
+  },
+  {
+   "id": "vfx_shared_strike",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_strike.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "none"
+  },
+  {
+   "id": "vfx_shared_strike_blunt",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_strike_blunt.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "none"
+  },
+  {
+   "id": "vfx_shared_strike_pierce",
+   "path": "Assets/Sprites/Combat/VFX/Shared/vfx_shared_strike_pierce.png",
+   "folder": "Shared",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "none"
+  },
+  {
+   "id": "vfx_sig_all_in",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_all_in.png",
+   "folder": "Signature",
+   "cell": [
+    144,
+    188
+   ],
+   "frames": 26,
+   "fps": 20,
+   "loop": false,
+   "kind": "signature",
+   "tag": "all_in"
+  },
+  {
+   "id": "vfx_sig_bean_beam",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_bean_beam.png",
+   "folder": "Signature",
+   "cell": [
+    64,
+    24
+   ],
+   "frames": 4,
+   "fps": 14,
+   "loop": true,
+   "kind": "signature",
+   "tag": "bean_beam"
+  },
+  {
+   "id": "vfx_sig_bean_sip",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_bean_sip.png",
+   "folder": "Signature",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 12,
+   "loop": false,
+   "kind": "signature",
+   "tag": "bean_sip"
+  },
+  {
+   "id": "vfx_sig_bit_rot",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_bit_rot.png",
+   "folder": "Signature",
+   "cell": [
+    128,
+    140
+   ],
+   "frames": 16,
+   "fps": 20,
+   "loop": false,
+   "kind": "signature",
+   "tag": "bit_rot"
+  },
+  {
+   "id": "vfx_sig_bot_swarm",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_bot_swarm.png",
+   "folder": "Signature",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 14,
+   "loop": false,
+   "kind": "signature",
+   "tag": "bot_swarm"
+  },
+  {
+   "id": "vfx_sig_chaos_strike",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_chaos_strike.png",
+   "folder": "Signature",
+   "cell": [
+    160,
+    156
+   ],
+   "frames": 24,
+   "fps": 22,
+   "loop": false,
+   "kind": "signature",
+   "tag": "chaos_strike"
+  },
+  {
+   "id": "vfx_sig_cryo_ray",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_cryo_ray.png",
+   "folder": "Signature",
+   "cell": [
+    96,
+    24
+   ],
+   "frames": 4,
+   "fps": 16,
+   "loop": true,
+   "kind": "signature",
+   "tag": "cryo_ray"
+  },
+  {
+   "id": "vfx_sig_data_scramble",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_data_scramble.png",
+   "folder": "Signature",
+   "cell": [
+    144,
+    156
+   ],
+   "frames": 26,
+   "fps": 20,
+   "loop": false,
+   "kind": "signature",
+   "tag": "data_scramble"
+  },
+  {
+   "id": "vfx_sig_dice",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_dice.png",
+   "folder": "Signature",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 11,
+   "fps": 16,
+   "loop": false,
+   "kind": "signature",
+   "tag": "dice"
+  },
+  {
+   "id": "vfx_sig_finish_burn",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_finish_burn.png",
+   "folder": "Signature",
+   "cell": [
+    160,
+    188
+   ],
+   "frames": 24,
+   "fps": 20,
+   "loop": false,
+   "kind": "signature",
+   "tag": "finish_burn"
+  },
+  {
+   "id": "vfx_sig_flame_charge",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_flame_charge.png",
+   "folder": "Signature",
+   "cell": [
+    96,
+    69
+   ],
+   "frames": 15,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "source": "prefab:PF_PixelBattle_FlameCharge"
+  },
+  {
+   "id": "vfx_sig_fork_storm",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_fork_storm.png",
+   "folder": "Signature",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 9,
+   "fps": 20,
+   "loop": false,
+   "kind": "signature",
+   "tag": "fork_storm"
+  },
+  {
+   "id": "vfx_sig_fuel_surge",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_fuel_surge.png",
+   "folder": "Signature",
+   "cell": [
+    128,
+    188
+   ],
+   "frames": 24,
+   "fps": 20,
+   "loop": false,
+   "kind": "signature",
+   "tag": "fuel_surge"
+  },
+  {
+   "id": "vfx_sig_hammer",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_hammer.png",
+   "folder": "Signature",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 10,
+   "fps": 20,
+   "loop": false,
+   "kind": "signature",
+   "tag": "hammer"
+  },
+  {
+   "id": "vfx_sig_jackpot",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_jackpot.png",
+   "folder": "Signature",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 11,
+   "fps": 16,
+   "loop": false,
+   "kind": "signature",
+   "tag": "jackpot"
+  },
+  {
+   "id": "vfx_sig_jackpot_slots",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_jackpot_slots.png",
+   "folder": "Signature",
+   "cell": [
+    160,
+    172
+   ],
+   "frames": 24,
+   "fps": 18,
+   "loop": false,
+   "kind": "signature",
+   "tag": "jackpot_slots"
+  },
+  {
+   "id": "vfx_sig_leverage_up",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_leverage_up.png",
+   "folder": "Signature",
+   "cell": [
+    144,
+    188
+   ],
+   "frames": 26,
+   "fps": 20,
+   "loop": false,
+   "kind": "signature",
+   "tag": "leverage_up"
+  },
+  {
+   "id": "vfx_sig_rail",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_rail.png",
+   "folder": "Signature",
+   "cell": [
+    96,
+    16
+   ],
+   "frames": 4,
+   "fps": 16,
+   "loop": true,
+   "kind": "signature",
+   "tag": "rail"
+  },
+  {
+   "id": "vfx_sig_shard_rain",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_shard_rain.png",
+   "folder": "Signature",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 10,
+   "fps": 16,
+   "loop": false,
+   "kind": "signature",
+   "tag": "shard_rain"
+  },
+  {
+   "id": "vfx_sig_viral_surge",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_viral_surge.png",
+   "folder": "Signature",
+   "cell": [
+    160,
+    156
+   ],
+   "frames": 24,
+   "fps": 20,
+   "loop": false,
+   "kind": "signature",
+   "tag": "viral_surge"
+  },
+  {
+   "id": "vfx_sig_voltage_rush",
+   "path": "Assets/Sprites/Combat/VFX/Signature/vfx_sig_voltage_rush.png",
+   "folder": "Signature",
+   "cell": [
+    128,
+    188
+   ],
+   "frames": 24,
+   "fps": 20,
+   "loop": false,
+   "kind": "signature",
+   "tag": "voltage_rush"
+  },
+  {
+   "id": "vfx_block_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Block/vfx_block_aura.png",
+   "folder": "Types/Block",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "block"
+  },
+  {
+   "id": "vfx_block_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Block/vfx_block_cast.png",
+   "folder": "Types/Block",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "block"
+  },
+  {
+   "id": "vfx_block_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Block/vfx_block_impact.png",
+   "folder": "Types/Block",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "block"
+  },
+  {
+   "id": "vfx_block_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Block/vfx_block_impact_heavy.png",
+   "folder": "Types/Block",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "block"
+  },
+  {
+   "id": "vfx_block_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Block/vfx_block_impact_multi.png",
+   "folder": "Types/Block",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "block"
+  },
+  {
+   "id": "vfx_block_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Block/vfx_block_legacy_impact.png",
+   "folder": "Types/Block",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source": "folder:impact_block_fallback"
+  },
+  {
+   "id": "vfx_block_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Block/vfx_block_projectile.png",
+   "folder": "Types/Block",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "block"
+  },
+  {
+   "id": "vfx_block_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Block/vfx_block_strike.png",
+   "folder": "Types/Block",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "block"
+  },
+  {
+   "id": "vfx_bot_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Bot/vfx_bot_aura.png",
+   "folder": "Types/Bot",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "bot"
+  },
+  {
+   "id": "vfx_bot_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Bot/vfx_bot_cast.png",
+   "folder": "Types/Bot",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "bot"
+  },
+  {
+   "id": "vfx_bot_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Bot/vfx_bot_impact.png",
+   "folder": "Types/Bot",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "bot"
+  },
+  {
+   "id": "vfx_bot_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Bot/vfx_bot_impact_heavy.png",
+   "folder": "Types/Bot",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "bot"
+  },
+  {
+   "id": "vfx_bot_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Bot/vfx_bot_impact_multi.png",
+   "folder": "Types/Bot",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "bot"
+  },
+  {
+   "id": "vfx_bot_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Bot/vfx_bot_legacy_impact.png",
+   "folder": "Types/Bot",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 8.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source": "prefab:Impact_Bot_Fallback"
+  },
+  {
+   "id": "vfx_bot_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Bot/vfx_bot_projectile.png",
+   "folder": "Types/Bot",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "bot"
+  },
+  {
+   "id": "vfx_bot_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Bot/vfx_bot_strike.png",
+   "folder": "Types/Bot",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "bot"
+  },
+  {
+   "id": "vfx_burned_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Burned/vfx_burned_aura.png",
+   "folder": "Types/Burned",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "burned"
+  },
+  {
+   "id": "vfx_burned_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Burned/vfx_burned_cast.png",
+   "folder": "Types/Burned",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "burned"
+  },
+  {
+   "id": "vfx_burned_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Burned/vfx_burned_impact.png",
+   "folder": "Types/Burned",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "burned"
+  },
+  {
+   "id": "vfx_burned_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Burned/vfx_burned_impact_heavy.png",
+   "folder": "Types/Burned",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "burned"
+  },
+  {
+   "id": "vfx_burned_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Burned/vfx_burned_impact_multi.png",
+   "folder": "Types/Burned",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "burned"
+  },
+  {
+   "id": "vfx_burned_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Burned/vfx_burned_legacy_impact.png",
+   "folder": "Types/Burned",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 8.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source": "prefab:Impact_Burned_Fallback"
+  },
+  {
+   "id": "vfx_burned_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Burned/vfx_burned_projectile.png",
+   "folder": "Types/Burned",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "burned"
+  },
+  {
+   "id": "vfx_burned_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Burned/vfx_burned_strike.png",
+   "folder": "Types/Burned",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "burned"
+  },
+  {
+   "id": "vfx_compressed_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Compressed/vfx_compressed_aura.png",
+   "folder": "Types/Compressed",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "compressed"
+  },
+  {
+   "id": "vfx_compressed_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Compressed/vfx_compressed_cast.png",
+   "folder": "Types/Compressed",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "compressed"
+  },
+  {
+   "id": "vfx_compressed_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Compressed/vfx_compressed_impact.png",
+   "folder": "Types/Compressed",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "compressed"
+  },
+  {
+   "id": "vfx_compressed_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Compressed/vfx_compressed_impact_heavy.png",
+   "folder": "Types/Compressed",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "compressed"
+  },
+  {
+   "id": "vfx_compressed_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Compressed/vfx_compressed_impact_multi.png",
+   "folder": "Types/Compressed",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "compressed"
+  },
+  {
+   "id": "vfx_compressed_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Compressed/vfx_compressed_legacy_impact.png",
+   "folder": "Types/Compressed",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "source": "folder:impact_compressed_fallback"
+  },
+  {
+   "id": "vfx_compressed_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Compressed/vfx_compressed_projectile.png",
+   "folder": "Types/Compressed",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "compressed"
+  },
+  {
+   "id": "vfx_compressed_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Compressed/vfx_compressed_strike.png",
+   "folder": "Types/Compressed",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "compressed"
+  },
+  {
+   "id": "vfx_encrypted_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Encrypted/vfx_encrypted_aura.png",
+   "folder": "Types/Encrypted",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "encrypted"
+  },
+  {
+   "id": "vfx_encrypted_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Encrypted/vfx_encrypted_cast.png",
+   "folder": "Types/Encrypted",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "encrypted"
+  },
+  {
+   "id": "vfx_encrypted_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Encrypted/vfx_encrypted_impact.png",
+   "folder": "Types/Encrypted",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "encrypted"
+  },
+  {
+   "id": "vfx_encrypted_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Encrypted/vfx_encrypted_impact_heavy.png",
+   "folder": "Types/Encrypted",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "encrypted"
+  },
+  {
+   "id": "vfx_encrypted_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Encrypted/vfx_encrypted_impact_multi.png",
+   "folder": "Types/Encrypted",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "encrypted"
+  },
+  {
+   "id": "vfx_encrypted_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Encrypted/vfx_encrypted_projectile.png",
+   "folder": "Types/Encrypted",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "encrypted"
+  },
+  {
+   "id": "vfx_encrypted_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Encrypted/vfx_encrypted_strike.png",
+   "folder": "Types/Encrypted",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "encrypted"
+  },
+  {
+   "id": "vfx_forked_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Forked/vfx_forked_aura.png",
+   "folder": "Types/Forked",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "forked"
+  },
+  {
+   "id": "vfx_forked_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Forked/vfx_forked_cast.png",
+   "folder": "Types/Forked",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "forked"
+  },
+  {
+   "id": "vfx_forked_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Forked/vfx_forked_impact.png",
+   "folder": "Types/Forked",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "forked"
+  },
+  {
+   "id": "vfx_forked_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Forked/vfx_forked_impact_heavy.png",
+   "folder": "Types/Forked",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "forked"
+  },
+  {
+   "id": "vfx_forked_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Forked/vfx_forked_impact_multi.png",
+   "folder": "Types/Forked",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "forked"
+  },
+  {
+   "id": "vfx_forked_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Forked/vfx_forked_legacy_impact.png",
+   "folder": "Types/Forked",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source": "prefab:Impact_Forked_Fallback"
+  },
+  {
+   "id": "vfx_forked_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Forked/vfx_forked_projectile.png",
+   "folder": "Types/Forked",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "forked"
+  },
+  {
+   "id": "vfx_forked_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Forked/vfx_forked_strike.png",
+   "folder": "Types/Forked",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "forked"
+  },
+  {
+   "id": "vfx_frozen_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Frozen/vfx_frozen_aura.png",
+   "folder": "Types/Frozen",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "frozen"
+  },
+  {
+   "id": "vfx_frozen_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Frozen/vfx_frozen_cast.png",
+   "folder": "Types/Frozen",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "frozen"
+  },
+  {
+   "id": "vfx_frozen_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Frozen/vfx_frozen_impact.png",
+   "folder": "Types/Frozen",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "frozen"
+  },
+  {
+   "id": "vfx_frozen_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Frozen/vfx_frozen_impact_heavy.png",
+   "folder": "Types/Frozen",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "frozen"
+  },
+  {
+   "id": "vfx_frozen_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Frozen/vfx_frozen_impact_multi.png",
+   "folder": "Types/Frozen",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "frozen"
+  },
+  {
+   "id": "vfx_frozen_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Frozen/vfx_frozen_legacy_impact.png",
+   "folder": "Types/Frozen",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 9.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source": "prefab:Impact_Frozen_Fallback"
+  },
+  {
+   "id": "vfx_frozen_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Frozen/vfx_frozen_projectile.png",
+   "folder": "Types/Frozen",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "frozen"
+  },
+  {
+   "id": "vfx_frozen_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Frozen/vfx_frozen_strike.png",
+   "folder": "Types/Frozen",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "frozen"
+  },
+  {
+   "id": "vfx_gas_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Gas/vfx_gas_aura.png",
+   "folder": "Types/Gas",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "gas"
+  },
+  {
+   "id": "vfx_gas_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Gas/vfx_gas_cast.png",
+   "folder": "Types/Gas",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "gas"
+  },
+  {
+   "id": "vfx_gas_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Gas/vfx_gas_impact.png",
+   "folder": "Types/Gas",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "gas"
+  },
+  {
+   "id": "vfx_gas_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Gas/vfx_gas_impact_heavy.png",
+   "folder": "Types/Gas",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "gas"
+  },
+  {
+   "id": "vfx_gas_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Gas/vfx_gas_impact_multi.png",
+   "folder": "Types/Gas",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "gas"
+  },
+  {
+   "id": "vfx_gas_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Gas/vfx_gas_legacy_impact.png",
+   "folder": "Types/Gas",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source": "prefab:Impact_Gas_Fallback"
+  },
+  {
+   "id": "vfx_gas_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Gas/vfx_gas_projectile.png",
+   "folder": "Types/Gas",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "gas"
+  },
+  {
+   "id": "vfx_gas_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Gas/vfx_gas_strike.png",
+   "folder": "Types/Gas",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "gas"
+  },
+  {
+   "id": "vfx_glitched_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Glitched/vfx_glitched_aura.png",
+   "folder": "Types/Glitched",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "glitched"
+  },
+  {
+   "id": "vfx_glitched_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Glitched/vfx_glitched_cast.png",
+   "folder": "Types/Glitched",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "glitched"
+  },
+  {
+   "id": "vfx_glitched_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Glitched/vfx_glitched_impact.png",
+   "folder": "Types/Glitched",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "glitched"
+  },
+  {
+   "id": "vfx_glitched_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Glitched/vfx_glitched_impact_heavy.png",
+   "folder": "Types/Glitched",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "glitched"
+  },
+  {
+   "id": "vfx_glitched_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Glitched/vfx_glitched_impact_multi.png",
+   "folder": "Types/Glitched",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "glitched"
+  },
+  {
+   "id": "vfx_glitched_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Glitched/vfx_glitched_legacy_impact.png",
+   "folder": "Types/Glitched",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "source": "folder:impact_glitched_fallback"
+  },
+  {
+   "id": "vfx_glitched_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Glitched/vfx_glitched_projectile.png",
+   "folder": "Types/Glitched",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "glitched"
+  },
+  {
+   "id": "vfx_glitched_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Glitched/vfx_glitched_strike.png",
+   "folder": "Types/Glitched",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "glitched"
+  },
+  {
+   "id": "vfx_meme_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Meme/vfx_meme_aura.png",
+   "folder": "Types/Meme",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "meme"
+  },
+  {
+   "id": "vfx_meme_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Meme/vfx_meme_cast.png",
+   "folder": "Types/Meme",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "meme"
+  },
+  {
+   "id": "vfx_meme_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Meme/vfx_meme_impact.png",
+   "folder": "Types/Meme",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "meme"
+  },
+  {
+   "id": "vfx_meme_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Meme/vfx_meme_impact_heavy.png",
+   "folder": "Types/Meme",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "meme"
+  },
+  {
+   "id": "vfx_meme_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Meme/vfx_meme_impact_multi.png",
+   "folder": "Types/Meme",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "meme"
+  },
+  {
+   "id": "vfx_meme_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Meme/vfx_meme_projectile.png",
+   "folder": "Types/Meme",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "meme"
+  },
+  {
+   "id": "vfx_meme_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Meme/vfx_meme_strike.png",
+   "folder": "Types/Meme",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "meme"
+  },
+  {
+   "id": "vfx_mined_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Mined/vfx_mined_aura.png",
+   "folder": "Types/Mined",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "mined"
+  },
+  {
+   "id": "vfx_mined_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Mined/vfx_mined_cast.png",
+   "folder": "Types/Mined",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "mined"
+  },
+  {
+   "id": "vfx_mined_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Mined/vfx_mined_impact.png",
+   "folder": "Types/Mined",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "mined"
+  },
+  {
+   "id": "vfx_mined_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Mined/vfx_mined_impact_heavy.png",
+   "folder": "Types/Mined",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "mined"
+  },
+  {
+   "id": "vfx_mined_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Mined/vfx_mined_impact_multi.png",
+   "folder": "Types/Mined",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "mined"
+  },
+  {
+   "id": "vfx_mined_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Mined/vfx_mined_projectile.png",
+   "folder": "Types/Mined",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "mined"
+  },
+  {
+   "id": "vfx_mined_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Mined/vfx_mined_strike.png",
+   "folder": "Types/Mined",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "mined"
+  },
+  {
+   "id": "vfx_node_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Node/vfx_node_aura.png",
+   "folder": "Types/Node",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "node"
+  },
+  {
+   "id": "vfx_node_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Node/vfx_node_cast.png",
+   "folder": "Types/Node",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "node"
+  },
+  {
+   "id": "vfx_node_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Node/vfx_node_impact.png",
+   "folder": "Types/Node",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "node"
+  },
+  {
+   "id": "vfx_node_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Node/vfx_node_impact_heavy.png",
+   "folder": "Types/Node",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "node"
+  },
+  {
+   "id": "vfx_node_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Node/vfx_node_impact_multi.png",
+   "folder": "Types/Node",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "node"
+  },
+  {
+   "id": "vfx_node_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Node/vfx_node_legacy_impact.png",
+   "folder": "Types/Node",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 8.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "source": "prefab:Impact_Node_Fallback"
+  },
+  {
+   "id": "vfx_node_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Node/vfx_node_projectile.png",
+   "folder": "Types/Node",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "node"
+  },
+  {
+   "id": "vfx_node_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Node/vfx_node_strike.png",
+   "folder": "Types/Node",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "node"
+  },
+  {
+   "id": "vfx_shard_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Shard/vfx_shard_aura.png",
+   "folder": "Types/Shard",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "shard"
+  },
+  {
+   "id": "vfx_shard_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Shard/vfx_shard_cast.png",
+   "folder": "Types/Shard",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "shard"
+  },
+  {
+   "id": "vfx_shard_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Shard/vfx_shard_impact.png",
+   "folder": "Types/Shard",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "shard"
+  },
+  {
+   "id": "vfx_shard_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Shard/vfx_shard_impact_heavy.png",
+   "folder": "Types/Shard",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "shard"
+  },
+  {
+   "id": "vfx_shard_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Shard/vfx_shard_impact_multi.png",
+   "folder": "Types/Shard",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "shard"
+  },
+  {
+   "id": "vfx_shard_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Shard/vfx_shard_legacy_impact.png",
+   "folder": "Types/Shard",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 11,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "source": "folder:impact_shard_fallback"
+  },
+  {
+   "id": "vfx_shard_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Shard/vfx_shard_projectile.png",
+   "folder": "Types/Shard",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "shard"
+  },
+  {
+   "id": "vfx_shard_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Shard/vfx_shard_strike.png",
+   "folder": "Types/Shard",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "shard"
+  },
+  {
+   "id": "vfx_staked_aura",
+   "path": "Assets/Sprites/Combat/VFX/Types/Staked/vfx_staked_aura.png",
+   "folder": "Types/Staked",
+   "cell": [
+    64,
+    96
+   ],
+   "frames": 13,
+   "fps": 18,
+   "loop": false,
+   "kind": "aura",
+   "tag": "staked"
+  },
+  {
+   "id": "vfx_staked_cast",
+   "path": "Assets/Sprites/Combat/VFX/Types/Staked/vfx_staked_cast.png",
+   "folder": "Types/Staked",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 20,
+   "loop": false,
+   "kind": "cast",
+   "tag": "staked"
+  },
+  {
+   "id": "vfx_staked_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Staked/vfx_staked_impact.png",
+   "folder": "Types/Staked",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact",
+   "tag": "staked"
+  },
+  {
+   "id": "vfx_staked_impact_heavy",
+   "path": "Assets/Sprites/Combat/VFX/Types/Staked/vfx_staked_impact_heavy.png",
+   "folder": "Types/Staked",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_heavy",
+   "tag": "staked"
+  },
+  {
+   "id": "vfx_staked_impact_multi",
+   "path": "Assets/Sprites/Combat/VFX/Types/Staked/vfx_staked_impact_multi.png",
+   "folder": "Types/Staked",
+   "cell": [
+    48,
+    48
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "kind": "impact_multi",
+   "tag": "staked"
+  },
+  {
+   "id": "vfx_staked_legacy_impact",
+   "path": "Assets/Sprites/Combat/VFX/Types/Staked/vfx_staked_legacy_impact.png",
+   "folder": "Types/Staked",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 12.0,
+   "loop": false,
+   "kind": "legacy",
+   "tag": "",
+   "sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source": "prefab:Impact_Staked_Fallback"
+  },
+  {
+   "id": "vfx_staked_projectile",
+   "path": "Assets/Sprites/Combat/VFX/Types/Staked/vfx_staked_projectile.png",
+   "folder": "Types/Staked",
+   "cell": [
+    48,
+    24
+   ],
+   "frames": 4,
+   "fps": 20,
+   "loop": true,
+   "kind": "projectile",
+   "tag": "staked"
+  },
+  {
+   "id": "vfx_staked_strike",
+   "path": "Assets/Sprites/Combat/VFX/Types/Staked/vfx_staked_strike.png",
+   "folder": "Types/Staked",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "fps": 24,
+   "loop": false,
+   "kind": "strike",
+   "tag": "staked"
+  }
+ ]
+}

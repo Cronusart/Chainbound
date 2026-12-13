@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4e6f8a91b2c3d4e5f60718293a4b5c6, type: 3}
+  m_Name: PostFxCue_Hit_Encrypted
+  m_EditorClassIdentifier: Chainbound.Combat.Runtime::Chainbound.Combat.CombatPostFxCueSO
+  profile: {fileID: 11400000, guid: 37f77bdcfc847f642bba30b0c1b6daba, type: 2}
+  peakWeight: 0.7
+  fadeInSeconds: 0.03
+  holdSeconds: 0.1
+  fadeOutSeconds: 0.3

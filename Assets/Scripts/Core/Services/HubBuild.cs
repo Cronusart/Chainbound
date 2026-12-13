@@ -1,22 +1,10 @@
-using UnityEngine;
+using Chainbound.Combat;
 
 namespace Chainbound.Hub
 {
-    /// <summary>
-    /// The hub ships in the Editor and development builds. Release player builds stay docked.
-    /// </summary>
     public static class HubBuild
     {
-        public static bool Enabled
-        {
-            get
-            {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                return true;
-#else
-                return false;
-#endif
-            }
-        }
+        // Online availability and ship ownership are decided by hub_config on this build's backend.
+        public static bool Enabled => PlatformContext.ResolveSupabaseConfig() != null;
     }
 }

@@ -6,9 +6,7 @@ namespace SignalJam.UI.MenuNavigation.PartyTab
     public static class ChainlingPlayerTerms
     {
         /// <summary>Player-facing label at rebirthCount == REBIRTH_MAX (final Cycle-up).</summary>
-        public const string MaxCycleLabel = "Max Cycle";
-
-        private static readonly string[] CycleNumerals = { "I", "II", "III", "IV", "V" };
+        public const string MaxCycleLabel = ChainlingCycleTerms.MaxCycleLabel;
 
         /// <summary>
         /// Visual / summary tier index: rebirth 0-4 → Cycle I-V (0-4), rebirth 5 → Max Cycle (5).
@@ -21,8 +19,7 @@ namespace SignalJam.UI.MenuNavigation.PartyTab
 
         public static bool IsMaxCycle(int rebirthCount)
         {
-            return ChainlingProgressionUtility.NormalizeRebirthCount(rebirthCount) >=
-                CombatConstants.REBIRTH_MAX;
+            return ChainlingCycleTerms.IsMaxCycle(rebirthCount);
         }
 
         /// <summary>
@@ -31,24 +28,17 @@ namespace SignalJam.UI.MenuNavigation.PartyTab
         public static int ResolveCycleVisualTier(int rebirthCount)
         {
             int tier = ResolveCycleTier(rebirthCount);
-            return Mathf.Clamp(tier, 0, CycleNumerals.Length - 1);
+            return Mathf.Clamp(tier, 0, ChainlingCycleTerms.NumeralCount - 1);
         }
 
         public static string FormatCycleLabel(int rebirthCount)
         {
-            if (IsMaxCycle(rebirthCount))
-                return MaxCycleLabel;
-
-            return $"Cycle {FormatCycleNumeral(rebirthCount)}";
+            return ChainlingCycleTerms.FormatCycleLabel(rebirthCount);
         }
 
         public static string FormatCycleNumeral(int rebirthCount)
         {
-            if (IsMaxCycle(rebirthCount))
-                return "Max";
-
-            int tier = ResolveCycleVisualTier(rebirthCount);
-            return CycleNumerals[tier];
+            return ChainlingCycleTerms.FormatCycleNumeral(rebirthCount);
         }
 
         public static ArchiveBindingState ResolveArchiveState(ChainlingSnapshot snapshot)

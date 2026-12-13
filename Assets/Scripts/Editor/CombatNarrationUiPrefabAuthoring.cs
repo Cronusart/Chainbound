@@ -359,10 +359,11 @@ public static class CombatNarrationUiPrefabAuthoring
                 EnsureBannerSurface(root);
             if (needsRewards)
                 EnsureRewardsSurface(root);
-            if (needsBanner || needsRewards)
+            bool addedReadingAndSpoils = EnsurePostBattleReadingAndSpoils(root, report);
+            if (needsBanner || needsRewards || addedReadingAndSpoils)
             {
                 PrefabUtility.SaveAsPrefabAsset(root, ReportPrefabPath);
-                report.Add($"Added missing report surfaces: {ReportPrefabPath}");
+                report.Add($"Added missing report surfaces or chrome: {ReportPrefabPath}");
             }
             else
             {
@@ -373,6 +374,333 @@ public static class CombatNarrationUiPrefabAuthoring
         {
             PrefabUtility.UnloadPrefabContents(root);
         }
+    }
+
+    /// <summary>
+    /// Adds the battle-log reading chrome (hint line, scroll track) and the rewards spoils layout
+    /// (panel title, divider, XP gain tag) to the authored report prefab. Each piece is created only
+    /// when missing, and the surrounding labels are re-laid out only on that first pass, so later
+    /// hand tuning in the prefab is kept.
+    /// </summary>
+    [MenuItem("Tools/Chainbound/Combat/Author Post-Battle Log Reading + Spoils Layout")]
+    public static void AuthorPostBattleReadingAndSpoils()
+    {
+        var report = new List<string>();
+        GameObject root = PrefabUtility.LoadPrefabContents(ReportPrefabPath);
+        if (root == null)
+        {
+            Debug.LogError($"[CombatNarrationUiAuthoring] Could not load {ReportPrefabPath}");
+            return;
+        }
+
+        try
+        {
+            if (EnsurePostBattleReadingAndSpoils(root, report))
+            {
+                PrefabUtility.SaveAsPrefabAsset(root, ReportPrefabPath);
+                report.Add($"Saved {ReportPrefabPath}");
+            }
+            else
+            {
+                report.Add("Reading and spoils chrome already authored; prefab unchanged");
+            }
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        Debug.Log("[CombatNarrationUiAuthoring] Post-battle reading + spoils\n - " + string.Join("\n - ", report));
+    }
+
+    private static bool EnsurePostBattleReadingAndSpoils(GameObject root, List<string> report)
+    {
+        bool changed = false;
+        Transform reportSurface = FindDeep(root.transform, "ReportSurface");
+        if (reportSurface != null)
+            changed |= EnsureLogReadingChrome(reportSurface, report);
+
+        Transform rewards = FindDeep(root.transform, "RewardsSurface");
+        if (rewards != null)
+        {
+            changed |= EnsureSpoilsLayout(rewards, report);
+            changed |= EnsureSpoilsFlowLayout(rewards, report);
+            changed |= EnsureXpGainTag(rewards, report);
+        }
+
+        return changed;
+    }
+
+    /// <summary>
+    /// Stacks the spoils panel (title, RAM line, divider, list) with a layout group, so the list
+    /// moves up when a battle has no RAM line to show (local and offline battles).
+    /// </summary>
+    private static bool EnsureSpoilsFlowLayout(Transform rewards, List<string> report)
+    {
+        Transform title = FindDeep(rewards, "SpoilsTitle");
+        Transform panel = title != null ? title.parent : null;
+        if (panel == null || panel.GetComponent<VerticalLayoutGroup>() != null)
+            return false;
+
+        Transform ram = FindDeep(panel, "RamLabel");
+        Transform divider = FindDeep(panel, "SpoilsDivider");
+        Transform loot = FindDeep(panel, "LootLabel");
+        int index = 0;
+        foreach (Transform child in new[] { title, ram, divider, loot })
+        {
+            if (child != null && child.parent == panel)
+                child.SetSiblingIndex(index++);
+        }
+
+        VerticalLayoutGroup layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(40, 40, 22, 32);
+        layout.spacing = 14f;
+        layout.childAlignment = TextAnchor.UpperCenter;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+
+        SetLayoutHeight(title, 44f, 0f);
+        SetLayoutHeight(ram, 96f, 0f);
+        SetLayoutHeight(divider, 4f, 0f);
+        SetLayoutHeight(loot, 60f, 1f);
+        if (loot != null && loot.GetComponent<LayoutElement>() is LayoutElement lootLayout)
+            lootLayout.preferredHeight = -1f;
+
+        report.Add("Stacked the spoils panel with a VerticalLayoutGroup");
+        return true;
+    }
+
+    private static void SetLayoutHeight(Transform target, float height, float flexible)
+    {
+        if (target == null)
+            return;
+        LayoutElement element = target.GetComponent<LayoutElement>();
+        if (element == null)
+            element = target.gameObject.AddComponent<LayoutElement>();
+        element.minHeight = height;
+        element.preferredHeight = height;
+        element.flexibleHeight = flexible;
+    }
+
+    private static bool EnsureLogReadingChrome(Transform reportSurface, List<string> report)
+    {
+        if (FindDeep(reportSurface, "LogHint") != null && FindDeep(reportSurface, "LogScrollTrack") != null)
+            return false;
+
+        Transform viewport = FindDeep(reportSurface, "Viewport");
+        RectTransform viewportRect = viewport as RectTransform;
+        float viewportY = viewportRect != null ? viewportRect.anchoredPosition.y : -67f;
+        float viewportHeight = viewportRect != null ? viewportRect.sizeDelta.y : 500f;
+        float viewportInset = viewportRect != null ? -viewportRect.sizeDelta.x * 0.5f : 200f;
+        TMP_Text fontSource = FindText(reportSurface, "Label") ?? FindText(reportSurface, "Title");
+
+        if (FindDeep(reportSurface, "LogHint") == null)
+        {
+            TextMeshProUGUI hint = CreateText(
+                "LogHint",
+                reportSurface,
+                26f,
+                FontStyles.UpperCase,
+                TextAlignmentOptions.Center,
+                new Vector2(0f, 0.5f),
+                new Vector2(1f, 0.5f),
+                Vector2.zero,
+                Vector2.zero);
+            RectTransform hintRect = hint.rectTransform;
+            hintRect.pivot = new Vector2(0.5f, 0.5f);
+            hintRect.anchoredPosition = new Vector2(0f, viewportY - (viewportHeight * 0.5f) - 45f);
+            hintRect.sizeDelta = new Vector2(-viewportInset * 2f, 44f);
+            CopyFont(fontSource, hint);
+            hint.color = new Color(0.95f, 0.92f, 0.83f, 1f);
+            hint.characterSpacing = 2f;
+            hint.raycastTarget = false;
+            hint.text = "A Continue   UP Battle log";
+            if (viewport != null)
+                hint.transform.SetSiblingIndex(viewport.GetSiblingIndex() + 1);
+        }
+
+        if (FindDeep(reportSurface, "LogScrollTrack") == null)
+        {
+            GameObject track = NewUiObject("LogScrollTrack", reportSurface, typeof(Image));
+            RectTransform trackRect = (RectTransform)track.transform;
+            trackRect.anchorMin = new Vector2(1f, 0.5f);
+            trackRect.anchorMax = new Vector2(1f, 0.5f);
+            trackRect.pivot = new Vector2(1f, 0.5f);
+            trackRect.anchoredPosition = new Vector2(-viewportInset - 14f, viewportY);
+            trackRect.sizeDelta = new Vector2(12f, Mathf.Max(80f, viewportHeight - 40f));
+            Image trackImage = track.GetComponent<Image>();
+            trackImage.color = new Color(0.18f, 0.13f, 0.18f, 0.22f);
+            trackImage.raycastTarget = false;
+
+            GameObject thumb = NewUiObject("LogScrollThumb", track.transform, typeof(Image));
+            RectTransform thumbRect = (RectTransform)thumb.transform;
+            thumbRect.anchorMin = new Vector2(0f, 0.6f);
+            thumbRect.anchorMax = new Vector2(1f, 1f);
+            thumbRect.offsetMin = Vector2.zero;
+            thumbRect.offsetMax = Vector2.zero;
+            Image thumbImage = thumb.GetComponent<Image>();
+            thumbImage.color = new Color(0.18f, 0.13f, 0.18f, 0.75f);
+            thumbImage.raycastTarget = false;
+
+            // Draw above the viewport plate and its outline.
+            Transform frame = FindDeep(reportSurface, "ViewportFrame");
+            int above = frame != null ? frame.GetSiblingIndex() : viewport != null ? viewport.GetSiblingIndex() : -1;
+            if (above >= 0)
+                track.transform.SetSiblingIndex(above + 1);
+
+            // Keep the log text clear of the track and give it breathing room at the top and bottom.
+            TextMeshProUGUI content = FindText(reportSurface, "Content");
+            if (content != null)
+            {
+                RectTransform contentRect = content.rectTransform;
+                float leftInset = contentRect.anchoredPosition.x - (contentRect.sizeDelta.x * 0.5f);
+                const float rightInset = 56f;
+                contentRect.sizeDelta = new Vector2(-(leftInset + rightInset), contentRect.sizeDelta.y);
+                contentRect.anchoredPosition = new Vector2((leftInset - rightInset) * 0.5f, contentRect.anchoredPosition.y);
+                content.margin = new Vector4(0f, 16f, 0f, 20f);
+            }
+        }
+
+        report.Add("Authored battle-log reading chrome (LogHint, LogScrollTrack)");
+        return true;
+    }
+
+    private static bool EnsureSpoilsLayout(Transform rewards, List<string> report)
+    {
+        TextMeshProUGUI ram = FindText(rewards, "RamLabel");
+        TextMeshProUGUI loot = FindText(rewards, "LootLabel");
+        Transform panel = ram != null ? ram.transform.parent : loot != null ? loot.transform.parent : null;
+        if (panel == null || FindDeep(panel, "SpoilsTitle") != null)
+            return false;
+
+        TextMeshProUGUI title = CreateText(
+            "SpoilsTitle",
+            panel,
+            28f,
+            FontStyles.UpperCase,
+            TextAlignmentOptions.Center,
+            new Vector2(0f, 1f),
+            new Vector2(1f, 1f),
+            Vector2.zero,
+            Vector2.zero);
+        RectTransform titleRect = title.rectTransform;
+        titleRect.pivot = new Vector2(0.5f, 1f);
+        titleRect.anchoredPosition = new Vector2(0f, -22f);
+        titleRect.sizeDelta = new Vector2(-64f, 44f);
+        CopyFont(ram != null ? ram : loot, title);
+        title.color = new Color(0.81f, 0.89f, 0.84f, 1f);
+        title.characterSpacing = 8f;
+        title.raycastTarget = false;
+        title.text = "SPOILS";
+        title.transform.SetAsFirstSibling();
+
+        if (ram != null)
+        {
+            RectTransform ramRect = ram.rectTransform;
+            ramRect.anchorMin = new Vector2(0f, 1f);
+            ramRect.anchorMax = new Vector2(1f, 1f);
+            ramRect.pivot = new Vector2(0.5f, 1f);
+            ramRect.anchoredPosition = new Vector2(0f, -74f);
+            ramRect.sizeDelta = new Vector2(-64f, 100f);
+            ram.fontSize = 44f;
+            ram.alignment = TextAlignmentOptions.Top;
+        }
+
+        GameObject divider = NewUiObject("SpoilsDivider", panel, typeof(Image));
+        RectTransform dividerRect = (RectTransform)divider.transform;
+        dividerRect.anchorMin = new Vector2(0f, 1f);
+        dividerRect.anchorMax = new Vector2(1f, 1f);
+        dividerRect.pivot = new Vector2(0.5f, 1f);
+        dividerRect.anchoredPosition = new Vector2(0f, -190f);
+        dividerRect.sizeDelta = new Vector2(-160f, 4f);
+        Image dividerImage = divider.GetComponent<Image>();
+        dividerImage.color = new Color(0.81f, 0.89f, 0.84f, 0.35f);
+        dividerImage.raycastTarget = false;
+
+        if (loot != null)
+        {
+            RectTransform lootRect = loot.rectTransform;
+            lootRect.anchorMin = Vector2.zero;
+            lootRect.anchorMax = Vector2.one;
+            lootRect.pivot = new Vector2(0.5f, 1f);
+            lootRect.offsetMin = new Vector2(40f, 32f);
+            lootRect.offsetMax = new Vector2(-40f, -214f);
+            loot.fontSize = 30f;
+            loot.alignment = TextAlignmentOptions.Top;
+            loot.lineSpacing = 12f;
+            loot.textWrappingMode = TextWrappingModes.Normal;
+        }
+
+        // The header plate holds a title line and a subtitle line, centred.
+        TextMeshProUGUI body = null;
+        Transform bodyPlate = FindDeep(rewards, "RewardsBody");
+        if (bodyPlate != null)
+        {
+            for (int i = 0; i < bodyPlate.childCount && body == null; i++)
+                body = bodyPlate.GetChild(i).GetComponent<TextMeshProUGUI>();
+        }
+
+        if (body != null)
+            body.alignment = TextAlignmentOptions.Center;
+
+        TextMeshProUGUI continueLabel = FindDeep(rewards, "RewardsContinueButton") is Transform button
+            ? FindText(button, "Label")
+            : null;
+        if (continueLabel != null)
+            continueLabel.text = "CONTINUE";
+
+        report.Add("Authored rewards spoils layout (SpoilsTitle, SpoilsDivider) and CONTINUE label");
+        return true;
+    }
+
+    private static bool EnsureXpGainTag(Transform rewards, List<string> report)
+    {
+        Transform template = FindDeep(rewards, "XpRowTemplate");
+        if (template == null || template.Find(CombatPostBattleXpRowView.XpGainLabelName) != null)
+            return false;
+
+        TextMeshProUGUI gain = CreateText(
+            CombatPostBattleXpRowView.XpGainLabelName,
+            template,
+            24f,
+            FontStyles.UpperCase,
+            TextAlignmentOptions.Center,
+            Vector2.zero,
+            Vector2.zero,
+            Vector2.zero,
+            Vector2.zero);
+        RectTransform gainRect = gain.rectTransform;
+        gainRect.pivot = new Vector2(0.5f, 0f);
+        RectTransform icon = template.Find("TypeIcon") as RectTransform;
+        float iconCenter = icon != null ? icon.anchoredPosition.x + (icon.sizeDelta.x * (0.5f - icon.pivot.x)) : 105f;
+        gainRect.anchoredPosition = new Vector2(iconCenter, 6f);
+        gainRect.sizeDelta = new Vector2(150f, 32f);
+        CopyFont(FindText(template, "Name"), gain);
+        gain.color = new Color(1f, 0.77f, 0.42f, 1f);
+        gain.raycastTarget = false;
+        gain.text = "+0 XP";
+        gain.gameObject.SetActive(false);
+
+        CombatPostBattleXpRowView view = template.GetComponent<CombatPostBattleXpRowView>();
+        if (view != null)
+        {
+            var so = new SerializedObject(view);
+            SetObject(so, "xpGainLabel", gain);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        report.Add("Authored XpGain tag on XpRowTemplate");
+        return true;
+    }
+
+    private static void CopyFont(TMP_Text source, TMP_Text target)
+    {
+        if (source == null || target == null || source.font == null)
+            return;
+        target.font = source.font;
+        target.fontSharedMaterial = source.fontSharedMaterial;
     }
 
     private static void EnsureBannerSurface(GameObject overlayRoot)
@@ -1048,9 +1376,15 @@ public static class CombatNarrationUiPrefabAuthoring
             so.FindProperty("xpRowsRoot").objectReferenceValue = xpRows;
         SetObject(so, "ramLabel", FindText(overlayRoot.transform, "RamLabel"));
         SetObject(so, "rewardsBodyText", FindText(overlayRoot.transform, "RewardsBody"));
-        SetObject(so, "lootRow", FindDeep(overlayRoot.transform, "LootRow")?.gameObject);
+        Transform spoilsPanel = FindDeep(overlayRoot.transform, "RAMandLoot") ?? FindDeep(overlayRoot.transform, "LootRow");
+        SetObject(so, "lootRow", spoilsPanel != null ? spoilsPanel.gameObject : null);
         SetObject(so, "lootLabel", FindText(overlayRoot.transform, "LootLabel"));
+        SetObject(so, "spoilsTitleText", FindText(overlayRoot.transform, "SpoilsTitle"));
         SetObject(so, "rewardsContinueButton", FindButton(overlayRoot.transform, "RewardsContinueButton"));
+        SetObject(so, "logHintText", FindText(overlayRoot.transform, "LogHint"));
+        SetObject(so, "logFrame", FindImage(overlayRoot.transform, "ViewportFrame"));
+        SetObject(so, "logScrollTrack", FindDeep(overlayRoot.transform, "LogScrollTrack") as RectTransform);
+        SetObject(so, "logScrollThumb", FindDeep(overlayRoot.transform, "LogScrollThumb") as RectTransform);
         SetObject(so, "typeIconPalette", AssetDatabase.LoadAssetAtPath<TypeIconPaletteSO>(
             "Assets/Data/Combat/Type/Icons/Type_Icons.asset"));
         SetObject(so, "compactStarArt", AssetDatabase.LoadAssetAtPath<CompactStarRatingArtSO>(

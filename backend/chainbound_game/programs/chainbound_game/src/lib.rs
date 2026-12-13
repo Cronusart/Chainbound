@@ -1,5 +1,7 @@
 #![allow(clippy::too_many_arguments)] // Anchor instruction ABIs intentionally expose explicit arguments.
 
+mod equipment;
+pub use equipment::*;
 use crate::instruction::FulfillEncounter as FulfillEncounterInstruction;
 use crate::instruction::FulfillRoll as FulfillRollInstruction;
 use anchor_lang::prelude::*;
@@ -69,6 +71,15 @@ const ROLL_SEED_DOMAIN: &[u8] = b"chainbound:roll:v1";
 #[program]
 pub mod chainbound_game {
     use super::*;
+
+    pub fn initialize_equipment_collection(ctx: Context<InitializeEquipmentCollection>, uri: String) -> Result<()> {
+        equipment::initialize_collection(ctx, uri)
+    }
+
+    pub fn write_equipment(ctx: Context<WriteEquipment>, instance: [u8; 16], revision: u32, operation: [u8; 16],
+        expires_at: i64, stats: EquipmentAppearanceAndStats) -> Result<()> {
+        equipment::write_asset(ctx, instance, revision, operation, expires_at, stats)
+    }
 
     pub fn initialize(
         ctx: Context<Initialize>,

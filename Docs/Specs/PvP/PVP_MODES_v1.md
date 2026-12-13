@@ -83,11 +83,9 @@ Not in P1 (planned for P4): `point_budget`, `max_count_where`, `type_clause`, `p
 
 - `MatchmakingConfigService.Modes` holds the server's list. When the server sends none it falls back to Casual.
 - `SupabaseMatchmakingService` resolves the mode's ruleset from the catalog and hashes it. A mode whose ruleset is not in the build returns `update_required`.
-- The Colosseum screen shows:
-  - a mode row;
-  - the mode description, a rule summary and the schedule;
-  - a team picker with per-chainling reason chips (a client preview of the server check);
-  - Find Match, Cancel and Clear Team.
+- The arena gather ring opens `ArenaEntryScreen` on Interact. Casual and server cups can be queued after a confirm sheet. Ranked and Tournament are locked previews from `ArenaEntryConfigSO` and are not sent to enqueue. See [ARENA_ENTRY_AND_GATHER_RINGS_v1.md](ARENA_ENTRY_AND_GATHER_RINGS_v1.md).
+- The menu shows the mode list, the team, and read-only match settings (turn timer, missed-turn forfeit, search limit, no rating, no wager). The last team per mode stays in `PlayerPrefs`.
+- `ArenaQueueSession` keeps the search running after the menu closes. Stepping out of the ring starts an 8 second leave grace. The dev Colosseum tab opens the same menu with no ring.
 
 ## Suggested first cups (data only, no new ruleset)
 

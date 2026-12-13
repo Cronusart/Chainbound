@@ -37,6 +37,7 @@ namespace Chainbound.Combat
                     displayName = bundle.display_name,
                     ramAmount = bundle.ram_amount,
                     approvedBadge = bundle.approved_badge,
+                    usdPriceCents = bundle.usd_price_cents,
                 };
                 foreach (TenderEnvelope price in bundle.prices ?? new List<TenderEnvelope>())
                 {
@@ -46,6 +47,7 @@ namespace Chainbound.Combat
                         atomicAmount = price.atomic_amount,
                         mint = price.mint,
                         decimals = price.decimals,
+                        indicative = price.indicative,
                     });
                 }
                 catalog.bundles.Add(mapped);
@@ -186,6 +188,7 @@ namespace Chainbound.Combat
             public string display_name;
             public string ram_amount;
             public string approved_badge;
+            public long usd_price_cents;
             public List<TenderEnvelope> prices;
         }
 
@@ -196,6 +199,7 @@ namespace Chainbound.Combat
             public string atomic_amount;
             public string mint;
             public int decimals;
+            public bool indicative;
         }
 
         [Serializable]

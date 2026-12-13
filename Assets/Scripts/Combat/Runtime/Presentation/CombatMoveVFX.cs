@@ -123,6 +123,11 @@ namespace Chainbound.Combat
         [Tooltip("FPS for the sprite animation.")]
         [SerializeField] private float spriteFPS = 12f;
 
+        [Tooltip("Repeat the sprite sequence for the whole effect lifetime instead of holding its last frame. " +
+                 "Use for travelling projectiles (with Travel sprite timing Preserve Prefab Fps) and persistent loops. " +
+                 "Auto duration still covers one cycle unless Travel or the phase scale extends it.")]
+        [SerializeField] private bool loopSpriteSequence;
+
         [Tooltip("MeshRenderer to apply sprites to. If null, tries GetComponentInChildren.")]
         [SerializeField] private MeshRenderer spriteRenderer;
 
@@ -144,6 +149,19 @@ namespace Chainbound.Combat
 
         [Tooltip("Optional camera override. Runtime combat and the Animation Previewer supply their active camera automatically.")]
         [SerializeField] private Camera billboardCamera;
+
+        [Tooltip("Keep the authored left-to-right facing when the source Chainling faces left. For in-place effects whose art reads one way (text, dials, charts); a travelling effect needs the mirror.")]
+        [SerializeField] private bool keepAuthoredFacing;
+
+        [Tooltip("Half-width, in canvas pixels, of the art to keep inside the camera's view. At spawn a non-travelling effect that would cross a side of the view moves sideways toward the middle (the back battle slots sit near the screen edges). 0 = off.")]
+        [SerializeField] private int keepInViewHalfWidthPixels;
+
+        [Tooltip("Largest sideways move Keep In View may make, in canvas pixels, so the effect stays on its target.")]
+        [SerializeField] private int keepInViewMaxShiftPixels = 24;
+
+        [Tooltip("Canvas pixels from the canvas centre to the effect's leading point (a projectile's tip), authored facing right, y up. " +
+                 "Travel lands that point, not the centre, on its start and end anchors: the tip leaves the muzzle and stops at the target.")]
+        [SerializeField] private Vector2 travelLeadPixels = Vector2.zero;
 
         // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // Inspector â€” Timing
@@ -192,6 +210,8 @@ namespace Chainbound.Combat
         public Texture AppliedSpriteSourceTexture => ResolveAppliedSpriteSourceTexture();
         public Vector2 SpriteSize => spriteSize;
         public Vector2Int SpriteCanvasSize => spriteCanvasSize;
+        public bool LoopSpriteSequence => loopSpriteSequence;
+        public Vector2 TravelLeadPixels => travelLeadPixels;
 
         private bool _travelConfigured;
         private Vector3 _travelStartSnapshot;
@@ -217,6 +237,10 @@ namespace Chainbound.Combat
         private float _phaseScaleDuration;
         private AnimationCurve _phaseScaleCurve;
         private bool _mirrorX;
+        private Vector3 _keepInViewShift;
+
+        /// <summary>Share of the view width kept clear at each side: room for the cinematic camera push.</summary>
+        private const float KeepInViewMargin = 0.03f;
 
         /// <summary>True once the effect has fully played out.</summary>
         public bool IsFinished => _finished;
@@ -227,6 +251,12 @@ namespace Chainbound.Combat
         public float TravelDuration => _travelDuration;
         public float TravelProgress => _travelDuration > 0f ? Mathf.Clamp01(_elapsed / _travelDuration) : 0f;
         public bool MirrorX => _mirrorX;
+        public bool KeepAuthoredFacing => keepAuthoredFacing;
+        public int KeepInViewHalfWidthPixels => keepInViewHalfWidthPixels;
+        public int KeepInViewMaxShiftPixels => keepInViewMaxShiftPixels;
+
+        /// <summary>World-space sideways move Keep In View made at spawn (zero when it left the effect in place).</summary>
+        public Vector3 KeepInViewShift => _keepInViewShift;
 
         // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // Lifecycle
@@ -308,9 +338,14 @@ namespace Chainbound.Combat
             _cachedDuration = Mathf.Max(_cachedDuration, _phaseScaleDuration);
 
             if (_travelConfigured)
+            {
                 UpdateTravel();
+            }
             else
+            {
                 UpdatePhaseScale();
+                ApplyKeepInView();
+            }
         }
 
         /// <summary>Duration from first sprite frame to final-frame arrival.</summary>
@@ -482,7 +517,9 @@ namespace Chainbound.Combat
 
             float playbackFps = ResolveSpritePlaybackFps();
             int frame = Mathf.FloorToInt(_elapsed * playbackFps);
-            frame = Mathf.Clamp(frame, 0, spriteSequence.Length - 1);
+            frame = loopSpriteSequence
+                ? ((frame % spriteSequence.Length) + spriteSequence.Length) % spriteSequence.Length
+                : Mathf.Clamp(frame, 0, spriteSequence.Length - 1);
             Sprite sprite = spriteSequence[frame];
             if (sprite == null || sprite.texture == null)
                 return;
@@ -665,7 +702,7 @@ namespace Chainbound.Combat
                 _travelEndAnchorOffset,
                 _travelFollowsEndAnchor);
 
-            transform.position = CombatVfxTravelTimingResolver.EvaluateTravelPosition(
+            Vector3 travelPosition = CombatVfxTravelTimingResolver.EvaluateTravelPosition(
                 start,
                 end,
                 _travelProgressCurve,
@@ -683,6 +720,37 @@ namespace Chainbound.Combat
             transform.localScale = Vector3.Scale(
                 _travelBaseScale,
                 Vector3.Scale(Vector3.one * phaseScale, scaleMultiplier));
+            transform.position = travelPosition - ResolveTravelLeadOffset();
+        }
+
+        /// <summary>
+        /// World offset from the root to the leading point (<see cref="travelLeadPixels"/>) at the current scale,
+        /// mirror and billboard rotation. Zero when no lead is authored.
+        /// </summary>
+        public Vector3 ResolveTravelLeadOffset()
+        {
+            if (travelLeadPixels == Vector2.zero)
+                return Vector3.zero;
+            if (spriteRenderer == null)
+                spriteRenderer = GetComponentInChildren<MeshRenderer>();
+            if (spriteRenderer == null)
+                return Vector3.zero;
+
+            Vector2Int canvas = spriteCanvasSize;
+            if (canvas.x <= 0 || canvas.y <= 0)
+            {
+                Sprite frame = CurrentSpriteFrameSprite;
+                if (frame == null && spriteSequence != null && spriteSequence.Length > 0)
+                    frame = spriteSequence[0];
+                if (frame == null)
+                    return Vector3.zero;
+                canvas = new Vector2Int(Mathf.RoundToInt(frame.rect.width), Mathf.RoundToInt(frame.rect.height));
+                if (canvas.x <= 0 || canvas.y <= 0)
+                    return Vector3.zero;
+            }
+
+            Vector3 local = new Vector3(travelLeadPixels.x / canvas.x, travelLeadPixels.y / canvas.y, 0f);
+            return spriteRenderer.transform.TransformPoint(local) - transform.position;
         }
 
         private void UpdatePhaseScale()
@@ -719,7 +787,51 @@ namespace Chainbound.Combat
 
         private void ApplyMirrorToScale(ref Vector3 scale)
         {
-            scale.x = Mathf.Abs(scale.x) * (_mirrorX ? -1f : 1f);
+            scale.x = Mathf.Abs(scale.x) * (_mirrorX && !keepAuthoredFacing ? -1f : 1f);
+        }
+
+        /// <summary>
+        /// Moves a non-travelling effect sideways, toward the middle of the camera's view, when its art
+        /// (<see cref="keepInViewHalfWidthPixels"/> either side of the canvas centre) would cross a side of the view,
+        /// keeping <see cref="KeepInViewMargin"/> clear for the cinematic push. Runs once, after the phase scale is
+        /// known, and moves at most <see cref="keepInViewMaxShiftPixels"/>.
+        /// </summary>
+        private void ApplyKeepInView()
+        {
+            _keepInViewShift = Vector3.zero;
+            if (keepInViewHalfWidthPixels <= 0 || _travelConfigured || spriteCanvasSize.x <= 0 || spriteSize.x <= 0f)
+                return;
+
+            Camera activeCamera = billboardCamera != null ? billboardCamera : Camera.main;
+            if (activeCamera == null)
+                return;
+
+            float unitsPerPixel = spriteSize.x / spriteCanvasSize.x * Mathf.Abs(transform.lossyScale.x);
+            if (unitsPerPixel <= 0f)
+                return;
+
+            Vector3 right = activeCamera.transform.right;
+            Vector3 centre = spriteRenderer != null ? spriteRenderer.transform.position : transform.position;
+            float halfWidth = keepInViewHalfWidthPixels * unitsPerPixel;
+            Vector3 leftPoint = activeCamera.WorldToViewportPoint(centre - right * halfWidth);
+            Vector3 rightPoint = activeCamera.WorldToViewportPoint(centre + right * halfWidth);
+            float span = rightPoint.x - leftPoint.x;
+            if (leftPoint.z <= 0f || span <= 0f)
+                return;
+
+            float overflow = 0f;
+            if (rightPoint.x > 1f - KeepInViewMargin)
+                overflow = rightPoint.x - (1f - KeepInViewMargin);
+            else if (leftPoint.x < KeepInViewMargin)
+                overflow = leftPoint.x - KeepInViewMargin;
+            if (overflow == 0f)
+                return;
+
+            // Viewport x is linear along the camera's right axis at one depth.
+            float maxShift = Mathf.Max(0, keepInViewMaxShiftPixels) * unitsPerPixel;
+            float shift = Mathf.Clamp(overflow / span * 2f * halfWidth, -maxShift, maxShift);
+            _keepInViewShift = -right * shift;
+            transform.position += _keepInViewShift;
         }
 
         // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•

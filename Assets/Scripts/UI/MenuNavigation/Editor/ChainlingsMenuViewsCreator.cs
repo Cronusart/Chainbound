@@ -512,6 +512,7 @@ namespace SignalJam.UI.MenuNavigation.Editor
         }
 
         private const string CaptureSlideSoundPath = "Assets/Data/Audio/SFX/LIBRARY_CARD_SLIDE.asset";
+        private const string CaptureStampSoundPath = "Assets/Data/Audio/SFX/LIBRARY_STAMP_IMPACT.asset";
         private const string IndexFontPath = "Assets/Resources/TextMesh Pro/Fonts/PixeloidSans SDF.asset";
 
         [MenuItem("Tools/Chainbound/UI/Player Menu Dev/Apply Chainling Book Index", priority = 43)]
@@ -614,12 +615,6 @@ namespace SignalJam.UI.MenuNavigation.Editor
                     StyleIndexRow(tabs.GetChild(i), titles[i], (i + 1).ToString(), font, idle, selector, selectorSprite);
             }
 
-            Transform pages = book.Find("DossierPages");
-            Transform summaryPage = pages != null ? pages.Find("SummaryPage") : null;
-            if (summaryPage == null && book.parent != null)
-                summaryPage = book.parent.Find("SummaryPage");
-            ApplySummaryMovesView(summaryPage);
-
             Transform footer = book.Find("DossierFooter") ?? root.transform.Find("DossierFooter");
             FlattenNestedFooter(footer);
 
@@ -633,6 +628,7 @@ namespace SignalJam.UI.MenuNavigation.Editor
             {
                 SerializedObject screenSo = new SerializedObject(screen);
                 SetIfPresent(screenSo, "captureSlideSound", AssetDatabase.LoadAssetAtPath<Object>(CaptureSlideSoundPath));
+                SetIfPresent(screenSo, "captureStampSound", AssetDatabase.LoadAssetAtPath<Object>(CaptureStampSoundPath));
                 SetIfPresent(screenSo, "bookPageRoot", pageStack);
                 SetIfPresent(screenSo, "bookPageGroup", pageStack != null ? pageStack.GetComponent<CanvasGroup>() : null);
                 SetIfPresent(screenSo, "sheetStackRoot", pageStack);
@@ -821,144 +817,6 @@ namespace SignalJam.UI.MenuNavigation.Editor
         }
 
         private const string SummaryMovesViewName = "MovesList";
-
-        /// <summary>
-        /// Gives the SUMMARY page the same move rows the Chainlings tab uses: Column_1's
-        /// authored MovesView is cloned (rows, viewport, palettes, row sprites) under
-        /// SpecimenData and bound through <see cref="ChainlingOverviewPanel"/>.
-        /// </summary>
-        private static void ApplySummaryMovesView(Transform summaryPage)
-        {
-            if (summaryPage == null)
-                return;
-
-            ChainlingOverviewPanel overview = summaryPage.GetComponent<ChainlingOverviewPanel>();
-            Transform specimen = summaryPage.Find("SpecimenData");
-            if (overview == null || specimen == null)
-                return;
-
-            Transform existing = specimen.Find(SummaryMovesViewName);
-            if (existing != null)
-                Object.DestroyImmediate(existing.gameObject);
-
-            GameObject partyRoot = PrefabUtility.LoadPrefabContents(PartyPrefabPath);
-            GameObject clone = null;
-            try
-            {
-                ChainlingPartyMovesViewLayout source = FindColumnOneMovesView(partyRoot);
-                if (source == null)
-                {
-                    Debug.LogWarning("[ChainlingsMenuViewsCreator] Column_1 MovesView not found in ChainlingsPartyView; SUMMARY keeps the text move list.");
-                    return;
-                }
-
-                clone = Object.Instantiate(source.gameObject, specimen, false);
-                clone.name = SummaryMovesViewName;
-                clone.SetActive(true);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(partyRoot);
-            }
-
-            // The party column drives this view through its InfoPanelBinder; the dossier
-            // binds it directly, so drop the column-only chrome.
-            ChainlingPartyInfoViewLayout infoLayout = clone.GetComponent<ChainlingPartyInfoViewLayout>();
-            if (infoLayout != null)
-                Object.DestroyImmediate(infoLayout);
-            Transform lines = clone.transform.Find("Lines");
-            if (lines != null)
-                Object.DestroyImmediate(lines.gameObject);
-
-            RectTransform cloneRect = (RectTransform)clone.transform;
-            cloneRect.anchorMin = new Vector2(0f, 0f);
-            cloneRect.anchorMax = new Vector2(1f, 1f);
-            cloneRect.offsetMin = Vector2.zero;
-            cloneRect.offsetMax = Vector2.zero;
-            cloneRect.localScale = Vector3.one;
-            LayoutElement cloneElement = clone.GetComponent<LayoutElement>();
-            if (cloneElement == null)
-                cloneElement = clone.AddComponent<LayoutElement>();
-            cloneElement.preferredHeight = 290f;
-            cloneElement.flexibleHeight = 0f;
-
-            ChainlingPartyMovesViewLayout movesView = clone.GetComponent<ChainlingPartyMovesViewLayout>();
-            if (movesView != null)
-            {
-                SerializedObject viewSo = new SerializedObject(movesView);
-                RectTransform viewport = clone.transform.Find("MoveRowsViewport") as RectTransform;
-                RectTransform rows = viewport != null ? viewport.Find("MoveRows") as RectTransform : null;
-                TMP_Text slotCount = clone.transform.Find("SlotCountText")?.GetComponent<TMP_Text>();
-                if (slotCount != null)
-                {
-                    slotCount.text = "DEFAULT MOVE LIST";
-                    RectTransform slotRect = slotCount.rectTransform;
-                    slotRect.anchorMin = new Vector2(0f, 1f);
-                    slotRect.anchorMax = new Vector2(1f, 1f);
-                    slotRect.pivot = new Vector2(0.5f, 1f);
-                    slotRect.anchoredPosition = Vector2.zero;
-                    slotRect.sizeDelta = new Vector2(0f, 26f);
-                }
-                if (viewport != null)
-                {
-                    viewport.anchorMin = new Vector2(0f, 0f);
-                    viewport.anchorMax = new Vector2(1f, 1f);
-                    viewport.pivot = new Vector2(0.5f, 1f);
-                    viewport.offsetMin = new Vector2(0f, 0f);
-                    viewport.offsetMax = new Vector2(0f, -30f);
-                }
-
-                SetIfPresent(viewSo, "viewportRoot", viewport);
-                SetIfPresent(viewSo, "moveRowsRoot", rows);
-                SetIfPresent(viewSo, "slotCountText", slotCount);
-                SetIfPresent(viewSo, "scrollRect", viewport != null ? viewport.GetComponent<ScrollRect>() : null);
-                SetIfPresent(viewSo, "viewportLayoutElement", viewport != null ? viewport.GetComponent<LayoutElement>() : null);
-                SerializedProperty formatProperty = viewSo.FindProperty("slotCountFormat");
-                if (formatProperty != null)
-                    formatProperty.stringValue = "MOVES {0}/{1}";
-                SerializedProperty authored = viewSo.FindProperty("authoredMoveRows");
-                if (authored != null && rows != null)
-                {
-                    ChainlingPartyMoveRowDisplay[] rowDisplays = rows.GetComponentsInChildren<ChainlingPartyMoveRowDisplay>(true);
-                    System.Array.Sort(rowDisplays, (a, b) => string.CompareOrdinal(a.name, b.name));
-                    authored.arraySize = rowDisplays.Length;
-                    for (int i = 0; i < rowDisplays.Length; i++)
-                        authored.GetArrayElementAtIndex(i).objectReferenceValue = rowDisplays[i];
-                }
-                viewSo.ApplyModifiedPropertiesWithoutUndo();
-            }
-
-            Transform defaultMoves = specimen.Find("DefaultMoves");
-            if (defaultMoves != null)
-                defaultMoves.gameObject.SetActive(false);
-
-            SerializedObject overviewSo = new SerializedObject(overview);
-            SetIfPresent(overviewSo, "movesView", movesView);
-            overviewSo.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static ChainlingPartyMovesViewLayout FindColumnOneMovesView(GameObject partyRoot)
-        {
-            if (partyRoot == null)
-                return null;
-
-            ChainlingPartyMovesViewLayout[] views = partyRoot.GetComponentsInChildren<ChainlingPartyMovesViewLayout>(true);
-            ChainlingPartyMovesViewLayout fallback = null;
-            for (int i = 0; i < views.Length; i++)
-            {
-                ChainlingPartyMovesViewLayout view = views[i];
-                if (view == null)
-                    continue;
-                fallback ??= view;
-                for (Transform cursor = view.transform; cursor != null; cursor = cursor.parent)
-                {
-                    if (cursor.name == "Column_1")
-                        return view;
-                }
-            }
-
-            return fallback;
-        }
 
         private static void StyleIndexRow(
             Transform row,

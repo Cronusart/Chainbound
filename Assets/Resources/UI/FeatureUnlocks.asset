@@ -16,3 +16,12 @@ MonoBehaviour:
   - featureKey: handbook
     flagKey: handbook_unlocked
     itemId: big_brain_book
+    completedQuestId: 
+  - featureKey: ram_shop
+    flagKey: ram_shop_unlocked
+    itemId: 
+    completedQuestId: 
+  - featureKey: ram_shop
+    flagKey: 
+    itemId: 
+    completedQuestId: chainbound_intro

@@ -1,0 +1,188 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1604951077161169875
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6833895751154873206}
+  - component: {fileID: 6821793367381281793}
+  m_Layer: 0
+  m_Name: PF_VFX_Shared_Cast
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6833895751154873206
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1604951077161169875}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1029672406145774805}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6821793367381281793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1604951077161169875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d69d9387f6058b642866a6d79732f9ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Chainbound.Combat.Runtime::Chainbound.Combat.CombatMoveVFX
+  spriteSequence:
+    sprites:
+    - {fileID: 971623229, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: -986788679, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: 171360494, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: -523228933, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: -545000778, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: -2095971920, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: 780274347, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: 1709003186, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: -1291814319, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: -609980118, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: -887230726, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+    - {fileID: 636033680, guid: 0949a1b585844bc4688120d245b3dc7f, type: 3}
+  spriteFPS: 20
+  loopSpriteSequence: 0
+  spriteRenderer: {fileID: 571194457445513185}
+  spriteMaterialSlotIndex: 0
+  spriteSize: {x: 5, y: 5}
+  spriteCanvasSize: {x: 64, y: 64}
+  spriteAspectMode: 0
+  billboardSpriteRenderer: 1
+  billboardCamera: {fileID: 0}
+  durationMode: 0
+  manualDuration: 1
+  startDelay: 0
+  autoDestroy: 1
+--- !u!1 &8188029868595158025
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1029672406145774805}
+  - component: {fileID: 8053738566875147819}
+  - component: {fileID: 571194457445513185}
+  - component: {fileID: 7474886903985507683}
+  m_Layer: 0
+  m_Name: Sprite
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1029672406145774805
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8188029868595158025}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 5, y: 5, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6833895751154873206}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &8053738566875147819
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8188029868595158025}
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &571194457445513185
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8188029868595158025}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 0
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 2
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 1147b3e4df9ec084cafd1eaaabd123c6, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &7474886903985507683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8188029868595158025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bff4138add27ced49b3afe3552d732e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SignalJam.VisualFx::SignalJam.VisualFx.PixelBattleVfxApplicator
+  preset: {fileID: 11400000, guid: 3c92980f8ec1d364a80d94c83b95b56f, type: 2}
+  targetRenderers:
+  - {fileID: 571194457445513185}
+  includeChildRenderers: 0
+  includeInactiveChildren: 1
+  assignPresetMaterial: 1
+  materialSlotIndex: 0
+  sourceTextureAuthority: 1
+  pixelCanvasSizeOverride: {x: 0, y: 0}
+  applyOnEnable: 1
+  clearOnDisable: 1

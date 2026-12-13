@@ -42,6 +42,25 @@ public sealed class ManifestEncounterAuthorityTests
     }
 
     [Fact]
+    public void Equipment_favor_increases_rare_draws_within_the_active_segment()
+    {
+        using var files = TestCatalogFiles.Create(withRareDay: true);
+        var catalog = files.CreateCatalog();
+        long day = DateTimeOffset.Parse("2026-01-01T18:00:00Z").ToUnixTimeMilliseconds();
+        int rare = 0, boosted = 0;
+        for (uint i = 0; i < 10000; i++)
+        {
+            uint seed = unchecked((i + 1) * 2654435761u);
+            if (catalog.ResolveEncounter("jungle_bush", "", seed, day).Targets[0].SpeciesId == "rare") rare++;
+            string species = catalog.ResolveEncounter("jungle_bush", "", seed, day, 40).Targets[0].SpeciesId;
+            Assert.NotEqual("night-creature", species);
+            if (species == "rare") boosted++;
+        }
+        Assert.InRange(rare, 850, 1150);
+        Assert.InRange(boosted, rare + 1, 1300);
+    }
+
+    [Fact]
     public void Server_iv_roll_is_deterministic_bounded_and_not_the_manifest_zero_array()
     {
         var target = new ManifestTarget
@@ -74,18 +93,16 @@ public sealed class ManifestEncounterAuthorityTests
             this.directory = directory;
         }
 
-        public static TestCatalogFiles Create()
+        public static TestCatalogFiles Create(bool withRareDay = false)
         {
             string directory = Path.Combine(Path.GetTempPath(), $"chainbound-manifest-{Guid.NewGuid():N}");
             Directory.CreateDirectory(directory);
+            var encounters = new List<object> { Encounter("day", "day-creature", withRareDay ? 9 : 1), Encounter("night", "night-creature") };
+            if (withRareDay) encounters.Add(Encounter("day", "rare"));
             var gameplay = new
             {
                 manifestVersion = 2,
-                encounters = new object[]
-                {
-                    Encounter("day", "day-creature"),
-                    Encounter("night", "night-creature"),
-                },
+                encounters,
             };
             File.WriteAllText(
                 Path.Combine(directory, "gameplay.json"),
@@ -110,14 +127,14 @@ public sealed class ManifestEncounterAuthorityTests
             Directory.Delete(directory, recursive: true);
         }
 
-        private static object Encounter(string timeSegment, string speciesId)
+        private static object Encounter(string timeSegment, string speciesId, int weight = 1)
         {
             return new
             {
                 encounterId = $"zone:jungle_bush:{timeSegment}:{speciesId}",
                 zoneId = "jungle_bush",
                 timeSegment,
-                weight = 1,
+                weight,
                 targets = new object[]
                 {
                     new { targetId = speciesId, speciesId },

@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &3326825195137414603
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1143665898871098748, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143665898871098748, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532846959905418684, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: m_Name
+      value: Rog
+      objectReference: {fileID: 0}
+    - target: {fileID: 8585730073780185385, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: npcId
+      value: rog
+      objectReference: {fileID: 0}
+    - target: {fileID: 8585730073780185385, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      propertyPath: interactionBehavior
+      value: 
+      objectReference: {fileID: 11400000, guid: 5016f0b7fb695d84da1c58c9e7eb89d4, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3532846959905418684, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 949284391580493514}
+    - targetCorrespondingSourceObject: {fileID: 3532846959905418684, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 890851756022587547}
+  m_SourcePrefab: {fileID: 100100000, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+--- !u!1 &2246293958123001975 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3532846959905418684, guid: 8fcf081516f87c640a5755745738ed81, type: 3}
+  m_PrefabInstance: {fileID: 3326825195137414603}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &949284391580493514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2246293958123001975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ef9ca8a6414aa041b9c7e37c0830399, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuestProgressInteractionBridge
+  questService: {fileID: 0}
+  dialogueService: {fileID: 0}
+  triggerRegistry: {fileID: 0}
+  npcMemory: {fileID: 0}
+  timeOfDaySourceOverride: {fileID: 0}
+  npcController: {fileID: 0}
+  defaultProfile: {fileID: 11400000, guid: 9dce36f509382ce45a5fa74ee3ee3b31, type: 2}
+  interactionRouter: {fileID: 0}
+  enableDebugLogs: 0
+  deprecatedQuestId: 
+  deprecatedRules: []
+  deprecatedInactiveDialogue: {fileID: 0}
+  deprecatedInactiveTriggerId: 
+  deprecatedActiveFallbackDialogue: {fileID: 0}
+  deprecatedActiveFallbackTriggerId: 
+--- !u!114 &890851756022587547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2246293958123001975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f41170582d533a040bd22186819c3824, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SequenceOnTrigger
+  triggerId: rog_offer
+  sequence: {fileID: 11400000, guid: b67ac9c046a393341ad7ce001b5681c4, type: 2}
+  trackId: rog_variant_offer
+  trackType: 2
+  contextMode: 1
+  cancelPolicy: 2
