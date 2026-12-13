@@ -11,6 +11,7 @@ namespace SignalJam.UI.MenuNavigation
     {
         public bool enabled = true;
         public bool motionTilt;
+        [Range(0,1.5f)] public float bookmarkSway = 1;
         [Range(0, 1)] public float foilStrength = .32f;
         [Range(1.25f, 4)] public float maximumZoom = 2.7f;
         [Range(0.2f, 1.5f)] public float openSeconds = .74f;
@@ -19,7 +20,7 @@ namespace SignalJam.UI.MenuNavigation
         public Vector2 inspectionAngle = new Vector2(23, -19);
         [Tooltip("Optional local proof, used only by the Play Mode context menu.")]
         public Sprite previewArt;
-        [Tooltip("Optional full 1024 x 512 wrap, takes priority over Preview Art in Play Mode.")]
+        [Tooltip("Optional full 1024 x 1024 wrap, takes priority over Preview Art in Play Mode.")]
         public Texture2D previewAtlas;
     }
 
@@ -55,6 +56,7 @@ namespace SignalJam.UI.MenuNavigation
         internal RenderTexture Outgoing { get; private set; }
         internal RenderTexture Incoming { get; private set; }
 
+        internal readonly BoundBookmarkMotion Cloth = new BoundBookmarkMotion();
         private Material bookMaterial;
         internal Texture Atlas => bookMaterial ? bookMaterial.GetTexture("_BaseMap") : Texture2D.whiteTexture;
         internal bool HasWrap { get; private set; }
@@ -66,6 +68,8 @@ namespace SignalJam.UI.MenuNavigation
             // UI clipping stays with MaskableGraphic. Only the projected UV0
             // surfaces sample this per-book material's URP base texture.
             bookMaterial = new Material(imported) { hideFlags = HideFlags.HideAndDontSave };
+            var stock = Resources.Load<Texture2D>("BoundTome/" + Style.id + "Trim");
+            if (stock) bookMaterial.SetTexture("_BaseMap",stock);
             return true;
         }
 
@@ -78,7 +82,7 @@ namespace SignalJam.UI.MenuNavigation
 
         internal void SetAtlas(Texture2D atlas)
         {
-            if (!atlas || atlas.width != 1024 || atlas.height != 512 || !bookMaterial) return;
+            if (!atlas || atlas.width != 1024 || atlas.height != 1024 || !bookMaterial) return;
             bookMaterial.SetTexture("_BaseMap",atlas);
             HasWrap = true;
             Art = null;
@@ -275,6 +279,7 @@ namespace SignalJam.UI.MenuNavigation
             Zoom = 1;
             Pan = Vector2.zero;
             Tilt = Settings.inspectionAngle;
+            Cloth.Reset(Tilt);
             pages.alpha = 0;
             pages.blocksRaycasts = pages.interactable = false;
             binding.raycastTarget = true;
@@ -368,7 +373,15 @@ namespace SignalJam.UI.MenuNavigation
 
         private void OnApplicationFocus(bool active)
         {
-            if (!active) { count = 0; StopMotion(); }
+            if (!active) { count = 0; StopMotion(); Cloth.Reset(Tilt); }
+        }
+
+        private void LateUpdate()
+        {
+            // Sample the final pose after touch, attitude and analog stick updates.
+            if (Closed && binding && Application.isFocused &&
+                Cloth.Step(Tilt,Time.unscaledDeltaTime,Settings.bookmarkSway))
+                binding.SetVerticesDirty();
         }
 
         private void Update()

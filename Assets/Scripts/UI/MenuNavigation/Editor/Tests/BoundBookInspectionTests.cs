@@ -92,7 +92,7 @@ public sealed class BoundBookInspectionTests
         var material = model.GetComponentInChildren<MeshRenderer>().sharedMaterial;
         Assert.That(material.name,Is.EqualTo("TomeTrim"));
         Assert.That(material.GetTexture("_BaseMap").width,Is.EqualTo(1024));
-        Assert.That(material.GetTexture("_BaseMap").height,Is.EqualTo(512));
+        Assert.That(material.GetTexture("_BaseMap").height,Is.EqualTo(1024));
     }
 
     [Test]
@@ -104,7 +104,7 @@ public sealed class BoundBookInspectionTests
         var atlas = typeof(BoundBookPresenter).GetProperty("Atlas",Private);
         var set = typeof(BoundBookPresenter).GetMethod("SetAtlas",Private);
         var original = atlas.GetValue(other);
-        var wrap = new Texture2D(1024,512);
+        var wrap = new Texture2D(1024,1024);
         try
         {
             set.Invoke(view,new object[]{Texture2D.blackTexture});
@@ -126,7 +126,7 @@ public sealed class BoundBookInspectionTests
         string key = new string('1',32);
         string Resolve(string project,string cluster,string address) =>
             (string)url.Invoke(null,new object[]{project,cluster,address});
-        Assert.That(Resolve(host,"devnet",key),Does.EndWith("/covers/v2/devnet/"+key+".png"));
+        Assert.That(Resolve(host,"devnet",key),Does.EndWith("/covers/v3/devnet/"+key+".png"));
         Assert.That(Resolve(host,"other",key),Is.Null);
         Assert.That(Resolve(host,"devnet","../"+key),Is.Null);
         Assert.That(Resolve("http://example.invalid","devnet",key),Is.Null);
@@ -156,8 +156,46 @@ public sealed class BoundBookInspectionTests
         Assert.That(Dimension("pageHeight"),Is.EqualTo(height));
         Assert.That(Dimension("depth"),Is.EqualTo(depth));
         Assert.That(style.GetType().GetField("id").GetValue(style),Is.EqualTo(id=="missing" ? "Tome" : id));
+        var wrap = Resources.Load<Texture2D>("BoundTome/"+(id=="missing" ? "Tome" : id)+"Trim");
+        Assert.That(wrap.filterMode,Is.EqualTo(FilterMode.Point));
+        Assert.That(wrap.mipmapCount,Is.EqualTo(1));
+        Assert.That(typeof(BoundBookPresenter).GetProperty("Atlas",Private).GetValue(book),Is.SameAs(wrap));
         var mesh = Resources.Load<GameObject>("BoundTome/"+(id=="missing" ? "Tome" : id)+"Body")
             .GetComponentInChildren<MeshFilter>().sharedMesh;
         Assert.That(mesh.bounds.size.z*16, Is.EqualTo(depth+3).Within(.01f));
+    }
+
+    [TestCase(30)]
+    [TestCase(60)]
+    [TestCase(120)]
+    public void BookmarkTrailsTiltWithPinnedRootAndSettles(int fps)
+    {
+        object cloth = typeof(BoundBookPresenter).GetField("Cloth",Private).GetValue(view);
+        var type = cloth.GetType();
+        var step = type.GetMethod("Step",Private);
+        Vector3 Bend(Vector3 point) => (Vector3)type.GetMethod("Bend",Private)
+            .Invoke(cloth,new object[]{point,57f,78f});
+        type.GetMethod("Reset",Private).Invoke(cloth,new object[]{Vector2.zero});
+        var rootPoint = new Vector3(26,-57,12);
+        var end = new Vector3(26,-69,12);
+        for (int i=1; i<=fps*2; ++i)
+        {
+            float t = i/(float)fps;
+            step.Invoke(cloth,new object[]{new Vector2(Mathf.Min(45,180*t),0),1f/fps,1f});
+            Assert.That(Bend(rootPoint),Is.EqualTo(rootPoint));
+            if (i == fps/4) Assert.That(Bend(end).x,Is.LessThan(end.x-.1f));
+        }
+        Assert.That(Vector3.Distance(Bend(end),end),Is.LessThan(.02f));
+    }
+
+    [Test]
+    public void WrapPaletteRejectsOneChannelDriftAndTransparency()
+    {
+        var type = typeof(BoundBookPresenter).Assembly.GetType("SignalJam.UI.MenuNavigation.BoundBookCatalog");
+        var catalog = type.GetProperty("Current",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
+        bool Accept(Color32 color) => (bool)type.GetMethod("Accepts",Private).Invoke(catalog,new object[]{color});
+        Assert.That(Accept(new Color32(46,34,47,255)),Is.True);
+        Assert.That(Accept(new Color32(46,34,48,255)),Is.False);
+        Assert.That(Accept(new Color32(46,34,47,254)),Is.False);
     }
 }

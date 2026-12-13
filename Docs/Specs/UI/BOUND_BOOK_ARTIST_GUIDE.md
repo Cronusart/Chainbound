@@ -1,6 +1,6 @@
 # Chainbound • Bindery artist guide
 
-Open Bindery.html in a current desktop browser. Choose the book before painting. Import a full wrap or choose **Front artwork** to fit an illustration without cropping it. Drag to inspect, check Back and Spine, then export. Reset discards edits to the current style. Save before closing; work stays local. The preview uses the exported geometry and a depth buffer. Unity projects it onto a masked canvas; lighting, depth ordering and opening are approximations in the viewer.
+Open Bindery-v3.html in a current desktop browser. Choose the book before painting. Run python Tools/BoundBooks/package.py Bindery-v3.html from the repo to regenerate the standalone editor. Import a full wrap or choose **Front artwork** to fit an illustration without cropping it. Drag to inspect, check Back and Spine, then export. Reset discards edits to the current style. Save before closing; work stays local. The preview uses the exported geometry and a depth buffer. Unity projects it onto a masked canvas; lighting, depth ordering and opening are approximations in the viewer.
 
 ## Measurements
 
@@ -17,46 +17,35 @@ One construction tick is **1/16 Unity unit**, not a fixed number of screen pixel
 | Silk / Silk Almanac | 72 × 108 | 68 × 100 × 14 | 83 × 131 × 23 | 5.1875 × 8.1875 × 1.4375 |
 | Ember / Ember Codex | 86 × 112 | 80 × 104 × 32 | 97 × 134 × 42 | 6.0625 × 8.375 × 2.625 |
 
-## Paint regions
+## v3 • Paint actual pixels
 
-Use one opaque sRGB RGB8 PNG, 1024 × 512, ≤4 MiB. Top-left origin, bounds exclude the right and bottom. The **front** is x 16–344, **back** x 376–704, **spine** x 736–832; all run y 28–484. Keep everything upright. The front hinge is left and back hinge is right. Carry backgrounds through the whole island. Extrude each edge and corner 12 px, keeping the 32 px gaps. No guides on the finished texture.
+Export an opaque **1024 × 1024 RGB8 sRGB PNG**, ≤4 MiB, no mipmaps, point filtering, clamp. Paint only with the supplied Resurrect 64 palette. The offline tool matches imported artwork to its nearest palette colors; inspect before publishing. Existing v2 wraps cannot be assigned directly: crop the original illustration and bring it into the corresponding v3 style with Front artwork. Do not stretch an entire old wrap.
 
-The Grand Tome uses 4 texels per tick. Other models fit the same three rectangles: board density is 328/W by 456/H; spine is 96/D by 456/H. To preserve a circular seal, draw on a W × H working grid (or an integer multiple) and resize to the island with nearest-neighbor. Inspect on that model before delivery. Do not put a single illustration in the full-wrap slot.
+1. Pick the binding, then select a named region or click the map. Front artwork fits a PNG into the safe rectangle. Full wrap loads an opaque PNG for the selected model; always match its style ID.
+2. Paint with the 64 swatches. Shift-click samples a shade. To recolor only the midtones, select a replacement shade, choose Replace color in region, then click the old shade. Undo and Restore region are scoped to the current book. Export saves to your device. No guide marks are baked in.
+3. For Aseprite, open Wraps/<ID>-wrap.png, load Resurrect-64.gpl, and use the matching Regions/<ID>.csv for coordinates. Edit actual relief silhouettes, not their blank bounding-box corners. Reimport in Full wrap to rebuild bleed. Verify all angles, then send the style ID and PNG together.
+4. Drag to test cloth inertia. The viewer is a software proof, not a Unity capture. The game uses the live dossier and unscaled input. Light and foil effects are separate from base art.
 
-| ID | Front safe x | Back safe x | Both safe y | Keep clear on spine: rib centers y (px) |
-|---|---|---|---|---|
-| Tome | 64–288 | 432–656 | 108–404 | 64, 160, 256, 352, 448 |
-| Field | 74–276 | 444–646 | 126–386 | 72, 440 |
-| Oak | 57–296 | 424–663 | 113–399 | 66, 256, 446 |
-| Star | 67–285 | 435–653 | 102–410 | 61, 190, 322, 451 |
-| Iron | 60–292 | 428–660 | 107–405 | 63, 142, 217, 295, 370, 449 |
-| Tide | 55–298 | 422–665 | 123–389 | 71, 256, 441 |
-| Silk | 71–280 | 440–649 | 113–399 | Thread stitches |
-| Ember | 62–290 | 430–658 | 110–402 | 65, 191, 321, 447 |
+### Mapping
 
-Use x 752–816 for spine marks. Keep 3 × 456/H px plus 4 px clear on either side of each rib center. On Silk use the model preview to check thread spacing. The strongest highlights and the foil pass are presentation effects, not an emissive light source.
+Pixel origin is top-left. Every length is in pixels unless marked as ticks. Coordinates exclude right and bottom. Use the selected model's W, H and D in ticks. Island coordinates are **not interchangeable across styles**.
 
-**Trim v2.** The old continuous swatch strip is retired. Use a fresh template for each style; for a legacy wrap copy only the three main islands. Trim interiors are 32 × 40, plus 4 px bleed on all sides. Paint or pattern them in Aseprite; a swatch click in the viewer replaces the whole tile with a solid color. Repeated pieces of the same family share a tile. To individualize a single corner, move its UV to an unused cell in Crocotile. The active cells vary by model. Frame colors affect the portrait fallback through the style palette. Slots 10 and 11 are spare in these models.
+| Surface | Top left | Size | Edge extrusion |
+|---|---|---|---|
+| Front | 8, 8 | 4W × 4H | 8 |
+| Back | 432, 8 | 4W × 4H | 8 |
+| Spine | 856, 8 | 4D × 4H | 8 |
+| Relief, ribbons, page edges, reverse faces | See matching Layout.json or CSV, y ≥ 512 | Native aspect, per region | 2 |
 
-| y start | x 860 | x 900 | x 940 | x 980 |
-|---|---|---|---|---|
-| 20 | 0 Edge ink | 1 Board rim | 2 Hinge welt | 3 Binding stitches |
-| 68 | 4 Head | 5 Tail | 6 Fore-edge | 7 Endpaper |
-| 116 | 8 Paper shadow | 9 Paper glint | 10 Headband | 11 Rim glint |
-| 164 | 12 Corner shade | 13 Corner face | 14 Corner highlight | 15 Rivet |
-| 212 | 16 Spine rib | 17 Rib cap | 18 Spine inset | 19 Spine fastener |
-| 260 | 20 Clasp strap | 21 Clasp plate | 22 Keyhole | 23 Clasp glint |
-| 308 | 24 Ribbon A | 25 Ribbon B | 26 Ribbon seam | 27 Tassel cord |
-| 356 | 28 Tassel bead | 29 Tassel skirt | 30 Tassel fringe | 31 Bookmark charm |
-| 404 | 32 Inlay shadow | 33 Inlay face | 34 Inlay glint | 35 Wear |
-| 452 | 36 Frame dark | 37 Frame bright | 38 Corner halo | 39 Corner core |
+Front safe rectangle: x 56…(8+4W−56), y 88…(8+4H−80). Back: x 488…(432+4W−48), same y. For spine bands leave 12 px either side of y=8+2H−4×band-center plus 4 px clearance. Check the Silk stitching in the model. Leave marks away from clasps and bevels. Grand Tome and Tide Atlas have hinge stitches. Field Notes and Silk Almanac carry a perimeter seam. The other four faces are clean. Seams are pixels in the front island; rework them like any other leather detail.
 
-Head, tail and fore-edge are independently paintable. Preserve paper legibility; the actual dossier text and stats never come from the wrap. File names identify the style for handoff; the game selects it via the catalog, not the image name.
+Boards, spine and featured reliefs (lock, ribbon, individual corners, upper/lower clasps, separate hinge bands) use 4 px/tick. A multi-piece relief uses **one continuous XY drawing** across its raised front faces. Do not stretch a swatch across subparts. Equal-size repeated side faces share by material, orientation and size. Rim, reverse and edge strips use 1 or 2 px/tick on both axes. The only rounding is the nearest pixel on diagonal bevel lengths. Hidden pixels behind raised pieces cannot be seen from the front.
 
 ## Crocotile replacement
 
 1. Pick a reference pair. At OBJ scale 1, export in sixteenths, with +X from hinge toward fore-edge, +Y toward head, +Z toward front. Each OBJ has one mesh and a single material named 0. Bake transforms; never recenter the halves. Pivot is the midpoint of the spine hinge line, x=0, y=0. Both exports use local z=0 as their attachment plane.
 2. Body: back board x 0…W, y ±H/2, z −3…0. Page block x 0…A, y ±B/2, z 0…D. Spine's outer wall is at x −4. Board: front slab x 0…W, y ±H/2, z 0…3; inside lining to z −1. The presenter adds D to the front board when closed; do not bake this translation. In a DCC, move the board +D/16 in Z to check fit. Keep trim clear of the safe rectangle. Body geometry below −H/2 retracts when opening.
-3. Map UV0 in the DCC. Pixel x is 16+328x/W on the front, 704−328x/W on the back and 736+96z/D on the spine. Pixel y is 256−456y/H. OBJ U=pixelX/1024, V=1−pixelY/512. W/H are board width/height, A/B block width/height and D block depth, in ticks. Keep bevels, paper and trim inside their own cells. Use outward winding, triangles or convex quads, no shared internal faces.
-4. Replace the two matching OBJ files under Assets/Resources/BoundTome while preserving their .meta files. For a new style add a uniquely named pair (e.g. BirchBody.obj and BirchBoard.obj), fresh Unity GUIDs, and a BookStyles.json row with id Birch. Use ModelImporter scale 1, read/write on, no UV swap or secondary unwrap. Remap slot 0 to TomeTrim.mat. Texture: sRGB, no mips, clamp. The masked UI samples a per-book _BaseMap; never edit a shared material at runtime.
-5. Run Tools/BoundBooks/validate.py, then Tools/BoundBooks/package.py to rebuild the offline preview. The optional build.py --reference-only regenerates stock geometry and palettes; never run it over manual edits. Test the Play Mode preview with the new ID and approved wrap before registering the real cluster and recorded cover address. No artist or style changes the Bind recipe.
+3. Map UV0 in Crocotile. For local position (x,y,z) in ticks: pixel X=8+4x (front), 432+4(W−x) (back), 856+4z (spine); pixel Y=8+2H−4y. OBJ U=pixelX/1024, V=1−pixelY/1024. Map each featured accent with its island origin plus 4× local displacement. Preserve the aspect ratio of side faces. For an independently painted instance, allocate a new non-overlapping region and update the layout. Use outward winding and one UV0 set.
+4. Keep flexible trim on the body, attached above the tail. Only body vertices below y=−H/2 bend. Cut the hanging cloth into horizontal strips of at most 3 ticks. Keep matching positions on adjoining rows and continuous UVs. Do not put rigid hardware below the tail unless it should follow the cloth.
+5. Preserve .meta GUIDs when replacing a pair. For a new ID, add <ID>Board.obj, <ID>Body.obj, <ID>Trim.png and <ID>Layout.json with fresh Unity GUIDs under Assets/Resources/BoundTome, plus its dimensions, palette and style record in BookStyles.json. Use scale 1 and read/write on, no swap or secondary unwrap, remap slot 0 to TomeTrim.mat. The presenter supplies the matching stock texture on a per-book material instance. Add only reviewed cluster + recorded cover address assignments. Unknown IDs fall back to Tome.
+6. Run python Tools/BoundBooks/validate.py (Pillow) for palette, padding, mapping and aspect checks. Use blender -b -t 1 --python-exit-code 1 -P Tools/BoundBooks/validate.py to import-check geometry. Rebuild the offline viewer and check the Play Mode preview. build.py --reference-only overwrites stock meshes, wraps and layouts; run only on clean reference copies, never over hand-authored art.

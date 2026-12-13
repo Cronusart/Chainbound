@@ -12,7 +12,7 @@ namespace SignalJam.UI.MenuNavigation
         private const int Limit = 4 * 1024 * 1024;
         private const string Alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
         private UnityWebRequest pending;
-        private Texture2D atlas;
+        private Texture2D atlas, decoding;
         private string cachedUrl;
 
         internal static string AtlasUrl(string project, string cluster, string address)
@@ -23,7 +23,7 @@ namespace SignalJam.UI.MenuNavigation
                 string.IsNullOrEmpty(address) || address.Length < 32 || address.Length > 44) return null;
             foreach (char c in address) if (Alphabet.IndexOf(c) < 0) return null;
             return uri.GetLeftPart(UriPartial.Authority) +
-                "/storage/v1/object/public/chainbound-ownership-metadata/covers/v2/" +
+                "/storage/v1/object/public/chainbound-ownership-metadata/covers/v3/" +
                 cluster + "/" + address + ".png";
         }
 
@@ -51,10 +51,29 @@ namespace SignalJam.UI.MenuNavigation
                 if (!ValidHeader(bytes)) yield break;
                 var image = new Texture2D(2, 2, TextureFormat.RGBA32, false)
                     { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
-                if (!ImageConversion.LoadImage(image, bytes, true))
+                decoding = image;
+                bool valid = false;
+                try
                 {
-                    UnityEngine.Object.Destroy(image);
-                    yield break;
+                    if (!ImageConversion.LoadImage(image,bytes,false) ||
+                        image.width != 1024 || image.height != 1024) yield break;
+                    // Validate in slices to avoid a million lookups in one menu frame.
+                    const int slice = 65536;
+                    for (int start=0; start<1024*1024; start+=slice)
+                    {
+                        if (pending != request || !ValidPixels(image,start,slice)) yield break;
+                        if (start+slice < 1024*1024) yield return null;
+                    }
+                    image.Apply(false,true);
+                    valid = true;
+                }
+                finally
+                {
+                    if (decoding == image)
+                    {
+                        if (!valid && image) UnityEngine.Object.Destroy(image);
+                        decoding = null;
+                    }
                 }
                 Evict();
                 atlas = image;
@@ -71,6 +90,22 @@ namespace SignalJam.UI.MenuNavigation
             }
         }
 
+        // Only inspect the base art, before foil, lighting or the dossier is drawn.
+        // PNG RGB8 decodes to RGB24 on some targets and RGBA32 on others.
+        private static bool ValidPixels(Texture2D image, int start, int count)
+        {
+            var catalog = BoundBookCatalog.Current;
+            int stride = image.format == TextureFormat.RGB24 ? 3 : 4;
+            if (stride == 4 && image.format != TextureFormat.RGBA32) return false;
+            var raw = image.GetPixelData<byte>(0);
+            for (int i = start*stride; i < (start+count)*stride; i += stride)
+            {
+                byte alpha = stride == 4 ? raw[i+3] : (byte)255;
+                if (!catalog.Accepts(new Color32(raw[i],raw[i+1],raw[i+2],alpha))) return false;
+            }
+            return true;
+        }
+
         internal static bool ValidHeader(byte[] bytes)
         {
             if (bytes == null || bytes.Length < 33 || bytes.Length > Limit) return false;
@@ -79,13 +114,15 @@ namespace SignalJam.UI.MenuNavigation
             for (int i=16; i<=20; i+=4)
             {
                 int dimension = bytes[i+2]*256 + bytes[i+3];
-                if (bytes[i]!=0 || bytes[i+1]!=0 || dimension != (i == 16 ? 1024 : 512)) return false;
+                if (bytes[i]!=0 || bytes[i+1]!=0 || dimension != 1024) return false;
             }
             return bytes[24] == 8 && bytes[25] == 2;
         }
 
         internal void Cancel()
         {
+            if (decoding) UnityEngine.Object.Destroy(decoding);
+            decoding = null;
             var request = pending;
             pending = null;
             if (request == null) return;

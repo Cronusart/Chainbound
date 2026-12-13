@@ -27,7 +27,7 @@ namespace SignalJam.UI.MenuNavigation
             {
                 if (owner)
                 {
-                    if ((part == Layer.Case || part == Layer.Board) && local != null && owner.HasWrap) return owner.Atlas;
+                    if ((part == Layer.Case || part == Layer.Board) && local != null) return owner.Atlas;
                     if (part == Layer.Illustration && owner.Art) return owner.Art.texture;
                     if ((part == Layer.Leaf || part == Layer.Stationary) && owner.Outgoing) return owner.Outgoing;
                     if ((part == Layer.Reverse || part == Layer.IndexLeft || part == Layer.IndexRight)
@@ -37,7 +37,7 @@ namespace SignalJam.UI.MenuNavigation
             }
         }
 
-        private static readonly Color32 Paper = new Color32(247, 226, 180, 255);
+        private static readonly Color32 Paper = new Color32(253, 203, 176, 255);
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
@@ -102,7 +102,7 @@ namespace SignalJam.UI.MenuNavigation
 
         private Vector3[] local;
         private Vector2[] uv;
-        private int[] indices, order, slots;
+        private int[] indices, order;
 
         // Keep the imported UV0 and independent rigid board. Project into the
         // masked HUD slot without a second scene camera or runtime colliders.
@@ -125,7 +125,6 @@ namespace SignalJam.UI.MenuNavigation
             if (uv.Length != source.vertexCount) return;
             indices = source.triangles;
             local = source.vertices;
-            slots = System.Array.ConvertAll(uv,BoundBookStyle.Slot);
             // OBJ handedness varies by importer. The long end is always +X.
             float sign = source.bounds.center.x < 0 ? -1 : 1;
             for (int i=0; i<local.Length; i++)
@@ -148,28 +147,23 @@ namespace SignalJam.UI.MenuNavigation
         {
             if (local == null)
             {
-                if (board) Face(0,-Style.height*.5f,Style.width,Style.height,0,cosine<0 ? Paper : Style.Tint(Vector2.zero));
+                if (board) Face(0,-Style.height*.5f,Style.width,Style.height,0,cosine<0 ? Paper : Style.Trim(-1));
                 else Face(0,-Style.pageHeight*.5f,Style.pageWidth,Style.pageHeight,lift,Paper,false);
                 return;
             }
             // Sort along the part's LOCAL depth, so small raised details on a
             // tilted board never disappear behind its much larger backing quad.
-            float glow = .88f + .12f * Mathf.Cos(owner.Tilt.x * .09f);
             float facing = board ? (pose * new Vector3(-sine,0,cosine)).z : 1;
             for (int i=0;i<local.Length;i++)
             {
                 Vector3 p = local[i];
-                float z = board ? p.z : p.z*lift/Style.depth;
-                Color32 shade = owner.HasWrap ? (Color32)Color.white : Style.Trim(slots[i]);
-                // An atlas cell can carry its own painted light/dark ramp.
-                // Keep glow localized to the two dedicated illuminated cells.
-                if (slots[i] >= 38)
-                {
-                    shade = new Color32((byte)(shade.r*glow),(byte)(shade.g*glow),(byte)(shade.b*glow),255);
-                }
                 if (!board && p.y < -Style.height*.5f)
+                {
+                    p = owner.Cloth.Bend(p,Style.height*.5f,Style.pageWidth);
                     p.y = Mathf.Lerp(p.y,-Style.height*.5f,owner.OpenAmount);
-                mesh.AddVert(Point(p.x,p.y,z,board),shade,uv[i]);
+                }
+                float z = board ? p.z : p.z*lift/Style.depth;
+                mesh.AddVert(Point(p.x,p.y,z,board),Color.white,uv[i]);
             }
             for (int j=0; j<order.Length; j++)
             {

@@ -10,7 +10,7 @@ namespace SignalJam.UI.MenuNavigation
     {
         public string id = "Tome";
         public int width = 82, height = 114, pageWidth = 78, pageHeight = 106, depth = 24;
-        public string leather = "89344b";
+        public string leather = "7a3045";
         public string[] colors;
         [NonSerialized] private Color32[] palette;
         [NonSerialized] private Color32 board;
@@ -19,22 +19,9 @@ namespace SignalJam.UI.MenuNavigation
         internal float PanelRadius => Mathf.Min((width - 26) * .5f, height * .5f - 20);
         internal float ReadScale => Mathf.Min(.91f, Mathf.Min(.99f * pageWidth / width, .99f * pageHeight / height));
 
-        internal static int Slot(Vector2 uv)
-        {
-            // Interiors start at (860,20), with a 4 px gutter on each side.
-            int col = Mathf.FloorToInt((uv.x*1024 - 856) / 40);
-            int row = Mathf.FloorToInt(((1-uv.y)*512 - 16) / 48);
-            return col >= 0 && col < 4 && row >= 0 && row < 10 ? row * 4 + col : -1;
-        }
-
         private static Color32 Parse(string hex)
         {
             return ColorUtility.TryParseHtmlString("#" + hex, out var c) ? (Color32)c : new Color32(255,255,255,255);
-        }
-
-        internal Color32 Tint(Vector2 uv)
-        {
-            return Trim(Slot(uv));
         }
 
         internal Color32 Trim(int index)
@@ -62,6 +49,20 @@ namespace SignalJam.UI.MenuNavigation
         }
 
         public BoundBookStyle[] styles;
+        public string[] palette;
+        [NonSerialized] private System.Collections.Generic.HashSet<int> allowed;
+
+        internal bool Accepts(Color32 pixel)
+        {
+            if (allowed == null)
+            {
+                allowed = new System.Collections.Generic.HashSet<int>();
+                foreach (var hex in palette ?? Array.Empty<string>())
+                    if (int.TryParse(hex,System.Globalization.NumberStyles.HexNumber,
+                        System.Globalization.CultureInfo.InvariantCulture,out int rgb)) allowed.Add(rgb);
+            }
+            return pixel.a == 255 && allowed.Contains((pixel.r << 16) | (pixel.g << 8) | pixel.b);
+        }
         public Assignment[] assignments;
         private static BoundBookCatalog loaded;
 

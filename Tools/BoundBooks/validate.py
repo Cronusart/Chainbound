@@ -9,7 +9,9 @@ catalog=json.loads((root/'BookStyles.json').read_text())
 styles=catalog['styles']
 ids={s['id'] for s in styles}
 assert all(re.fullmatch('[A-Za-z][A-Za-z0-9_]*',s['id']) for s in styles)
-assert len(ids)==len(styles)>=8 and len(set(catalog['regions']))==40
+assert len(ids)==len(styles)>=8
+approved=Path(__file__).with_name('resurrect64.hex').read_text().split()
+assert len(set(approved))==64 and catalog['palette']==approved
 assert len({(a['cluster'],a['cover']) for a in catalog['assignments']})==len(catalog['assignments'])
 for a in catalog['assignments']:
  assert a['cluster'] in ('mainnet-beta','devnet') and re.fullmatch('[1-9A-HJ-NP-Za-km-z]{32,44}',a['cover']) and a['style'] in ids
@@ -22,6 +24,28 @@ for s in styles:
  assert 0<A<=W and 0<B<=H and 0<D and len(s['colors'])==40
  assert all(re.fullmatch('[a-fA-F0-9]{6}',v) for v in [s['leather'],*s['colors']])
  assert s['cut']<=W-A+(H-B)/2, 'Page block protrudes beyond cut'
+ layout=json.loads((root/(s['id']+'Layout.json')).read_text())['regions']
+ assert all(v in approved for v in [s['leather'],*s['colors']])
+ assert len(set(r['name'] for r in layout))==len(layout)
+ for n,r in enumerate(layout):
+  x,y,w,h,b=[r[k] for k in ['x','y','w','h','bleed']]
+  assert min(x-b,y-b)>=0 and max(x+w+b,y+h+b)<=1024
+  for prev in layout[:n]:
+   xx,yy,ww,hh,bb=[prev[k] for k in ['x','y','w','h','bleed']]
+   assert xx+ww+bb<=x-b or x+w+b<=xx-b or yy+hh+bb<=y-b or y+h+b<=yy-b
+ if not bpy:
+  from PIL import Image
+  image=Image.open(root/(s['id']+'Trim.png'))
+  assert image.size==(1024,1024) and image.mode=='RGB'
+  assert all(bytes(c).hex() in approved for _,c in image.getcolors(16777216))
+  for r in layout:
+   x,y,w,h,b=[r[k] for k in ['x','y','w','h','bleed']]
+   if r['density']==4 and r['name'] not in ('Front','Back','Spine'):
+    assert len(image.crop((x,y,x+w,y+h)).getcolors(65))>=2,r
+   for j in range(-b,h+b):
+    for i in range(-b,w+b):
+     if 0<=i<w and 0<=j<h:continue
+     assert image.getpixel((x+i,y+j))==image.getpixel((x+max(0,min(i,w-1)),y+max(0,min(j,h-1))))
  allpoints=[];regions=set();count=0
  for part in ('Board','Body'):
   file=root/(s['id']+part+'.obj')
@@ -39,7 +63,7 @@ for s in styles:
     pos=tuple(float(t)*16 for t in vals)
     assert all(math.isfinite(t) and abs(t-round(t))<1e-4 for t in pos)
     points.append(pos)
-   elif k=='vt':uv.append((round(1024*float(vals[0]),3),round(512*(1-float(vals[1])),3)))
+   elif k=='vt':uv.append((round(1024*float(vals[0]),3),round(1024*(1-float(vals[1])),3)))
    elif k=='f':
     pts=[];tex=[];zones=set()
     for token in vals:
@@ -47,18 +71,17 @@ for s in styles:
      assert i>0 and j>0
      x,y,z=points[i-1];u,v=uv[j-1]
      pts.append((x,y,z));tex.append((u,v))
-     if u<850:
-      if part=='Board':zone='front';want=16+328*x/W
-      elif u<=704:zone='back';want=704-328*x/W
-      else:zone='spine';want=736+96*z/D
-      assert abs(u-want)<.002 and abs(v-(256-456*y/H))<.002
-      assert 28<=v<=484 and (16<=u<=344 or 376<=u<=704 or 736<=u<=832)
-     else:
-      col=int((u-856)//40);row=int((v-16)//48)
-      assert 0<=col<4 and 0<=row<10 and 0<=u-860-40*col<=32 and 0<=v-20-48*row<=40
-      zone=4*row+col
-     zones.add(zone)
+     hits=[r for r in layout if r['x']<=u<=r['x']+r['w'] and r['y']<=v<=r['y']+r['h']]
+     assert len(hits)==1,(file,u,v)
+     r=hits[0];name=r['name']
+     if name in ('Front','Back','Spine'):
+      assert u=={'Front':8+4*x,'Back':432+4*(W-x),'Spine':856+4*z}[name]
+      assert v==8+4*(H/2-y)
+     zones.add(name)
     assert len(zones)==1 and len(set(pts))==len(pts)>=3 and len(set(tex))>=3
+    for i in range(len(pts)):
+     expected=math.dist(pts[i],pts[i-1])*r['density']
+     assert abs(math.dist(tex[i],tex[i-1])-expected)<=.51,(file,name,tex,pts,expected)
     regions.update(zones);faces.append(pts)
   assert len(faces)>0 and sum(len(face) for face in faces)<65000
   if part=='Board':
@@ -77,8 +100,8 @@ for s in styles:
    bpy.data.objects.remove(ob,do_unlink=True)
   count+=len(faces)
   allpoints.extend((x,y,z+(D if part=='Board' else 0)) for x,y,z in points)
- assert {'front','back','spine',4,5,6}.issubset(regions)
+ assert {'Front','Back','Spine'}.issubset(regions)
  ext=[int(max(c)-min(c)) for c in zip(*allpoints)]
  print(s['id'],count,'faces; closed ticks',ext,'units',[x/16 for x in ext])
- print('  used slots',sorted(k for k in regions if isinstance(k,int)))
+ print('  mapped islands',len(regions))
 print('Validated',len(styles),'styles. Blender import:',bool(bpy))
