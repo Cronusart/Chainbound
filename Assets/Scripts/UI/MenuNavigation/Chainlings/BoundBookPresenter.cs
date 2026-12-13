@@ -1,0 +1,377 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace SignalJam.UI.MenuNavigation
+{
+    [Serializable]
+    public sealed class BoundBookSettings
+    {
+        public bool enabled = true;
+        public bool motionTilt;
+        [Range(0, 1)] public float foilStrength = .32f;
+        [Range(1.25f, 4)] public float maximumZoom = 2.7f;
+        [Range(0.2f, 1.5f)] public float openSeconds = .74f;
+        [Range(8, 30)] public int thickness = 23;
+        public Color32 leather = new Color32(135, 44, 55, 255);
+        public Vector2 inspectionAngle = new Vector2(23, -19);
+        [Tooltip("Optional local proof, used only by the Play Mode context menu.")]
+        public Sprite previewArt;
+    }
+
+    /// <summary>Adapter to the verified archive cache. Never look up the burned input in wallet inventory.</summary>
+    public interface IBoundCoverSource
+    {
+        Sprite FindCoverForArchive(string archiveAddress);
+    }
+
+    /// <summary>
+    /// A sibling of DossierPageStack, never a sheet. All positions are local to
+    /// the same Profile A rectangle so touch does not depend on canvas DPI.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class BoundBookPresenter : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
+        IDragHandler, IScrollHandler, ISubmitHandler, IInitializePotentialDragHandler
+    {
+        internal BoundBookSettings Settings { get; private set; }
+        internal Sprite Art { get; private set; }
+        internal float OpenAmount { get; private set; }
+        internal float Turn { get; private set; }
+        internal int Direction { get; private set; }
+        internal Vector2 Tilt { get; private set; }
+        internal float Zoom { get; private set; } = 1;
+        internal Vector2 Pan { get; private set; }
+        internal bool Closed => OpenAmount <= 0 && !busy;
+
+        private RectTransform rect;
+        private CanvasGroup pages;
+        private BoundBookGraphic binding, artwork, foil, leaf;
+        private Action open;
+        private bool busy, moved;
+        private int first, second, count;
+        private Vector2 a, b, down;
+        private Vector2 startPan, startTilt;
+        private float startZoom;
+        private int focusDelay;
+        private AttitudeSensor sensor;
+        private bool enabledHere, calibrated;
+        private Quaternion neutral;
+        private Vector2 origin;
+        private ScreenOrientation orientation;
+
+        private void StopMotion()
+        {
+            if (enabledHere && sensor != null && sensor.added)
+                InputSystem.DisableDevice(sensor);
+            sensor = null;
+            enabledHere = calibrated = false;
+        }
+
+        private void OnDisable()
+        {
+            count = 0;
+            StopMotion();
+        }
+
+        private void SampleMotion()
+        {
+            if (!Settings.motionTilt || Zoom > 1.01f || !Application.isFocused)
+            {
+                if (sensor != null) StopMotion();
+                return;
+            }
+            if (sensor != AttitudeSensor.current)
+            {
+                StopMotion();
+                sensor = AttitudeSensor.current;
+                if (sensor != null && !sensor.enabled)
+                {
+                    InputSystem.EnableDevice(sensor);
+                    enabledHere = true;
+                }
+            }
+            if (sensor == null || !sensor.wasUpdatedThisFrame) return;
+            Quaternion sample = sensor.attitude.ReadValue();
+            if (Quaternion.Dot(sample,sample) < .9f) return;
+            if (!calibrated || orientation != Screen.orientation)
+            {
+                neutral = sample;
+                origin = Tilt;
+                orientation = Screen.orientation;
+                calibrated = true;
+            }
+            Vector3 delta = (Quaternion.Inverse(neutral)*sample).eulerAngles;
+            var target = new Vector2(Mathf.Clamp(origin.x + Mathf.DeltaAngle(0,delta.y),-57,57),
+                Mathf.Clamp(origin.y + Mathf.DeltaAngle(0,delta.x),-40,40));
+            if ((target-Tilt).sqrMagnitude < .4f) return;
+            Tilt = Vector2.Lerp(Tilt,target,1-Mathf.Exp(-12*Time.unscaledDeltaTime));
+            Repaint();
+        }
+
+        internal static BoundBookPresenter Create(CanvasGroup stack, BoundBookSettings settings,
+            Sprite cover, Action onOpen)
+        {
+            RectTransform source = (RectTransform)stack.transform;
+            var root = new GameObject("Bound encyclopedia", typeof(RectTransform), typeof(RectMask2D));
+            root.layer = source.gameObject.layer;
+            var r = (RectTransform)root.transform;
+            r.SetParent(source.parent, false);
+            r.SetSiblingIndex(source.GetSiblingIndex());
+            r.anchorMin = source.anchorMin;
+            r.anchorMax = source.anchorMax;
+            r.pivot = source.pivot;
+            r.sizeDelta = source.sizeDelta;
+            r.anchoredPosition = source.anchoredPosition;
+
+            var view = root.AddComponent<BoundBookPresenter>();
+            view.rect = r;
+            view.pages = stack;
+            view.Settings = settings;
+            view.Art = cover;
+            view.open = onOpen;
+            view.binding = view.Graphic(BoundBookGraphic.Layer.Case, r);
+            view.artwork = view.Graphic(BoundBookGraphic.Layer.Illustration, r);
+            view.foil = view.Graphic(BoundBookGraphic.Layer.Foil, r);
+            view.leaf = view.Graphic(BoundBookGraphic.Layer.Leaf, source.parent);
+            var leafRect = view.leaf.rectTransform;
+            leafRect.anchorMin = r.anchorMin;
+            leafRect.anchorMax = r.anchorMax;
+            leafRect.sizeDelta = r.sizeDelta;
+            leafRect.anchoredPosition = r.anchoredPosition;
+            view.leaf.transform.SetSiblingIndex(source.GetSiblingIndex()+1);
+            view.Inspect();
+            return view;
+        }
+
+        private BoundBookGraphic Graphic(BoundBookGraphic.Layer part, Transform parent)
+        {
+            GameObject go = new GameObject(part.ToString(), typeof(RectTransform));
+            go.layer = gameObject.layer;
+            var r = (RectTransform)go.transform;
+            r.SetParent(parent,false);
+            r.anchorMin = Vector2.zero;
+            r.anchorMax = Vector2.one;
+            r.offsetMin = r.offsetMax = Vector2.zero;
+            var g = go.AddComponent<BoundBookGraphic>();
+            g.owner = this;
+            g.part = part;
+            g.raycastTarget = part == BoundBookGraphic.Layer.Case;
+            return g;
+        }
+
+        internal void Inspect()
+        {
+            busy = false;
+            count = 0;
+            OpenAmount = 0;
+            Zoom = 1;
+            Pan = Vector2.zero;
+            Tilt = Settings.inspectionAngle;
+            pages.alpha = 0;
+            pages.blocksRaycasts = pages.interactable = false;
+            binding.raycastTarget = true;
+            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(gameObject);
+            focusDelay = 2;
+            Repaint();
+        }
+
+        internal void BeginMotion()
+        {
+            StopMotion();
+            busy = true;
+            count = 0;
+            focusDelay = 0;
+            startPan = Pan;
+            startTilt = Tilt;
+            startZoom = Zoom;
+            pages.blocksRaycasts = false;
+        }
+
+        internal void Hinge(float time, bool opening)
+        {
+            if (opening)
+            {
+                float settle = Mathf.SmoothStep(0,1,time/.28f);
+                Tilt = Vector2.Lerp(startTilt,Vector2.zero,settle);
+                Zoom = Mathf.Lerp(startZoom,1,settle);
+                Pan = startPan * (1-settle);
+                OpenAmount = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,1,time));
+            }
+            else
+            {
+                OpenAmount = 1-Mathf.SmoothStep(0,1,time/.8f);
+                Tilt = Settings.inspectionAngle * Mathf.SmoothStep(0,1,Mathf.InverseLerp(.74f,1,time));
+            }
+            float reveal = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.76f,1,OpenAmount));
+            pages.alpha = reveal;
+            pages.transform.localScale = Vector3.one * Mathf.Lerp(.82f,.91f,reveal);
+            Repaint();
+        }
+
+        internal void Curl(float progress, int direction)
+        {
+            Turn = progress;
+            Direction = direction;
+            leaf.SetVerticesDirty();
+        }
+
+        internal void Read()
+        {
+            busy = false;
+            binding.raycastTarget = false;
+            pages.transform.localScale = Vector3.one * .91f;
+            pages.alpha = 1;
+            pages.blocksRaycasts = pages.interactable = true;
+            Curl(0,1);
+        }
+
+        internal void Release()
+        {
+            gameObject.SetActive(false);
+            if (leaf)
+            {
+                leaf.gameObject.SetActive(false);
+                Destroy(leaf.gameObject);
+            }
+            if (pages)
+            {
+                pages.alpha = 1;
+                pages.blocksRaycasts = pages.interactable = true;
+                pages.transform.localScale = Vector3.one;
+            }
+            Destroy(gameObject);
+        }
+
+        private void Repaint()
+        {
+            binding.SetVerticesDirty();
+            artwork.SetVerticesDirty();
+            foil.SetVerticesDirty();
+        }
+
+        private void OnApplicationFocus(bool active)
+        {
+            if (!active) { count = 0; StopMotion(); }
+        }
+
+        private void Update()
+        {
+            if (!Closed) return;
+            if (focusDelay > 0 && --focusDelay == 0 && EventSystem.current)
+                EventSystem.current.SetSelectedGameObject(gameObject);
+            if (count == 0 && EventSystem.current && EventSystem.current.currentSelectedGameObject == gameObject) SampleMotion();
+            var pad = Gamepad.current;
+            if (count != 0 || pad == null || !EventSystem.current ||
+                EventSystem.current.currentSelectedGameObject != gameObject) return;
+            float dt = Mathf.Min(.05f,Time.unscaledDeltaTime);
+            float factor = pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
+            if (Mathf.Abs(factor) > .05f) Magnify(Vector2.zero,Vector2.zero,1+factor*dt);
+            Vector2 stick = pad.rightStick.ReadValue();
+            if (stick.sqrMagnitude > .01f) Move(stick * (dt * rect.rect.height * .65f));
+        }
+
+        private Vector2 Local(PointerEventData e)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(rect,e.position,e.pressEventCamera,out var p);
+            return p - rect.rect.center;
+        }
+
+        private void Move(Vector2 delta)
+        {
+            calibrated = false;
+            if (Zoom > 1.01f) Pan = ClampPan(Pan+delta);
+            else
+            {
+                Vector2 next = Tilt + new Vector2(-delta.x,delta.y)*(130/Mathf.Max(1,rect.rect.height));
+                Tilt = new Vector2(Mathf.Clamp(next.x,-57,57),Mathf.Clamp(next.y,-40,40));
+            }
+            Repaint();
+        }
+
+        private Vector2 ClampPan(Vector2 p)
+        {
+            Vector2 limit = rect.rect.size * ((Zoom-1)*.34f);
+            return Vector2.Max(-limit,Vector2.Min(p,limit));
+        }
+
+        private void Magnify(Vector2 from, Vector2 to, float ratio)
+        {
+            float old = Zoom;
+            Zoom = Mathf.Clamp(old*ratio,1,Mathf.Max(1,Settings.maximumZoom));
+            Pan = ClampPan(to + (Pan-from)*(Zoom/old));
+            Repaint();
+        }
+
+        public void OnInitializePotentialDrag(PointerEventData e) => e.useDragThreshold = false;
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (!Closed || e.button != PointerEventData.InputButton.Left) return;
+            if (count == 0)
+            {
+                calibrated = false;
+                first = e.pointerId;
+                a = down = Local(e);
+                moved = false;
+                count = 1;
+                if (EventSystem.current) EventSystem.current.SetSelectedGameObject(gameObject);
+            }
+            else if (count == 1 && e.pointerId != first)
+            {
+                second = e.pointerId;
+                b = Local(e);
+                moved = true;
+                count = 2;
+            }
+        }
+
+        public void OnDrag(PointerEventData e)
+        {
+            if (!Closed || count == 0) return;
+            if (count == 1 && e.pointerId == first)
+            {
+                Vector2 next = Local(e);
+                moved |= (next-down).magnitude > Mathf.Max(4,rect.rect.height*.012f);
+                if (moved) Move(next-a);
+                a = next;
+            }
+            else if (count == 2 && (e.pointerId == first || e.pointerId == second))
+            {
+                float distance = Vector2.Distance(a,b);
+                Vector2 mid = (a+b)*.5f;
+                if (e.pointerId == first) a = Local(e); else b = Local(e);
+                if (distance > 2) Magnify(mid,(a+b)*.5f,Vector2.Distance(a,b)/distance);
+            }
+        }
+
+        public void OnPointerUp(PointerEventData e)
+        {
+            if (!Closed || count == 0) return;
+            if (count == 2 && (e.pointerId == first || e.pointerId == second))
+            {
+                if (e.pointerId == first) { first = second; a = b; }
+                count = 1;
+            }
+            else if (count == 1 && e.pointerId == first)
+            {
+                count = 0;
+                if (!moved && RectTransformUtility.RectangleContainsScreenPoint(rect,e.position,e.pressEventCamera))
+                    open();
+            }
+        }
+
+        public void OnScroll(PointerEventData e)
+        {
+            if (!Closed || count != 0) return;
+            Vector2 point = Local(e);
+            Magnify(point,point,Mathf.Pow(1.16f,Mathf.Clamp(e.scrollDelta.y,-1,1)));
+        }
+
+        public void OnSubmit(BaseEventData e)
+        {
+            if (Closed && count == 0) open();
+        }
+    }
+}

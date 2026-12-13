@@ -17,7 +17,7 @@ namespace SignalJam.UI.MenuNavigation
     /// Menu and instantiated as the post-capture reveal before nickname selection.
     /// </summary>
     [DisallowMultipleComponent]
-    public class ChainlingDetailScreen : MenuScreen
+    public partial class ChainlingDetailScreen : MenuScreen
     {
         private enum DetailPanel
         {
@@ -152,6 +152,11 @@ namespace SignalJam.UI.MenuNavigation
 
         public override void Show()
         {
+            if (boundView)
+            {
+                KillTurnTween(true);
+                ReleaseBoundBook();
+            }
             EnsureBuilt();
             BindPanelEvents();
             CaptureBookBase();
@@ -162,7 +167,7 @@ namespace SignalJam.UI.MenuNavigation
             ShowIndexFace();
             RefreshCloseCopy();
             ConfigureExplicitNavigation();
-            PlayEntrance();
+            if (!PresentBoundBook()) PlayEntrance();
         }
 
         /// <summary>
@@ -230,6 +235,7 @@ namespace SignalJam.UI.MenuNavigation
             KillPageTween(reset: true);
             KillZoomTween();
             KillTurnTween(resetVisuals: true);
+            ReleaseBoundBook();
             base.Hide();
         }
 
@@ -238,6 +244,7 @@ namespace SignalJam.UI.MenuNavigation
             KillPageTween(reset: false);
             KillZoomTween();
             KillTurnTween(resetVisuals: false);
+            ReleaseBoundBook();
             pageLanded?.TrySetResult(true);
         }
 
@@ -373,6 +380,12 @@ namespace SignalJam.UI.MenuNavigation
             if (indexPageOpen)
             {
                 ReturnToIndex();
+                return true;
+            }
+
+            if (boundView)
+            {
+                RequestClose();
                 return true;
             }
 
@@ -578,6 +591,11 @@ namespace SignalJam.UI.MenuNavigation
 
             if (captureIndexLocked || closeInProgress)
                 return;
+            if (boundView && !boundView.Closed)
+            {
+                AnimateBinding(false);
+                return;
+            }
             closeInProgress = true;
             PlaySfx(capturePresentation ? PlayerMenuSfxCue.Confirm : PlayerMenuSfxCue.Cancel);
 
@@ -601,7 +619,7 @@ namespace SignalJam.UI.MenuNavigation
                     Closed?.Invoke();
             };
 
-            if (!Application.isPlaying || bookPageRoot == null)
+            if (boundView || !Application.isPlaying || bookPageRoot == null)
             {
                 complete();
                 return;
@@ -812,7 +830,7 @@ namespace SignalJam.UI.MenuNavigation
         /// </summary>
         private void OpenIndexPage(DetailPanel panel)
         {
-            if (captureIndexLocked || pageTurnInProgress)
+            if (captureIndexLocked || pageTurnInProgress || (boundView && boundView.Closed))
                 return;
 
             CacheChrome();
@@ -912,6 +930,12 @@ namespace SignalJam.UI.MenuNavigation
             {
                 swapContent?.Invoke();
                 onSettled?.Invoke();
+                return;
+            }
+
+            if (boundView)
+            {
+                TurnBoundLeaf(direction, swapContent, onSettled);
                 return;
             }
 
