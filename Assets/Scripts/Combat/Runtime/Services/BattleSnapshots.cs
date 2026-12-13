@@ -68,6 +68,9 @@ namespace Chainbound.Combat
 
         /// <summary>Optional on-chain collectible mint/asset address for archived Chainlings.</summary>
         public string nftMintAddress;
+        // Presentation keys only. Never treated as a live inventory item.
+        public string bindingCoverAsset;
+        public string bindingCluster;
 
         /// <summary>Unix timestamp for when this Chainling was archived/anchored. 0 means dossier-only.</summary>
         public long archivedAtUnix;

@@ -116,6 +116,8 @@ namespace Chainbound.Combat
                             rebirthIvBonuses = picks,
                             currentHp = entry.current_hp,
                             nftMintAddress = FirstString(entry.nft_mint_address, entry.archive_asset_id),
+                            bindingCoverAsset = entry.binding_cover_asset,
+                            bindingCluster = entry.binding_cluster,
                             archivedAtUnix = Math.Max(0, entry.archived_at_unix),
                             isEntangled = entry.entangled_flag,
                             entangledType = entry.entangled_flag
@@ -276,6 +278,8 @@ namespace Chainbound.Combat
             public int current_hp = ChainlingVitalsConstants.UnsyncedCurrentHp;
             public string nft_mint_address;
             public string archive_asset_id;
+            public string binding_cover_asset;
+            public string binding_cluster;
             public long archived_at_unix;
         }
 

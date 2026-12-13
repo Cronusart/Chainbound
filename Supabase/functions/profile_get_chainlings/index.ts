@@ -126,6 +126,8 @@ serve(async (req: Request) => {
       times_captured: row.times_captured ?? 0,
       current_hp: row.current_hp ?? -1,
       ...archiveBindingFields(archiveBindings.get(row.id)),
+      binding_cover_asset: archiveBindings.get(row.id)?.cover_asset_address ?? "",
+      binding_cluster: archiveBindings.get(row.id)?.cluster ?? "",
       move_ids: loadouts.get(row.id)?.move_ids ?? [],
       modifier1_section_ids: loadouts.get(row.id)?.modifier1_section_ids ?? [],
       modifier2_section_ids: loadouts.get(row.id)?.modifier2_section_ids ?? [],

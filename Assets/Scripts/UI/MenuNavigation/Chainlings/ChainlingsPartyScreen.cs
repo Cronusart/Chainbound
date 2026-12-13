@@ -1290,6 +1290,29 @@ namespace SignalJam.UI.MenuNavigation
             OpenDetail(entry);
         }
 
+#if UNITY_EDITOR
+        [UnityEditor.MenuItem("Tools/Chainbound/Preview Bound detail for focused Chainling")]
+        private static void PreviewFocusedBook()
+        {
+            if (!Application.isPlaying)
+            {
+                Debug.LogWarning("Enter Play Mode and open Player Menu > Chainlings first.");
+                return;
+            }
+            foreach (var party in UnityEngine.Object.FindObjectsByType<ChainlingsPartyScreen>(FindObjectsSortMode.None))
+            {
+                if (!party.isActiveAndEnabled || !party.IsVisible) continue;
+                var stack = party.ResolveScreenStack();
+                if (stack && stack.Current != party) continue;
+                var selected = party.GetFocusedEntry();
+                if (selected?.snapshot == null) continue;
+                party.OpenDetail(selected, true);
+                return;
+            }
+            Debug.LogWarning("Open Player Menu > Chainlings and focus an occupied slot before previewing.");
+        }
+#endif
+
         private void HandleDetailClosed()
         {
             if (activeInputContext != null)
@@ -1372,7 +1395,7 @@ namespace SignalJam.UI.MenuNavigation
             return null;
         }
 
-        private void OpenDetail(PlayerRosterEntry rosterEntry)
+        private void OpenDetail(PlayerRosterEntry rosterEntry, bool previewBook = false)
         {
             EnsureBuilt();
             EnsureServiceBehaviours();
@@ -1390,6 +1413,9 @@ namespace SignalJam.UI.MenuNavigation
             detailScreen.Closed -= HandleDetailClosed;
             detailScreen.Closed += HandleDetailClosed;
             detailScreen.Open(rosterEntry, rosterCache);
+#if UNITY_EDITOR
+            if (previewBook) detailScreen.PreviewNextEntry();
+#endif
             MenuScreenStack stack = ResolveScreenStack();
             if (stack != null)
             {
