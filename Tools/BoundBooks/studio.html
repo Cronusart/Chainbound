@@ -1,0 +1,253 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chainbound · Bindery</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#151821;color:#f2e6cc;font:15px/1.45 system-ui;max-width:1360px;padding:24px}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}b,.label,small{font:600 12px monospace;color:#ebba75;letter-spacing:1px}h1,h2,p{margin:4px 0 12px}h1{font: bold 34px Georgia;margin:0}h2{font:26px Georgia}p{color:#b6bccc;font-size:14px}button,select,.file{font:inherit;border-radius:6px;background:#2b3040;color:inherit;border:1px solid #454959;padding:8px 13px;cursor:pointer}button:hover,.file:hover{border-color:#efbd72}.primary{background:#f2bf72;color:#151821;font-weight:bold}main{display:grid;grid-template-columns:1.05fr 1fr;gap:20px}section{padding:18px;background:#1e222f;border:1px solid #34394a;border-radius:12px}canvas{display:block;width:100%;image-rendering:pixelated}#view{touch-action:none;cursor:grab;background:radial-gradient(#373d50,#1b1f2b);border-radius:6px}#atlas{margin:12px 0}input{accent-color:#e8b56f}input[type=color]{width:29px;height:26px;padding:0;border:none;background:none;cursor:pointer}#slots{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px}#slots label{display:flex;gap:8px;align-items:center;font-size:13px}nav{margin:10px 0}summary{cursor:pointer}#metrics{font:13px/1.7 monospace;color:#accaef}.muted{opacity:.5}#status{color:#ffce77}input[type=range]{max-width:145px}small{display:block} @media(max-width:850px){main{display:block}section{margin-bottom:12px}body{padding:12px}}
+#atlas{max-height:320px;width:auto;max-width:100%;cursor:crosshair}
+#patch{max-width:100%;width:auto;image-rendering:pixelated;touch-action:none;cursor:crosshair;background:#151821}
+#paints{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:10px 0}
+#paints button{aspect-ratio:1;padding:0;border-radius:2px;border:1px solid transparent}
+#paints button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}
+#pick{max-width:100%} #bench{background:#151821;display:grid;place-items:center;min-height:146px;margin:10px 0;padding:8px}
+#aside{position:sticky;top:8px;align-self:start}#paintTools{align-items:end;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:850px){#aside{position:static}}
+</style>
+<header><div><b>CHAINBOUND / ARTIST WORKSHOP</b><h1>The Bindery</h1></div>
+<nav><select id="stylePick" aria-label="Book style"></select><label class="file">Load PNG<input id="file" type="file" hidden accept="image/png"></label><button id="save" class="primary">Export wrap ↓</button></nav></header>
+<main><section id="aside"><canvas id="view" width="620" height="480"></canvas>
+<nav><button id="hero">Inspect</button><button id="front">Front</button><button id="back">Back</button><button id="spine">Spine</button><button id="reset">Reset style</button></nav>
+<div class="row">Open <input aria-label="Open book" type="range" min="0" max="180" value="0" id="openBook"> Zoom <input aria-label="Zoom" type="range" min="65" max="240" value="100" id="zoom"></div>
+<p>Drag to rotate. The paper is blank here; Unity supplies the dossier.</p>
+<h2 id="title"></h2><div id="metrics"></div><p id="status" role="status"></p>
+<details open><summary>Preparing a collaboration</summary><p>Choose a binding. Load a complete 1024 × 1024 wrap, or switch to Front artwork below to fit an illustration inside the safe area. You can also paint directly on an exported PNG in Aseprite and reload it. Each style keeps its own edits until this window closes.</p><p>The guide is preview only. Export rebuilds edge bleed and saves an opaque RGB PNG. Files stay on your computer.</p></details>
+</section>
+<section><div class="row"><b>WRAP / 1024 × 1024</b><label><input type="checkbox" id="guide" checked> Safe areas</label><select id="mode" aria-label="PNG import mode"><option>Full wrap</option><option>Front artwork</option></select></div>
+<nav><select id="pick" aria-label="Paint region"></select><button id="undo">Undo</button><button id="restore">Restore region</button></nav>
+<div id="bench"><canvas id="patch" width="1" height="1"></canvas></div>
+<small id="coords"></small>
+<div id="paints"></div><div class="row"><b id="ink"></b><button id="replace">Replace color in region</button></div>
+<p>Draw on the enlarged region. Shift-click to sample. Choose a new color, then use Replace and click a source pixel to recolor only that shade. Undo keeps the last 16 edits per book.</p>
+<canvas width="1024" height="1024" id="atlas"></canvas><p id="safe"></p>
+<p>Select a region on the map or use the menu. Gold outlines and mint safe areas are guides only. All artwork imports snap to Resurrect 64.</p>
+</section></main>
+<script>
+const data=__BOOK_DATA__;
+const $=id=>document.getElementById(id),V=$('view'),ctx=V.getContext('2d'),preview=$('atlas').getContext('2d'),states={};
+let s,c,g,triangles,yaw=30,pitch=-24,roll=-7,drag;
+let original,region,brush=9,replacing=false,painting=false,lastPoint,tex;
+const histories={},stock={},palette=data.palette.map(c=>parseInt(c,16)),cache=new Map();
+const patch=$('patch'),pen=patch.getContext('2d',{willReadFrequently:true});
+const safe=()=>[56,88,s.width*4-104,s.height*4-160];
+const rect=r=>[r.x,r.y,r.w,r.h];
+function snap(img){
+ const p=img.data;let changes=0;
+ for(let i=0;i<p.length;i+=4){
+  const key=(p[i]<<16)|(p[i+1]<<8)|p[i+2];
+  let color=cache.get(key);
+  if(color===undefined){
+   let best=Infinity;
+   for(const rgb of palette){
+    const d=(p[i]-(rgb>>16))**2+(p[i+1]-((rgb>>8)&255))**2+(p[i+2]-(rgb&255))**2;
+    if(d<best){best=d;color=rgb;if(!d)break}
+   }
+   if(cache.size<65536)cache.set(key,color)
+  }
+  if(color!==key)changes++;
+  p[i]=color>>16;p[i+1]=(color>>8)&255;p[i+2]=color&255;p[i+3]=255
+ }
+ return changes
+}
+function choose(i){
+ brush=i;$('ink').textContent='#'+data.palette[i].toUpperCase();
+ Array.from($('paints').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+}
+palette.forEach((v,i)=>{const b=document.createElement('button');b.style.background='#'+data.palette[i];b.title='#'+data.palette[i];b.setAttribute('aria-label',b.title);b.onclick=()=>choose(i);$('paints').append(b)});choose(9);
+function remember(r){
+ const h=histories[s.id];h.push([r,g.getImageData(...rect(r))]);if(h.length>16)h.shift()
+}
+function focusRegion(i){
+ region=s.patches[i];$('pick').selectedIndex=i;
+ patch.width=region.w;patch.height=region.h;
+ const zoom=Math.max(1,Math.min(9,Math.floor(446/region.w),Math.floor(320/region.h)));
+ patch.style.width=region.w*zoom+'px';
+ $('coords').textContent=region.w+' × '+region.h+' px   /   x '+region.x+'   y '+region.y+'   /   '+region.density+' px per tick';
+ replacing=false;$('replace').textContent='Replace color in region';update()
+}
+function pos(el,e){
+ const b=el.getBoundingClientRect();
+ return [Math.floor((e.clientX-b.left)*el.width/b.width),Math.floor((e.clientY-b.top)*el.height/b.height)]
+}
+$('atlas').onpointerdown=e=>{
+ const [x,y]=pos($('atlas'),e),i=s.patches.findIndex(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h);
+ if(i>=0)focusRegion(i)
+};
+$('pick').onchange=()=>focusRegion($('pick').selectedIndex);
+$('replace').onclick=()=>{replacing=!replacing;$('replace').textContent=replacing?'Click a source pixel…':'Replace color in region'};
+$('undo').onclick=()=>{const op=histories[s.id].pop();if(op){const [r,img]=op;g.putImageData(img,r.x,r.y);update()}};
+$('restore').onclick=()=>{remember(region);g.drawImage(original,...rect(region),...rect(region));update()};
+function stroke(e){
+ const [x,y]=pos(patch,e);
+ if(x<0||y<0||x>=region.w||y>=region.h)return;
+ const [a,b]=lastPoint||[x,y],n=Math.max(1,Math.abs(x-a),Math.abs(y-b));g.fillStyle='#'+data.palette[brush];
+ for(let i=0;i<=n;i++)g.fillRect(region.x+Math.round(a+(x-a)*i/n),region.y+Math.round(b+(y-b)*i/n),1,1);
+ lastPoint=[x,y];update()
+}
+patch.onpointerdown=e=>{
+ const [x,y]=pos(patch,e);if(x<0||y<0||x>=region.w||y>=region.h)return;
+ const a=g.getImageData(region.x+x,region.y+y,1,1).data,key=(a[0]<<16)|(a[1]<<8)|a[2];
+ if(e.shiftKey){choose(palette.indexOf(key));return}
+ remember(region);
+ if(replacing){
+  const im=g.getImageData(...rect(region)),px=im.data,v=palette[brush];
+  for(let i=0;i<px.length;i+=4)if(((px[i]<<16)|(px[i+1]<<8)|px[i+2])===key){
+   px[i]=v>>16;px[i+1]=(v>>8)&255;px[i+2]=v&255
+  }
+  g.putImageData(im,region.x,region.y);replacing=false;$('replace').textContent='Replace color in region';update();return
+ }
+ painting=true;lastPoint=null;patch.setPointerCapture(e.pointerId);stroke(e)
+};
+patch.onpointermove=e=>{if(painting)stroke(e)};
+patch.onpointerup=patch.onpointercancel=()=>painting=false;
+function extrude(pixels,[x,y,w,h],d){
+ for(let j=-d;j<h+d;j++){
+  const yy=y+Math.min(h-1,Math.max(0,j));
+  for(let i=-d;i<w+d;i++){
+   if(i>=0&&i<w&&j>=0&&j<h)continue;
+   pixels[(y+j)*1024+x+i]=pixels[yy*1024+x+Math.min(w-1,Math.max(0,i))];
+  }
+ }
+}
+function update(){
+ const image=g.getImageData(0,0,1024,1024),pixels=new Uint32Array(image.data.buffer);
+ for(const r of s.patches)extrude(pixels,rect(r),r.bleed);
+ tex=image.data;g.putImageData(image,0,0);preview.drawImage(c,0,0);
+ pen.drawImage(c,...rect(region),0,0,region.w,region.h);
+ const [x,y,w,h]=safe();
+ if($('guide').checked){
+  preview.lineWidth=3;preview.strokeStyle='#8ff8e2';preview.setLineDash([9,6]);preview.strokeRect(x,y,w,h);preview.strokeRect(488,y,w,h);
+  preview.strokeStyle='#fbb954';preview.setLineDash([]);preview.strokeRect(...rect(region));
+  preview.fillStyle='#2e222fa0';s.bands.forEach(t=>preview.fillRect(856,8+2*s.height-4*t-12,s.depth*4,24))
+ }
+ $('safe').textContent='Front safe area: x '+x+'–'+(x+w)+' · y '+y+'–'+(y+h)+' (exclusive).';
+ draw()
+}
+function select(){
+ s=data.styles[$('stylePick').selectedIndex];triangles=data.mesh[s.id];c=states[s.id]||document.createElement('canvas');
+ if(!states[s.id]){c.width=1024;c.height=1024}
+ original=stock[s.id];g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
+ if(!states[s.id]){g.drawImage(original,0,0);histories[s.id]=[]}states[s.id]=c;
+ $('title').textContent=s.title;
+ $('metrics').textContent='Board '+s.width+' × '+s.height+'  /  Leaves '+s.pageWidth+' × '+s.pageHeight+' × '+s.depth+'  /  Stitching: '+s.seam;
+ $('status').textContent='';$('pick').replaceChildren();
+ s.patches.forEach((r,i)=>$('pick').add(new Option(r.name,i)));
+ resetMotion();focusRegion(Math.max(0,s.patches.findIndex(r=>/clasp|tassel|Ribbon A/i.test(r.name))))
+}
+let swing=[0,0],vel=[0,0],tip=[0,0],tailVel=[0,0],past,clock=0,last=0,raf=0;
+function resetMotion(){
+ if(raf)cancelAnimationFrame(raf);
+ raf=0;past=[yaw,pitch];swing=[0,0];vel=[0,0];tip=[0,0];tailVel=[0,0];clock=0;last=0
+}
+function flick(){
+ if(!raf){last=performance.now()-8;raf=requestAnimationFrame(advance)}
+}
+function advance(now){
+ raf=0;const dt=Math.min(.1,Math.max(.001,(now-last)/1000));last=now;
+ const force=[past[0]-yaw,past[1]-pitch],mag=Math.hypot(...force);
+ past=[yaw,pitch];clock+=dt*13;
+ const n=Math.ceil(dt*120),h=dt/n;
+ for(let i=0;i<n;i++)for(let j=0;j<2;j++){
+  const drive=force[j]*.00165/Math.max(dt,mag/480);
+  vel[j]+=((drive-swing[j])*320-vel[j]*21)*h;swing[j]+=vel[j]*h;
+  tailVel[j]+=((swing[j]-tip[j])*190-tailVel[j]*13)*h;tip[j]+=tailVel[j]*h
+ }
+ if(Math.hypot(...swing,...tip,...vel,...tailVel)>.003)raf=requestAnimationFrame(advance);
+ else resetMotion();
+ draw()
+}
+function bend(x,y,z){
+ const len=-y-s.height/2,t=Math.min(1,len/18),lane=x>Math.floor(s.pageWidth/3)+10 ? .7 : 0;
+ const k=Math.min(1,t+.15+lane*.25),wave=.19*Math.hypot(swing[0]-tip[0],swing[1]-tip[1])*Math.sin(clock-4*t+lane);
+ let a=swing[0]*(1-k)+tip[0]*k+wave,b=swing[1]*(1-k)+tip[1]*k;
+ const f=Math.sqrt(Math.min(1,len/10))*Math.min(1,.88/Math.max(.00001,Math.hypot(a,b)));a*=f;b*=f;
+ return [x+len*a,-s.height/2-len*Math.sqrt(1-a*a-b*b),z+len*b]
+}
+const frame=ctx.createImageData(620,480),depths=new Float32Array(620*480);
+function draw(){
+ const rad=Math.PI/180,ang=+$('openBook').value*rad,sn=Math.sin(ang),cs=Math.cos(ang),rot=t=>[Math.cos(t*rad),Math.sin(t*rad)];
+ const [cy,sy]=rot(yaw),[cx,sx]=rot(pitch),[cr,sr]=rot(roll),scale=Math.min(380/(s.height+14),540/(s.width*(1+Math.max(0,-cs))+s.depth+14))*$('zoom').value/100;
+ const transform=([x,y,z],board)=>{
+ if(!board&&y<-s.height/2)[x,y,z]=bend(x,y,z);
+ if(board)[x,z]=[x*cs-z*sn,x*sn+z*cs+s.depth];
+ x-=s.width*(1+Math.min(0,cs))/2;z-=s.depth/2;
+ [x,y]=[cr*x-sr*y,sr*x+cr*y];[x,z]=[x*cy+z*sy,z*cy-x*sy];[y,z]=[y*cx-z*sx,z*cx+y*sx];
+ return [310+x*scale,236-y*scale,z]};
+ const im=frame,buf=depths,src=new Uint32Array(tex.buffer),dst=new Uint32Array(im.data.buffer);
+ buf.fill(-Infinity);dst.fill(0);
+ for(const [points,uv,board] of triangles){
+ const [[x,y,z],[a,b,d],[e,f,h]]=points.map(p=>transform(p,board)),det=(a-x)*(f-y)-(b-y)*(e-x);
+ if(Math.abs(det)<.00001)continue;
+ const [[u,v],[u1,v1],[u2,v2]]=uv;
+ const x0=Math.max(0,Math.floor(Math.min(x,a,e))),x1=Math.min(619,Math.max(x,a,e));
+ const y0=Math.max(0,Math.floor(Math.min(y,b,f))),y1=Math.min(479,Math.max(y,b,f));
+ const dx=(f-y)/det,dy=(y-b)/det;
+ for(let j=y0;j<=y1;j++){
+  let l=((x0+.5-x)*(f-y)-(j+.5-y)*(e-x))/det,m=((j+.5-y)*(a-x)-(x0+.5-x)*(b-y))/det;
+  for(let i=x0;i<=x1;i++,l+=dx,m+=dy){
+   if(l<-.00001||m<-.00001||l+m>1.00001)continue;
+   const depth=z+l*(d-z)+m*(h-z),k=j*620+i;if(depth<buf[k])continue;buf[k]=depth;
+   dst[k]=src[((u+l*(u1-u)+m*(u2-u))|0)+1024*((v+l*(v1-v)+m*(v2-v))|0)]
+  }
+ }}
+ ctx.putImageData(im,0,0)
+}
+$('file').onchange=async e=>{
+ let file=e.target.files[0];e.target.value='';if(!file)return;
+ const target=s,mode=$('mode').selectedIndex;
+ try{
+  if(file.type!=='image/png'||file.size>16*1024*1024)throw Error('Choose a PNG under 16 MiB.');
+  const img=await createImageBitmap(file);
+  if(target!==s){img.close();return}
+  if(mode===0&&(img.width!==1024||img.height!==1024)){img.close();throw Error('Expected a 1024 × 1024 wrap. Select Front artwork to fit a single illustration.')}
+  if(!mode){
+   const proof=document.createElement('canvas');proof.width=1024;proof.height=1024;
+   const pc=proof.getContext('2d');pc.drawImage(img,0,0);
+   const rgba=pc.getImageData(0,0,1024,1024).data;
+   for(let n=3;n<rgba.length;n+=4)if(rgba[n]!==255){img.close();throw Error('Flatten the wrap first. Transparent pixels are allowed only in Front artwork.')}
+   remember({x:0,y:0,w:1024,h:1024});g.drawImage(img,0,0)
+  }
+  else{const [x,y,w,h]=safe(),k=Math.min(w/img.width,h/img.height),a=Math.floor(img.width*k),b=Math.floor(img.height*k);
+   remember(s.patches[0]);g.drawImage(img,x+Math.floor((w-a)/2),y+Math.floor((h-b)/2),a,b)}
+  img.close();const image=g.getImageData(0,0,1024,1024),changed=snap(image);g.putImageData(image,0,0);
+  focusRegion(0);$('status').textContent='Loaded '+file.name+' · '+changed+' pixels matched to Resurrect 64'
+ }catch(err){$('status').textContent=err.message}
+};
+// Canvas PNG encoders often force RGBA. Emit RGB8 so Unity's header gate accepts the file.
+function u32(n){return new Uint8Array([n>>>24,n>>>16,n>>>8,n])}
+function chunk(key,bytes){
+ const block=new Uint8Array(4+bytes.length);block.set(new TextEncoder().encode(key));block.set(bytes,4);
+ let crc=-1;for(const b of block){crc^=b;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+ return [u32(bytes.length),block,u32(~crc)]
+}
+$('save').onclick=async()=>{
+ const name=s.id+'-wrap.png',px=g.getImageData(0,0,1024,1024).data,raw=new Uint8Array(3073*1024);
+ for(let i=0;i<1024*1024;i++){let k=1+3*i+(i>>10);for(let j=0;j<3;j++)raw[k+j]=px[i*4+j]}
+ const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+ const png=new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),...chunk('IHDR',new Uint8Array([0,0,4,0,0,0,4,0,8,2,0,0,0])),...chunk('sRGB',new Uint8Array([0])),...chunk('IDAT',z),...chunk('IEND',new Uint8Array())],{type:'image/png'});
+ const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(png);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+for(const [id,a,b,d] of [['hero',30,-24,-7],['front',0,0,0],['back',180,0,0],['spine',90,0,0]])
+ $(id).onclick=()=>{yaw=a;pitch=b;roll=d;resetMotion();$('openBook').value=0;$('zoom').value=100;draw()};
+V.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];V.setPointerCapture(e.pointerId)};
+V.onpointermove=e=>{if(drag){yaw=drag[2]+(e.clientX-drag[0])*.7;pitch=Math.max(-88,Math.min(88,drag[3]-(e.clientY-drag[1])*.7));flick()}};
+V.onpointerup=V.onpointercancel=()=>drag=null;
+$('guide').onchange=update;$('openBook').oninput=$('zoom').oninput=draw;
+$('reset').onclick=()=>{if(confirm('Discard edits to this style?')){remember({x:0,y:0,w:1024,h:1024});g.drawImage(original,0,0);update()}};
+async function boot(){
+ for(const el of document.querySelectorAll('button,input,select'))el.disabled=true;
+ for(const st of data.styles){
+  const img=new Image();img.src='data:image/png;base64,'+st.texture;await img.decode();stock[st.id]=img;
+  $('stylePick').add(new Option(st.title,st.id))
+ }
+ $('stylePick').onchange=select;select();for(const el of document.querySelectorAll('button,input,select'))el.disabled=false
+}
+boot()
+</script></html>
