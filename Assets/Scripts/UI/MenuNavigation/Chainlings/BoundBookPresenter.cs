@@ -15,6 +15,7 @@ namespace SignalJam.UI.MenuNavigation
         [Range(0, 1)] public float foilStrength = .32f;
         [Range(1.25f, 4)] public float maximumZoom = 2.7f;
         [Range(0.2f, 1.5f)] public float openSeconds = .74f;
+        [Range(.25f, 1.5f)] public float turnSeconds = .72f;
         [Tooltip("BookStyles id for the Play Mode preview. Production uses the recorded cover assignment.")]
         public string previewStyle = "Tome";
         public Vector2 inspectionAngle = new Vector2(23, -19);
@@ -50,6 +51,12 @@ namespace SignalJam.UI.MenuNavigation
         internal bool Closed => OpenAmount <= 0 && !busy;
 
         private RectTransform rect;
+        internal Selectable CoverFocus { get; private set; }
+        private Vector2 stackHome;
+        // Profile A leaves 7 rows at the top. The center HUD tab extends
+        // through row 16. Leave 18 above and 16 below (including BACK).
+        private const float Fit = (144f - 18 - 16) / 135;
+        internal float ReadingScale => Style.ReadScale * Fit;
         private CanvasGroup pages;
         private BoundBookGraphic binding, board, frame, artwork, foil, leaf, reverse, stationary, indexRight, indexLeft;
         private readonly BoundSheetCapture capture = new BoundSheetCapture();
@@ -219,10 +226,19 @@ namespace SignalJam.UI.MenuNavigation
             r.pivot = source.pivot;
             r.sizeDelta = source.sizeDelta;
             r.anchoredPosition = source.anchoredPosition;
+            float span = source.anchorMax.y-source.anchorMin.y;
+            r.anchorMin += Vector2.up * (span * 14/135);
+            r.anchorMax -= Vector2.up * (span * 11/135);
 
             var view = root.AddComponent<BoundBookPresenter>();
             view.rect = r;
             view.pages = stack;
+            view.stackHome = source.anchoredPosition;
+            // The menu input router requires a usable Selectable even for a
+            // custom submit handler. A Button would also click after a drag.
+            view.CoverFocus = root.AddComponent<Selectable>();
+            view.CoverFocus.transition = Selectable.Transition.None;
+            view.CoverFocus.navigation = new Navigation { mode = Navigation.Mode.None };
             view.Settings = settings;
             view.Style = style;
             view.Art = cover;
@@ -282,6 +298,7 @@ namespace SignalJam.UI.MenuNavigation
             Cloth.Reset(Tilt);
             pages.alpha = 0;
             pages.blocksRaycasts = pages.interactable = false;
+            CoverFocus.interactable = true;
             binding.raycastTarget = true;
             if (EventSystem.current) EventSystem.current.SetSelectedGameObject(gameObject);
             focusDelay = 2;
@@ -290,6 +307,7 @@ namespace SignalJam.UI.MenuNavigation
 
         internal void BeginMotion()
         {
+            CoverFocus.interactable = false;
             StopMotion();
             busy = true;
             count = 0;
@@ -319,7 +337,7 @@ namespace SignalJam.UI.MenuNavigation
             pages.alpha = Incoming ? 0 : reveal;
             indexLeft.SetVerticesDirty();
             indexRight.SetVerticesDirty();
-            pages.transform.localScale = Vector3.one * Mathf.Lerp(.82f,Style.ReadScale,reveal);
+            pages.transform.localScale = Vector3.one * ReadingScale;
             Repaint();
         }
 
@@ -337,7 +355,7 @@ namespace SignalJam.UI.MenuNavigation
             ReleaseInk();
             busy = false;
             binding.raycastTarget = false;
-            pages.transform.localScale = Vector3.one * Style.ReadScale;
+            pages.transform.localScale = Vector3.one * ReadingScale;
             pages.alpha = 1;
             pages.blocksRaycasts = pages.interactable = true;
             Curl(0,1);
@@ -358,6 +376,7 @@ namespace SignalJam.UI.MenuNavigation
                 pages.alpha = 1;
                 pages.blocksRaycasts = pages.interactable = true;
                 pages.transform.localScale = Vector3.one;
+                ((RectTransform)pages.transform).anchoredPosition = stackHome;
             }
             Destroy(gameObject);
         }
@@ -378,6 +397,15 @@ namespace SignalJam.UI.MenuNavigation
 
         private void LateUpdate()
         {
+            // Keep the authored layout size: only move the stack to the
+            // inset slot's center. Re-evaluate after a canvas resize.
+            if (rect && pages && rect.parent is RectTransform parent)
+            {
+                var source = (RectTransform)pages.transform;
+                Vector2 target = stackHome + Vector2.up *
+                    ((source.anchorMax.y-source.anchorMin.y)*parent.rect.height*1.5f/135);
+                if (source.anchoredPosition != target) source.anchoredPosition = target;
+            }
             // Sample the final pose after touch, attitude and analog stick updates.
             if (Closed && binding && Application.isFocused &&
                 Cloth.Step(Tilt,Time.unscaledDeltaTime,Settings.bookmarkSway))

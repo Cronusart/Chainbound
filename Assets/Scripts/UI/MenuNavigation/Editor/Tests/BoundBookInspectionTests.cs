@@ -55,6 +55,37 @@ public sealed class BoundBookInspectionTests
     }
 
     [Test]
+    public void MenuSubmitHasUsableTargetOnlyDuringInspection()
+    {
+        var focus = view.GetComponent<UnityEngine.UI.Selectable>();
+        Assert.That(focus && focus.IsInteractable(), Is.True);
+        ExecuteEvents.Execute(view.gameObject,new BaseEventData(events),ExecuteEvents.submitHandler);
+        Assert.That(opens, Is.EqualTo(1));
+        typeof(BoundBookPresenter).GetMethod("BeginMotion",Private).Invoke(view,null);
+        Assert.That(focus.IsInteractable(), Is.False);
+        ExecuteEvents.Execute(view.gameObject,new BaseEventData(events),ExecuteEvents.submitHandler);
+        Assert.That(opens, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void RollStartsAtTailCornerAndFinishesFlat()
+    {
+        var roll = typeof(BoundBookGraphic).GetMethod("RollAngle",BindingFlags.NonPublic|BindingFlags.Static);
+        float Angle(float t,float u,float v) => (float)roll.Invoke(null,new object[] { t,u,v });
+        Assert.That(Angle(.12f,1,0), Is.GreaterThan(.2f));
+        Assert.That(Angle(.12f,1,1), Is.Zero);
+        Assert.That(Angle(.12f,.5f,0), Is.Zero);
+        Assert.That(Angle(.5f,1,0), Is.GreaterThan(Angle(.5f,.5f,0)));
+        Assert.That(Angle(.5f,.5f,0), Is.GreaterThan(Angle(.5f,0,0)));
+        foreach (float u in new[] {0,.5f,1})
+            foreach (float v in new[] {0,.5f,1})
+            {
+                Assert.That(Angle(0,u,v),Is.Zero);
+                Assert.That(Angle(1,u,v),Is.EqualTo(Mathf.PI).Within(.00001f));
+            }
+    }
+
+    [Test]
     public void OpeningRecentersAndOnlyReturnsInputAfterSettling()
     {
         view.OnScroll(new PointerEventData(events){scrollDelta=Vector2.up});

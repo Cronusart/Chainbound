@@ -50,8 +50,8 @@ namespace SignalJam.UI.MenuNavigation
             // Reserve the longer tail drop before applying tilt. Retract the
             // hanging portion into the page block as the reading pose settles.
             float rest = Mathf.Min(area.width / (Style.width + Style.depth + 38),
-                area.height / (Style.height + 60));
-            scale = Mathf.Lerp(rest * owner.Zoom, area.width*Style.ReadScale*.5f/Style.pageWidth, open);
+                area.height / (Style.height + 48));
+            scale = Mathf.Lerp(rest * owner.Zoom, area.width*owner.ReadingScale*.5f/Style.pageWidth, open);
             vertical = Mathf.Lerp(rest * owner.Zoom, area.height*Style.ReadScale/Style.pageHeight, open);
             offset = area.center + owner.Pan * (1 - open);
             hinge = -Style.width * .5f * (1 - open);
@@ -230,30 +230,52 @@ namespace SignalJam.UI.MenuNavigation
                 Point(edge,-h,z,moving),Color.white,new Rect(.5f,0,.5f*side,1));
         }
 
+        // u runs from the sewn edge to the free edge; v from tail to head.
+        // The lower outer corner moves first. Each strip retains its arc
+        // length as the bend travels toward the spine, then flattens.
+        internal static float RollAngle(float t, float u, float v)
+        {
+            float delay = .55f*(1-u) + .23f*v*u;
+            return Mathf.PI * Mathf.SmoothStep(0,1,(t-delay)/.45f);
+        }
+
         private void DrawLeaf()
         {
             if (!owner.Outgoing || !owner.Incoming) return;
             float t = owner.Turn;
             bool back = part == Layer.Reverse;
-            const int strips = 32;
+            const int strips = 32, rows = 12;
             float halfWidth = Style.pageWidth;
             float halfHeight = Style.pageHeight*.5f;
-            float previous = 0, height = 0;
-            for (int i=1; i<=strips; i++)
+            float dx = owner.Direction * halfWidth / strips;
+            float step = owner.Direction*(back ? -.5f : .5f)/strips;
+            for (int row=0; row<rows; row++)
             {
-                float angle = Mathf.PI*t + Mathf.Sin(Mathf.PI*t)*(.5f - (i-.5f)/strips)*1.25f;
-                float next = previous + owner.Direction * Mathf.Cos(angle)*halfWidth/strips;
-                float peak = height + Mathf.Sin(angle)*halfWidth/strips;
-                if ((Mathf.Cos(angle) < 0) == back)
+                float v = (float)row/rows;
+                float y = (2*v-1)*halfHeight;
+                Vector2 low = new Vector2(0,y);
+                Vector2 high = new Vector2(0,y+2*halfHeight/rows);
+                for (int col=0; col<strips; col++)
                 {
-                    float a = halfHeight + height*.045f, b = halfHeight + peak*.045f;
-                    float tint = 1 - .25f*Mathf.Sin(angle);
-                    float step = owner.Direction*(back ? -.5f : .5f)/strips;
-                    Quad(Point(previous,-a,height),Point(previous,a,height),Point(next,b,peak),
-                        Point(next,-b,peak),new Color(tint,tint,tint,1),new Rect(.5f+(i-1)*step,0,step,1));
+                    float u = (col+.5f)/strips;
+                    float a = RollAngle(t,u,v), b = RollAngle(t,u,(row+1f)/rows);
+                    float ca = Mathf.Cos(a), cb = Mathf.Cos(b);
+                    float sa = Mathf.Sin(a), sb = Mathf.Sin(b);
+                    float rise = halfWidth*.105f/strips;
+                    // Ease the projected rise near the head to keep the
+                    // turning corner below the HUD even on the widest style.
+                    Vector2 nextLow = low + new Vector2(dx*ca,rise*sa*(1-.65f*v));
+                    Vector2 nextHigh = high + new Vector2(dx*cb,rise*sb*(1-.65f*((row+1f)/rows)));
+                    if ((ca+cb < 0) == back)
+                    {
+                        float tint = 1-.16f*(sa+sb);
+                        Quad(Point(low.x,low.y,0),Point(high.x,high.y,0),
+                            Point(nextHigh.x,nextHigh.y,0),Point(nextLow.x,nextLow.y,0),
+                            new Color(tint,tint,tint,1),new Rect(.5f+col*step,v,step,1f/rows));
+                    }
+                    low = nextLow;
+                    high = nextHigh;
                 }
-                previous = next;
-                height = peak;
             }
         }
     }

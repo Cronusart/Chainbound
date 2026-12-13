@@ -232,10 +232,14 @@ namespace SignalJam.UI.MenuNavigation
 
         public override void Hide()
         {
+#if UNITY_EDITOR
+            previewNextEntry = false;
+#endif
             KillPageTween(reset: true);
             KillZoomTween();
             KillTurnTween(resetVisuals: true);
             ReleaseBoundBook();
+            bookInput = null;
             base.Hide();
         }
 
@@ -327,6 +331,9 @@ namespace SignalJam.UI.MenuNavigation
 
         public void Open(PlayerRosterEntry rosterEntry, PlayerRosterSnapshot cache)
         {
+#if UNITY_EDITOR
+            previewNextEntry = false;
+#endif
             EnsureBuilt();
             BindPanelEvents();
             capturePresentation = false;

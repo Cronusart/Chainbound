@@ -1,6 +1,18 @@
 # Bound encyclopedia • review pass
 
-Use Unity 6000.0.24f1, uGUI and Input System 1.11.1. In Play Mode open a normal Chainling detail in the Player Menu. On **ChainlingDetailScreen** choose **Preview Bound encyclopedia in Play Mode**. This local override ends on Hide. It neither binds nor looks up a cover.
+Use Unity 6000.0.24f1, uGUI and Input System 1.11.1. Enter Play Mode in the normal game with MobileServices and an occupied party slot. Open **Player Menu → Chainlings**, focus that slot and choose **Tools → Chainbound → Preview Bound detail for focused Chainling**. Return focus to Game view. This invokes the normal party detail route, including the stack transition and HUD. The one-shot override requests a local cover on that detail's next Show. It does not create a second canvas, change a roster entry, fetch a wrap or bind anything. The normal panel actions are still live; use a test profile for editing.
+
+To repeat without going back to the party, open the **ChainlingDetailScreen** component menu and choose **Preview Bound encyclopedia in Play Mode**. Tune **Open Seconds** (0.74), **Turn Seconds** (0.72), **Inspection Angle** and **Maximum Zoom** on the running instance. Try 1.5 seconds to inspect the lower corner pickup and the reverse face. The Editor command is absent from player builds.
+
+| Input | Expected result |
+| --- | --- |
+| Select party slot → preview | Book has focus. The frame, D-pad, A/B and system buttons stay visible. |
+| Tap inside the book viewport or A / Submit | Return from tilt/zoom, open to BookPage, focus Summary. No double activation. |
+| Up/down, A or tap row | 1 Summary → SummaryPage; 2 Moves → MovesPage; 3 Learn → LearnablePage; 4 Style → StylePage; 5 Growth → GrowthPage. Compare each to the same entry's ordinary dossier. |
+| D-pad left/right on a section | Turn one leaf via the existing relay, wrapping through available sections. Up/down remains local. |
+| B / Back | Section → index with previous row selected → closed inspection → party. |
+
+At 320 × 144 the outer slot is x 66–254 and y 7–142 from the top. The book viewport reserves the HUD tab and footer, using y 18–128. The live sheets retain their authored layout dimensions and scale uniformly about the new center. Check that the printed and live page coincide on the handoff. The leaf has 32 columns and 12 rows. The outer tail corner begins first; the head follows, then the sewn edge. Reverse turns mirror the horizontal direction.
 
 - **Preview Atlas** takes a 1024 × 1024 texture. For a quick orientation check use an asymmetric design with arrows at the head. Clear it to test **Preview Art** (a rectangular unrotated sprite), then clear both to test the live portrait.
 - Motion Tilt is opt-in. Set Preview Style to Tome, Field, Oak, Star, Iron, Tide, Silk or Ember and invoke Preview again. Tune opening time, zoom limit and foil here. Disable the presentation to revert on next Show.

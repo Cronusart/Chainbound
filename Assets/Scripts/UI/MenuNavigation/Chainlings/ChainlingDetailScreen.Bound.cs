@@ -15,10 +15,35 @@ namespace SignalJam.UI.MenuNavigation
         private readonly BoundCoverCache coverCache = new BoundCoverCache();
         private RectTransform boundFooter;
         private Vector2 footerHome;
+        private MenuInputContextController bookInput;
+
+        public override void ConfigureInputContext(MenuInputContextController context)
+        {
+            bookInput = context;
+            if (boundView) SyncBookFocus();
+            else base.ConfigureInputContext(context);
+        }
+
+        private void SyncBookFocus()
+        {
+            if (!bookInput || !boundView || !IsVisible) return;
+            var order = new List<Selectable>();
+            CollectNavigationSelectables(order);
+            var current = UnityEngine.EventSystems.EventSystem.current;
+            var selected = current ? current.currentSelectedGameObject : null;
+            Selectable focus = boundView.Closed ? boundView.CoverFocus :
+                selected ? selected.GetComponent<Selectable>() : null;
+            if (!focus || !order.Contains(focus)) focus = ResolveDefaultNavigationSelection(order);
+            bookInput.SetContentNavigation(order,focus,transform);
+        }
         private readonly Dictionary<Graphic,bool> paperVisibility = new Dictionary<Graphic,bool>();
 
         private bool PresentBoundBook(bool preview = false)
         {
+#if UNITY_EDITOR
+            preview |= previewNextEntry;
+            previewNextEntry = false;
+#endif
             if (!Application.isPlaying || capturePresentation || !IsPrefabAuthored ||
                 !bookPageGroup || sheetStackRoot != bookPageRoot || bookPageGroup.transform != sheetStackRoot ||
                 binding == null || !binding.enabled || entry?.snapshot == null)
@@ -59,6 +84,7 @@ namespace SignalJam.UI.MenuNavigation
             }
             else boundFooter = null;
             SetBookSheets();
+            SyncBookFocus();
             PlaySfx(PlayerMenuSfxCue.PanelSwitch);
             pageLanded?.TrySetResult(true);
             return true;
@@ -112,6 +138,7 @@ namespace SignalJam.UI.MenuNavigation
                     SelectDefaultTab();
                 }
                 else boundView.Inspect();
+                SyncBookFocus();
             });
         }
 
@@ -127,22 +154,24 @@ namespace SignalJam.UI.MenuNavigation
             SetBookSheets();
             boundView.Print(ResolveFrontSheet(),false);
             boundView.Curl(0,direction);
-            float seconds = Mathf.Max(.18f,sheetFanDuration+sheetSlideDuration+sheetSettleDuration);
+            float seconds = Mathf.Clamp(binding.turnSeconds,.25f,1.5f);
             turnTween = DOTween.Sequence().SetUpdate(true).SetTarget(this);
-            turnTween.Append(DOVirtual.Float(0,.5f,seconds*.5f,
-                t => boundView.Curl(t,direction)).SetEase(Ease.InSine));
-            turnTween.Append(DOVirtual.Float(.5f,1,seconds*.5f,
-                t => boundView.Curl(t,direction)).SetEase(Ease.OutSine));
+            turnTween.Append(DOVirtual.Float(0,1,seconds,
+                t => boundView.Curl(t,direction)).SetEase(Ease.Linear));
             turnTween.OnComplete(() =>
             {
                 turnTween = null;
                 EndPageTurn();
                 boundView.Read();
                 settled?.Invoke();
+                SyncBookFocus();
             });
         }
 
 #if UNITY_EDITOR
+        private bool previewNextEntry;
+        internal void PreviewNextEntry() => previewNextEntry = true;
+
         [ContextMenu("Preview Bound encyclopedia in Play Mode")]
         private void PreviewBoundBook()
         {
