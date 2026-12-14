@@ -13,18 +13,21 @@ namespace SignalJam.UI.MenuNavigation
         private readonly Stack<Action> undo = new Stack<Action>();
         private readonly RectTransform page;
         private readonly TMP_FontAsset font;
-        private readonly Image portrait;
+        private readonly HashSet<DossierRowView> formatted = new HashSet<DossierRowView>();
         private readonly TMP_Text[] keys = new TMP_Text[3], values = new TMP_Text[3];
         private readonly TMP_Text heading;
-        private readonly Dictionary<string,TMP_Text> styleRows = new Dictionary<string,TMP_Text>();
-        private static readonly Color32 Ink = new Color32(76,62,36,255);
-        private static readonly Color32 Rule = new Color32(171,148,122,255);
-        private static readonly Color32 Accent = new Color32(122,48,69,255);
 
-        internal BoundBookSpread(RectTransform sheet, TMP_FontAsset face, string section)
+        internal static readonly Color32 Ink = new Color32(46,34,47,255);
+        private static readonly Color32 Rule = new Color32(171,148,122,255);
+        private readonly Color32 Accent;
+
+        internal BoundBookSpread(RectTransform sheet, TMP_FontAsset face, string section, Color32 accent)
         {
             page = sheet;
             font = face;
+            // Compare the cover against the pale paper; reserve the darkest
+            // ink for light covers rather than inventing a new shade.
+            Accent = (accent.r*299+accent.g*587+accent.b*114)>112000 ? Ink : accent;
             try
             {
                 Disable(page.GetComponent<LayoutGroup>());
@@ -50,13 +53,12 @@ namespace SignalJam.UI.MenuNavigation
                 heading = Text(paper,"Title",.036f,.89f,.46f,.975f,36,TextAlignmentOptions.MidlineLeft);
                 heading.color = Accent;
                 Text(paper,section,.54f,.89f,.967f,.975f,36,TextAlignmentOptions.MidlineLeft).color = Accent;
-                if (section == "INDEX") LayoutIndex();
-                else
+                if (section != "INDEX")
                 {
-                    portrait = Fill(Rect("Chainling",paper,.084f,.445f,.416f,.855f),Color.white);
-                    portrait.preserveAspect = true;
-                    LayoutDetails();
+                    LayoutDetails(section);
+                    return;
                 }
+                LayoutIndex();
                 for (int i=0;i<3;i++)
                 {
                     float y=.292f-i*.107f;
@@ -65,32 +67,31 @@ namespace SignalJam.UI.MenuNavigation
                     values[i]=Text(paper,"",.215f,y+.003f,.462f,y+.099f,29,TextAlignmentOptions.MidlineRight);
                     values[i].color=Accent;
                 }
-                if (!portrait)
-                {
-                    Text(paper,"BOUND",.055f,.58f,.445f,.755f,54,TextAlignmentOptions.Center).color=Accent;
-                    Text(paper,"Encyclopedia",.055f,.477f,.445f,.594f,32,TextAlignmentOptions.Center);
-                    Text(paper,"Encyclopedia",.54f,.06f,.96f,.17f,26,TextAlignmentOptions.Center);
-                }
+                Text(paper,"BOUND",.055f,.58f,.445f,.755f,54,TextAlignmentOptions.Center).color=Accent;
+                Text(paper,"Encyclopedia",.055f,.477f,.445f,.594f,32,TextAlignmentOptions.Center);
+                Text(paper,"Encyclopedia",.54f,.06f,.96f,.17f,26,TextAlignmentOptions.Center);
             }
             catch { Dispose(); throw; }
         }
 
-        internal void Bind(string title, Sprite sprite, string key1,string val1,string key2,string val2,string key3,string val3)
+        internal void BindIndex(string title,string key1,string val1,string key2,string val2,string key3,string val3)
         {
             heading.text = title;
-            if (portrait)
-            {
-                portrait.sprite = sprite;
-                portrait.enabled = sprite;
-            }
             keys[0].text=key1; values[0].text=val1;
             keys[1].text=key2; values[1].text=val2;
             keys[2].text=key3; values[2].text=val3;
         }
 
-        internal void StyleLine(string key,string value)
+        internal void BindSection(string title)
         {
-            if (styleRows.TryGetValue(key,out var label) && label) label.text = value;
+            heading.text=title;
+            // Inventory may arrive after the spread opened. Never alter
+            // templates: new rows must inherit the original unbound design.
+            foreach (var row in page.GetComponentsInChildren<DossierRowView>(true))
+            {
+                if (row.name.EndsWith("Template",StringComparison.Ordinal) || !formatted.Add(row)) continue;
+                LayoutRow(row);
+            }
         }
 
         private void LayoutIndex()
@@ -105,6 +106,11 @@ namespace SignalJam.UI.MenuNavigation
             foreach (RectTransform row in tabs)
             {
                 if (!row.GetComponent<Button>()) continue;
+                if (row.TryGetComponent<ChainlingIndexRow>(out var selector))
+                {
+                    selector.SetBinding(Accent);
+                    undo.Push(()=>{ if(selector) selector.SetBinding(null); });
+                }
                 float top=1-index++*.2f;
                 Position(row,0,top-.17f,1,top);
                 Disable(row.GetComponent<LayoutGroup>());
@@ -129,107 +135,302 @@ namespace SignalJam.UI.MenuNavigation
             }
         }
 
-        private void LayoutDetails()
+        private void LayoutDetails(string section)
         {
+            Hide("PunchHoles");
+            Hide("CoffeeRing");
+            Hide("Content/Header");
             var content=(RectTransform)page.Find("Content");
-            Position(content,.535f,.055f,.966f,.85f);
-            var viewport=(RectTransform)content.Find("Viewport");
-            if (content.Find("LeftColumn")) LayoutGrowth(content);
-            else Position(viewport,0,0,1,1);
-            if (viewport && viewport.Find("RightRows") is RectTransform look)
+            Disable(content.GetComponent<LayoutGroup>());
+            Position(content,.032f,.045f,.968f,.85f);
+
+            // These are the two authored columns of the active prefab, not
+            // a second copy of its data. Keep the actual controls and scroll.
+            switch (section)
             {
-                // The authored style wireframe is read-only. Retain its
-                // real row selection but replace the example copy.
-                Disable(viewport.GetComponent<LayoutGroup>());
-                Hide("Content/Viewport/LeftRows");
-                Position(look,0,1,1,1);
-                look.pivot = new Vector2(.5f,1);
-                var scroll=content.GetComponent<ScrollRect>();
-                var old=scroll.content;
-                undo.Push(()=>{ if (scroll) scroll.content=old; });
-                scroll.content=look;
-                Hide("Content/Viewport/RightRows/SaveStyle");
-                foreach (RectTransform item in look)
-                {
-                    var t=item.Find("Label")?.GetComponent<TMP_Text>();
-                    if (!t) continue;
-                    styleRows[item.name]=t;
-                    string original=t.text;
-                    undo.Push(()=>{ if(t) t.text=original; });
-                }
+                case "SUMMARY":
+                    LayoutSummary(content);
+                    break;
+                case "GROWTH":
+                    Hide("Content/Divider");
+                    Split(content,"LeftColumn","RightColumn");
+                    LayoutProgress((RectTransform)content.Find("LeftColumn"));
+                    var radar=content.GetComponentInChildren<PartyTab.PartyTabAttributeRadarGraphic>(true);
+                    if (radar) undo.Push(radar.TemporarilyUseColors(Accent,Tint(55),Tint(108)));
+                    break;
+                default:
+                    string column=section=="MOVES" ? "DetailColumn" :
+                        section=="LEARN" ? "NoteColumn" : "PreviewColumn";
+                    Split(content,column,"Viewport");
+                    var scroll=content.GetComponent<ScrollRect>();
+                    if (scroll && scroll.content)
+                    {
+                        var rows=scroll.content;
+                        var pos=rows.anchoredPosition;
+                        scroll.StopMovement();
+                        rows.anchoredPosition=Vector2.zero;
+                        undo.Push(()=>{ if(scroll) scroll.StopMovement(); if(rows) rows.anchoredPosition=pos; });
+                    }
+                    if (section=="LEARN")
+                    {
+                        Fit(content,"NoteColumn/NextRollNote",0,.624f,1,1);
+                        Fit(content,"NoteColumn/MoveCard",0,.07f,1,.607f);
+                    }
+                    break;
             }
-            foreach (var t in content.GetComponentsInChildren<TMP_Text>(true))
+
+            foreach (var rect in content.GetComponentsInChildren<RectTransform>(true))
             {
-                bool auto=t.enableAutoSizing;
-                float min=t.fontSizeMin, max=t.fontSizeMax, size=t.fontSize;
-                undo.Push(()=>{ if(t) { t.enableAutoSizing=auto; t.fontSize=size; t.fontSizeMin=min; t.fontSizeMax=max; } });
-                t.fontSizeMax=Mathf.Max(t.fontSize,24);
-                t.fontSizeMin=Mathf.Min(17,t.fontSizeMax);
-                t.enableAutoSizing=true;
+                if (rect.GetComponentInParent<DossierRowView>(true) || rect.GetComponentInParent<DossierStamp>(true)) continue;
+                if (rect.name=="Print") Flatten(rect);
+                if (rect.name=="RankRow")
+                {
+                    Fit(rect,"StarRating",0,.15f,.67f,.85f);
+                    Fit(rect,"StarRating/StarRatingRow",0,0,1,1);
+                    Fit(rect,"CycleProgress",.69f,0,.99f,1);
+                }
+                switch (rect.name)
+                {
+                    case "ListHeader": case "LoadoutHeader":
+                        Fit(rect,"Title",0,0,.56f,1);
+                        Fit(rect,"KnownCount",.58f,0,1,1);
+                        Fit(rect,"SlotSummary",.58f,0,1,1);
+                        break;
+                    case "Paperclip": case "Tape": case "TapeLeft": case "TapeRight":
+                    case "Staple": case "CornerTL": case "CornerTR": case "CornerBL":
+                    case "CornerBR": case "Vignette": case "Border":
+                        HideObject(rect);
+                        continue;
+                    case "FieldNotesCard": case "ReportCard": case "CaptureMoveCard":
+                    case "NextRollNote": case "MoveCard": case "RankRow":
+                        Flatten(rect);
+                        Paint(rect.GetComponent<Image>(),Tint(24));
+                        break;
+                    case "Outline": case "XpBarOutline":
+                        if (rect.parent.name=="XpBar" || rect.name=="XpBarOutline") HideObject(rect);
+                        break;
+                    case "Rule": case "NameRule": case "Track": case "Leader": case "XpBar":
+                        Paint(rect.GetComponent<Image>(),Tint(80));
+                        break;
+                    case "Fill": case "XpBarFill": case "SaveButton": case "RevertButton":
+                        Paint(rect.GetComponent<Image>(),Accent);
+                        break;
+                }
+                if (rect.parent.name=="NatureList" || rect.parent.parent?.name=="RecordGrid")
+                    Paint(rect.GetComponent<Image>(),Tint(32));
+                if (rect.TryGetComponent<MenuSelectableFocusVisual>(out var focus)) ThemeFocus(focus);
+                if (!rect.TryGetComponent<TMP_Text>(out var text)) continue;
+                bool action=rect.parent.name=="SaveButton" || rect.parent.name=="RevertButton";
+                if (rect.name=="Grade" || rect.name=="OverallGrade") continue;
+                Typeset(text,action ? Color.white : rect.name=="Title" ? (Color)Accent : (Color)Ink);
             }
         }
-        // Stack both existing growth columns in a single scrolling right leaf.
-        private void LayoutGrowth(RectTransform content)
+
+        private void Split(RectTransform parent,string left,string right)
         {
-            Disable(content.GetComponent<LayoutGroup>());
-            Hide("Content/Divider");
-            // The progression panel probes transform.Find("Content") on
-            // every bind, so keep that root in place even during a refresh.
-            var viewport=Rect("Growth viewport",content,0,0,1,1);
-            undo.Push(()=>Remove(viewport));
-            viewport.gameObject.AddComponent<RectMask2D>();
-            var hit=Fill(viewport,Color.clear);
-            hit.raycastTarget=true;
-            var rows=Rect("Growth rows",viewport,0,1,1,1);
-            rows.pivot=new Vector2(.5f,1);
-            rows.sizeDelta=new Vector2(0,1660);
-            rows.anchoredPosition=Vector2.zero;
-            void StackColumn(string name,float bottom,float top)
+            Fit(parent,left,0,0,.46f,1);
+            Fit(parent,right,.54f,0,1,1);
+        }
+
+        private void Fit(RectTransform root,string path,float x,float y,float right,float top)
+        {
+            var r=(RectTransform)root.Find(path);
+            if (r) Position(r,x,y,right,top);
+        }
+
+        private void LayoutProgress(RectTransform column)
+        {
+            // The dossier stacks fixed-height blocks; fit all six stats
+            // below the rank without making the book itself scroll.
+            Disable(column.GetComponent<LayoutGroup>());
+            Fit(column,"ProgressHeader",0,.945f,1,1);
+            Fit(column,"XpBarParent",0,.9f,1,.935f);
+            Fit(column,"RankRow",0,.787f,1,.885f);
+            Fit(column,"NatureHeader",0,.714f,1,.77f);
+            Fit(column,"NatureColumns",0,.66f,1,.705f);
+            Fit(column,"NatureList",0,0,1,.65f);
+            var list=(RectTransform)column.Find("NatureList");
+            Disable(list.GetComponent<LayoutGroup>());
+            int index=0;
+            foreach (RectTransform stat in list)
             {
-                var column=(RectTransform)content.Find(name);
-                int sibling=column.GetSiblingIndex();
-                column.SetParent(rows,false);
-                undo.Push(()=>
-                {
-                    if (!column || !content) return;
-                    column.SetParent(content,false);
-                    column.SetSiblingIndex(sibling);
-                });
-                Position(column,0,bottom,1,top);
+                float top=1-index++/(float)list.childCount;
+                Position(stat,0,top-.94f/list.childCount,1,top);
+                Disable(stat.GetComponent<LayoutGroup>());
+                Fit(stat,"Name",.03f,0,.47f,1);
+                Fit(stat,"Base",.49f,0,.68f,1);
+                Fit(stat,"Value",.73f,0,.96f,1);
             }
-            StackColumn("LeftColumn",.435f,1);
-            StackColumn("RightColumn",0,.427f);
-            var scroll=viewport.gameObject.AddComponent<ScrollRect>();
-            scroll.horizontal=false;
-            scroll.viewport=viewport;
-            scroll.content=rows;
-            scroll.scrollSensitivity=36;
-            // Growth has no authored buttons. Give controller users focus
-            // stops for the same sections they can swipe through on touch.
-            void FocusStop(string name,float bottom,float top)
+            Fit(column,"NatureColumns/Stat",.03f,0,.47f,1);
+            Fit(column,"NatureColumns/Base",.49f,0,.68f,1);
+            Fit(column,"NatureColumns/Iv",.73f,0,.96f,1);
+        }
+
+        private void LayoutSummary(RectTransform content)
+        {
+            Disable(content.GetComponent<ScrollRect>());
+            var body=(RectTransform)content.Find("Body");
+            Position(body,0,0,1,1);
+            Split(body,"PhotoColumn","RecordColumn");
+            var photo=(RectTransform)body.Find("PhotoColumn");
+            var record=(RectTransform)body.Find("RecordColumn");
+            Disable(photo.GetComponent<LayoutGroup>());
+            Disable(record.GetComponent<LayoutGroup>());
+            Fit(photo,"Photo",0,.465f,1,1);
+            Fit(photo,"StampSlot",0,.407f,1,.465f);
+            Fit(photo,"RankRow",0,.30f,1,.40f);
+            Fit(photo,"XpBar",.02f,.26f,.98f,.28f);
+            Fit(photo,"XpLabel",0,.20f,1,.25f);
+            Hide("Content/Body/PhotoColumn/RecoveredStamp");
+
+            // Keep the identity fields with the portrait. The name already
+            // appears above this page and the species and trait stay live.
+            var fields=(RectTransform)record.Find("Fields");
+            int ordinal=fields.GetSiblingIndex();
+            fields.SetParent(photo,false);
+            undo.Push(()=>{ if(fields && record) { fields.SetParent(record,false); fields.SetSiblingIndex(ordinal); } });
+            Position(fields,0,0,1,.19f);
+            Hide("Content/Body/RecordColumn/NameBlock/NameTag");
+            Hide("Content/Body/RecordColumn/NameBlock/Name");
+            Hide("Content/Body/RecordColumn/NameBlock/NameRule");
+            Fit(record,"NameBlock",0,.92f,1,1);
+            Fit(record,"NameBlock/Species",0,.06f,.66f,.94f);
+            Fit(record,"Cards",0,.26f,1,.905f);
+            var cards=(RectTransform)record.Find("Cards");
+            Disable(cards.GetComponent<LayoutGroup>());
+            Fit(cards,"ReportCard",0,.39f,1,1);
+            Fit(cards,"ReportCard/Title",.035f,.84f,.51f,.98f);
+            Fit(cards,"ReportCard/Subtitle",.52f,.84f,.965f,.98f);
+            Fit(cards,"ReportCard/Grades",.035f,.16f,.72f,.82f);
+            Fit(cards,"ReportCard/MaxHp",.035f,.015f,.44f,.14f);
+            Fit(cards,"ReportCard/Verdict",.45f,.015f,.97f,.14f);
+            Fit(cards,"FieldNotesCard",0,0,1,.365f);
+            Fit(cards,"FieldNotesCard/Title",.035f,.74f,.965f,.96f);
+            Fit(cards,"FieldNotesCard/Notes",.035f,.045f,.965f,.735f);
+            Fit(cards,"CaptureMoveCard",0,0,1,.365f);
+            Fit(record,"Loadout",0,0,1,.245f);
+            var grid=record.Find("Loadout/Moves").GetComponent<GridLayoutGroup>();
+            if (grid)
             {
-                var bar=Fill(Rect(name,rows,0,bottom,.006f,top),Color.white);
-                var stop=bar.gameObject.AddComponent<Selectable>();
-                stop.targetGraphic=bar;
-                var colors=stop.colors;
-                colors.normalColor=colors.disabledColor=Color.clear;
-                colors.highlightedColor=colors.selectedColor=Accent;
-                colors.fadeDuration=0;
-                stop.colors=colors;
+                var size=grid.cellSize;
+                var count=grid.constraintCount;
+                undo.Push(()=>{ if(grid) { grid.cellSize=size; grid.constraintCount=count; } });
+                grid.constraintCount=2;
+                grid.cellSize=new Vector2(Mathf.Max(1,(record.rect.width-grid.padding.horizontal-grid.spacing.x)*.5f),42);
             }
-            FocusStop("Progress",.84f,1);
-            FocusStop("Nature",.435f,.84f);
-            FocusStop("Record",0,.427f);
-            viewport.gameObject.AddComponent<ChainlingDossierFocusScroll>();
+        }
+
+        private Color32 Tint(byte alpha) => new Color32(Accent.r,Accent.g,Accent.b,alpha);
+
+        private void ThemeFocus(MenuSelectableFocusVisual focus)
+        {
+            var original=focus.FocusTint;
+            undo.Push(()=>{ if(focus) focus.FocusTint=original; });
+            focus.FocusTint=Accent;
+        }
+
+        private void Flatten(RectTransform rect)
+        {
+            var rotation=rect.localRotation;
+            undo.Push(()=>{ if(rect) rect.localRotation=rotation; });
+            rect.localRotation=Quaternion.identity;
+        }
+
+        private void Paint(Image image,Color color)
+        {
+            if (!image) return;
+            var prior=image.color;
+            var sprite=image.sprite;
+            var type=image.type;
+            undo.Push(()=>{ if(image) { image.sprite=sprite; image.type=type; image.color=prior; } });
+            if (type!=Image.Type.Filled)
+            {
+                image.sprite=null;
+                image.type=Image.Type.Simple;
+            }
+            image.color=color;
+        }
+
+        private void Typeset(TMP_Text t,Color color)
+        {
+            var original=t.color;
+            bool auto=t.enableAutoSizing;
+            float min=t.fontSizeMin,max=t.fontSizeMax,size=t.fontSize;
+            var overflow=t.overflowMode;
+            undo.Push(()=>
+            {
+                if (!t) return;
+                t.color=original;
+                t.fontSize=size;
+                t.fontSizeMin=min;
+                t.fontSizeMax=max;
+                t.enableAutoSizing=auto;
+                t.overflowMode=overflow;
+            });
+            t.color=color;
+            t.fontSizeMax=Mathf.Max(size,21);
+            t.fontSizeMin=Mathf.Min(16,t.fontSizeMax);
+            t.enableAutoSizing=true;
+            t.overflowMode=TextOverflowModes.Ellipsis;
+        }
+
+        // A full-width dossier row would push its label through the gutter.
+        // Give the existing children explicit lanes; the list still owns height.
+        private void LayoutRow(DossierRowView row)
+        {
+            var root=(RectTransform)row.transform;
+            row.SetBookAccent(Accent);
+            undo.Push(()=>{ if(row) row.SetBookAccent(null); });
+            Paint(root.GetComponent<Image>(),Tint(32));
+            if (root.TryGetComponent<MenuSelectableFocusVisual>(out var focus)) ThemeFocus(focus);
+            foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
+                Typeset(label,label.transform.parent.name=="Chip" ? Color.white : (Color)Ink);
+            if (!root.Find("Text") && !root.Find("Option")) return; // Summary loadout chip.
+            Disable(root.GetComponent<HorizontalLayoutGroup>());
+            if (root.TryGetComponent<LayoutElement>(out var item))
+            {
+                float original=item.preferredHeight;
+                undo.Push(()=>{ if(item) item.preferredHeight=original; });
+                item.preferredHeight=Mathf.Max(88,original);
+            }
+            if (root.Find("Option"))
+            {
+                Fit(root,"Slot",.03f,.52f,.55f,.98f);
+                Fit(root,"Previous",.01f,.035f,.105f,.51f);
+                Fit(root,"Option",.115f,.035f,.723f,.51f);
+                Fit(root,"Next",.89f,.035f,.99f,.51f);
+            }
+            else
+            {
+                Fit(root,"TypeIcon",.035f,.28f,.106f,.77f);
+                Fit(root,"RarityPip",.01f,.42f,.028f,.58f);
+                bool slot=root.Find("Slot");
+                Fit(root,"Slot",.11f,.54f,.245f,.96f);
+                Fit(root,"Text",.11f,.035f,.702f,.975f);
+                var text=(RectTransform)root.Find("Text");
+                Disable(text.GetComponent<VerticalLayoutGroup>());
+                Fit(text,"Title",slot ? .24f : 0,.52f,1,1);
+                Fit(text,"Meta",0,0,1,.50f);
+                Fit(root,"Chance",.71f,.055f,.824f,.47f);
+            }
+            Fit(root,"Chip",root.Find("Chance") ? .828f : .73f,.06f,
+                root.Find("Option") ? .888f : .98f,.46f);
+            Fit(root,"Lock",.94f,.565f,.98f,.89f);
+            Fit(root,"StampSlot",.706f,.535f,.93f,.98f);
+            Fit(root,"Counter",.565f,.52f,.933f,.98f);
+        }
+
+        private void HideObject(RectTransform target)
+        {
+            bool visible=target.gameObject.activeSelf;
+            undo.Push(()=>{ if(target) target.gameObject.SetActive(visible); });
+            target.gameObject.SetActive(false);
         }
 
         private void Hide(string path)
         {
             var target=page.Find(path);
-            if (!target) return;
-            bool visible=target.gameObject.activeSelf;
-            undo.Push(()=>{ if(target) target.gameObject.SetActive(visible); });
-            target.gameObject.SetActive(false);
+            if (target) HideObject((RectTransform)target);
         }
 
         private void Disable(Behaviour target)

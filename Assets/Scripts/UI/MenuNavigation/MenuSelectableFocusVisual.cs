@@ -62,6 +62,16 @@ namespace SignalJam.UI.MenuNavigation
             return visual;
         }
 
+        internal Color FocusTint
+        {
+            get => focusColor;
+            set
+            {
+                focusColor = value;
+                if (focusFrame) focusFrame.color = value;
+            }
+        }
+
         private void EnsureFocusFrame()
         {
             if (focusFrame != null)

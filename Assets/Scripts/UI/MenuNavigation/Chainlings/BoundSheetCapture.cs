@@ -30,6 +30,18 @@ namespace SignalJam.UI.MenuNavigation
         private readonly Vector3[] corners = new Vector3[4];
         private readonly UIVertex[] a = new UIVertex[12], b = new UIVertex[12];
         private int used;
+        private Material distanceInk, bitmapInk;
+        private Material InkMaterial(bool distance)
+        {
+            var existing=distance ? distanceInk : bitmapInk;
+            if (existing) return existing;
+            var shader=Resources.Load<Shader>("BoundTome/BoundInk");
+            if (!shader || !shader.isSupported) return null;
+            var print=new Material(shader) {hideFlags=HideFlags.HideAndDontSave};
+            print.SetFloat("_DistanceField",distance ? 1 : 0);
+            if (distance) distanceInk=print; else bitmapInk=print;
+            return print;
+        }
         public bool Turning { get; private set; }
         public bool Ready => used > 0;
 
@@ -56,6 +68,13 @@ namespace SignalJam.UI.MenuNavigation
             Clear();
             // Batches are children of the presenter's owned graphics.
             pool.Clear();
+            foreach (var ink in new[] {distanceInk,bitmapInk})
+            {
+                if (!ink) continue;
+                if (Application.isPlaying) Object.Destroy(ink);
+                else Object.DestroyImmediate(ink);
+            }
+            distanceInk=bitmapInk=null;
         }
 
         public void Refresh()
@@ -163,8 +182,22 @@ namespace SignalJam.UI.MenuNavigation
                 mesh.GetTangents(tangents);
                 mesh.GetUVs(0,uv); mesh.GetUVs(1,uv1);
                 mesh.GetUVs(2,uv2); mesh.GetUVs(3,uv3);
-                var material = label ? label.fontSharedMaterial : source.material;
+                var material = source.material;
                 var texture = source.mainTexture;
+                // TMP's flat Canvas shader expects object scale and packed
+                // glyph attributes that a generic UI batch cannot reproduce.
+                // Use the actual alpha atlas and glyph UVs, including fallbacks.
+                var sub=source as TMP_SubMeshUI;
+                bool glyph=label || (sub && sub.fontAsset && !sub.spriteAsset);
+                if (glyph)
+                {
+                    var original=label ? label.fontSharedMaterial : sub.sharedMaterial;
+                    var font=label ? label.font : sub.fontAsset;
+                    texture=original && original.mainTexture ? original.mainTexture :
+                        font ? font.atlasTexture : null;
+                    material=InkMaterial(original && original.HasProperty("_GradientScale"));
+                    if (!texture || !material || uv.Count!=positions.Count) return false;
+                }
                 for (int i=0; i<indices.Count; i+=3)
                 {
                     float x0=1,x1=0,y0=1,y1=0;
@@ -202,7 +235,7 @@ namespace SignalJam.UI.MenuNavigation
                         if (count<3) continue;
                         if (batch == null || batch.material != material || batch.texture != texture ||
                             batch.vertices.Count > 60000) batch = Acquire(parent,material,texture);
-                        if (label) hasText = true;
+                        if (glyph) hasText = true;
                         for (int k=2; k<count; ++k)
                         {
                             batch.vertices.Add(a[0]);

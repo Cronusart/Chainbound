@@ -30,6 +30,16 @@ namespace SignalJam.UI.MenuNavigation
 
         private Color authoredBackground = Color.white;
         private bool backgroundCaptured;
+        private Color? bookAccent;
+        private Color chipTint;
+
+        internal void SetBookAccent(Color? accent)
+        {
+            if (!chipBackground) return;
+            if (!bookAccent.HasValue) chipTint=chipBackground.color;
+            bookAccent=accent;
+            chipBackground.color=accent ?? chipTint;
+        }
 
         public event Action<DossierRowView> Focused;
 
@@ -97,7 +107,9 @@ namespace SignalJam.UI.MenuNavigation
             if (chipBackground != null)
             {
                 chipBackground.gameObject.SetActive(show);
-                chipBackground.color = new Color(ink.r, ink.g, ink.b, chipBackground.color.a);
+                float alpha = bookAccent.HasValue ? chipTint.a : chipBackground.color.a;
+                chipTint = new Color(ink.r, ink.g, ink.b, alpha);
+                chipBackground.color = bookAccent ?? chipTint;
             }
         }
 

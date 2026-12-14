@@ -28,6 +28,18 @@ namespace SignalJam.UI.MenuNavigation
         [SerializeField, Min(0.2f)] private float pulsePeriodSeconds = 1.5f;
         [SerializeField, Min(1f)] private float pulseScaleX = 1.012f;
 
+        private Color? binding;
+        private Color NormalInk => binding.HasValue ? (Color)BoundBookSpread.Ink : IdleInk;
+        private Color FocusInk => binding.HasValue ? Color.white : SelectedInk;
+
+        internal void SetBinding(Color? color)
+        {
+            binding=color;
+            labels ??= GetComponentsInChildren<TMP_Text>(true);
+            if (!selector) selector=transform.Find("Selector")?.GetComponent<Image>();
+            ApplyInstant(EventSystem.current && EventSystem.current.currentSelectedGameObject==gameObject);
+        }
+
         private TMP_Text[] labels;
         private Tween fade;
         private Tween pulse;
@@ -86,7 +98,7 @@ namespace SignalJam.UI.MenuNavigation
             float selectorAlpha = selector != null ? selector.color.a : (selected ? 0f : 1f);
             Color ink = labels != null && labels.Length > 0 && labels[0] != null
                 ? labels[0].color
-                : IdleInk;
+                : NormalInk;
             float elapsed = 0f;
             fade = DOTween.To(() => elapsed, value =>
                 {
@@ -114,7 +126,7 @@ namespace SignalJam.UI.MenuNavigation
             RectTransform rect = selector.rectTransform;
             rect.localScale = Vector3.one;
             Sequence sequence = DOTween.Sequence().SetUpdate(true).SetTarget(this);
-            sequence.Join(selector.DOFade(Mathf.Clamp01(pulseLowAlpha), half).SetEase(Ease.InOutSine));
+            sequence.Join(selector.DOFade(binding.HasValue ? 1f : Mathf.Clamp01(pulseLowAlpha), half).SetEase(Ease.InOutSine));
             sequence.Join(rect.DOScaleX(Mathf.Max(1f, pulseScaleX), half).SetEase(Ease.InOutSine));
             sequence.SetLoops(-1, LoopType.Yoyo);
             pulse = sequence;
@@ -137,11 +149,11 @@ namespace SignalJam.UI.MenuNavigation
         private void ApplyVisual(bool selected, float t, float fromSelectorAlpha = 0f, Color fromInk = default)
         {
             if (fromInk == default)
-                fromInk = selected ? IdleInk : SelectedInk;
+                fromInk = selected ? NormalInk : FocusInk;
 
             if (selector != null)
             {
-                Color color = SelectorTint;
+                Color color = binding ?? SelectorTint;
                 color.a = Mathf.Lerp(fromSelectorAlpha, selected ? 1f : 0f, t);
                 selector.color = color;
                 selector.raycastTarget = false;
@@ -150,7 +162,7 @@ namespace SignalJam.UI.MenuNavigation
             if (labels == null)
                 return;
 
-            Color ink = Color.Lerp(fromInk, selected ? SelectedInk : IdleInk, t);
+            Color ink = Color.Lerp(fromInk, selected ? FocusInk : NormalInk, t);
             for (int i = 0; i < labels.Length; i++)
             {
                 if (labels[i] != null)

@@ -19,10 +19,19 @@ At 320 × 144 the outer slot is x 66–254 and y 7–142 from the top. The book 
 
 ## Spread checks
 
-- Inspect the closed book at an angle. Verify the back board, page block, spine and trim beneath the artwork. Try a stock wrap and a different style. A missing material remap must not hide valid OBJ geometry.
-- The first spread has **no portrait**. On the left, check the name, book cover title, binding date and artist credit. On the right, select each of the five index rows. The old green dossier border should never appear.
-- Verify the portrait returns on every section. Compare the three facts underneath with the active entry: species/type/max HP; equipped/slots/owned; learned/pool/stars; variant/aura/idle; stars/cycle/mastery XP. Scroll the right page to the last row. Check a delayed inventory load and an equip refresh.
-- At slow speed, pause a forward turn. The departing right page must bend away with its labels and reveal the new right page. The back of the moving leaf carries the incoming left page including the portrait. Reverse via Back. Look for doubled text, blank regions, visible masked rows or a jump at landing.
+- For each of the eight styles, sweep both tilt axes to the stops and back. Inspect the head, tail and spine at each corner of the tilt range. No paper should show through the binding or raised bands. Check that a distinctive top-left mark lines up with the art when opening.
+- Index: binding details on the left, five selectable entries on the right. Check dark ink, cover-colored focus with white lettering, and no dossier paper, punches, clips, tape or staples. Compare Tome and Field.
+- Turn slowly in both directions. Check readable glyphs instead of rectangles, including the stationary half, fallback characters and the back of the curl. Check masked rows and compare the final frame to the live controls. Verify delayed inventory and equip refreshes.
+
+| Section | Left leaf | Right leaf |
+| --- | --- | --- |
+| Summary | Portrait, rank, XP and identity | Report, notes and loadout |
+| Moves | Selected move details | Equipped slots |
+| Learn | Next roll and selected move | Learnable moves |
+| Style | Preview and actions | Options |
+| Growth | Progression and nature | Radar and records |
+
+- Scroll every list to its end and return. Reopen an unbound dossier and verify default colors, decoration, portrait, original columns and focus.
 - For local credit checks set **Preview Artist** before previewing. For real books add optional `title` and `artist` fields on the exact cluster/cover assignment in BookStyles.json. The UTC date uses the confirmed binding timestamp returned by profile_get_chainlings as archived_at_unix. Deploy the updated roster handler for this field. With missing metadata or in preview, expect species instead of an invented date, and edition instead of an invented credit.
 
 ## Artist setup
@@ -47,4 +56,4 @@ Use stock, partner and fallback panels. Verify the default 1.0 Bookmark Sway on 
 4. Open all five sections. Compare the settled spread with the live dossier. Verify left/right wrap, explicit targets, up/down navigation, rapid input, Back to index, fold shut, then exit. Hide mid-turn, reopen an ordinary dossier and verify focus, footer and paper angles.
 5. Use a confirmed test receipt, a missing file, a wrong-size PNG and an interrupted download. Switch entries mid-request. Profile repeated opens, turn frame time, temporary textures, draw calls and memory on Seeker.
 
-During a turn the view captures canvas meshes before and after the existing sheet swap, then bends a two-sided leaf over the incoming live sheet. The swap runs before lift to expose the destination without duplicating the dossier. At rest the original selectable rows are live on the right. The Bound layout is removed before each sheet change and on exit. This differs from the permanent camera-and-raycast approach in BOUND_ENCYCLOPEDIA_BOOK_PRESENTATION_v1.md. Verify in Play Mode before release; source checks cannot validate rendering.
+During a turn the view captures canvas meshes before and after the existing sheet swap, then bends a two-sided leaf over the incoming live sheet. The swap runs before lift to expose the destination without duplicating the dossier. At rest the original controls are live in their assigned columns. The Bound layout is removed before each sheet change and on exit. This differs from the permanent camera-and-raycast approach in BOUND_ENCYCLOPEDIA_BOOK_PRESENTATION_v1.md. Verify in Play Mode before release; source checks cannot validate rendering.

@@ -103,13 +103,13 @@ public sealed class BoundBookInspectionTests
         Assert.That(stack.transform.childCount,Is.Zero);
     }
 
-    [TestCase("BookPage","INDEX","DossierTabs")]
-    [TestCase("SummaryPage","SUMMARY","Content")]
-    [TestCase("MovesPage","MOVES","Content")]
-    [TestCase("LearnablePage","LEARN","Content")]
-    [TestCase("StylePage","STYLE","Content")]
-    [TestCase("GrowthPage","GROWTH","Content")]
-    public void BoundSpreadReusesRightPageAndRestoresDossier(string sheetName,string section,string right)
+    [TestCase("BookPage","INDEX",null,"DossierTabs")]
+    [TestCase("SummaryPage","SUMMARY","Content/Body/PhotoColumn","Content/Body/RecordColumn")]
+    [TestCase("MovesPage","MOVES","Content/DetailColumn","Content/Viewport")]
+    [TestCase("LearnablePage","LEARN","Content/NoteColumn","Content/Viewport")]
+    [TestCase("StylePage","STYLE","Content/PreviewColumn","Content/Viewport")]
+    [TestCase("GrowthPage","GROWTH","Content/LeftColumn","Content/RightColumn")]
+    public void BoundSpreadUsesBothLeavesAndRestoresDossier(string sheetName,string section,string left,string right)
     {
         var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Prefabs/UI/PlayerMenu/ChainlingDetailView.prefab");
@@ -122,19 +122,31 @@ public sealed class BoundBookInspectionTests
         int count = page.childCount;
         var face = page.GetComponentInChildren<TMPro.TMP_Text>(true).font;
         var type = typeof(BoundBookPresenter).Assembly.GetType("SignalJam.UI.MenuNavigation.BoundBookSpread");
-        using ((IDisposable)Activator.CreateInstance(type,Private,null,new object[]{page,face,section},null))
+        var accent=new Color32(122,48,69,255);
+        var target=(RectTransform)page.Find(right);
+        var original=target.anchorMin;
+        using (var lease=(IDisposable)Activator.CreateInstance(type,Private,null,new object[]{page,face,section,accent},null))
         {
             Assert.That(paper.enabled,Is.False);
-            Assert.That(page.Find("Bound paper/Chainling") != null,Is.EqualTo(section!="INDEX"));
-            var target = (RectTransform)page.Find(right);
             Assert.That(target.anchorMin.x,Is.GreaterThan(.5f));
-            Assert.That(rows==target || rows.IsChildOf(target),Is.True);
-            if (section=="GROWTH")
-                Assert.That(rows.Find("Growth viewport/Growth rows/RightColumn")!=null,Is.True);
+            if (left!=null)
+            {
+                type.GetMethod("BindSection",Private).Invoke(lease,new object[]{"Validape"});
+                Assert.That(((RectTransform)page.Find(left)).anchorMax.x,Is.LessThan(.5f));
+                Assert.That(page.Find("PunchHoles").gameObject.activeSelf,Is.False);
+                foreach (Transform child in page.GetComponentsInChildren<Transform>())
+                    Assert.That(child.name,Does.Not.Match("^(Tape.*|Staple|Paperclip|CoffeeRing)$"));
+                if (section=="SUMMARY" || section=="STYLE")
+                    Assert.That(page.Find(left).GetComponentInChildren<DossierPortrait>(true),Is.Not.Null);
+            }
             if (section=="INDEX")
             {
                 Assert.That(page.Find("DossierHeader").gameObject.activeSelf,Is.False);
                 Assert.That(rows.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length,Is.EqualTo(5));
+                var index=rows.GetComponentInChildren<ChainlingIndexRow>(true);
+                index.ApplyInstant(true);
+                Assert.That((Color32)index.SelectorRect.GetComponent<UnityEngine.UI.Image>().color,Is.EqualTo(accent));
+                index.ApplyInstant(false);
                 // Exercise both print paths, including ink on the reverse.
                 object Call(string method,params object[] args) =>
                     typeof(BoundBookPresenter).GetMethod(method,Private).Invoke(view,args);
@@ -150,7 +162,7 @@ public sealed class BoundBookInspectionTests
                     var side = root.transform.Find(layer);
                     Assert.That(side.childCount,Is.GreaterThan(0));
                     Assert.That(Array.Exists(side.GetComponentsInChildren<BoundBookGraphic>(),
-                        g => g.mainTexture==face.atlasTexture),Is.True,layer+" is missing text");
+                        g => g.mainTexture==face.atlasTexture && g.material.shader.name=="Hidden/Chainbound/BoundInk"),Is.True,layer+" is missing text");
                 }
                 Call("Read");
             }
@@ -158,8 +170,41 @@ public sealed class BoundBookInspectionTests
         Assert.That(paper.enabled,Is.True);
         Assert.That(page.childCount,Is.EqualTo(count));
         Assert.That(rows.parent,Is.SameAs(page));
-        if (section=="GROWTH") Assert.That(rows.Find("RightColumn")!=null,Is.True);
+        Assert.That(target.anchorMin,Is.EqualTo(original));
+        if (left!=null) Assert.That(page.Find("PunchHoles").gameObject.activeSelf,Is.True);
+        if (section=="SUMMARY") Assert.That(rows.Find("Body/RecordColumn/Fields")!=null,Is.True);
         Assert.That(page.Find("Bound paper")==null,Is.True);
+    }
+
+    [TestCase(-57f,40f)]
+    [TestCase(57f,-40f)]
+    public void TiltUsesOneDepthSurfaceAndReleasesItOnOpen(float yaw,float pitch)
+    {
+        if (SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)
+            Assert.Ignore("Requires a graphics device");
+        var type=typeof(BoundBookPresenter);
+        type.GetProperty("Tilt",Private).SetValue(view,new Vector2(yaw,pitch));
+        type.GetMethod("RenderInspection",Private).Invoke(view,null);
+        var texture=type.GetProperty("InspectionSurface",Private);
+        var rt=(RenderTexture)texture.GetValue(view);
+        Assert.That(rt,Is.Not.Null);
+        Assert.That(rt.depth,Is.GreaterThanOrEqualTo(16));
+        var previous=RenderTexture.active;
+        var pixel=new Texture2D(1,1);
+        try
+        {
+            RenderTexture.active=rt;
+            pixel.ReadPixels(new Rect(rt.width/2,rt.height/2,1,1),0,0);
+            Assert.That(pixel.GetPixel(0,0).a,Is.GreaterThan(.95f),"Book center was not drawn");
+        }
+        finally
+        {
+            RenderTexture.active=previous;
+            UnityEngine.Object.DestroyImmediate(pixel);
+        }
+        type.GetMethod("BeginMotion",Private).Invoke(view,null);
+        type.GetMethod("Hinge",Private).Invoke(view,new object[]{.6f,true});
+        Assert.That(texture.GetValue(view),Is.Null);
     }
 
     private static System.Collections.IEnumerable BookParts()

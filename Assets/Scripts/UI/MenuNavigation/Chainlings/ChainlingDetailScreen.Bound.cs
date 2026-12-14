@@ -80,7 +80,7 @@ namespace SignalJam.UI.MenuNavigation
             }
             else boundFooter = null;
             localProof = preview;
-            if (movePanel) movePanel.BoundSummaryChanged += RefreshSpread;
+            if (movePanel) movePanel.NavigationChanged += RefreshSpread;
             SetBookSheets();
             SyncBookFocus();
             PlaySfx(PlayerMenuSfxCue.PanelSwitch);
@@ -109,7 +109,7 @@ namespace SignalJam.UI.MenuNavigation
                 DetailPanel.Progression => "GROWTH",
                 _ => "SUMMARY"
             };
-            spread = new BoundBookSpread(ResolveFrontSheet(),nameLabel ? nameLabel.font : null,section);
+            spread = new BoundBookSpread(ResolveFrontSheet(),nameLabel ? nameLabel.font : null,section,boundView.Style.Trim(-1));
             RefreshSpread();
         }
 
@@ -129,50 +129,14 @@ namespace SignalJam.UI.MenuNavigation
                 string stamp = date > 0 && date <= 253402300799L ?
                     System.DateTimeOffset.FromUnixTimeSeconds(date).UtcDateTime.ToString(
                         "MM.dd.yy",System.Globalization.CultureInfo.InvariantCulture) : null;
-                spread.Bind(title,null,"Book cover",coverTitle,
+                spread.BindIndex(title,"Book cover",coverTitle,
                     stamp != null ? "Bound on" : "Species",stamp ?? (metaLabel ? metaLabel.text : snapshot.speciesId),
                     !string.IsNullOrWhiteSpace(artist) ? "Artwork by" : "Edition",
                     !string.IsNullOrWhiteSpace(artist) ? artist : localProof ? "Preview" : "Bound");
                 return;
             }
 
-            Sprite art = portraitImage ? portraitImage.sprite : null;
-            string stars = ChainlingProgressionUtility.NormalizeStars(snapshot.stars).ToString();
-            switch (currentPanel)
-            {
-                case DetailPanel.Moves:
-                    spread.Bind(title,art,"Equipped",movePanel.BookLoadout,"Slots",movePanel.BookSlots,
-                        "Owned",movePanel.BookOwned);
-                    break;
-                case DetailPanel.Learnable:
-                    spread.Bind(title,art,"Learned",learnablePanel.LearnedCount.ToString(),
-                        "In pool",learnablePanel.PoolCount.ToString(),"Stars",stars);
-                    break;
-                case DetailPanel.Style:
-                    var id = ChainlingVisualIdentity.CloneOrDefault(snapshot.visualIdentity);
-                    string Label(string v,string fallback="Default") =>
-                        string.IsNullOrWhiteSpace(v) || v==ChainlingVisualIdentity.DefaultId ||
-                        v==ChainlingVisualIdentity.BaseVariantId ? fallback :
-                        v==ChainlingVisualIdentity.NoneId ? "None" : v.Replace('_',' ');
-                    string variant = Label(id.visualVariantId), aura = Label(id.auraId,"None");
-                    spread.Bind(title,art,"Variant",variant,"Aura",aura,"Idle",Label(id.idleStyleId));
-                    spread.StyleLine("Variant","Variant    "+variant);
-                    spread.StyleLine("Aura","Aura    "+aura);
-                    spread.StyleLine("PartyColumn","Party    "+Label(id.partyColumnVariantId)+"   /   HUD    "+Label(id.hudCardVariantId));
-                    spread.StyleLine("Idle","Idle    "+Label(id.idleStyleId)+"   /   "+Label(id.idleFlourishId));
-                    spread.StyleLine("CombatFx","Melee    "+Label(id.meleeAttackStyleId)+"   /   Ranged    "+Label(id.rangedAttackStyleId));
-                    break;
-                case DetailPanel.Progression:
-                    spread.Bind(title,art,"Stars",stars,"Cycle",
-                        ChainlingPlayerTerms.FormatCycleNumeral(snapshot.rebirthCount),
-                        "Mastery XP",Mathf.Max(0,entry.masteryXp).ToString());
-                    break;
-                default:
-                    spread.Bind(title,art,"Species",species ? species.displayName : snapshot.speciesId,
-                        "Type",species ? species.primaryType.ToString() : "—","Max HP",
-                        species ? ChainlingAttributeDisplayUtility.BuildMaxHp(snapshot,species).ToString() : "—");
-                    break;
-            }
+            spread.BindSection(title);
         }
 
         private void RestoreSpread()
@@ -184,7 +148,7 @@ namespace SignalJam.UI.MenuNavigation
         private void ReleaseBoundBook()
         {
             coverCache.Cancel();
-            if (movePanel) movePanel.BoundSummaryChanged -= RefreshSpread;
+            if (movePanel) movePanel.NavigationChanged -= RefreshSpread;
             RestoreSpread();
             if (!boundView) return;
             boundView.Release();

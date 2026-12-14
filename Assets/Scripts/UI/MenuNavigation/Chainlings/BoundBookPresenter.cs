@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;
+using CommandBuffer = UnityEngine.Rendering.CommandBuffer;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -82,9 +84,85 @@ namespace SignalJam.UI.MenuNavigation
             }
         }
 
+        // Overlay canvases have no per-object depth. Render both solids into
+        // one isolated depth attachment; the HUD still sees a masked UI quad.
+        private Mesh solid;
+        private Material surface;
+        private CommandBuffer commands;
+        private RenderTexture target;
+        private Vector3[] projected;
+        private bool dirtySurface=true, unsupported, surfaceReady;
+        internal RenderTexture InspectionSurface => OpenAmount==0 && surfaceReady ? target : null;
+
+        private void RenderInspection()
+        {
+            if (unsupported || !binding || !board || !HasAtlas || OpenAmount!=0 ||
+                binding.SurfaceCount==0 || board.SurfaceCount==0) return;
+            var area=rect.rect;
+            if (area.width<=0 || area.height<=0) return;
+            if (!solid)
+            {
+                var shader=Resources.Load<Shader>("BoundTome/BoundSurface");
+                if (!shader || !shader.isSupported) { unsupported=true; return; }
+                surface=new Material(shader) {hideFlags=HideFlags.HideAndDontSave};
+                solid=new Mesh {name="Bound case",hideFlags=HideFlags.HideAndDontSave};
+                solid.MarkDynamic();
+                var uv=new List<Vector2>();
+                var indices=new List<int>();
+                binding.AppendSurface(uv,indices);
+                board.AppendSurface(uv,indices);
+                projected=new Vector3[uv.Count];
+                solid.vertices=projected;
+                solid.SetUVs(0,uv);
+                solid.SetTriangles(indices,0,false);
+                solid.bounds=new Bounds(Vector3.zero,Vector3.one*20);
+                commands=new CommandBuffer {name="Bound inspection"};
+            }
+            int width=Mathf.Clamp(Mathf.RoundToInt(area.width),512,1280);
+            int height=Mathf.Clamp(Mathf.RoundToInt(width*area.height/area.width),256,1024);
+            if (!target || target.width!=width || target.height!=height || !target.IsCreated())
+            {
+                if (target) RenderTexture.ReleaseTemporary(target);
+                target=RenderTexture.GetTemporary(width,height,24,RenderTextureFormat.ARGB32);
+                target.filterMode=FilterMode.Point;
+                target.wrapMode=TextureWrapMode.Clamp;
+                dirtySurface=true;
+            }
+            if (!dirtySurface) return;
+            float scale=Mathf.Min(area.width/(Style.width+Style.depth+38),area.height/(Style.height+48))*Zoom;
+            Vector2 ndc=new Vector2(2/area.width,2/area.height);
+            var pose=Quaternion.Euler(Tilt.y,Tilt.x,-6);
+            var pan=Vector2.Scale(Pan,ndc);
+            binding.ProjectClosed(projected,0,pose,ndc*scale,pan);
+            board.ProjectClosed(projected,binding.SurfaceCount,pose,ndc*scale,pan);
+            solid.vertices=projected;
+            surface.mainTexture=Atlas;
+            commands.Clear();
+            commands.SetRenderTarget(target);
+            commands.ClearRenderTarget(true,true,Color.clear);
+            commands.DrawMesh(solid,Matrix4x4.identity,surface,0,0);
+            Graphics.ExecuteCommandBuffer(commands);
+            surfaceReady=true;
+            dirtySurface=false;
+            binding.SetAllDirty();
+            board.SetVerticesDirty();
+        }
+
+        private void DropSurface()
+        {
+            if (target) RenderTexture.ReleaseTemporary(target);
+            target=null;
+            surfaceReady=false;
+            dirtySurface=true;
+        }
+
         private void OnDestroy()
         {
             capture.Dispose();
+            DropSurface();
+            commands?.Release();
+            if (solid) { if (Application.isPlaying) Destroy(solid); else DestroyImmediate(solid); }
+            if (surface) { if (Application.isPlaying) Destroy(surface); else DestroyImmediate(surface); }
             if (!bookMaterial) return;
             if (Application.isPlaying) Destroy(bookMaterial);
             else DestroyImmediate(bookMaterial);
@@ -95,6 +173,7 @@ namespace SignalJam.UI.MenuNavigation
             if (!atlas || atlas.width != 1024 || atlas.height != 1024) return;
             this.atlas = atlas;
             if (bookMaterial) bookMaterial.SetTexture("_BaseMap",atlas);
+            dirtySurface=true;
             HasWrap = true;
             Art = null;
             binding.SetAllDirty();
@@ -146,6 +225,7 @@ namespace SignalJam.UI.MenuNavigation
 
         private void OnDisable()
         {
+            DropSurface();
             count = 0;
             StopMotion();
             ClearPrint();
@@ -312,6 +392,11 @@ namespace SignalJam.UI.MenuNavigation
                 OpenAmount = 1-Mathf.SmoothStep(0,1,time/.8f);
                 Tilt = Settings.inspectionAngle * Mathf.SmoothStep(0,1,Mathf.InverseLerp(.74f,1,time));
             }
+            if (OpenAmount>0 && surfaceReady)
+            {
+                DropSurface();
+                binding.SetMaterialDirty();
+            }
             float reveal = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.76f,1,OpenAmount));
             pages.alpha = capture.Ready ? 0 : reveal;
             capture.Refresh();
@@ -360,6 +445,7 @@ namespace SignalJam.UI.MenuNavigation
 
         private void Repaint()
         {
+            dirtySurface=true;
             binding.SetVerticesDirty();
             board.SetVerticesDirty();
             frame.SetVerticesDirty();
@@ -386,7 +472,11 @@ namespace SignalJam.UI.MenuNavigation
             // Sample the final pose after touch, attitude and analog stick updates.
             if (Closed && binding && Application.isFocused &&
                 Cloth.Step(Tilt,Time.unscaledDeltaTime,Settings.bookmarkSway))
+            {
+                dirtySurface=true;
                 binding.SetVerticesDirty();
+            }
+            RenderInspection();
         }
 
         private void Update()

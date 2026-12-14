@@ -6,7 +6,7 @@ namespace SignalJam.UI.MenuNavigation
 {
     /// <summary>
     /// Orthographic, grid-authored book in canvas space. The board and leaf share
-    /// the same hinge. UI/Default has no depth buffer: emit far surfaces first.
+    /// the same hinge. Inspection uses a shared depth target for both imported parts.
     /// Coordinates are in binding pixels, +X towards the fore-edge, +Y up.
     /// </summary>
     [RequireComponent(typeof(CanvasRenderer))]
@@ -28,6 +28,7 @@ namespace SignalJam.UI.MenuNavigation
             {
                 if (owner)
                 {
+                    if (part == Layer.Case && owner.InspectionSurface) return owner.InspectionSurface;
                     if ((part == Layer.Case || part == Layer.Board) && local != null) return owner.Atlas;
                     if (part == Layer.Illustration && owner.Art) return owner.Art.texture;
                     if (inkTexture) return inkTexture;
@@ -66,6 +67,13 @@ namespace SignalJam.UI.MenuNavigation
             if (part == Layer.Illustration) { DrawArt(); return; }
             if (part == Layer.Foil) { DrawFoil(); return; }
             if (part == Layer.Frame) { DrawFrame(); return; }
+            if (owner.InspectionSurface)
+            {
+                if (part == Layer.Case)
+                    Quad(area.min,new Vector2(area.xMin,area.yMax),area.max,
+                        new Vector2(area.xMax,area.yMin),Color.white,new Rect(0,0,1,1));
+                return;
+            }
             DrawModel(part == Layer.Board);
         }
 
@@ -138,6 +146,47 @@ namespace SignalJam.UI.MenuNavigation
             System.Array.Sort(depths,order);
         }
 
+        internal int SurfaceCount => local?.Length ?? 0;
+
+        internal void AppendSurface(List<Vector2> texcoords,List<int> triangles)
+        {
+            int start=texcoords.Count;
+            texcoords.AddRange(uv);
+            foreach (int i in indices) triangles.Add(i+start);
+        }
+
+        internal void ProjectClosed(Vector3[] points,int start,Quaternion tilt,Vector2 factor,Vector2 pan)
+        {
+            bool front=part==Layer.Board;
+            float half=Style.height*.5f;
+            var center=new Vector3(-Style.width*.5f,0,(front ? .5f : -.5f)*Style.depth);
+            for (int i=0;i<local.Length;i++)
+            {
+                var v=local[i];
+                if (!front)
+                {
+                    v=SeatSpine(v,Style.depth);
+                    if (v.y < -half) v=owner.Cloth.Bend(v,half,Style.pageWidth);
+                }
+                var p=tilt*(v+center);
+                points[start+i]=new Vector3(p.x*factor.x+pan.x,p.y*factor.y+pan.y,.5f-p.z/512f);
+            }
+        }
+
+        // The stock body stops at the top of the page block. The hinge
+        // bands sit on the upper surface of the 3-tick board. Extend only
+        // the binding. Its inner lip ends at x=1; seat it at x=0 so it
+        // meets the board without a coplanar overlap. Paper starts at x=0.
+        internal static Vector3 SeatSpine(Vector3 p,float depth)
+        {
+            if ((p.x<-.001f || Mathf.Abs(p.x-1)<.001f) && Mathf.Abs(p.z-depth)<.001f)
+            {
+                p.x=Mathf.Min(0,p.x);
+                p.z+=3;
+            }
+            return p;
+        }
+
         private void DrawModel(bool board)
         {
             if (local == null)
@@ -156,6 +205,7 @@ namespace SignalJam.UI.MenuNavigation
                     p = owner.Cloth.Bend(p,Style.height*.5f,Style.pageWidth);
                     p.y = Mathf.Lerp(p.y,-Style.height*.5f,owner.OpenAmount);
                 }
+                if (!board) p=SeatSpine(p,Style.depth);
                 float z = board ? p.z : p.z*lift/Style.depth;
                 mesh.AddVert(Point(p.x,p.y,z,board),Color.white,uv[i]);
             }

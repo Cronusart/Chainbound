@@ -62,6 +62,19 @@ namespace SignalJam.UI.MenuNavigation.PartyTab
             SetVerticesDirty();
         }
 
+        internal System.Action TemporarilyUseColors(Color stroke, Color fill, Color grid)
+        {
+            bool wasOverridden=useOverrideColors;
+            Color oldStroke=overrideStrokeColor, oldFill=overrideFillColor, oldGrid=overrideGridColor;
+            SetResolvedColors(stroke,fill,grid);
+            return () =>
+            {
+                if (!this) return;
+                SetResolvedColors(oldStroke,oldFill,oldGrid);
+                useOverrideColors=wasOverridden;
+            };
+        }
+
         public void SetResolvedColors(Color stroke, Color fill, Color grid)
         {
             useOverrideColors = true;
