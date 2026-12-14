@@ -103,6 +103,65 @@ public sealed class BoundBookInspectionTests
         Assert.That(stack.transform.childCount,Is.Zero);
     }
 
+    [TestCase("BookPage","INDEX","DossierTabs")]
+    [TestCase("SummaryPage","SUMMARY","Content")]
+    [TestCase("MovesPage","MOVES","Content")]
+    [TestCase("LearnablePage","LEARN","Content")]
+    [TestCase("StylePage","STYLE","Content")]
+    [TestCase("GrowthPage","GROWTH","Content")]
+    public void BoundSpreadReusesRightPageAndRestoresDossier(string sheetName,string section,string right)
+    {
+        var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Prefabs/UI/PlayerMenu/ChainlingDetailView.prefab");
+        var source = prefab.transform.Find("DossierPageStack/"+sheetName);
+        var page = (RectTransform)UnityEngine.Object.Instantiate(source,stack.transform,false);
+        page.gameObject.SetActive(true);
+        foreach (Transform child in page) child.gameObject.SetActive(true);
+        var paper = page.GetComponent<UnityEngine.UI.Graphic>();
+        var rows = page.Find(section=="INDEX" ? "DossierTabs" : "Content");
+        int count = page.childCount;
+        var face = page.GetComponentInChildren<TMPro.TMP_Text>(true).font;
+        var type = typeof(BoundBookPresenter).Assembly.GetType("SignalJam.UI.MenuNavigation.BoundBookSpread");
+        using ((IDisposable)Activator.CreateInstance(type,Private,null,new object[]{page,face,section},null))
+        {
+            Assert.That(paper.enabled,Is.False);
+            Assert.That(page.Find("Bound paper/Chainling") != null,Is.EqualTo(section!="INDEX"));
+            var target = (RectTransform)page.Find(right);
+            Assert.That(target.anchorMin.x,Is.GreaterThan(.5f));
+            Assert.That(rows==target || rows.IsChildOf(target),Is.True);
+            if (section=="GROWTH")
+                Assert.That(rows.Find("Growth viewport/Growth rows/RightColumn")!=null,Is.True);
+            if (section=="INDEX")
+            {
+                Assert.That(page.Find("DossierHeader").gameObject.activeSelf,Is.False);
+                Assert.That(rows.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length,Is.EqualTo(5));
+                // Exercise both print paths, including ink on the reverse.
+                object Call(string method,params object[] args) =>
+                    typeof(BoundBookPresenter).GetMethod(method,Private).Invoke(view,args);
+                Call("BeginMotion");
+                Assert.That(Call("Print",page,false),Is.True);
+                Call("Hinge",1f,true);
+                Call("Read");
+                Call("Curl",0f,1);
+                Assert.That(Call("Print",page,true),Is.True);
+                Assert.That(Call("Print",page,false),Is.True);
+                foreach (var layer in new[]{"Stationary","Leaf","Reverse"})
+                {
+                    var side = root.transform.Find(layer);
+                    Assert.That(side.childCount,Is.GreaterThan(0));
+                    Assert.That(Array.Exists(side.GetComponentsInChildren<BoundBookGraphic>(),
+                        g => g.mainTexture==face.atlasTexture),Is.True,layer+" is missing text");
+                }
+                Call("Read");
+            }
+        }
+        Assert.That(paper.enabled,Is.True);
+        Assert.That(page.childCount,Is.EqualTo(count));
+        Assert.That(rows.parent,Is.SameAs(page));
+        if (section=="GROWTH") Assert.That(rows.Find("RightColumn")!=null,Is.True);
+        Assert.That(page.Find("Bound paper")==null,Is.True);
+    }
+
     private static System.Collections.IEnumerable BookParts()
     {
         foreach (var stem in new[] { "Tome", "Field", "Oak", "Star", "Iron", "Tide", "Silk", "Ember" })
@@ -193,6 +252,14 @@ public sealed class BoundBookInspectionTests
         Assert.That(typeof(BoundBookPresenter).GetProperty("Atlas",Private).GetValue(book),Is.SameAs(wrap));
         var mesh = Resources.Load<GameObject>("BoundTome/"+(id=="missing" ? "Tome" : id)+"Body")
             .GetComponentInChildren<MeshFilter>().sharedMesh;
+        foreach (var part in new[] {"Case","Board"})
+        {
+            var graphic = book.transform.Find(part).GetComponent<BoundBookGraphic>();
+            Assert.That(graphic.mainTexture,Is.SameAs(wrap));
+            var vertices = (Vector3[])typeof(BoundBookGraphic).GetField("local",Private).GetValue(graphic);
+            Assert.That(vertices,Is.Not.Null,part+" fell back to placeholder geometry");
+            Assert.That(vertices.Length,Is.GreaterThan(8));
+        }
         Assert.That(mesh.bounds.size.z*16, Is.EqualTo(depth+3).Within(.01f));
     }
 

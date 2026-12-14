@@ -100,6 +100,10 @@ namespace SignalJam.UI.MenuNavigation
         private bool readOnly;
 
         public event Action LoadoutChanged;
+        internal event Action BoundSummaryChanged;
+        internal string BookOwned => inventory?.moves == null ? "—" : inventory.moves.Count.ToString();
+        internal string BookLoadout { get; private set; }
+        internal string BookSlots { get; private set; }
         public event Action NavigationChanged;
         /// <summary>The account's move inventory as last loaded (null when it failed).</summary>
         public event Action<MoveInventorySnapshot> InventoryLoaded;
@@ -501,6 +505,9 @@ namespace SignalJam.UI.MenuNavigation
         {
             ChainlingSnapshot snapshot = entry?.snapshot;
             ChainlingLoadout loadout = BuildLoadout(null);
+            BookLoadout = inventory == null ? "—" : equippedMoves.Count.ToString();
+            BookSlots = inventory == null ? "—" : $"{loadout.UsedSlots}/{loadout.MaxSlots}";
+            BoundSummaryChanged?.Invoke();
             int maxSlots = loadout.MaxSlots;
             if (slotSummaryLabel != null)
                 slotSummaryLabel.text = DossierCopy.SlotSummary(loadout.UsedSlots, maxSlots);

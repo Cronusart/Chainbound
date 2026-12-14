@@ -79,6 +79,9 @@ namespace SignalJam.UI.MenuNavigation
         {
         }
 
+        internal int PoolCount { get; private set; }
+        internal int LearnedCount { get; private set; }
+
         public void Configure(SpeciesDatabaseSO speciesDb, MoveDatabaseSO moveDb, ProgressionConfigSO progression)
         {
             if (speciesDb != null)
@@ -160,6 +163,8 @@ namespace SignalJam.UI.MenuNavigation
                     ownedInPool++;
             }
 
+            PoolCount = data.Count;
+            LearnedCount = ownedInPool;
             if (knownCountLabel != null)
                 knownCountLabel.text = data.Count > 0 ? DossierCopy.KnownCount(ownedInPool, data.Count) : "";
 

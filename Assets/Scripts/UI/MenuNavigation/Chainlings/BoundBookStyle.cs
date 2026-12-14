@@ -8,7 +8,7 @@ namespace SignalJam.UI.MenuNavigation
     [Serializable]
     internal sealed class BoundBookStyle
     {
-        public string id = "Tome";
+        public string id = "Tome", title;
         public int width = 82, height = 114, pageWidth = 78, pageHeight = 106, depth = 24;
         public string leather = "7a3045";
         public string[] colors;
@@ -45,7 +45,7 @@ namespace SignalJam.UI.MenuNavigation
         [Serializable]
         internal sealed class Assignment
         {
-            public string cluster, cover, style;
+            public string cluster, cover, style, artist, title;
         }
 
         public BoundBookStyle[] styles;
@@ -77,16 +77,17 @@ namespace SignalJam.UI.MenuNavigation
             }
         }
 
-        internal BoundBookStyle Resolve(string fallback, string cluster = null, string cover = null)
+        internal Assignment FindCover(string cluster, string cover)
         {
-            string key = fallback;
             if (assignments != null && !string.IsNullOrEmpty(cluster) && !string.IsNullOrEmpty(cover))
                 foreach (var entry in assignments)
-                    if (entry != null && entry.cluster == cluster && entry.cover == cover)
-                    {
-                        key = entry.style;
-                        break;
-                    }
+                    if (entry != null && entry.cluster == cluster && entry.cover == cover) return entry;
+            return null;
+        }
+
+        internal BoundBookStyle Resolve(string fallback, string cluster = null, string cover = null)
+        {
+            string key = FindCover(cluster,cover)?.style ?? fallback;
             BoundBookStyle first = null;
             if (styles != null)
                 foreach (var style in styles)

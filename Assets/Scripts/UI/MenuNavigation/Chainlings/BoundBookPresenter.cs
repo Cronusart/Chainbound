@@ -21,6 +21,7 @@ namespace SignalJam.UI.MenuNavigation
         public Vector2 inspectionAngle = new Vector2(23, -19);
         [Tooltip("Optional local proof, used only by the Play Mode context menu.")]
         public Sprite previewArt;
+        public string previewArtist;
         [Tooltip("Optional full 1024 x 1024 wrap, takes priority over Preview Art in Play Mode.")]
         public Texture2D previewAtlas;
     }
@@ -56,32 +57,34 @@ namespace SignalJam.UI.MenuNavigation
         // Profile A leaves 7 rows at the top. The center HUD tab extends
         // through row 16. Leave 18 above and 16 below (including BACK).
         private const float Fit = (144f - 18 - 16) / 135;
-        internal float ReadingScale => Style.ReadScale * Fit;
+        internal Vector3 ReadingScale => new Vector3(Style.ReadScale,Style.ReadScale*Fit,1);
         private CanvasGroup pages;
         private BoundBookGraphic binding, board, frame, artwork, foil, leaf, reverse, stationary, indexRight, indexLeft;
         private readonly BoundSheetCapture capture = new BoundSheetCapture();
-        internal RenderTexture Outgoing { get; private set; }
-        internal RenderTexture Incoming { get; private set; }
-
         internal readonly BoundBookmarkMotion Cloth = new BoundBookmarkMotion();
         private Material bookMaterial;
-        internal Texture Atlas => bookMaterial ? bookMaterial.GetTexture("_BaseMap") : Texture2D.whiteTexture;
+        private Texture atlas;
+        internal bool HasAtlas => atlas != null;
+        internal Texture Atlas => atlas ? atlas : Texture2D.whiteTexture;
         internal bool HasWrap { get; private set; }
 
-        internal bool UseBinding(Material imported)
+        private void LoadBinding()
         {
-            if (bookMaterial) return true;
-            if (!imported.HasProperty("_BaseMap") || !imported.GetTexture("_BaseMap")) return false;
-            // UI clipping stays with MaskableGraphic. Only the projected UV0
-            // surfaces sample this per-book material's URP base texture.
-            bookMaterial = new Material(imported) { hideFlags = HideFlags.HideAndDontSave };
-            var stock = Resources.Load<Texture2D>("BoundTome/" + Style.id + "Trim");
-            if (stock) bookMaterial.SetTexture("_BaseMap",stock);
-            return true;
+            // The OBJ importer can supply a default material without _BaseMap.
+            // Geometry and UV0 never depend on successful shader remapping.
+            atlas = Resources.Load<Texture2D>("BoundTome/" + Style.id + "Trim");
+            var source = Resources.Load<Material>("BoundTome/TomeTrim");
+            if (source && source.HasProperty("_BaseMap"))
+            {
+                bookMaterial = new Material(source) { hideFlags = HideFlags.HideAndDontSave };
+                if (atlas) bookMaterial.SetTexture("_BaseMap",atlas);
+                else atlas = bookMaterial.GetTexture("_BaseMap");
+            }
         }
 
         private void OnDestroy()
         {
+            capture.Dispose();
             if (!bookMaterial) return;
             if (Application.isPlaying) Destroy(bookMaterial);
             else DestroyImmediate(bookMaterial);
@@ -89,8 +92,9 @@ namespace SignalJam.UI.MenuNavigation
 
         internal void SetAtlas(Texture2D atlas)
         {
-            if (!atlas || atlas.width != 1024 || atlas.height != 1024 || !bookMaterial) return;
-            bookMaterial.SetTexture("_BaseMap",atlas);
+            if (!atlas || atlas.width != 1024 || atlas.height != 1024) return;
+            this.atlas = atlas;
+            if (bookMaterial) bookMaterial.SetTexture("_BaseMap",atlas);
             HasWrap = true;
             Art = null;
             binding.SetAllDirty();
@@ -100,51 +104,25 @@ namespace SignalJam.UI.MenuNavigation
             foil.SetAllDirty();
         }
 
-        private bool printingTurn;
-
-        internal void Print(RectTransform sheet, bool outgoing)
+        internal bool Print(RectTransform sheet, bool outgoing)
         {
+            pages.alpha = 1;
             try
             {
-                if (outgoing) printingTurn = true;
-                pages.alpha = 1;
-                RenderTexture printed = capture.Snapshot(sheet);
-                if (outgoing) Outgoing = printed;
-                else Incoming = printed;
+                if (outgoing) return capture.Print(sheet,stationary,leaf);
+                if (capture.Turning) return capture.Print(sheet,null,reverse);
+                bool ready = capture.Print(sheet,indexLeft,indexRight);
+                pages.alpha = ready ? 0 : 1;
+                return ready;
             }
             catch (Exception error)
             {
-                Debug.LogWarning("Book snapshot unavailable: " + error.Message, this);
+                Debug.LogException(error,this);
+                return false;
             }
-            // Keep original geometry valid for capture; only hide the source
-            // after printing both faces or the index.
-            if (!outgoing)
-            {
-                bool turning = printingTurn;
-                if (turning && (!Incoming || !Outgoing)) ReleaseInk();
-                printingTurn = false;
-                pages.alpha = turning || (!Incoming && OpenAmount >= 1) ? 1 : 0;
-            }
-            RefreshInk();
         }
 
-        private void RefreshInk()
-        {
-            stationary.SetAllDirty();
-            leaf.SetAllDirty();
-            reverse.SetAllDirty();
-            indexRight.SetAllDirty();
-            indexLeft.SetAllDirty();
-        }
-
-        private void ReleaseInk()
-        {
-            printingTurn = false;
-            if (Outgoing) RenderTexture.ReleaseTemporary(Outgoing);
-            if (Incoming) RenderTexture.ReleaseTemporary(Incoming);
-            Outgoing = Incoming = null;
-            if (leaf && reverse && stationary && indexLeft && indexRight) RefreshInk();
-        }
+        internal void ClearPrint() => capture.Clear();
         private Action open;
         private bool busy, moved;
         private int first, second, count;
@@ -170,7 +148,7 @@ namespace SignalJam.UI.MenuNavigation
         {
             count = 0;
             StopMotion();
-            ReleaseInk();
+            ClearPrint();
         }
 
         private void SampleMotion()
@@ -241,6 +219,7 @@ namespace SignalJam.UI.MenuNavigation
             view.CoverFocus.navigation = new Navigation { mode = Navigation.Mode.None };
             view.Settings = settings;
             view.Style = style;
+            view.LoadBinding();
             view.Art = cover;
             view.open = onOpen;
             view.binding = view.Graphic(BoundBookGraphic.Layer.Case, r);
@@ -288,7 +267,7 @@ namespace SignalJam.UI.MenuNavigation
 
         internal void Inspect()
         {
-            ReleaseInk();
+            ClearPrint();
             busy = false;
             count = 0;
             OpenAmount = 0;
@@ -334,10 +313,9 @@ namespace SignalJam.UI.MenuNavigation
                 Tilt = Settings.inspectionAngle * Mathf.SmoothStep(0,1,Mathf.InverseLerp(.74f,1,time));
             }
             float reveal = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.76f,1,OpenAmount));
-            pages.alpha = Incoming ? 0 : reveal;
-            indexLeft.SetVerticesDirty();
-            indexRight.SetVerticesDirty();
-            pages.transform.localScale = Vector3.one * ReadingScale;
+            pages.alpha = capture.Ready ? 0 : reveal;
+            capture.Refresh();
+            pages.transform.localScale = ReadingScale;
             Repaint();
         }
 
@@ -345,17 +323,15 @@ namespace SignalJam.UI.MenuNavigation
         {
             Turn = progress;
             Direction = direction;
-            leaf.SetVerticesDirty();
-            reverse.SetVerticesDirty();
-            stationary.SetVerticesDirty();
+            capture.Refresh();
         }
 
         internal void Read()
         {
-            ReleaseInk();
+            ClearPrint();
             busy = false;
             binding.raycastTarget = false;
-            pages.transform.localScale = Vector3.one * ReadingScale;
+            pages.transform.localScale = ReadingScale;
             pages.alpha = 1;
             pages.blocksRaycasts = pages.interactable = true;
             Curl(0,1);
@@ -364,7 +340,8 @@ namespace SignalJam.UI.MenuNavigation
         internal void Release()
         {
             gameObject.SetActive(false);
-            ReleaseInk();
+            ClearPrint();
+            capture.Dispose();
             foreach (var overlay in new[] {leaf, reverse, stationary})
             {
                 if (!overlay) continue;

@@ -1,3 +1,4 @@
+using Chainbound.Combat;
 using System.Collections.Generic;
 using DG.Tweening;
 using SignalJam.UI.MenuNavigation.PartyTab;
@@ -16,6 +17,8 @@ namespace SignalJam.UI.MenuNavigation
         private RectTransform boundFooter;
         private Vector2 footerHome;
         private MenuInputContextController bookInput;
+        private BoundBookSpread spread;
+        private bool localProof;
 
         private void SyncBookFocus()
         {
@@ -76,6 +79,8 @@ namespace SignalJam.UI.MenuNavigation
                 boundFooter.anchoredPosition = new Vector2(footerHome.x, 0);
             }
             else boundFooter = null;
+            localProof = preview;
+            if (movePanel) movePanel.BoundSummaryChanged += RefreshSpread;
             SetBookSheets();
             SyncBookFocus();
             PlaySfx(PlayerMenuSfxCue.PanelSwitch);
@@ -94,13 +99,93 @@ namespace SignalJam.UI.MenuNavigation
                 sheet.anchoredPosition = Vector2.zero;
                 if (!sheet.TryGetComponent<Graphic>(out var paper)) continue;
                 if (!paperVisibility.ContainsKey(paper)) paperVisibility.Add(paper,paper.enabled);
-                paper.enabled = paperVisibility[paper] && i == stackSheets.Count-1;
+                paper.enabled = false;
             }
+            string section = !indexPageOpen ? "INDEX" : currentPanel switch
+            {
+                DetailPanel.Moves => "MOVES",
+                DetailPanel.Learnable => "LEARN",
+                DetailPanel.Style => "STYLE",
+                DetailPanel.Progression => "GROWTH",
+                _ => "SUMMARY"
+            };
+            spread = new BoundBookSpread(ResolveFrontSheet(),nameLabel ? nameLabel.font : null,section);
+            RefreshSpread();
+        }
+
+        private void RefreshSpread()
+        {
+            if (spread == null || !boundView || entry?.snapshot == null) return;
+            var snapshot = entry.snapshot;
+            string title = nameLabel ? nameLabel.text : snapshot.speciesId;
+            if (!indexPageOpen)
+            {
+                var cover = localProof ? null : BoundBookCatalog.Current.FindCover(
+                    snapshot.bindingCluster,snapshot.bindingCoverAsset);
+                string artist = localProof ? binding.previewArtist : cover?.artist;
+                string coverTitle = !string.IsNullOrWhiteSpace(cover?.title) ? cover.title :
+                    boundView.Style.title ?? boundView.Style.id;
+                long date = localProof ? 0 : snapshot.archivedAtUnix;
+                string stamp = date > 0 && date <= 253402300799L ?
+                    System.DateTimeOffset.FromUnixTimeSeconds(date).UtcDateTime.ToString(
+                        "MM.dd.yy",System.Globalization.CultureInfo.InvariantCulture) : null;
+                spread.Bind(title,null,"Book cover",coverTitle,
+                    stamp != null ? "Bound on" : "Species",stamp ?? (metaLabel ? metaLabel.text : snapshot.speciesId),
+                    !string.IsNullOrWhiteSpace(artist) ? "Artwork by" : "Edition",
+                    !string.IsNullOrWhiteSpace(artist) ? artist : localProof ? "Preview" : "Bound");
+                return;
+            }
+
+            Sprite art = portraitImage ? portraitImage.sprite : null;
+            string stars = ChainlingProgressionUtility.NormalizeStars(snapshot.stars).ToString();
+            switch (currentPanel)
+            {
+                case DetailPanel.Moves:
+                    spread.Bind(title,art,"Equipped",movePanel.BookLoadout,"Slots",movePanel.BookSlots,
+                        "Owned",movePanel.BookOwned);
+                    break;
+                case DetailPanel.Learnable:
+                    spread.Bind(title,art,"Learned",learnablePanel.LearnedCount.ToString(),
+                        "In pool",learnablePanel.PoolCount.ToString(),"Stars",stars);
+                    break;
+                case DetailPanel.Style:
+                    var id = ChainlingVisualIdentity.CloneOrDefault(snapshot.visualIdentity);
+                    string Label(string v,string fallback="Default") =>
+                        string.IsNullOrWhiteSpace(v) || v==ChainlingVisualIdentity.DefaultId ||
+                        v==ChainlingVisualIdentity.BaseVariantId ? fallback :
+                        v==ChainlingVisualIdentity.NoneId ? "None" : v.Replace('_',' ');
+                    string variant = Label(id.visualVariantId), aura = Label(id.auraId,"None");
+                    spread.Bind(title,art,"Variant",variant,"Aura",aura,"Idle",Label(id.idleStyleId));
+                    spread.StyleLine("Variant","Variant    "+variant);
+                    spread.StyleLine("Aura","Aura    "+aura);
+                    spread.StyleLine("PartyColumn","Party    "+Label(id.partyColumnVariantId)+"   /   HUD    "+Label(id.hudCardVariantId));
+                    spread.StyleLine("Idle","Idle    "+Label(id.idleStyleId)+"   /   "+Label(id.idleFlourishId));
+                    spread.StyleLine("CombatFx","Melee    "+Label(id.meleeAttackStyleId)+"   /   Ranged    "+Label(id.rangedAttackStyleId));
+                    break;
+                case DetailPanel.Progression:
+                    spread.Bind(title,art,"Stars",stars,"Cycle",
+                        ChainlingPlayerTerms.FormatCycleNumeral(snapshot.rebirthCount),
+                        "Mastery XP",Mathf.Max(0,entry.masteryXp).ToString());
+                    break;
+                default:
+                    spread.Bind(title,art,"Species",species ? species.displayName : snapshot.speciesId,
+                        "Type",species ? species.primaryType.ToString() : "—","Max HP",
+                        species ? ChainlingAttributeDisplayUtility.BuildMaxHp(snapshot,species).ToString() : "—");
+                    break;
+            }
+        }
+
+        private void RestoreSpread()
+        {
+            spread?.Dispose();
+            spread = null;
         }
 
         private void ReleaseBoundBook()
         {
             coverCache.Cancel();
+            if (movePanel) movePanel.BoundSummaryChanged -= RefreshSpread;
+            RestoreSpread();
             if (!boundView) return;
             boundView.Release();
             boundView = null;
@@ -116,7 +201,7 @@ namespace SignalJam.UI.MenuNavigation
             if (!boundView || pageTurnInProgress || closeInProgress) return;
             BeginPageTurn();
             boundView.BeginMotion();
-            boundView.Print(ResolveFrontSheet(),false);
+            if (!boundView.Print(ResolveFrontSheet(),false)) boundView.ClearPrint();
             PlayCaptureSlideSound();
             turnTween = DOTween.Sequence().SetUpdate(true).SetTarget(this);
             turnTween.Append(DOVirtual.Float(0,1,Mathf.Max(.2f,binding.openSeconds),
@@ -142,11 +227,21 @@ namespace SignalJam.UI.MenuNavigation
             PlayCaptureSlideSound();
             // Print both faces once. Switch the live source under the departing
             // paper before lift, so the exposed region already contains new ink.
-            boundView.Print(ResolveFrontSheet(),true);
+            boundView.Curl(0,direction);
+            bool front = boundView.Print(ResolveFrontSheet(),true);
+            RestoreSpread();
             swap?.Invoke();
             SetBookSheets();
-            boundView.Print(ResolveFrontSheet(),false);
-            boundView.Curl(0,direction);
+            if (!front || !boundView.Print(ResolveFrontSheet(),false))
+            {
+                // A missing font or unavailable mesh must never produce an
+                // opaque empty leaf over the new controls.
+                EndPageTurn();
+                boundView.Read();
+                settled?.Invoke();
+                SyncBookFocus();
+                return;
+            }
             float seconds = Mathf.Clamp(binding.turnSeconds,.25f,1.5f);
             turnTween = DOTween.Sequence().SetUpdate(true).SetTarget(this);
             turnTween.Append(DOVirtual.Float(0,1,seconds,
