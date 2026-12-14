@@ -16,6 +16,8 @@ namespace SignalJam.UI.MenuNavigation
         private readonly HashSet<DossierRowView> formatted = new HashSet<DossierRowView>();
         private readonly TMP_Text[] keys = new TMP_Text[3], values = new TMP_Text[3];
         private readonly TMP_Text heading;
+        private Transform leftLeaf, rightLeaf;
+        private Selectable innerAction, lastOption;
 
         internal static readonly Color32 Ink = new Color32(46,34,47,255);
         private static readonly Color32 Rule = new Color32(171,148,122,255);
@@ -118,13 +120,23 @@ namespace SignalJam.UI.MenuNavigation
                 {
                     switch (part.name)
                     {
-                        case "Title": Position(part,.05f,0,.52f,1); break;
+                        case "Title": Position(part,.05f,0,.45f,1); break;
                         case "Leader":
-                            Position(part,.53f,0,.82f,1);
+                            Position(part,.455f,0,.745f,1);
                             if (part.TryGetComponent<TMP_Text>(out var dots))
                             {
                                 var overflow=dots.overflowMode;
-                                undo.Push(()=>{ if(dots) dots.overflowMode=overflow; });
+                                var alignment=dots.alignment;
+                                string original=dots.text;
+                                undo.Push(()=>
+                                {
+                                    if (!dots) return;
+                                    dots.overflowMode=overflow;
+                                    dots.alignment=alignment;
+                                    dots.text=original;
+                                });
+                                dots.alignment=TextAlignmentOptions.Center;
+                                dots.text="..................";
                                 dots.overflowMode=TextOverflowModes.Truncate;
                             }
                             break;
@@ -156,7 +168,13 @@ namespace SignalJam.UI.MenuNavigation
                     Split(content,"LeftColumn","RightColumn");
                     LayoutProgress((RectTransform)content.Find("LeftColumn"));
                     var radar=content.GetComponentInChildren<PartyTab.PartyTabAttributeRadarGraphic>(true);
-                    if (radar) undo.Push(radar.TemporarilyUseColors(Accent,Tint(55),Tint(108)));
+                    if (radar)
+                    {
+                        Position(radar.rectTransform,.02f,.01f,.98f,.60f);
+                        undo.Push(radar.TemporarilyUseColors(Accent,Tint(55),Tint(108)));
+                        if (page.TryGetComponent<ChainlingProgressionPanel>(out var progression))
+                            undo.Push(progression.UseBookRadar(Accent));
+                    }
                     break;
                 default:
                     string column=section=="MOVES" ? "DetailColumn" :
@@ -221,6 +239,11 @@ namespace SignalJam.UI.MenuNavigation
                 if (rect.TryGetComponent<MenuSelectableFocusVisual>(out var focus)) ThemeFocus(focus);
                 if (!rect.TryGetComponent<TMP_Text>(out var text)) continue;
                 bool action=rect.parent.name=="SaveButton" || rect.parent.name=="RevertButton";
+                if (rect.parent.parent?.name=="Grades")
+                {
+                    Typeset(text,rect.name=="Grade" ? text.color : (Color)Ink,25,32);
+                    continue;
+                }
                 if (rect.name=="Grade" || rect.name=="OverallGrade") continue;
                 Typeset(text,action ? Color.white : rect.name=="Title" ? (Color)Accent : (Color)Ink);
             }
@@ -228,8 +251,60 @@ namespace SignalJam.UI.MenuNavigation
 
         private void Split(RectTransform parent,string left,string right)
         {
+            leftLeaf=parent.Find(left);
+            rightLeaf=parent.Find(right);
             Fit(parent,left,0,0,.46f,1);
             Fit(parent,right,.54f,0,1,1);
+        }
+
+        // Called after the screen sets its ordinary vertical navigation,
+        // including after inventory updates. The existing turn relay only
+        // turns at a null horizontal target. The left actions are a strip.
+        internal void ConnectLeaves(List<Selectable> controls,Selectable back)
+        {
+            if (!leftLeaf || !rightLeaf) return;
+            var actions=controls.FindAll(c=>c.transform.IsChildOf(leftLeaf));
+            var options=controls.FindAll(c=>c.transform.IsChildOf(rightLeaf));
+            if (actions.Count==0 || options.Count==0) return;
+            if (!options.Contains(lastOption)) lastOption=options[0];
+            innerAction=actions[actions.Count-1];
+            for (int i=0;i<actions.Count;i++)
+            {
+                actions[i].navigation=new Navigation
+                {
+                    mode=Navigation.Mode.Explicit,
+                    selectOnLeft=i>0 ? actions[i-1] : null,
+                    selectOnRight=i+1<actions.Count ? actions[i+1] : lastOption,
+                    selectOnUp=lastOption,
+                    selectOnDown=back
+                };
+            }
+            for (int i=0;i<options.Count;i++)
+            {
+                options[i].navigation=new Navigation
+                {
+                    mode=Navigation.Mode.Explicit,
+                    selectOnLeft=innerAction,
+                    selectOnUp=i>0 ? options[i-1] : back,
+                    selectOnDown=i+1<options.Count ? options[i+1] : back
+                };
+            }
+            if (back)
+            {
+                var nav=back.navigation;
+                nav.selectOnUp=options[options.Count-1];
+                nav.selectOnDown=options[0];
+                back.navigation=nav;
+            }
+        }
+
+        private void RememberOption(DossierRowView row)
+        {
+            if (!innerAction || !row.Button || !row.transform.IsChildOf(rightLeaf)) return;
+            lastOption=row.Button;
+            var nav=innerAction.navigation;
+            nav.selectOnRight=nav.selectOnUp=lastOption;
+            innerAction.navigation=nav;
         }
 
         private void Fit(RectTransform root,string path,float x,float y,float right,float top)
@@ -298,13 +373,27 @@ namespace SignalJam.UI.MenuNavigation
             Fit(record,"Cards",0,.26f,1,.905f);
             var cards=(RectTransform)record.Find("Cards");
             Disable(cards.GetComponent<LayoutGroup>());
-            Fit(cards,"ReportCard",0,.39f,1,1);
+            Fit(cards,"ReportCard",0,.36f,1,1);
             Fit(cards,"ReportCard/Title",.035f,.84f,.51f,.98f);
             Fit(cards,"ReportCard/Subtitle",.52f,.84f,.965f,.98f);
-            Fit(cards,"ReportCard/Grades",.035f,.16f,.72f,.82f);
-            Fit(cards,"ReportCard/MaxHp",.035f,.015f,.44f,.14f);
-            Fit(cards,"ReportCard/Verdict",.45f,.015f,.97f,.14f);
-            Fit(cards,"FieldNotesCard",0,0,1,.365f);
+            Fit(cards,"ReportCard/Grades",.035f,.125f,.745f,.845f);
+            // Replace the dossier's 20-unit preferred line heights and narrow
+            // grade cells with six equal lines. Keep the live grade colors.
+            var grades=(RectTransform)cards.Find("ReportCard/Grades");
+            Disable(grades.GetComponent<LayoutGroup>());
+            int line=0;
+            foreach (RectTransform grade in grades)
+            {
+                float top=1-line++/(float)grades.childCount;
+                Position(grade,0,top-1f/grades.childCount,1,top);
+                Disable(grade.GetComponent<LayoutGroup>());
+                Fit(grade,"Stat",0,0,.68f,1);
+                Fit(grade,"Leader",.69f,.47f,.86f,.53f);
+                Fit(grade,"Grade",.87f,0,1,1);
+            }
+            Fit(cards,"ReportCard/MaxHp",.035f,.008f,.39f,.115f);
+            Fit(cards,"ReportCard/Verdict",.43f,.008f,.97f,.115f);
+            Fit(cards,"FieldNotesCard",0,0,1,.34f);
             Fit(cards,"FieldNotesCard/Title",.035f,.74f,.965f,.96f);
             Fit(cards,"FieldNotesCard/Notes",.035f,.045f,.965f,.735f);
             Fit(cards,"CaptureMoveCard",0,0,1,.365f);
@@ -351,7 +440,7 @@ namespace SignalJam.UI.MenuNavigation
             image.color=color;
         }
 
-        private void Typeset(TMP_Text t,Color color)
+        private void Typeset(TMP_Text t,Color color,float minimum=16,float maximum=0)
         {
             var original=t.color;
             bool auto=t.enableAutoSizing;
@@ -368,8 +457,8 @@ namespace SignalJam.UI.MenuNavigation
                 t.overflowMode=overflow;
             });
             t.color=color;
-            t.fontSizeMax=Mathf.Max(size,21);
-            t.fontSizeMin=Mathf.Min(16,t.fontSizeMax);
+            t.fontSizeMax=maximum>0 ? maximum : Mathf.Max(size,21);
+            t.fontSizeMin=Mathf.Min(minimum,t.fontSizeMax);
             t.enableAutoSizing=true;
             t.overflowMode=TextOverflowModes.Ellipsis;
         }
@@ -380,7 +469,13 @@ namespace SignalJam.UI.MenuNavigation
         {
             var root=(RectTransform)row.transform;
             row.SetBookAccent(Accent);
-            undo.Push(()=>{ if(row) row.SetBookAccent(null); });
+            row.Focused+=RememberOption;
+            undo.Push(()=>
+            {
+                if (!row) return;
+                row.Focused-=RememberOption;
+                row.SetBookAccent(null);
+            });
             Paint(root.GetComponent<Image>(),Tint(32));
             if (root.TryGetComponent<MenuSelectableFocusVisual>(out var focus)) ThemeFocus(focus);
             foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))

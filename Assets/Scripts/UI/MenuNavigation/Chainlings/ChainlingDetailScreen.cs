@@ -1374,8 +1374,8 @@ namespace SignalJam.UI.MenuNavigation
 
             if (indexPageOpen)
             {
-                // An open page is a vertical list that wraps through BACK; left/right is
-                // reserved for page turns (no horizontal targets, so the relay fires).
+                // The dossier and single-column spreads turn on either side.
+                // For a two-column spread, reserve the inward keys for focus.
                 for (int i = 0; i < contentControls.Count; i++)
                 {
                     contentControls[i].navigation = new Navigation
@@ -1396,6 +1396,7 @@ namespace SignalJam.UI.MenuNavigation
                     };
                 }
 
+                if (boundView) spread?.ConnectLeaves(contentControls,closeButton);
                 AttachPageTurnRelays(contentControls);
                 return;
             }

@@ -498,13 +498,63 @@ namespace SignalJam.UI.MenuNavigation
             FitRadarToRect();
         }
 
+        private bool bookRadar;
+        private float bookIconHalf;
+
+        internal Action UseBookRadar(Color accent)
+        {
+            // The dossier's configured 28-unit icon size does not describe
+            // the actual 64-unit sprites. Reserve their full extents.
+            if (!attributeRadar || radarStatIcons==null || radarStatIcons.Length==0)
+                return () => { };
+            bookRadar=true;
+            bookIconHalf=0;
+            var restore=new List<Action>();
+            float oldRadius=attributeRadar.OuterRadius;
+            foreach (var icon in radarStatIcons)
+            {
+                if (!icon) continue;
+                var size=icon.rect.size;
+                bookIconHalf=Mathf.Max(bookIconHalf,Mathf.Max(size.x,size.y)*.5f);
+                var lo=icon.anchorMin;
+                var hi=icon.anchorMax;
+                var pivot=icon.pivot;
+                var pos=icon.anchoredPosition;
+                var image=icon.GetComponent<Image>();
+                var color=image ? image.color : Color.white;
+                restore.Add(()=>
+                {
+                    if (!icon) return;
+                    icon.anchorMin=lo;
+                    icon.anchorMax=hi;
+                    icon.pivot=pivot;
+                    icon.anchoredPosition=pos;
+                    if (image) image.color=color;
+                });
+                if (image) image.color=accent;
+            }
+            FitRadarToRect();
+            return ()=>
+            {
+                if (!this) return;
+                bookRadar=false;
+                if (attributeRadar) attributeRadar.SetOuterRadius(oldRadius);
+                foreach (var reset in restore) reset();
+            };
+        }
+
+        private float BookIconOffset => bookIconHalf*Mathf.Sqrt(2f)+4f;
+
         private void FitRadarToRect()
         {
-            if (!Application.isPlaying || !fitRadarToRect || attributeRadar == null)
+            if ((!bookRadar && !Application.isPlaying) || !fitRadarToRect || attributeRadar == null)
                 return;
 
             Rect rect = attributeRadar.rectTransform.rect;
-            float radius = Mathf.Min(rect.width, rect.height) * radarRadiusFactor;
+            float limit = Mathf.Min(rect.width, rect.height);
+            float radius = limit * radarRadiusFactor;
+            if (bookRadar)
+                radius=Mathf.Min(radius,limit*.5f-bookIconHalf-BookIconOffset);
             if (radius < 12f)
                 return;
 
@@ -557,7 +607,9 @@ namespace SignalJam.UI.MenuNavigation
             float height = Mathf.Abs(rect.height);
             float limit = width > 1f && height > 1f ? Mathf.Min(width, height) : Mathf.Max(width, height);
             float center = radius + Mathf.Max(0f, radarIconGap);
-            if (limit > 20f)
+            if (bookRadar)
+                center=radius+BookIconOffset;
+            else if (limit > 20f)
                 center = Mathf.Min(center, limit * 0.5f - Mathf.Max(8f, radarIconSize) * 0.5f);
 
             for (int i = 0; i < radarStatIcons.Length; i++)

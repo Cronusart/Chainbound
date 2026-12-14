@@ -1,5 +1,7 @@
 using System;
 using System.Reflection;
+using System.Collections.Generic;
+using UnityEngine.UI;
 using NUnit.Framework;
 using SignalJam.UI.MenuNavigation;
 using UnityEngine;
@@ -139,11 +141,46 @@ public sealed class BoundBookInspectionTests
                 if (section=="SUMMARY" || section=="STYLE")
                     Assert.That(page.Find(left).GetComponentInChildren<DossierPortrait>(true),Is.Not.Null);
             }
+            if (section=="SUMMARY")
+            {
+                var grades=target.Find("Cards/ReportCard/Grades");
+                Assert.That(grades.childCount,Is.EqualTo(6));
+                foreach (RectTransform row in grades)
+                {
+                    Assert.That(row.Find("Stat").GetComponent<TMPro.TMP_Text>().fontSizeMin,Is.GreaterThanOrEqualTo(25));
+                    Assert.That(((RectTransform)row.Find("Grade")).anchorMin.x,
+                        Is.GreaterThan(((RectTransform)row.Find("Stat")).anchorMax.x));
+                }
+            }
+            if (section=="GROWTH")
+            {
+                var radar=target.Find("AttributeRadar").GetComponent<SignalJam.UI.MenuNavigation.PartyTab.PartyTabAttributeRadarGraphic>();
+                var icons=radar.transform.Find("StatIcons");
+                Assert.That(icons.childCount,Is.EqualTo(5));
+                for (int axis=0;axis<5;axis++)
+                {
+                    var icon=(RectTransform)icons.Find("Icon_"+axis);
+                    var image=icon.GetComponent<Image>();
+                    Assert.That(image.sprite,Is.Not.Null);
+                    Assert.That((Color32)image.color,Is.EqualTo(accent));
+                    var point=radar.GetAxisPoint(axis,radar.OuterRadius);
+                    Assert.That(Vector2.Dot(icon.anchoredPosition-point,point.normalized),
+                        Is.GreaterThan(icon.rect.width*.5f));
+                }
+            }
+            if (section=="STYLE")
+                CheckStyleFocus(type,lease,page);
             if (section=="INDEX")
             {
                 Assert.That(page.Find("DossierHeader").gameObject.activeSelf,Is.False);
                 Assert.That(rows.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length,Is.EqualTo(5));
                 var index=rows.GetComponentInChildren<ChainlingIndexRow>(true);
+                foreach (var entry in rows.GetComponentsInChildren<ChainlingIndexRow>(true))
+                {
+                    var dots=(RectTransform)entry.transform.Find("Leader");
+                    Assert.That(dots.GetComponent<TMPro.TMP_Text>().alignment,Is.EqualTo(TMPro.TextAlignmentOptions.Center));
+                    Assert.That(dots.anchorMin.x+dots.anchorMax.x,Is.EqualTo(1.2f).Within(.001f));
+                }
                 index.ApplyInstant(true);
                 Assert.That((Color32)index.SelectorRect.GetComponent<UnityEngine.UI.Image>().color,Is.EqualTo(accent));
                 index.ApplyInstant(false);
@@ -152,6 +189,22 @@ public sealed class BoundBookInspectionTests
                     typeof(BoundBookPresenter).GetMethod(method,Private).Invoke(view,args);
                 Call("BeginMotion");
                 Assert.That(Call("Print",page,false),Is.True);
+                // Closed settle frames use a composite case underneath IndexRight.
+                // The printed index must not cover the board in either direction.
+                var rightInk=view.transform.Find("IndexRight").GetChild(0).GetComponent<BoundBookGraphic>();
+                int PrintedVertices()
+                {
+                    using var mesh=new VertexHelper();
+                    typeof(BoundBookGraphic).GetMethod("OnPopulateMesh",Private,null,new[]{typeof(VertexHelper)},null)
+                        .Invoke(rightInk,new object[]{mesh});
+                    return mesh.currentVertCount;
+                }
+                Call("Hinge",.1f,true);
+                Assert.That(PrintedVertices(),Is.Zero);
+                Call("Hinge",.55f,true);
+                Assert.That(PrintedVertices(),Is.GreaterThan(0));
+                Call("Hinge",.94f,false);
+                Assert.That(PrintedVertices(),Is.Zero);
                 Call("Hinge",1f,true);
                 Call("Read");
                 Call("Curl",0f,1);
@@ -174,6 +227,34 @@ public sealed class BoundBookInspectionTests
         if (left!=null) Assert.That(page.Find("PunchHoles").gameObject.activeSelf,Is.True);
         if (section=="SUMMARY") Assert.That(rows.Find("Body/RecordColumn/Fields")!=null,Is.True);
         Assert.That(page.Find("Bound paper")==null,Is.True);
+    }
+
+    private static void CheckStyleFocus(Type type,IDisposable lease,RectTransform page)
+    {
+        var actions=page.Find("Content/PreviewColumn/Actions");
+        var save=actions.Find("SaveButton").GetComponent<Button>();
+        var revert=actions.Find("RevertButton").GetComponent<Button>();
+        var template=page.Find("Content/Viewport/Rows/Appearance/OptionTemplate").GetComponent<DossierRowView>();
+        DossierRowView Option(string name)
+        {
+            var row=UnityEngine.Object.Instantiate(template,template.transform.parent,false);
+            row.name=name;
+            row.gameObject.SetActive(true);
+            return row;
+        }
+        var first=Option("Style_Variant");
+        var second=Option("Style_Aura");
+        type.GetMethod("BindSection",Private).Invoke(lease,new object[]{"Validape"});
+        var controls=new List<Selectable>{first.Button,second.Button,save,revert};
+        type.GetMethod("ConnectLeaves",Private).Invoke(lease,new object[]{controls,null});
+        second.OnSelect(null);
+        Assert.That(second.Button.navigation.selectOnLeft,Is.SameAs(revert));
+        Assert.That(revert.navigation.selectOnLeft,Is.SameAs(save));
+        Assert.That(save.navigation.selectOnRight,Is.SameAs(revert));
+        Assert.That(revert.navigation.selectOnRight,Is.SameAs(second.Button));
+        Assert.That(second.Button.navigation.selectOnUp,Is.SameAs(first.Button));
+        Assert.That(save.navigation.selectOnLeft,Is.Null);
+        Assert.That(second.Button.navigation.selectOnRight,Is.Null);
     }
 
     [TestCase(-57f,40f)]

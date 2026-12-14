@@ -9,7 +9,7 @@ To repeat without going back to the party, open the **ChainlingDetailScreen** co
 | Select party slot → preview | Book has focus. The frame, D-pad, A/B and system buttons stay visible. |
 | Tap inside the book viewport or A / Submit | Return from tilt/zoom, open to BookPage, focus Summary. No double activation. |
 | Up/down, A or tap row | 1 Summary → SummaryPage; 2 Moves → MovesPage; 3 Learn → LearnablePage; 4 Style → StylePage; 5 Growth → GrowthPage. Compare each to the same entry's ordinary dossier. |
-| D-pad left/right on a section | Turn one leaf via the existing relay, wrapping through available sections. Up/down remains local. |
+| D-pad left/right on a section | On single-sided controls, turn one leaf. On Style, cross between the options and actions; turn from an outside edge or Back. |
 | B / Back | Section → index with previous row selected → closed inspection → party. |
 
 At 320 × 144 the outer slot is x 66–254 and y 7–142 from the top. The book viewport reserves the HUD tab and footer, using y 18–128. The two facing leaves and printed meshes share the same horizontal and vertical fit. The paper is slightly inset to keep the boards visible. Check that the printed and live page coincide on the handoff. The leaf has 32 columns and 12 rows. The outer tail corner begins first; the head follows, then the sewn edge. Reverse turns mirror the horizontal direction.
@@ -31,6 +31,9 @@ At 320 × 144 the outer slot is x 66–254 and y 7–142 from the top. The book 
 | Style | Preview and actions | Options |
 | Growth | Progression and nature | Radar and records |
 
+- On Style, scroll to a lower option. Press Left → Revert, Left → Save, Right → Revert, Right → the same option. Verify that no option changed. From Save, Left turns to Learn. From an option, Right turns to Growth. Repeat with the HUD and keyboard. Back still returns to the index.
+- On Summary, read all six report lines at phone size, especially RANGED ATK / DEF. Confirm grade colors and visible separation of HP and verdict. On Growth, all five icons should be outside the graph grid and share the binding accent. Compare two different covers.
+- Check all five index leaders occupy the same centered column. Let the highlight pulse, then slow the hinge motion and inspect the first 22% of opening and last 20% of closing. No index paper should appear on the outside cover, even with a partner wrap or after zooming.
 - Scroll every list to its end and return. Reopen an unbound dossier and verify default colors, decoration, portrait, original columns and focus.
 - For local credit checks set **Preview Artist** before previewing. For real books add optional `title` and `artist` fields on the exact cluster/cover assignment in BookStyles.json. The UTC date uses the confirmed binding timestamp returned by profile_get_chainlings as archived_at_unix. Deploy the updated roster handler for this field. With missing metadata or in preview, expect species instead of an invented date, and edition instead of an invented credit.
 

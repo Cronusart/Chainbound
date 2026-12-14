@@ -190,14 +190,19 @@ namespace SignalJam.UI.MenuNavigation
             {
                 if (outgoing) return capture.Print(sheet,stationary,leaf);
                 if (capture.Turning) return capture.Print(sheet,null,reverse);
-                bool ready = capture.Print(sheet,indexLeft,indexRight);
-                pages.alpha = ready ? 0 : 1;
-                return ready;
+                return capture.Print(sheet,indexLeft,indexRight);
             }
             catch (Exception error)
             {
                 Debug.LogException(error,this);
                 return false;
+            }
+            finally
+            {
+                // Capture briefly needs a visible Canvas. Never leave the live
+                // stack over a closed cover, even if printing failed.
+                if (!outgoing && !capture.Turning)
+                    pages.alpha = capture.Ready ? 0 : Mathf.SmoothStep(0,1,Mathf.InverseLerp(.76f,1,OpenAmount));
             }
         }
 

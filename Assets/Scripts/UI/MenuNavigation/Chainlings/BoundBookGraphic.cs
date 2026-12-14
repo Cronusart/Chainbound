@@ -319,6 +319,10 @@ namespace SignalJam.UI.MenuNavigation
             bool left = part == Layer.IndexLeft;
             bool back = part == Layer.Reverse;
             bool rolling = part == Layer.Leaf || back;
+            // In inspection the case already includes the front board. The
+            // index is drawn after that composite but before the hinged board.
+            // Keep it underneath until the hinge actually leaves its seat.
+            if (part == Layer.IndexRight && owner.OpenAmount <= 0) return;
             if (left && cosine >= 0) return;
             float w = Style.pageWidth, h = Style.pageHeight;
             if (rolling)

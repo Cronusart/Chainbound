@@ -126,7 +126,7 @@ namespace SignalJam.UI.MenuNavigation
             RectTransform rect = selector.rectTransform;
             rect.localScale = Vector3.one;
             Sequence sequence = DOTween.Sequence().SetUpdate(true).SetTarget(this);
-            sequence.Join(selector.DOFade(binding.HasValue ? 1f : Mathf.Clamp01(pulseLowAlpha), half).SetEase(Ease.InOutSine));
+            sequence.Join(selector.DOFade(Mathf.Clamp01(pulseLowAlpha), half).SetEase(Ease.InOutSine));
             sequence.Join(rect.DOScaleX(Mathf.Max(1f, pulseScaleX), half).SetEase(Ease.InOutSine));
             sequence.SetLoops(-1, LoopType.Yoyo);
             pulse = sequence;
