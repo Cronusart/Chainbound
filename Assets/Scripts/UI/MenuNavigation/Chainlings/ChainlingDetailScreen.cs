@@ -449,6 +449,7 @@ namespace SignalJam.UI.MenuNavigation
             learnablePanel?.Bind(entry, species);
             stylePanel?.Bind(entry, rosterCache);
             progressionPanel?.Bind(entry, species, rosterCache);
+            RefreshSpread();
         }
 
         private void RefreshHeader()
@@ -507,6 +508,7 @@ namespace SignalJam.UI.MenuNavigation
             portraitImage.sprite = sprite;
             portraitImage.enabled = sprite != null;
             portraitImage.preserveAspect = true;
+            RefreshSpread();
         }
 
         private SpeciesDefinitionSO ResolveSpecies(PlayerRosterEntry rosterEntry)

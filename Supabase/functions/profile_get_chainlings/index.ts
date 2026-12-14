@@ -98,12 +98,12 @@ serve(async (req: Request) => {
     const rows = (data ?? []) as ChainlingRow[];
     const loadouts = await loadChainlingLoadouts(supabase, rows.map((row) => row.id));
     // Finalized Bind receipts only. Profiles without Bind support still get a playable roster.
-    const bindings = new Map<string, { archive_asset_address: string; cover_asset_address: string }>();
+    const bindings = new Map<string, { archive_asset_address: string; cover_asset_address: string; bound_at: string }>();
     const cluster = Deno.env.get("CHAINBOUND_SOLANA_CLUSTER")?.trim();
     if (rows.length && (cluster === "mainnet-beta" || cluster === "devnet")) {
       try {
         const result = await supabase.from("ownership_chainling_bindings")
-          .select("chainling_id, archive_asset_address, cover_asset_address")
+          .select("chainling_id, archive_asset_address, cover_asset_address, bound_at")
           .eq("player_profile_id", profile.player_profile_id)
           .eq("cluster", cluster);
         if (result.error) throw result.error;
@@ -119,6 +119,7 @@ serve(async (req: Request) => {
     const chainlings = rows.map((row) => ({
       backend_chainling_id: row.id,
       archive_asset_id: bindings.get(row.id)?.archive_asset_address ?? "",
+      archived_at_unix: Math.floor((Date.parse(bindings.get(row.id)?.bound_at ?? "") || 0) / 1000),
       binding_cover_asset: bindings.get(row.id)?.cover_asset_address ?? "",
       binding_cluster: bindings.has(row.id) ? cluster : "",
       species_id: row.species_id,

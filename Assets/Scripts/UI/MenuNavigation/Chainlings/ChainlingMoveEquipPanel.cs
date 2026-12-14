@@ -44,6 +44,10 @@ namespace SignalJam.UI.MenuNavigation
         private bool readOnly;
 
         public event Action LoadoutChanged;
+        internal event Action BoundSummaryChanged;
+        internal string BookOwned => inventory == null ? "—" : allMoves.Count.ToString();
+        internal string BookLoadout { get; private set; }
+        internal string BookSlots { get; private set; }
         public event Action NavigationChanged;
 
         public void SetReadOnly(bool value)
@@ -337,6 +341,9 @@ namespace SignalJam.UI.MenuNavigation
                 headingLabel.text = readOnly ? $"Move List - {name}" : $"Moves - {name}";
 
             ChainlingLoadout loadout = BuildLoadout();
+            BookLoadout = inventory == null ? "—" : equippedMoves.Count.ToString();
+            BookSlots = inventory == null ? "—" : $"{loadout.UsedSlots}/{loadout.MaxSlots}";
+            BoundSummaryChanged?.Invoke();
             if (slotSummaryLabel != null)
             {
                 string typeText = species != null

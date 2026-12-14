@@ -44,6 +44,9 @@ namespace SignalJam.UI.MenuNavigation
             EnsureBuilt();
         }
 
+        internal int PoolCount { get; private set; }
+        internal int LearnedCount { get; private set; }
+
         public void Bind(PlayerRosterEntry entry, SpeciesDefinitionSO species)
         {
             EnsureBuilt();
@@ -56,6 +59,8 @@ namespace SignalJam.UI.MenuNavigation
                     : "LEARNABLE MOVES";
 
             List<SpeciesProgressionMoveEntry> pool = BuildUniquePool(species);
+            PoolCount = pool.Count;
+            LearnedCount = 0;
             if (statusLabel != null)
                 statusLabel.text = pool.Count > 0
                     ? "Species progression pool • learned entries are marked"
@@ -101,6 +106,7 @@ namespace SignalJam.UI.MenuNavigation
         {
             MoveDefinitionSO move = poolEntry.move;
             bool learned = snapshot != null && snapshot.moveIds != null && snapshot.moveIds.Contains(move.moveId);
+            if (learned) ++LearnedCount;
             if (rowTemplate != null)
             {
                 CreateRowFromTemplate(move, poolEntry, learned);
